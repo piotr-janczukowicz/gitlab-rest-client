@@ -10,6 +10,8 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -19,26 +21,28 @@ class GitLabSidekiqMetricsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static void run(final IoConsumer<GitLabSidekiqMetricsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabSidekiqMetricsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void callQueueMetrics_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(GET, "/api/v4/sidekiq/queue_metrics", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabSidekiqMetricsApi(GitLabCaller.of(client)).callQueueMetrics();
-        }
+        run(GitLabSidekiqMetricsApi::callQueueMetrics);
 
         HTTP.verifyRequested(GET, "/api/v4/sidekiq/queue_metrics");
+        HTTP.verifyAbsentBody(GET, "/api/v4/sidekiq/queue_metrics");
     }
 
     @Test
-    void callQueueMetrics_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callQueueMetrics_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/sidekiq/queue_metrics", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabSidekiqMetricsApi> request = GitLabSidekiqMetricsApi::callQueueMetrics;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSidekiqMetricsApi api = new GitLabSidekiqMetricsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callQueueMetrics());
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/sidekiq/queue_metrics");
@@ -48,22 +52,18 @@ class GitLabSidekiqMetricsApiIntegrationTest {
     void callProcessMetrics_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(GET, "/api/v4/sidekiq/process_metrics", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabSidekiqMetricsApi(GitLabCaller.of(client)).callProcessMetrics();
-        }
+        run(GitLabSidekiqMetricsApi::callProcessMetrics);
 
         HTTP.verifyRequested(GET, "/api/v4/sidekiq/process_metrics");
+        HTTP.verifyAbsentBody(GET, "/api/v4/sidekiq/process_metrics");
     }
 
     @Test
-    void callProcessMetrics_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callProcessMetrics_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/sidekiq/process_metrics", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabSidekiqMetricsApi> request = GitLabSidekiqMetricsApi::callProcessMetrics;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSidekiqMetricsApi api = new GitLabSidekiqMetricsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callProcessMetrics());
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/sidekiq/process_metrics");
@@ -73,22 +73,18 @@ class GitLabSidekiqMetricsApiIntegrationTest {
     void callJobStats_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(GET, "/api/v4/sidekiq/job_stats", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabSidekiqMetricsApi(GitLabCaller.of(client)).callJobStats();
-        }
+        run(GitLabSidekiqMetricsApi::callJobStats);
 
         HTTP.verifyRequested(GET, "/api/v4/sidekiq/job_stats");
+        HTTP.verifyAbsentBody(GET, "/api/v4/sidekiq/job_stats");
     }
 
     @Test
-    void callJobStats_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callJobStats_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/sidekiq/job_stats", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabSidekiqMetricsApi> request = GitLabSidekiqMetricsApi::callJobStats;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSidekiqMetricsApi api = new GitLabSidekiqMetricsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callJobStats());
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/sidekiq/job_stats");
@@ -98,22 +94,18 @@ class GitLabSidekiqMetricsApiIntegrationTest {
     void callCompoundMetrics_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(GET, "/api/v4/sidekiq/compound_metrics", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabSidekiqMetricsApi(GitLabCaller.of(client)).callCompoundMetrics();
-        }
+        run(GitLabSidekiqMetricsApi::callCompoundMetrics);
 
         HTTP.verifyRequested(GET, "/api/v4/sidekiq/compound_metrics");
+        HTTP.verifyAbsentBody(GET, "/api/v4/sidekiq/compound_metrics");
     }
 
     @Test
-    void callCompoundMetrics_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callCompoundMetrics_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/sidekiq/compound_metrics", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabSidekiqMetricsApi> request = GitLabSidekiqMetricsApi::callCompoundMetrics;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSidekiqMetricsApi api = new GitLabSidekiqMetricsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callCompoundMetrics());
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/sidekiq/compound_metrics");

@@ -1,101 +1,68 @@
 package io.github.piotr_janczukowicz.gitlab.api.members;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.time.Instant;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectMembersCreatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenAccessLevelIsNullable() {
+    void constructor_shouldRefuseNull_whenAccessLevelIsNull() {
         final GitLabProjectMembersCreatePayloadBuilder builder = GitLabProjectMembersCreatePayloadBuilder.builder(
                         MembersCatalogFixtures.projectMembersCreatePayload())
                 .accessLevel(null);
 
-        final GitLabProjectMembersCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.accessLevel()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("accessLevel");
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenUserIdIsNullable() {
-        final GitLabProjectMembersCreatePayloadBuilder builder = GitLabProjectMembersCreatePayloadBuilder.builder(
-                        MembersCatalogFixtures.projectMembersCreatePayload())
-                .userId(null);
-
-        final GitLabProjectMembersCreatePayload built = builder.build();
-
-        assertThat(built.userId()).isNull();
+    private static GitLabProjectMembersCreatePayloadBuilder valid() {
+        return GitLabProjectMembersCreatePayloadBuilder.builder(MembersCatalogFixtures.projectMembersCreatePayload());
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenUsernameIsNullable() {
-        final GitLabProjectMembersCreatePayloadBuilder builder = GitLabProjectMembersCreatePayloadBuilder.builder(
-                        MembersCatalogFixtures.projectMembersCreatePayload())
-                .username(null);
-
-        final GitLabProjectMembersCreatePayload built = builder.build();
-
-        assertThat(built.username()).isNull();
+    private static Stream<Arguments> unmetRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "no required set is given",
+                        valid().userId(null).username(null),
+                        "exactly one of userId or username is required"),
+                Arguments.of(
+                        "user id and username are given",
+                        valid().userId(GitLabProjectMembersCreateUserId.of(2L)).username("item"),
+                        "exactly one of userId or username is required"));
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenExpiresAtIsNullable() {
-        final GitLabProjectMembersCreatePayloadBuilder builder = GitLabProjectMembersCreatePayloadBuilder.builder(
-                        MembersCatalogFixtures.projectMembersCreatePayload())
-                .expiresAt(null);
+    @MethodSource("unmetRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuse_whenARequirementIsNotMet(
+            final String name, final GitLabProjectMembersCreatePayloadBuilder builder, final String message) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        final GitLabProjectMembersCreatePayload built = builder.build();
-
-        assertThat(built.expiresAt()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessage(message);
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenInviteSourceIsNullable() {
-        final GitLabProjectMembersCreatePayloadBuilder builder = GitLabProjectMembersCreatePayloadBuilder.builder(
-                        MembersCatalogFixtures.projectMembersCreatePayload())
-                .inviteSource(null);
-
-        final GitLabProjectMembersCreatePayload built = builder.build();
-
-        assertThat(built.inviteSource()).isNull();
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only user id is given",
+                        valid().userId(GitLabProjectMembersCreateUserId.of(2L)).username(null)),
+                Arguments.of("only username is given", valid().userId(null).username("item")));
     }
 
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectMembersCreatePayload value = MembersCatalogFixtures.projectMembersCreatePayload();
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectMembersCreatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.accessLevel()).isEqualTo(1);
-            softly.assertThat(value.userId()).isEqualTo("text");
-            softly.assertThat(value.username()).isEqualTo("username");
-            softly.assertThat(value.expiresAt()).isEqualTo(Instant.parse("2026-01-01T00:00:00Z"));
-            softly.assertThat(value.inviteSource()).isEqualTo("invite_source");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectMembersCreatePayload original = MembersCatalogFixtures.projectMembersCreatePayload();
-
-        final GitLabProjectMembersCreatePayload rebuilt =
-                GitLabProjectMembersCreatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectMembersCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("accessLevel", "userId", "username", "expiresAt", "inviteSource");
+        assertThat(thrown).isNull();
     }
 }

@@ -9,16 +9,9 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of jira forge user delegation. */
 public final class GitLabJiraForgeUserDelegationApi extends GitLabResourceApi {
     private static final PathTemplate USER_DELEGATION = PathTemplate.of("/integrations/jira_forge/user_delegation");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabJiraForgeUserDelegationApi(final GitLabCaller caller) {
         super(caller);
     }

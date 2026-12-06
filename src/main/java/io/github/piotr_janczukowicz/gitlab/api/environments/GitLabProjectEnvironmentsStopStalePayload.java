@@ -1,18 +1,13 @@
 package io.github.piotr_janczukowicz.gitlab.api.environments;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import java.time.Instant;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdEnvironmentsStopStale}.
- *
- * @param before the before
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.time.Instant;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdEnvironmentsStopStale/requestBody")
-public record GitLabProjectEnvironmentsStopStalePayload(
-        @Nullable Instant before) {}
+public record GitLabProjectEnvironmentsStopStalePayload(Instant before) {
+    public GitLabProjectEnvironmentsStopStalePayload {
+        requireNonNull(before, "before");
+    }
+}

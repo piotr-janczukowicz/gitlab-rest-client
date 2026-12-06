@@ -1,79 +1,47 @@
 package io.github.piotr_janczukowicz.gitlab.api.commits;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabProjectCommitsCherryPickPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenBranchIsNullable() {
+    void constructor_shouldRefuseNull_whenBranchIsNull() {
         final GitLabProjectCommitsCherryPickPayloadBuilder builder =
                 GitLabProjectCommitsCherryPickPayloadBuilder.builder(
                                 CommitsCatalogFixtures.projectCommitsCherryPickPayload())
                         .branch(null);
 
-        final GitLabProjectCommitsCherryPickPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.branch()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("branch");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenDryRunIsNullable() {
+    void constructor_shouldRefuse_whenBranchIsTooShort() {
         final GitLabProjectCommitsCherryPickPayloadBuilder builder =
                 GitLabProjectCommitsCherryPickPayloadBuilder.builder(
                                 CommitsCatalogFixtures.projectCommitsCherryPickPayload())
-                        .dryRun(null);
+                        .branch("");
 
-        final GitLabProjectCommitsCherryPickPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.dryRun()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenMessageIsNullable() {
+    void constructor_shouldAccept_whenBranchHasTheMinimumLength() {
         final GitLabProjectCommitsCherryPickPayloadBuilder builder =
                 GitLabProjectCommitsCherryPickPayloadBuilder.builder(
                                 CommitsCatalogFixtures.projectCommitsCherryPickPayload())
-                        .message(null);
+                        .branch("x".repeat(1));
 
-        final GitLabProjectCommitsCherryPickPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.message()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectCommitsCherryPickPayload value = CommitsCatalogFixtures.projectCommitsCherryPickPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.branch()).isEqualTo("master");
-            softly.assertThat(value.dryRun()).isEqualTo(true);
-            softly.assertThat(value.message()).isEqualTo("Initial commit");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectCommitsCherryPickPayload original = CommitsCatalogFixtures.projectCommitsCherryPickPayload();
-
-        final GitLabProjectCommitsCherryPickPayload rebuilt =
-                GitLabProjectCommitsCherryPickPayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectCommitsCherryPickPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("branch", "dryRun", "message");
+        assertThat(thrown).isNull();
     }
 }

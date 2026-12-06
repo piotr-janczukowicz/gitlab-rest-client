@@ -1,66 +1,56 @@
 package io.github.piotr_janczukowicz.gitlab.api.organizations;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
-import org.junit.jupiter.api.Test;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabOrganizationsCreateUserPayloadTest {
 
-    @Test
-    void constructor_shouldAcceptNull_whenUsernameIsNullable() {
-        final GitLabOrganizationsCreateUserPayloadBuilder builder = GitLabOrganizationsCreateUserPayloadBuilder.builder(
-                        OrganizationsCatalogFixtures.organizationsCreateUserPayload())
-                .username(null);
-
-        final GitLabOrganizationsCreateUserPayload built = builder.build();
-
-        assertThat(built.username()).isNull();
+    private static GitLabOrganizationsCreateUserPayloadBuilder valid() {
+        return GitLabOrganizationsCreateUserPayloadBuilder.builder(
+                OrganizationsCatalogFixtures.organizationsCreateUserPayload());
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenAccessLevelIsNullable() {
-        final GitLabOrganizationsCreateUserPayloadBuilder builder = GitLabOrganizationsCreateUserPayloadBuilder.builder(
-                        OrganizationsCatalogFixtures.organizationsCreateUserPayload())
-                .accessLevel(null);
-
-        final GitLabOrganizationsCreateUserPayload built = builder.build();
-
-        assertThat(built.accessLevel()).isNull();
+    private static Stream<Arguments> unmetRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "no required set is given",
+                        valid().userId(null).username(null),
+                        "exactly one of userId or username is required"),
+                Arguments.of(
+                        "user id and username are given",
+                        valid().userId(3_000_000_000L).username("item"),
+                        "exactly one of userId or username is required"));
     }
 
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabOrganizationsCreateUserPayload value =
-                OrganizationsCatalogFixtures.organizationsCreateUserPayload();
+    @MethodSource("unmetRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuse_whenARequirementIsNotMet(
+            final String name, final GitLabOrganizationsCreateUserPayloadBuilder builder, final String message) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.username()).isEqualTo("username");
-            softly.assertThat(value.accessLevel()).isEqualTo(GitLabOrganizationsCreateUserAccessLevel.DEFAULT);
-        });
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessage(message);
     }
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabOrganizationsCreateUserPayload original =
-                OrganizationsCatalogFixtures.organizationsCreateUserPayload();
-
-        final GitLabOrganizationsCreateUserPayload rebuilt =
-                GitLabOrganizationsCreateUserPayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only user id is given", valid().userId(3_000_000_000L).username(null)),
+                Arguments.of("only username is given", valid().userId(null).username("item")));
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabOrganizationsCreateUserPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabOrganizationsCreateUserPayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(names).containsExactly("username", "accessLevel");
+        assertThat(thrown).isNull();
     }
 }

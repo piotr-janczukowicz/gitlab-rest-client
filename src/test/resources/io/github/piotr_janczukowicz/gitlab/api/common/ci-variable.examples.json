@@ -1,0 +1,31 @@
+{
+  "examples": [
+    {
+      "from": "ci-variable-visible",
+      "json": {
+        "variable_type": "env_var",
+        "key": "TEST_VARIABLE_1",
+        "value": "TEST_1",
+        "hidden": false,
+        "protected": true,
+        "masked": true,
+        "raw": false,
+        "environment_scope": "*",
+        "description": null
+      }
+    },
+    {
+      "from": "ci-variable-hidden",
+      "json": {
+        "variable_type": "file",
+        "key": "SECRET",
+        "hidden": true,
+        "protected": false,
+        "masked": true,
+        "raw": true,
+        "environment_scope": "production",
+        "description": "hidden one"
+      }
+    }
+  ]
+}

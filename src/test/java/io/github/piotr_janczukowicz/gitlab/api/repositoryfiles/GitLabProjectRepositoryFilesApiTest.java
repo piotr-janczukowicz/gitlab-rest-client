@@ -17,29 +17,26 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectRepositoryFilesApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectRepositoryFilesApi api() {
         return new GitLabProjectRepositoryFilesApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectRepositoryFilesApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -51,11 +48,12 @@ class GitLabProjectRepositoryFilesApiTest {
                 .thenReturn(
                         response(200, "[" + FileUtils.readString(GitLabBlameRange.class, "blame-range.json") + "]"));
 
-        final List<GitLabBlameRange> result = api().listBlame("group/sub/project", "file_path", "ref", 1, 1);
+        final List<GitLabBlameRange> result = api().listBlame(
+                        "group/sub/project", "file_path", GitLabProjectRepositoryFilesListBlameFilter.of("ref", 1, 1));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).containsExactly(RepositoryfilesCatalogFixtures.blameRange());
+            softly.assertThat(result).containsExactly(RepositoryFilesCatalogFixtures.blameRange());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path/blame");
             softly.assertThat(request.uri()).hasParameter("ref", "ref");
@@ -63,10 +61,34 @@ class GitLabProjectRepositoryFilesApiTest {
     }
 
     @Test
+    void listBlame_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listBlame("group/sub/project", "file_path", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listBlame_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+        final GitLabProjectRepositoryFilesListBlameFilter filter =
+                GitLabProjectRepositoryFilesListBlameFilter.of("ref", 1, 1);
+
+        final Throwable thrown = catchThrowable(() -> api.listBlame(value, "file_path", filter));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void headBlame_shouldReturnTrue_whenTheResourceExists() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, null));
 
-        final boolean exists = api().headBlame("group/sub/project", "file_path", "ref");
+        final boolean exists = api().headBlame(
+                        "group/sub/project", "file_path", GitLabProjectRepositoryFilesHeadBlameFilter.of("ref"));
 
         assertThat(exists).isTrue();
     }
@@ -75,9 +97,33 @@ class GitLabProjectRepositoryFilesApiTest {
     void headBlame_shouldReturnFalse_whenTheResourceIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final boolean exists = api().headBlame("group/sub/project", "file_path", "ref");
+        final boolean exists = api().headBlame(
+                        "group/sub/project", "file_path", GitLabProjectRepositoryFilesHeadBlameFilter.of("ref"));
 
         assertThat(exists).isFalse();
+    }
+
+    @Test
+    void headBlame_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.headBlame("group/sub/project", "file_path", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void headBlame_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+        final GitLabProjectRepositoryFilesHeadBlameFilter filter =
+                GitLabProjectRepositoryFilesHeadBlameFilter.of("ref");
+
+        final Throwable thrown = catchThrowable(() -> api.headBlame(value, "file_path", filter));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -104,6 +150,29 @@ class GitLabProjectRepositoryFilesApiTest {
     }
 
     @Test
+    void getRaw_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+        final OutputStream out = OutputStream.nullOutputStream();
+
+        final Throwable thrown = catchThrowable(() -> api.getRaw("group/sub/project", "file_path", null, out));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getRaw_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+        final OutputStream out = OutputStream.nullOutputStream();
+
+        final Throwable thrown = catchThrowable(() -> api.getRaw(value, "file_path", out));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(
@@ -113,13 +182,14 @@ class GitLabProjectRepositoryFilesApiTest {
                                 "project-repository-files-get-response.json")));
 
         final Optional<GitLabProjectRepositoryFilesGetResponse> result =
-                api().get("group/sub/project", "file_path", "ref");
+                api().get("group/sub/project", "file_path", GitLabProjectRepositoryFilesGetFilter.of("ref"));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(RepositoryfilesCatalogFixtures.projectRepositoryFilesGetResponse());
+            softly.assertThat(result).contains(RepositoryFilesCatalogFixtures.projectRepositoryFilesGetResponse());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
             softly.assertThat(request.uri()).hasParameter("ref", "ref");
         });
     }
@@ -129,9 +199,46 @@ class GitLabProjectRepositoryFilesApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Optional<GitLabProjectRepositoryFilesGetResponse> result =
-                api().get("group/sub/project", "file_path", "ref");
+                api().get("group/sub/project", "file_path", GitLabProjectRepositoryFilesGetFilter.of("ref"));
 
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void get_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(
+                                GitLabProjectRepositoryFilesGetResponse.class,
+                                "project-repository-files-get-response.json")));
+
+        api().get("group/sub/project", "file_path", RepositoryFilesCatalogFixtures.projectRepositoryFilesGetFilter());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertThat(request.uri()).hasParameter("ref", "ref");
+    }
+
+    @Test
+    void get_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get("group/sub/project", "file_path", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+        final GitLabProjectRepositoryFilesGetFilter filter = GitLabProjectRepositoryFilesGetFilter.of("ref");
+
+        final Throwable thrown = catchThrowable(() -> api.get(value, "file_path", filter));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -150,9 +257,10 @@ class GitLabProjectRepositoryFilesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(RepositoryfilesCatalogFixtures.projectRepositoryFilesCreateResponse());
+            softly.assertThat(result).isEqualTo(RepositoryFilesCatalogFixtures.projectRepositoryFilesCreateResponse());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
         });
     }
 
@@ -166,6 +274,19 @@ class GitLabProjectRepositoryFilesApiTest {
                         MultipartFormData.builder().text("field", "value").build()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void create_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+        final MultipartFormData form =
+                MultipartFormData.builder().text("field", "value").build();
+
+        final Throwable thrown = catchThrowable(() -> api.create(value, "file_path", form));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -184,9 +305,10 @@ class GitLabProjectRepositoryFilesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(RepositoryfilesCatalogFixtures.projectRepositoryFilesUpdateResponse());
+            softly.assertThat(result).isEqualTo(RepositoryFilesCatalogFixtures.projectRepositoryFilesUpdateResponse());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
         });
     }
 
@@ -202,16 +324,33 @@ class GitLabProjectRepositoryFilesApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+        final MultipartFormData form =
+                MultipartFormData.builder().text("field", "value").build();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, "file_path", form));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().delete("group/sub/project", "file_path", "branch", "commit_message");
+        api().delete(
+                        "group/sub/project",
+                        "file_path",
+                        GitLabProjectRepositoryFilesDeleteFilter.of("branch", "commit_message"));
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
             softly.assertThat(request.uri()).hasParameter("branch", "branch");
         });
     }
@@ -220,8 +359,10 @@ class GitLabProjectRepositoryFilesApiTest {
     void delete_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown =
-                catchThrowable(() -> api().delete("group/sub/project", "file_path", "branch", "commit_message"));
+        final Throwable thrown = catchThrowable(() -> api().delete(
+                        "group/sub/project",
+                        "file_path",
+                        GitLabProjectRepositoryFilesDeleteFilter.of("branch", "commit_message")));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -233,24 +374,41 @@ class GitLabProjectRepositoryFilesApiTest {
         api().delete(
                         "group/sub/project",
                         "file_path",
-                        "branch",
-                        "commit_message",
-                        GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
-                                .startBranch("start_branch")
-                                .authorEmail("author_email")
-                                .authorName("author_name")
-                                .lastCommitId("last_commit_id")
-                                .build());
+                        RepositoryFilesCatalogFixtures.projectRepositoryFilesDeleteFilter());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertThat(request.uri()).hasParameter("start_branch", "start_branch");
     }
 
     @Test
+    void delete_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.delete("group/sub/project", "file_path", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void delete_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+        final GitLabProjectRepositoryFilesDeleteFilter filter =
+                GitLabProjectRepositoryFilesDeleteFilter.of("branch", "commit_message");
+
+        final Throwable thrown = catchThrowable(() -> api.delete(value, "file_path", filter));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void head_shouldReturnTrue_whenTheResourceExists() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, null));
 
-        final boolean exists = api().head("group/sub/project", "file_path", "ref");
+        final boolean exists =
+                api().head("group/sub/project", "file_path", GitLabProjectRepositoryFilesHeadFilter.of("ref"));
 
         assertThat(exists).isTrue();
     }
@@ -259,8 +417,31 @@ class GitLabProjectRepositoryFilesApiTest {
     void head_shouldReturnFalse_whenTheResourceIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final boolean exists = api().head("group/sub/project", "file_path", "ref");
+        final boolean exists =
+                api().head("group/sub/project", "file_path", GitLabProjectRepositoryFilesHeadFilter.of("ref"));
 
         assertThat(exists).isFalse();
+    }
+
+    @Test
+    void head_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.head("group/sub/project", "file_path", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void head_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectRepositoryFilesApi api = api();
+        final GitLabProjectRepositoryFilesHeadFilter filter = GitLabProjectRepositoryFilesHeadFilter.of("ref");
+
+        final Throwable thrown = catchThrowable(() -> api.head(value, "file_path", filter));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

@@ -4,7 +4,6 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -12,10 +11,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of experiments. */
 public final class GitLabExperimentsApi extends GitLabResourceApi {
     private static final String PARAM_EXPERIMENTNAME = "experimentName";
     private static final PathTemplate LIST = PathTemplate.of("/experiments");
@@ -24,12 +21,6 @@ public final class GitLabExperimentsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabExperiment>> EXPERIMENT_LIST_TYPE =
             JsonTypes.listOf(GitLabExperiment.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabExperimentsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -86,10 +77,9 @@ public final class GitLabExperimentsApi extends GitLabResourceApi {
             final String experimentName, final GitLabExperimentsGetAssignmentsFilter filter) throws IOException {
         requireNotBlank(experimentName, PARAM_EXPERIMENTNAME);
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(
-                get(GET_ASSIGNMENTS, experimentName).withQuery(queryParameters), GitLabExperimentAssignment.class);
+        return caller.find(
+                get(GET_ASSIGNMENTS, experimentName).withQuery(filter.toQueryParameters()),
+                GitLabExperimentAssignment.class);
     }
 
     /**
@@ -137,8 +127,6 @@ public final class GitLabExperimentsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(experimentName, PARAM_EXPERIMENTNAME);
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(delete(GET_ASSIGNMENTS, experimentName).withQuery(queryParameters));
+        caller.send(delete(GET_ASSIGNMENTS, experimentName).withQuery(filter.toQueryParameters()));
     }
 }

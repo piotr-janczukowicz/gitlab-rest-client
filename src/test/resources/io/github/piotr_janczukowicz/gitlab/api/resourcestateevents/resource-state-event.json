@@ -1,7 +1,7 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "user": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",
@@ -19,8 +19,8 @@
   },
   "created_at": "2026-01-01T00:00:00Z",
   "resource_type": "Issue",
-  "resource_id": 1,
+  "resource_id": 3000000000,
   "source_commit": "7b09ce7e6f80347baf0316c8c94cdba9a0a7e91d",
-  "source_merge_request_id": 1,
+  "source_merge_request_id": 3000000000,
   "state": "opened"
 }

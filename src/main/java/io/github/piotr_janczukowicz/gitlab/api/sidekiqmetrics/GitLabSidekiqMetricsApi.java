@@ -6,19 +6,12 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of sidekiq metrics. */
 public final class GitLabSidekiqMetricsApi extends GitLabResourceApi {
     private static final PathTemplate CALL_QUEUE_METRICS = PathTemplate.of("/sidekiq/queue_metrics");
     private static final PathTemplate CALL_PROCESS_METRICS = PathTemplate.of("/sidekiq/process_metrics");
     private static final PathTemplate CALL_JOB_STATS = PathTemplate.of("/sidekiq/job_stats");
     private static final PathTemplate CALL_COMPOUND_METRICS = PathTemplate.of("/sidekiq/compound_metrics");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabSidekiqMetricsApi(final GitLabCaller caller) {
         super(caller);
     }

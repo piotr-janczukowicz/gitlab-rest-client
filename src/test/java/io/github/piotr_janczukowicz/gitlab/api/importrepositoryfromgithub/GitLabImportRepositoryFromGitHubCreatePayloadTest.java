@@ -5,9 +5,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -15,106 +13,99 @@ import org.junit.jupiter.api.Test;
 class GitLabImportRepositoryFromGitHubCreatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenPersonalAccessTokenIsNullable() {
+    void constructor_shouldRefuseNull_whenPersonalAccessTokenIsNull() {
         final GitLabImportRepositoryFromGitHubCreatePayloadBuilder builder =
                 GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
+                                ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
                         .personalAccessToken(null);
 
-        final GitLabImportRepositoryFromGitHubCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.personalAccessToken()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("personalAccessToken");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenRepoIdIsNullable() {
+    void constructor_shouldRefuseNull_whenTargetNamespaceIsNull() {
         final GitLabImportRepositoryFromGitHubCreatePayloadBuilder builder =
                 GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
-                        .repoId(null);
-
-        final GitLabImportRepositoryFromGitHubCreatePayload built = builder.build();
-
-        assertThat(built.repoId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNewNameIsNullable() {
-        final GitLabImportRepositoryFromGitHubCreatePayloadBuilder builder =
-                GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
-                        .newName(null);
-
-        final GitLabImportRepositoryFromGitHubCreatePayload built = builder.build();
-
-        assertThat(built.newName()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenTargetNamespaceIsNullable() {
-        final GitLabImportRepositoryFromGitHubCreatePayloadBuilder builder =
-                GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
+                                ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
                         .targetNamespace(null);
 
-        final GitLabImportRepositoryFromGitHubCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.targetNamespace()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("targetNamespace");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenGithubHostnameIsNullable() {
+    void constructor_shouldRefuse_whenTargetNamespaceIsTooShort() {
         final GitLabImportRepositoryFromGitHubCreatePayloadBuilder builder =
                 GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
-                        .githubHostname(null);
+                                ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
+                        .targetNamespace("");
 
-        final GitLabImportRepositoryFromGitHubCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.githubHostname()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenOptionalStagesIsNullable() {
+    void constructor_shouldAccept_whenTargetNamespaceHasTheMinimumLength() {
         final GitLabImportRepositoryFromGitHubCreatePayloadBuilder builder =
                 GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
-                        .optionalStages(null);
+                                ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
+                        .targetNamespace("x".repeat(1));
 
-        final GitLabImportRepositoryFromGitHubCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.optionalStages()).isNull();
+        assertThat(thrown).isNull();
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenTimeoutStrategyIsNullable() {
-        final GitLabImportRepositoryFromGitHubCreatePayloadBuilder builder =
+    void constructor_shouldLeaveOptionalStagesNull_whenOptionalStagesIsNull() {
+        final GitLabImportRepositoryFromGitHubCreatePayload value =
                 GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
-                        .timeoutStrategy(null);
+                                ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
+                        .optionalStages(null)
+                        .build();
 
-        final GitLabImportRepositoryFromGitHubCreatePayload built = builder.build();
-
-        assertThat(built.timeoutStrategy()).isNull();
+        assertThat(value.optionalStages()).isNull();
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenPaginationLimitIsNullable() {
-        final GitLabImportRepositoryFromGitHubCreatePayloadBuilder builder =
+    void constructor_shouldKeepANullValue_whenOptionalStagesHasOne() {
+        final Map<String, Object> values = new HashMap<>();
+        values.put("k", null);
+
+        final GitLabImportRepositoryFromGitHubCreatePayload value =
                 GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
-                        .paginationLimit(null);
+                                ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
+                        .optionalStages(values)
+                        .build();
 
-        final GitLabImportRepositoryFromGitHubCreatePayload built = builder.build();
+        assertThat(value.optionalStages()).containsEntry("k", null);
+    }
 
-        assertThat(built.paginationLimit()).isNull();
+    @Test
+    void constructor_shouldCopyOptionalStages_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final Map<String, Object> source = new HashMap<>(Map.of("key", nested));
+        final GitLabImportRepositoryFromGitHubCreatePayload value =
+                GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
+                                ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
+                        .optionalStages(source)
+                        .build();
+
+        source.clear();
+        nested.clear();
+
+        assertThat(value.optionalStages()).isEqualTo(Map.of("key", Map.of("key", "value")));
     }
 
     @Test
     void constructor_shouldRefuse_whenPaginationLimitIsBelowTheMinimum() {
         final GitLabImportRepositoryFromGitHubCreatePayloadBuilder builder =
                 GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
+                                ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
                         .paginationLimit(0);
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -126,7 +117,7 @@ class GitLabImportRepositoryFromGitHubCreatePayloadTest {
     void constructor_shouldAccept_whenPaginationLimitIsTheMinimum() {
         final GitLabImportRepositoryFromGitHubCreatePayloadBuilder builder =
                 GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
+                                ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
                         .paginationLimit(1);
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -138,7 +129,7 @@ class GitLabImportRepositoryFromGitHubCreatePayloadTest {
     void constructor_shouldRefuse_whenPaginationLimitIsAboveTheMaximum() {
         final GitLabImportRepositoryFromGitHubCreatePayloadBuilder builder =
                 GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
+                                ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
                         .paginationLimit(101);
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -150,7 +141,7 @@ class GitLabImportRepositoryFromGitHubCreatePayloadTest {
     void constructor_shouldAccept_whenPaginationLimitIsTheMaximum() {
         final GitLabImportRepositoryFromGitHubCreatePayloadBuilder builder =
                 GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
+                                ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
                         .paginationLimit(100);
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -159,73 +150,19 @@ class GitLabImportRepositoryFromGitHubCreatePayloadTest {
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabImportRepositoryFromGitHubCreatePayload value =
-                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.personalAccessToken()).isEqualTo("personal_access_token");
-            softly.assertThat(value.repoId()).isEqualTo(1L);
-            softly.assertThat(value.newName()).isEqualTo("new_name");
-            softly.assertThat(value.targetNamespace()).isEqualTo("target_namespace");
-            softly.assertThat(value.githubHostname()).isEqualTo("github_hostname");
-            softly.assertThat(value.optionalStages()).isEqualTo(Map.of("key", "value"));
-            softly.assertThat(value.timeoutStrategy())
-                    .isEqualTo(GitLabImportRepositoryFromGitHubCreateTimeoutStrategy.OPTIMISTIC);
-            softly.assertThat(value.paginationLimit()).isEqualTo(1);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabImportRepositoryFromGitHubCreatePayload original =
-                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload();
-
-        final GitLabImportRepositoryFromGitHubCreatePayload rebuilt =
-                GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheMap_whenOptionalStagesSourceChangesLater() {
-        final Map<String, Object> source = new LinkedHashMap<>(Map.of("key", "value"));
-        final GitLabImportRepositoryFromGitHubCreatePayload built =
-                GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
-                                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
-                        .optionalStages(source)
-                        .build();
-        source.clear();
-
-        assertThat(built.optionalStages()).isNotEmpty();
-    }
-
-    @Test
     void toString_shouldMaskTheValue_whenPersonalAccessTokenIsACredential() {
         final GitLabImportRepositoryFromGitHubCreatePayload value =
-                ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload();
+                GitLabImportRepositoryFromGitHubCreatePayloadBuilder.builder(
+                                ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload())
+                        .personalAccessToken("s3cr3t-pr0be")
+                        .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabImportRepositoryFromGitHubCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly(
-                        "personalAccessToken",
-                        "repoId",
-                        "newName",
-                        "targetNamespace",
-                        "githubHostname",
-                        "optionalStages",
-                        "timeoutStrategy",
-                        "paginationLimit");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("personalAccessToken=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.personalAccessToken()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

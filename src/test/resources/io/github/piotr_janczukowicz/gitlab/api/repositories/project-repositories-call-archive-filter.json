@@ -5,6 +5,6 @@
   "path": "path",
   "include_lfs_blobs": true,
   "exclude_paths": [
-    "exclude_paths"
+    "exclude_path"
   ]
 }

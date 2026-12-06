@@ -1,6 +1,6 @@
 {
   "subject": "subject",
-  "expired": "expired",
+  "expired": true,
   "certificate": "certificate",
   "certificate_text": "certificate_text"
 }

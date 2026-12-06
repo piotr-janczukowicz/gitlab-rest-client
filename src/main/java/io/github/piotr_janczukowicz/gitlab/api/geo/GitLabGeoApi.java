@@ -10,18 +10,15 @@ import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.json.JsonType;
-import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
-import java.util.List;
+import java.util.Optional;
 
-/** The GitLab operations of geo. */
 public final class GitLabGeoApi extends GitLabResourceApi {
     private static final String PARAM_PAYLOAD = "payload";
     private static final PathTemplate CALL_PROXY = PathTemplate.of("/geo/proxy");
     private static final PathTemplate CALL = PathTemplate.of("/geo/retrieve/{replicable_name}/{replicable_id}");
-    private static final PathTemplate LIST_PIPELINE_REFS =
+    private static final PathTemplate GET_PIPELINE_REFS =
             PathTemplate.of("/geo/repositories/{gl_repository}/pipeline_refs");
     private static final PathTemplate CREATE_STATUS = PathTemplate.of("/geo/status");
     private static final PathTemplate CREATE_FAILURES = PathTemplate.of("/geo/failures");
@@ -32,15 +29,7 @@ public final class GitLabGeoApi extends GitLabResourceApi {
             PathTemplate.of("/geo/proxy_git_ssh/info_refs_receive_pack");
     private static final PathTemplate RECEIVE_PACK = PathTemplate.of("/geo/proxy_git_ssh/receive_pack");
     private static final PathTemplate GRAPHQL = PathTemplate.of("/geo/node_proxy/{id}/graphql");
-    private static final JsonType<List<GitLabGeoPipelineRefs>> GEO_PIPELINE_REFS_LIST_TYPE =
-            JsonTypes.listOf(GitLabGeoPipelineRefs.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGeoApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -70,17 +59,17 @@ public final class GitLabGeoApi extends GitLabResourceApi {
     }
 
     /**
-     * List pipeline refs ({@code GET /geo/repositories/{gl_repository}/pipeline_refs}).
+     * Get pipeline refs ({@code GET /geo/repositories/{gl_repository}/pipeline_refs}).
      *
      * @param glRepository the gl repository
-     * @return the items
+     * @return the resource, or empty when GitLab answers 404
      * @throws IllegalArgumentException if {@code glRepository} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public List<GitLabGeoPipelineRefs> listPipelineRefs(final String glRepository) throws IOException {
+    public Optional<GitLabGeoPipelineRefs> getPipelineRefs(final String glRepository) throws IOException {
         requireNotBlank(glRepository, "glRepository");
-        return caller.fetch(get(LIST_PIPELINE_REFS, glRepository), GEO_PIPELINE_REFS_LIST_TYPE);
+        return caller.find(get(GET_PIPELINE_REFS, glRepository), GitLabGeoPipelineRefs.class);
     }
 
     /**
@@ -95,6 +84,17 @@ public final class GitLabGeoApi extends GitLabResourceApi {
     public GitLabGeoNodeStatus createStatus(final GitLabGeoCreateStatusPayload payload) throws IOException {
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(post(CREATE_STATUS), payload), GitLabGeoNodeStatus.class);
+    }
+
+    /**
+     * Create status ({@code POST /geo/status}).
+     *
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabGeoNodeStatus createStatus() throws IOException {
+        return caller.fetch(post(CREATE_STATUS), GitLabGeoNodeStatus.class);
     }
 
     /**
@@ -172,7 +172,7 @@ public final class GitLabGeoApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public void graphql(final long id) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4GeoNodeProxyIdGraphql");
+        requireTier(GitLabTier.PREMIUM, "postApiV4GeoNodeProxyIdGraphql");
         caller.send(post(GRAPHQL, id));
     }
 }

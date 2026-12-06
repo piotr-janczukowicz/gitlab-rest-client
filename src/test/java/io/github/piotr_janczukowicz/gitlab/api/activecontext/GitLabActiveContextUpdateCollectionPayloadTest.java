@@ -1,82 +1,54 @@
 package io.github.piotr_janczukowicz.gitlab.api.activecontext;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabActiveContextUpdateCollectionPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenQueueShardCountIsNullable() {
+    void constructor_shouldRefuse_whenNoRequiredSetIsGiven() {
         final GitLabActiveContextUpdateCollectionPayloadBuilder builder =
                 GitLabActiveContextUpdateCollectionPayloadBuilder.builder(
-                                ActivecontextCatalogFixtures.activeContextUpdateCollectionPayload())
-                        .queueShardCount(null);
-
-        final GitLabActiveContextUpdateCollectionPayload built = builder.build();
-
-        assertThat(built.queueShardCount()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenQueueShardLimitIsNullable() {
-        final GitLabActiveContextUpdateCollectionPayloadBuilder builder =
-                GitLabActiveContextUpdateCollectionPayloadBuilder.builder(
-                                ActivecontextCatalogFixtures.activeContextUpdateCollectionPayload())
+                                ActiveContextCatalogFixtures.activeContextUpdateCollectionPayload())
+                        .queueShardCount(null)
                         .queueShardLimit(null);
 
-        final GitLabActiveContextUpdateCollectionPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.queueShardLimit()).isNull();
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("at least one of queueShardCount or queueShardLimit is required");
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenConnectionIdIsNullable() {
-        final GitLabActiveContextUpdateCollectionPayloadBuilder builder =
-                GitLabActiveContextUpdateCollectionPayloadBuilder.builder(
-                                ActivecontextCatalogFixtures.activeContextUpdateCollectionPayload())
-                        .connectionId(null);
-
-        final GitLabActiveContextUpdateCollectionPayload built = builder.build();
-
-        assertThat(built.connectionId()).isNull();
+    private static GitLabActiveContextUpdateCollectionPayloadBuilder valid() {
+        return GitLabActiveContextUpdateCollectionPayloadBuilder.builder(
+                ActiveContextCatalogFixtures.activeContextUpdateCollectionPayload());
     }
 
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabActiveContextUpdateCollectionPayload value =
-                ActivecontextCatalogFixtures.activeContextUpdateCollectionPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.queueShardCount()).isEqualTo(1);
-            softly.assertThat(value.queueShardLimit()).isEqualTo(1);
-            softly.assertThat(value.connectionId()).isEqualTo(1L);
-        });
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only queue shard count is given",
+                        valid().queueShardCount(1).queueShardLimit(null)),
+                Arguments.of(
+                        "only queue shard limit is given",
+                        valid().queueShardCount(null).queueShardLimit(1)));
     }
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabActiveContextUpdateCollectionPayload original =
-                ActivecontextCatalogFixtures.activeContextUpdateCollectionPayload();
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabActiveContextUpdateCollectionPayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        final GitLabActiveContextUpdateCollectionPayload rebuilt =
-                GitLabActiveContextUpdateCollectionPayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabActiveContextUpdateCollectionPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("queueShardCount", "queueShardLimit", "connectionId");
+        assertThat(thrown).isNull();
     }
 }

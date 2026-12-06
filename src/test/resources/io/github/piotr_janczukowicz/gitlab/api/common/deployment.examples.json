@@ -1,0 +1,114 @@
+{
+  "examples": [
+    {
+      "from": "deployment-with-job-and-user",
+      "json": {
+        "id": 42,
+        "iid": 2,
+        "ref": "main",
+        "sha": "a91957a8",
+        "created_at": "2026-11-13T10:00:00.000Z",
+        "updated_at": "2026-11-13T10:02:00.000Z",
+        "user": {
+          "id": 1,
+          "username": "john_smith",
+          "name": "John Smith",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+          "web_url": "http://localhost:3000/john_smith"
+        },
+        "environment": {
+          "id": 9,
+          "name": "production",
+          "slug": "production",
+          "external_url": "https://about.gitlab.com",
+          "created_at": "2026-11-13T10:00:00.000Z",
+          "updated_at": "2026-11-13T10:00:00.000Z"
+        },
+        "deployable": {
+          "id": 3,
+          "status": "success",
+          "stage": "deploy",
+          "name": "deploy",
+          "ref": "main",
+          "tag": false,
+          "coverage": null,
+          "allow_failure": false,
+          "created_at": "2026-11-13T10:00:00.000Z",
+          "started_at": "2026-11-13T10:00:01.000Z",
+          "finished_at": "2026-11-13T10:02:00.123+01:00",
+          "erased_at": null,
+          "duration": 119.877,
+          "queued_duration": 0.01,
+          "user": {
+            "id": 1,
+            "username": "john_smith",
+            "name": "John Smith",
+            "state": "active",
+            "created_at": "2026-01-01T00:00:00.000Z",
+            "bio": "",
+            "bot": false
+          },
+          "commit": {
+            "id": "a91957a858320c0e17f3a0eca7cfacbff50ea29a",
+            "short_id": "a91957a8",
+            "created_at": "2026-11-13T09:00:00.000+02:00",
+            "parent_ids": [
+              "fa1e"
+            ],
+            "title": "Merge",
+            "message": "Merge branch",
+            "author_name": "Administrator",
+            "author_email": "admin@example.com",
+            "authored_date": "2026-11-13T09:00:00.000+02:00",
+            "committer_name": "Administrator",
+            "committer_email": "admin@example.com",
+            "committed_date": "2026-11-13T09:00:00.000+02:00",
+            "trailers": {},
+            "extended_trailers": {},
+            "web_url": "http://localhost:3000/p/-/commit/a91957a8"
+          },
+          "pipeline": {
+            "id": 4,
+            "iid": 2,
+            "project_id": 3,
+            "sha": "a91957a8",
+            "ref": "main",
+            "status": "success",
+            "source": "push",
+            "created_at": "2026-11-13T10:00:00.000Z",
+            "updated_at": "2026-11-13T10:02:00.000Z",
+            "web_url": "http://localhost:3000/p/-/pipelines/4"
+          },
+          "failure_reason": null,
+          "web_url": "http://localhost:3000/p/-/jobs/9",
+          "project": {
+            "ci_job_token_scope_enabled": false
+          },
+          "artifacts_file": {
+            "filename": "artifacts.zip",
+            "size": 1000000
+          },
+          "artifacts": [
+            {
+              "file_type": "archive",
+              "size": 1000,
+              "filename": "artifacts.zip",
+              "file_format": "zip"
+            }
+          ],
+          "runner": null,
+          "runner_manager": null,
+          "artifacts_expire_at": "2026-12-13T10:00:00.000Z",
+          "archived": false,
+          "tag_list": [
+            "docker",
+            "linux"
+          ]
+        },
+        "status": "success"
+      }
+    }
+  ]
+}

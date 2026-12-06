@@ -6,10 +6,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabContainerRegistryRepository;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabContainerRegistryTag;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -20,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project container registry. */
 public final class GitLabProjectContainerRegistryApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_ID = "id";
@@ -38,16 +36,10 @@ public final class GitLabProjectContainerRegistryApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabContainerRegistryTag>> CONTAINER_REGISTRY_TAG_LIST_TYPE =
             JsonTypes.listOf(GitLabContainerRegistryTag.class);
     private static final GitLabListSpec<GitLabContainerRegistryRepository> CONTAINER_REGISTRY_REPOSITORY_SPEC =
-            GitLabListSpec.offset(CONTAINER_REGISTRY_REPOSITORY_LIST_TYPE);
+            GitLabListSpec.pages(CONTAINER_REGISTRY_REPOSITORY_LIST_TYPE);
     private static final GitLabListSpec<GitLabContainerRegistryTag> CONTAINER_REGISTRY_TAG_KEYSET_SPEC =
-            GitLabListSpec.offsetOrKeyset(CONTAINER_REGISTRY_TAG_LIST_TYPE);
+            GitLabListSpec.pagesAndKeyset(CONTAINER_REGISTRY_TAG_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectContainerRegistryApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -115,9 +107,7 @@ public final class GitLabProjectContainerRegistryApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, CONTAINER_REGISTRY_REPOSITORY_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, CONTAINER_REGISTRY_REPOSITORY_SPEC, id);
     }
 
     /**
@@ -165,7 +155,7 @@ public final class GitLabProjectContainerRegistryApi extends GitLabResourceApi {
             final String id, final long repositoryId, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST_TAGS, Map.of(), request, CONTAINER_REGISTRY_TAG_KEYSET_SPEC, id, repositoryId);
+        return list(LIST_TAGS, Map.of(), request, CONTAINER_REGISTRY_TAG_KEYSET_SPEC, id, repositoryId);
     }
 
     /**
@@ -197,9 +187,7 @@ public final class GitLabProjectContainerRegistryApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(delete(LIST_TAGS, id, repositoryId).withQuery(queryParameters));
+        caller.send(delete(LIST_TAGS, id, repositoryId).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -217,7 +205,7 @@ public final class GitLabProjectContainerRegistryApi extends GitLabResourceApi {
             final String id, final long repositoryId, final String tagName) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(tagName, "tagName");
-        return caller.fetchOrEmpty(get(GET_TAG, id, repositoryId, tagName), GitLabContainerRegistryTagDetails.class);
+        return caller.find(get(GET_TAG, id, repositoryId, tagName), GitLabContainerRegistryTagDetails.class);
     }
 
     /**
@@ -264,9 +252,7 @@ public final class GitLabProjectContainerRegistryApi extends GitLabResourceApi {
             final String id, final GitLabProjectContainerRegistryGetFilter filter) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(get(GET, id).withQuery(queryParameters), GitLabContainerRegistryRepository.class);
+        return caller.find(get(GET, id).withQuery(filter.toQueryParameters()), GitLabContainerRegistryRepository.class);
     }
 
     /**

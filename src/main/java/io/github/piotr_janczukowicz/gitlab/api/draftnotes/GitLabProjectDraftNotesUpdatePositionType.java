@@ -1,51 +1,38 @@
 package io.github.piotr_janczukowicz.gitlab.api.draftnotes;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab project draft notes update position type. */
-@CatalogSchema(
-        "operations/putApiV4ProjectsIdMergeRequestsMergeRequestIidDraftNotesDraftNoteId/requestBody/properties/position/properties/position_type")
 public enum GitLabProjectDraftNotesUpdatePositionType {
     TEXT("text"),
     IMAGE("image"),
     FILE("file");
 
-    private static final EnumUtils.WireIndex<GitLabProjectDraftNotesUpdatePositionType> WIRE_INDEX = EnumUtils.index(
-            GitLabProjectDraftNotesUpdatePositionType.class, GitLabProjectDraftNotesUpdatePositionType::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabProjectDraftNotesUpdatePositionType> VALUE_INDEX = EnumUtils.index(
+            GitLabProjectDraftNotesUpdatePositionType.class, GitLabProjectDraftNotesUpdatePositionType::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabProjectDraftNotesUpdatePositionType(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabProjectDraftNotesUpdatePositionType(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabProjectDraftNotesUpdatePositionType fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabProjectDraftNotesUpdatePositionType of(final String value) {
+        return VALUE_INDEX.require(value, "project draft notes update position type");
     }
 }

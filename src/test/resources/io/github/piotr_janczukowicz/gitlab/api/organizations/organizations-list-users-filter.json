@@ -1,5 +1,5 @@
 {
   "cursor": "cursor",
-  "order_by": "id",
+  "order_by": "user_id",
   "sort": "asc"
 }

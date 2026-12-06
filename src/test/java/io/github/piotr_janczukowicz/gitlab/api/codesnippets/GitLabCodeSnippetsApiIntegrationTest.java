@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabSnippet;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabSnippetRepositoryStorageMove;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserAgentDetail;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
@@ -16,7 +17,9 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -28,9 +31,15 @@ class GitLabCodeSnippetsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabCodeSnippetsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabCodeSnippetsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void listRepositoryStorageMoves_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves",
@@ -48,12 +57,8 @@ class GitLabCodeSnippetsApiIntegrationTest {
                                 GitLabSnippetRepositoryStorageMove.class, "snippet-repository-storage-move.json")
                         + "]"));
 
-        final List<GitLabSnippetRepositoryStorageMove> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabCodeSnippetsApi(GitLabCaller.of(client))
-                    .listRepositoryStorageMoves("group/sub/project")
-                    .all();
-        }
+        final List<GitLabSnippetRepositoryStorageMove> items =
+                call(api -> api.listRepositoryStorageMoves("group/sub/project").all());
 
         assertThat(items)
                 .containsExactly(
@@ -70,31 +75,64 @@ class GitLabCodeSnippetsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabSnippetRepositoryStorageMove.class, "snippet-repository-storage-move.json")));
 
-        final GitLabSnippetRepositoryStorageMove result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabCodeSnippetsApi(GitLabCaller.of(client))
-                    .createRepositoryStorageMove(
-                            "group/sub/project",
-                            CodesnippetsCatalogFixtures.codeSnippetsCreateRepositoryStorageMovePayload());
-        }
+        final GitLabSnippetRepositoryStorageMove result = call(api -> api.createRepositoryStorageMove(
+                "group/sub/project", CodeSnippetsCatalogFixtures.codeSnippetsCreateRepositoryStorageMovePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.snippetRepositoryStorageMove());
         HTTP.verifyRequested(POST, "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves",
+                GitLabApiStubSupport.json(
+                        CodeSnippetsCatalogFixtures.codeSnippetsCreateRepositoryStorageMovePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createRepositoryStorageMove_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createRepositoryStorageMove_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabCodeSnippetsApi, Object> request = api -> api.createRepositoryStorageMove(
+                "group/sub/project", CodeSnippetsCatalogFixtures.codeSnippetsCreateRepositoryStorageMovePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabCodeSnippetsApi api = new GitLabCodeSnippetsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createRepositoryStorageMove(
-                    "group/sub/project", CodesnippetsCatalogFixtures.codeSnippetsCreateRepositoryStorageMovePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves");
+    }
+
+    @Test
+    void createRepositoryStorageMoveWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves",
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabSnippetRepositoryStorageMove.class, "snippet-repository-storage-move.json")));
+
+        final GitLabSnippetRepositoryStorageMove result =
+                call(api -> api.createRepositoryStorageMove("group/sub/project"));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.snippetRepositoryStorageMove());
+        HTTP.verifyRequested(POST, "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves");
+        HTTP.verifyAbsentBody(POST, "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves");
+    }
+
+    @Test
+    void createRepositoryStorageMoveWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabCodeSnippetsApi, Object> request =
+                api -> api.createRepositoryStorageMove("group/sub/project");
+
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves");
@@ -104,41 +142,35 @@ class GitLabCodeSnippetsApiIntegrationTest {
     void getRepositoryStorageMove_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves/1",
+                "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabSnippetRepositoryStorageMove.class, "snippet-repository-storage-move.json")));
 
-        final Optional<GitLabSnippetRepositoryStorageMove> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabCodeSnippetsApi(GitLabCaller.of(client))
-                    .getRepositoryStorageMove("group/sub/project", 1L);
-        }
+        final Optional<GitLabSnippetRepositoryStorageMove> result =
+                call(api -> api.getRepositoryStorageMove("group/sub/project", 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.snippetRepositoryStorageMove());
-        HTTP.verifyRequested(GET, "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves/1");
+        HTTP.verifyRequested(GET, "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves/3000000000");
     }
 
     @Test
     void getRepositoryStorageMove_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves/1",
+                "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves/3000000000",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabCodeSnippetsApi(GitLabCaller.of(client))
-                    .getRepositoryStorageMove("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabSnippetRepositoryStorageMove> result =
+                call(api -> api.getRepositoryStorageMove("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves/3000000000");
     }
 
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/snippets",
@@ -146,12 +178,9 @@ class GitLabCodeSnippetsApiIntegrationTest {
                         .header("Link", "<" + base + "/api/v4/snippets?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabSnippet.class, "snippet.json") + "]"));
 
-        final List<GitLabSnippet> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabCodeSnippetsApi(GitLabCaller.of(client)).list().all();
-        }
+        final List<GitLabSnippet> items = call(api -> api.list().all());
 
-        assertThat(items).containsExactly(CodesnippetsCatalogFixtures.snippet(), CodesnippetsCatalogFixtures.snippet());
+        assertThat(items).containsExactly(CommonCatalogFixtures.snippet(), CommonCatalogFixtures.snippet());
         HTTP.verifyRequested(GET, "/api/v4/snippets", 2);
     }
 
@@ -163,25 +192,25 @@ class GitLabCodeSnippetsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json")));
 
-        final GitLabPersonalSnippet result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabCodeSnippetsApi(GitLabCaller.of(client))
-                    .create(CodesnippetsCatalogFixtures.codeSnippetsCreatePayload());
-        }
+        final GitLabPersonalSnippet result =
+                call(api -> api.create(CodeSnippetsCatalogFixtures.codeSnippetsCreatePayload()));
 
-        assertThat(result).isEqualTo(CodesnippetsCatalogFixtures.personalSnippet());
+        assertThat(result).isEqualTo(CodeSnippetsCatalogFixtures.personalSnippet());
         HTTP.verifyRequested(POST, "/api/v4/snippets");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/snippets",
+                GitLabApiStubSupport.json(CodeSnippetsCatalogFixtures.codeSnippetsCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/snippets", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/snippets", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabCodeSnippetsApi, Object> request =
+                api -> api.create(CodeSnippetsCatalogFixtures.codeSnippetsCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabCodeSnippetsApi api = new GitLabCodeSnippetsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.create(CodesnippetsCatalogFixtures.codeSnippetsCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/snippets");
@@ -189,7 +218,7 @@ class GitLabCodeSnippetsApiIntegrationTest {
 
     @Test
     void listPublic_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/snippets/public",
@@ -199,22 +228,17 @@ class GitLabCodeSnippetsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json") + "]"));
 
-        final List<GitLabPersonalSnippet> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabCodeSnippetsApi(GitLabCaller.of(client))
-                    .listPublic()
-                    .all();
-        }
+        final List<GitLabPersonalSnippet> items = call(api -> api.listPublic().all());
 
         assertThat(items)
                 .containsExactly(
-                        CodesnippetsCatalogFixtures.personalSnippet(), CodesnippetsCatalogFixtures.personalSnippet());
+                        CodeSnippetsCatalogFixtures.personalSnippet(), CodeSnippetsCatalogFixtures.personalSnippet());
         HTTP.verifyRequested(GET, "/api/v4/snippets/public", 2);
     }
 
     @Test
     void listAll_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/snippets/all",
@@ -222,12 +246,9 @@ class GitLabCodeSnippetsApiIntegrationTest {
                         .header("Link", "<" + base + "/api/v4/snippets/all?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabSnippet.class, "snippet.json") + "]"));
 
-        final List<GitLabSnippet> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabCodeSnippetsApi(GitLabCaller.of(client)).listAll().all();
-        }
+        final List<GitLabSnippet> items = call(api -> api.listAll().all());
 
-        assertThat(items).containsExactly(CodesnippetsCatalogFixtures.snippet(), CodesnippetsCatalogFixtures.snippet());
+        assertThat(items).containsExactly(CommonCatalogFixtures.snippet(), CommonCatalogFixtures.snippet());
         HTTP.verifyRequested(GET, "/api/v4/snippets/all", 2);
     }
 
@@ -235,191 +256,169 @@ class GitLabCodeSnippetsApiIntegrationTest {
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/snippets/1",
+                "/api/v4/snippets/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json")));
 
-        final Optional<GitLabPersonalSnippet> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabCodeSnippetsApi(GitLabCaller.of(client)).get(1L);
-        }
+        final Optional<GitLabPersonalSnippet> result = call(api -> api.get(3_000_000_000L));
 
-        assertThat(result).contains(CodesnippetsCatalogFixtures.personalSnippet());
-        HTTP.verifyRequested(GET, "/api/v4/snippets/1");
+        assertThat(result).contains(CodeSnippetsCatalogFixtures.personalSnippet());
+        HTTP.verifyRequested(GET, "/api/v4/snippets/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/snippets/3000000000");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/snippets/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(GET, "/api/v4/snippets/3000000000", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabCodeSnippetsApi(GitLabCaller.of(client)).get(1L).isEmpty();
-        }
+        final Optional<GitLabPersonalSnippet> result = call(api -> api.get(3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/snippets/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/snippets/3000000000");
     }
 
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/snippets/1",
+                "/api/v4/snippets/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json")));
 
-        final GitLabPersonalSnippet result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabCodeSnippetsApi(GitLabCaller.of(client))
-                    .update(1L, CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload());
-        }
+        final GitLabPersonalSnippet result =
+                call(api -> api.update(3_000_000_000L, CodeSnippetsCatalogFixtures.codeSnippetsUpdatePayload()));
 
-        assertThat(result).isEqualTo(CodesnippetsCatalogFixtures.personalSnippet());
-        HTTP.verifyRequested(PUT, "/api/v4/snippets/1");
+        assertThat(result).isEqualTo(CodeSnippetsCatalogFixtures.personalSnippet());
+        HTTP.verifyRequested(PUT, "/api/v4/snippets/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/snippets/3000000000",
+                GitLabApiStubSupport.json(CodeSnippetsCatalogFixtures.codeSnippetsUpdatePayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/snippets/3000000000", "Content-Type", "application/json");
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/snippets/1", GitLabApiStubSupport.notFound());
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/snippets/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabCodeSnippetsApi, Object> request =
+                api -> api.update(3_000_000_000L, CodeSnippetsCatalogFixtures.codeSnippetsUpdatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabCodeSnippetsApi api = new GitLabCodeSnippetsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.update(1L, CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/snippets/1");
+        HTTP.verifyRequested(PUT, "/api/v4/snippets/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/snippets/3000000000",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json")));
+
+        final GitLabPersonalSnippet result = call(api -> api.update(3_000_000_000L));
+
+        assertThat(result).isEqualTo(CodeSnippetsCatalogFixtures.personalSnippet());
+        HTTP.verifyRequested(PUT, "/api/v4/snippets/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/snippets/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/snippets/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabCodeSnippetsApi, Object> request = api -> api.update(3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/snippets/3000000000");
     }
 
     @Test
     void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/snippets/1",
+                "/api/v4/snippets/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json")));
 
-        final Optional<GitLabPersonalSnippet> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabCodeSnippetsApi(GitLabCaller.of(client)).delete(1L);
-        }
+        final Optional<GitLabPersonalSnippet> result = call(api -> api.delete(3_000_000_000L));
 
-        assertThat(result).contains(CodesnippetsCatalogFixtures.personalSnippet());
-        HTTP.verifyRequested(DELETE, "/api/v4/snippets/1");
+        assertThat(result).contains(CodeSnippetsCatalogFixtures.personalSnippet());
+        HTTP.verifyRequested(DELETE, "/api/v4/snippets/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/snippets/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/snippets/1", GitLabApiStubSupport.notFound());
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(DELETE, "/api/v4/snippets/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabCodeSnippetsApi, Object> request = api -> api.delete(3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabCodeSnippetsApi api = new GitLabCodeSnippetsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete(1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/snippets/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/snippets/3000000000");
     }
 
     @Test
     void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/snippets/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(DELETE, "/api/v4/snippets/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabPersonalSnippet> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabCodeSnippetsApi(GitLabCaller.of(client)).delete(1L);
-        }
+        final Optional<GitLabPersonalSnippet> result = call(api -> api.delete(3_000_000_000L));
 
         assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/snippets/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/snippets/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/snippets/3000000000");
     }
 
     @Test
-    void callRaw_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(GET, "/api/v4/snippets/1/raw", GitLabApiStubSupport.noContent());
+    void getRaw_shouldReturnTheText_whenResponseIsOk() throws Exception {
+        HTTP.stub(GET, "/api/v4/snippets/3000000000/raw", GitLabApiStubSupport.okJson("echo hi"));
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabCodeSnippetsApi(GitLabCaller.of(client)).callRaw(1L);
-        }
+        final String text = call(api -> api.getRaw(3_000_000_000L));
 
-        HTTP.verifyRequested(GET, "/api/v4/snippets/1/raw");
+        assertThat(text).isEqualTo("echo hi");
+        HTTP.verifyRequested(GET, "/api/v4/snippets/3000000000/raw");
+        HTTP.verifyAbsentBody(GET, "/api/v4/snippets/3000000000/raw");
     }
 
     @Test
-    void callRaw_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/snippets/1/raw", GitLabApiStubSupport.notFound());
-
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabCodeSnippetsApi api = new GitLabCodeSnippetsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callRaw(1L));
-        }
-
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(GET, "/api/v4/snippets/1/raw");
-    }
-
-    @Test
-    void callFilesRaw_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+    void getFilesRaw_shouldReturnTheText_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
                 "/api/v4/snippets/group%2Fsub%2Fproject/files/ref/file_path/raw",
-                GitLabApiStubSupport.noContent());
+                GitLabApiStubSupport.okJson("echo hi"));
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabCodeSnippetsApi(GitLabCaller.of(client)).callFilesRaw("group/sub/project", "ref", "file_path");
-        }
+        final String text = call(api -> api.getFilesRaw("group/sub/project", "ref", "file_path"));
 
+        assertThat(text).isEqualTo("echo hi");
         HTTP.verifyRequested(GET, "/api/v4/snippets/group%2Fsub%2Fproject/files/ref/file_path/raw");
-    }
-
-    @Test
-    void callFilesRaw_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(
-                GET, "/api/v4/snippets/group%2Fsub%2Fproject/files/ref/file_path/raw", GitLabApiStubSupport.notFound());
-
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabCodeSnippetsApi api = new GitLabCodeSnippetsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callFilesRaw("group/sub/project", "ref", "file_path"));
-        }
-
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(GET, "/api/v4/snippets/group%2Fsub%2Fproject/files/ref/file_path/raw");
+        HTTP.verifyAbsentBody(GET, "/api/v4/snippets/group%2Fsub%2Fproject/files/ref/file_path/raw");
     }
 
     @Test
     void getUserAgentDetail_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/snippets/1/user_agent_detail",
+                "/api/v4/snippets/3000000000/user_agent_detail",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabUserAgentDetail.class, "user-agent-detail.json")));
 
-        final Optional<GitLabUserAgentDetail> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabCodeSnippetsApi(GitLabCaller.of(client)).getUserAgentDetail(1L);
-        }
+        final Optional<GitLabUserAgentDetail> result = call(api -> api.getUserAgentDetail(3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.userAgentDetail());
-        HTTP.verifyRequested(GET, "/api/v4/snippets/1/user_agent_detail");
+        HTTP.verifyRequested(GET, "/api/v4/snippets/3000000000/user_agent_detail");
+        HTTP.verifyAbsentBody(GET, "/api/v4/snippets/3000000000/user_agent_detail");
     }
 
     @Test
     void getUserAgentDetail_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/snippets/1/user_agent_detail", GitLabApiStubSupport.notFound());
+        HTTP.stub(GET, "/api/v4/snippets/3000000000/user_agent_detail", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabCodeSnippetsApi(GitLabCaller.of(client))
-                    .getUserAgentDetail(1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabUserAgentDetail> result = call(api -> api.getUserAgentDetail(3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/snippets/1/user_agent_detail");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/snippets/3000000000/user_agent_detail");
     }
 }

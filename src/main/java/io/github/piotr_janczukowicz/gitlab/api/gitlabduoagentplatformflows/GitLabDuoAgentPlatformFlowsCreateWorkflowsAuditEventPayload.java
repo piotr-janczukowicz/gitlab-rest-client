@@ -1,24 +1,15 @@
 package io.github.piotr_janczukowicz.gitlab.api.gitlabduoagentplatformflows;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import java.util.List;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireSizeAtMost;
 
-/**
- * Request body of the operation {@code postApiV4AiDuoWorkflowsWorkflowsIdAuditEvents}.
- *
- * @param events the events
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+import io.github.piotr_janczukowicz.util.ListUtils;
+import java.util.List;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4AiDuoWorkflowsWorkflowsIdAuditEvents/requestBody")
 public record GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayload(
-        @Nullable List<GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventEvent> events) {
+        List<GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEvent> events) {
     public GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayload {
-        if (events != null) {
-            events = List.copyOf(events);
-        }
+        events = ListUtils.copyOf(requireSizeAtMost(events, 500, "events"), "events");
     }
 }

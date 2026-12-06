@@ -1,18 +1,23 @@
 package io.github.piotr_janczukowicz.gitlab.api.systemhooks;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * The git lab system hooks update url variable of a GitLab resource.
- *
- * @param key the key
- * @param value the value
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4HooksHookId/requestBody/properties/url_variables/items")
-public record GitLabSystemHooksUpdateUrlVariable(
-        @Nullable String key, @Nullable String value) {}
+public record GitLabSystemHooksUpdateUrlVariable(String key, String value) {
+    public GitLabSystemHooksUpdateUrlVariable {
+        requireNonNull(key, "key");
+        requireNonNull(value, "value");
+    }
+
+    /**
+     * Describes this record without its secret.
+     *
+     * @return text with {@code value} redacted
+     */
+    @Override
+    public String toString() {
+        return "GitLabSystemHooksUpdateUrlVariable[key=" + key + ", value=<redacted>]";
+    }
+}

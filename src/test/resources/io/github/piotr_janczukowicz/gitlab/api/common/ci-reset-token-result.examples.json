@@ -1,0 +1,11 @@
+{
+  "examples": [
+    {
+      "from": "runner-reset-token",
+      "json": {
+        "token": "glrt-6337ff461c94fd3fa32ba3b1ff4125",
+        "token_expires_at": null
+      }
+    }
+  ]
+}

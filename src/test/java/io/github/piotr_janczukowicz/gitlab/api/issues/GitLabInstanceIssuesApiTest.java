@@ -8,36 +8,32 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
-import io.github.piotr_janczukowicz.gitlab.pagination.GitLabOffsetRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabInstanceIssuesApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabInstanceIssuesApi api() {
         return new GitLabInstanceIssuesApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabInstanceIssuesApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -50,7 +46,10 @@ class GitLabInstanceIssuesApiTest {
         api().callIssuesStatistics();
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/issues_statistics");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/issues_statistics");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -66,44 +65,20 @@ class GitLabInstanceIssuesApiTest {
     void callIssuesStatistics_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().callIssuesStatistics(GitLabInstanceIssuesCallIssuesStatisticsFilterBuilder.builder()
-                .labels(List.of("labels"))
-                .milestone("milestone")
-                .milestoneId(GitLabInstanceIssuesCallIssuesStatisticsMilestoneId.ANY)
-                .iids(List.of(1))
-                .search("search")
-                .inValue("in")
-                .authorId(1L)
-                .authorUsername("author_username")
-                .assigneeId("text")
-                .assigneeUsername(List.of("assignee_username"))
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .notLabels(List.of("not[labels]"))
-                .notMilestone("not[milestone]")
-                .notMilestoneId(GitLabInstanceIssuesCallIssuesStatisticsNotMilestoneId.ANY)
-                .notIids(List.of(1))
-                .notAuthorId(1)
-                .notAuthorUsername("not[author_username]")
-                .notAssigneeId(1)
-                .notAssigneeUsername(List.of("not[assignee_username]"))
-                .notWeight(1)
-                .notIterationId("text")
-                .notIterationTitle("not[iteration_title]")
-                .scope(GitLabInstanceIssuesCallIssuesStatisticsScope.CREATED_BY_ME)
-                .myReactionEmoji("my_reaction_emoji")
-                .confidential(true)
-                .weight("text")
-                .epicId("text")
-                .healthStatus(GitLabInstanceIssuesCallIssuesStatisticsHealthStatus.ON_TRACK)
-                .iterationId("text")
-                .iterationTitle("iteration_title")
-                .build());
+        api().callIssuesStatistics(IssuesCatalogFixtures.instanceIssuesCallIssuesStatisticsFilter());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(request.uri()).hasParameter("labels", "labels");
+        assertThat(request.uri()).hasParameter("labels", "label");
+    }
+
+    @Test
+    void callIssuesStatistics_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabInstanceIssuesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callIssuesStatistics(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -117,6 +92,8 @@ class GitLabInstanceIssuesApiTest {
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(IssuesCatalogFixtures.issue());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/issues");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -125,54 +102,14 @@ class GitLabInstanceIssuesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabIssue.class, "issue.json") + "]"));
 
-        final GitLabPage<GitLabIssue> page = api().list(GitLabInstanceIssuesListFilterBuilder.builder()
-                .withLabelsDetails(true)
-                .state(GitLabInstanceIssuesListState.OPENED)
-                .closedById(1L)
-                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                .sort(GitLabInstanceIssuesListSort.ASC)
-                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                .labels(List.of("labels"))
-                .milestone("milestone")
-                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                .iids(List.of(1))
-                .search("search")
-                .inValue("in")
-                .authorId(1L)
-                .authorUsername("author_username")
-                .assigneeId("text")
-                .assigneeUsername(List.of("assignee_username"))
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .notLabels(List.of("not[labels]"))
-                .notMilestone("not[milestone]")
-                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                .notIids(List.of(1))
-                .notAuthorId(1)
-                .notAuthorUsername("not[author_username]")
-                .notAssigneeId(1)
-                .notAssigneeUsername(List.of("not[assignee_username]"))
-                .notWeight(1)
-                .notIterationId("text")
-                .notIterationTitle("not[iteration_title]")
-                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                .myReactionEmoji("my_reaction_emoji")
-                .confidential(true)
-                .weight("text")
-                .epicId("text")
-                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                .iterationId("text")
-                .iterationTitle("iteration_title")
-                .nonArchived(true)
-                .build());
+        final GitLabPage<GitLabIssue> page = api().list(IssuesCatalogFixtures.instanceIssuesListFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(IssuesCatalogFixtures.issue());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/issues");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("with_labels_details", "true");
         });
     }
@@ -182,12 +119,13 @@ class GitLabInstanceIssuesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabIssue.class, "issue.json") + "]"));
 
-        final GitLabPage<GitLabIssue> page = api().list(GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabIssue> page = api().list(GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(IssuesCatalogFixtures.issue());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/issues");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -197,59 +135,50 @@ class GitLabInstanceIssuesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabIssue.class, "issue.json") + "]"));
 
-        final GitLabPage<GitLabIssue> page = api().list(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabIssue> page =
+                api().list(IssuesCatalogFixtures.instanceIssuesListFilter(), GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(IssuesCatalogFixtures.issue());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/issues");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("with_labels_details", "true");
         });
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabInstanceIssuesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list((GitLabInstanceIssuesListFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabInstanceIssuesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list((GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabInstanceIssuesApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.list(request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -262,6 +191,7 @@ class GitLabInstanceIssuesApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).contains(IssuesCatalogFixtures.issue());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/issues/group%2Fsub%2Fproject");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -272,5 +202,16 @@ class GitLabInstanceIssuesApiTest {
         final Optional<GitLabIssue> result = api().get("group/sub/project");
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabInstanceIssuesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

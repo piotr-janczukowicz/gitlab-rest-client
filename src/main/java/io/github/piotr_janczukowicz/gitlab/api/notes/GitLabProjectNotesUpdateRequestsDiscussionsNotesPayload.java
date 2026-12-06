@@ -1,18 +1,14 @@
 package io.github.piotr_janczukowicz.gitlab.api.notes;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4ProjectsIdMergeRequestsNoteableIdDiscussionsDiscussionIdNotesNoteId}.
- *
- * @param body the body
- * @param resolved the resolved
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4ProjectsIdMergeRequestsNoteableIdDiscussionsDiscussionIdNotesNoteId/requestBody")
 public record GitLabProjectNotesUpdateRequestsDiscussionsNotesPayload(
-        @Nullable String body, @Nullable Boolean resolved) {}
+        @Nullable String body, @Nullable Boolean resolved) {
+    public GitLabProjectNotesUpdateRequestsDiscussionsNotesPayload {
+        if ((body == null && resolved == null) || (body != null && resolved != null)) {
+            throw new IllegalArgumentException("exactly one of body or resolved is required");
+        }
+    }
+}

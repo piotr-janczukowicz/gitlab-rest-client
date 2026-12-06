@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-/** The GitLab operations of project draft notes. */
 public final class GitLabProjectDraftNotesApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_PAYLOAD = "payload";
@@ -27,12 +26,6 @@ public final class GitLabProjectDraftNotesApi extends GitLabResourceApi {
             PathTemplate.of("/projects/{id}/merge_requests/{merge_request_iid}/draft_notes/bulk_publish");
     private static final JsonType<List<GitLabDraftNote>> DRAFT_NOTE_LIST_TYPE = JsonTypes.listOf(GitLabDraftNote.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectDraftNotesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -86,7 +79,7 @@ public final class GitLabProjectDraftNotesApi extends GitLabResourceApi {
     public Optional<GitLabDraftNote> get(final String id, final long mergeRequestIid, final long draftNoteId)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, mergeRequestIid, draftNoteId), GitLabDraftNote.class);
+        return caller.find(get(GET, id, mergeRequestIid, draftNoteId), GitLabDraftNote.class);
     }
 
     /**
@@ -111,6 +104,23 @@ public final class GitLabProjectDraftNotesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(GET, id, mergeRequestIid, draftNoteId), payload), GitLabDraftNote.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/merge_requests/{merge_request_iid}/draft_notes/{draft_note_id}}).
+     *
+     * @param id the id
+     * @param mergeRequestIid the merge request iid
+     * @param draftNoteId the draft note id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabDraftNote update(final String id, final long mergeRequestIid, final long draftNoteId)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET, id, mergeRequestIid, draftNoteId), GitLabDraftNote.class);
     }
 
     /**
@@ -160,5 +170,19 @@ public final class GitLabProjectDraftNotesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         caller.send(caller.json(post(BULK_PUBLISH, id, mergeRequestIid), payload));
+    }
+
+    /**
+     * Bulk publish ({@code POST /projects/{id}/merge_requests/{merge_request_iid}/draft_notes/bulk_publish}).
+     *
+     * @param id the id
+     * @param mergeRequestIid the merge request iid
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void bulkPublish(final String id, final long mergeRequestIid) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        caller.send(post(BULK_PUBLISH, id, mergeRequestIid));
     }
 }

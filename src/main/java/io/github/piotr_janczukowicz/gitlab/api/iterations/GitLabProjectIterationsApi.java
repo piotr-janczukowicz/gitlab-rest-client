@@ -5,13 +5,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIteration;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -19,20 +18,12 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 
-/** The GitLab operations of project iterations. */
 public final class GitLabProjectIterationsApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/iterations");
     private static final JsonType<List<GitLabIteration>> ITERATION_LIST_TYPE = JsonTypes.listOf(GitLabIteration.class);
-    private static final GitLabListSpec<GitLabIteration> ITERATION_SPEC = GitLabListSpec.offset(ITERATION_LIST_TYPE);
+    private static final GitLabListSpec<GitLabIteration> ITERATION_SPEC = GitLabListSpec.pages(ITERATION_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectIterationsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -104,12 +95,10 @@ public final class GitLabProjectIterationsApi extends GitLabResourceApi {
     public GitLabPage<GitLabIteration> list(
             final String id, final GitLabProjectIterationsListFilter filter, final GitLabPageRequest request)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdIterations");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdIterations");
         requireNotBlank(id, "id");
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, ITERATION_SPEC, id);
+        return listValues(LIST, filter.toQueryValues(), request, ITERATION_SPEC, id);
     }
 }

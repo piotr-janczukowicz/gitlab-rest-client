@@ -1,0 +1,71 @@
+package io.github.piotr_janczukowicz.gitlab.api.integrations;
+
+import io.github.piotr_janczukowicz.annotation.Generated;
+
+@Generated
+public final class GitLabProjectIntegrationsBambooPayloadBuilder {
+
+    private Boolean enableSslVerification;
+    private String bambooUrl;
+    private String buildKey;
+    private String username;
+    private String password;
+    private Boolean pushEvents;
+    private Boolean useInheritedSettings;
+
+    private GitLabProjectIntegrationsBambooPayloadBuilder() {}
+
+    public static GitLabProjectIntegrationsBambooPayloadBuilder builder() {
+        return new GitLabProjectIntegrationsBambooPayloadBuilder();
+    }
+
+    public static GitLabProjectIntegrationsBambooPayloadBuilder builder(final GitLabProjectIntegrationsBambooPayload from) {
+        return new GitLabProjectIntegrationsBambooPayloadBuilder()
+                .enableSslVerification(from.enableSslVerification())
+                .bambooUrl(from.bambooUrl())
+                .buildKey(from.buildKey())
+                .username(from.username())
+                .password(from.password())
+                .pushEvents(from.pushEvents())
+                .useInheritedSettings(from.useInheritedSettings());
+    }
+
+    public GitLabProjectIntegrationsBambooPayloadBuilder enableSslVerification(final Boolean enableSslVerification) {
+        this.enableSslVerification = enableSslVerification;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsBambooPayloadBuilder bambooUrl(final String bambooUrl) {
+        this.bambooUrl = bambooUrl;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsBambooPayloadBuilder buildKey(final String buildKey) {
+        this.buildKey = buildKey;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsBambooPayloadBuilder username(final String username) {
+        this.username = username;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsBambooPayloadBuilder password(final String password) {
+        this.password = password;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsBambooPayloadBuilder pushEvents(final Boolean pushEvents) {
+        this.pushEvents = pushEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsBambooPayloadBuilder useInheritedSettings(final Boolean useInheritedSettings) {
+        this.useInheritedSettings = useInheritedSettings;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsBambooPayload build() {
+        return new GitLabProjectIntegrationsBambooPayload(enableSslVerification, bambooUrl, buildKey, username, password, pushEvents, useInheritedSettings);
+    }
+}

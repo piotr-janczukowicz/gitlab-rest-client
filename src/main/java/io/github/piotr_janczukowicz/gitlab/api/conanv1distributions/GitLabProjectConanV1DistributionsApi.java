@@ -4,16 +4,13 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project conan v1 distributions. */
 public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceApi {
     private static final String PARAM_CONANPACKAGEREFERENCE = "conanPackageReference";
     private static final String PARAM_FILENAME = "fileName";
@@ -24,7 +21,6 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
     private static final String PARAM_PACKAGEREVISION = "packageRevision";
     private static final String PARAM_PACKAGEUSERNAME = "packageUsername";
     private static final String PARAM_PACKAGEVERSION = "packageVersion";
-    private static final String PARAM_Q = "q";
     private static final String PARAM_RECIPEREVISION = "recipeRevision";
     private static final PathTemplate CALL_PROJECT_V1_USERS_AUTHENTICATE =
             PathTemplate.of("/projects/{id}/packages/conan/v1/users/authenticate");
@@ -92,12 +88,6 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
     private static final PathTemplate AUTHORIZE_V1_FILES_PACKAGE = PathTemplate.of(
             "/packages/conan/v1/files/{package_name}/{package_version}/{package_username}/{package_channel}/{recipe_revision}/package/{conan_package_reference}/{package_revision}/{file_name}/authorize");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectConanV1DistributionsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -132,39 +122,18 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
      * Call project v1 conans search ({@code GET /projects/{id}/packages/conan/v1/conans/search}).
      *
      * @param id the id
-     * @param q the q
-     * @throws IllegalArgumentException if {@code id} or {@code q} is blank
-     * @throws IOException if the transport fails
-     * @throws GitLabApiException if the response is unsuccessful
-     */
-    public void callProjectV1ConansSearch(final String id, final String q) throws IOException {
-        callProjectV1ConansSearch(id, q, GitLabProjectConanV1DistributionsCallProjectV1ConansSearchFilter.empty());
-    }
-
-    /**
-     * Call project v1 conans search ({@code GET /projects/{id}/packages/conan/v1/conans/search}).
-     *
-     * @param id the id
-     * @param q the q
-     * @param filter the optional query parameters
-     * @throws IllegalArgumentException if {@code id} or {@code q} is blank
+     * @param filter the query parameters
+     * @throws IllegalArgumentException if {@code id} is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
     public void callProjectV1ConansSearch(
-            final String id,
-            final String q,
-            final GitLabProjectConanV1DistributionsCallProjectV1ConansSearchFilter filter)
+            final String id, final GitLabProjectConanV1DistributionsCallProjectV1ConansSearchFilter filter)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        requireNotBlank(q, PARAM_Q);
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters = GitLabQueryParameters.builder()
-                .all(filter.toQueryParameters())
-                .text(PARAM_Q, q)
-                .build();
-        caller.send(get(CALL_PROJECT_V1_CONANS_SEARCH, id).withQuery(queryParameters));
+        caller.send(get(CALL_PROJECT_V1_CONANS_SEARCH, id).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -246,7 +215,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
         requireNotBlank(packageUsername, PARAM_PACKAGEUSERNAME);
         requireNotBlank(packageChannel, PARAM_PACKAGECHANNEL);
         requireNotBlank(conanPackageReference, PARAM_CONANPACKAGEREFERENCE);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(
                         GET_PROJECT_V1_CONANS_PACKAGE,
                         id,
@@ -285,7 +254,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
         requireNotBlank(packageVersion, PARAM_PACKAGEVERSION);
         requireNotBlank(packageUsername, PARAM_PACKAGEUSERNAME);
         requireNotBlank(packageChannel, PARAM_PACKAGECHANNEL);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_PROJECT_V1_CONAN, id, packageName, packageVersion, packageUsername, packageChannel),
                 GitLabPackageConanRecipeSnapshot.class);
     }
@@ -349,7 +318,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
         requireNotBlank(packageUsername, PARAM_PACKAGEUSERNAME);
         requireNotBlank(packageChannel, PARAM_PACKAGECHANNEL);
         requireNotBlank(conanPackageReference, PARAM_CONANPACKAGEREFERENCE);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(
                         GET_PROJECT_V1_CONANS_PACKAGES_DIGEST,
                         id,
@@ -388,7 +357,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
         requireNotBlank(packageVersion, PARAM_PACKAGEVERSION);
         requireNotBlank(packageUsername, PARAM_PACKAGEUSERNAME);
         requireNotBlank(packageChannel, PARAM_PACKAGECHANNEL);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_PROJECT_V1_CONANS_DIGEST, id, packageName, packageVersion, packageUsername, packageChannel),
                 GitLabPackageConanRecipeManifest.class);
     }
@@ -423,7 +392,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
         requireNotBlank(packageUsername, PARAM_PACKAGEUSERNAME);
         requireNotBlank(packageChannel, PARAM_PACKAGECHANNEL);
         requireNotBlank(conanPackageReference, PARAM_CONANPACKAGEREFERENCE);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(
                         GET_PROJECT_V1_CONANS_PACKAGES_DOWNLOAD,
                         id,
@@ -462,7 +431,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
         requireNotBlank(packageVersion, PARAM_PACKAGEVERSION);
         requireNotBlank(packageUsername, PARAM_PACKAGEUSERNAME);
         requireNotBlank(packageChannel, PARAM_PACKAGECHANNEL);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(
                         GET_PROJECT_V1_CONANS_DOWNLOAD_URLS,
                         id,
@@ -594,7 +563,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
                 packageUsername,
                 packageChannel,
                 recipeRevision,
-                fileName.wireValue()));
+                fileName.value()));
     }
 
     /**
@@ -642,7 +611,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
                         packageUsername,
                         packageChannel,
                         recipeRevision,
-                        fileName.wireValue()),
+                        fileName.value()),
                 form));
     }
 
@@ -687,7 +656,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
                 packageUsername,
                 packageChannel,
                 recipeRevision,
-                fileName.wireValue()));
+                fileName.value()));
     }
 
     /**
@@ -740,7 +709,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
                 recipeRevision,
                 conanPackageReference,
                 packageRevision,
-                fileName.wireValue()));
+                fileName.value()));
     }
 
     /**
@@ -797,7 +766,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
                         recipeRevision,
                         conanPackageReference,
                         packageRevision,
-                        fileName.wireValue()),
+                        fileName.value()),
                 form));
     }
 
@@ -851,7 +820,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
                 recipeRevision,
                 conanPackageReference,
                 packageRevision,
-                fileName.wireValue()));
+                fileName.value()));
     }
 
     /**
@@ -877,34 +846,15 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
     /**
      * Call v1 conans search ({@code GET /packages/conan/v1/conans/search}).
      *
-     * @param q the q
-     * @throws IllegalArgumentException if {@code q} is blank
-     * @throws IOException if the transport fails
-     * @throws GitLabApiException if the response is unsuccessful
-     */
-    public void callV1ConansSearch(final String q) throws IOException {
-        callV1ConansSearch(q, GitLabProjectConanV1DistributionsCallV1ConansSearchFilter.empty());
-    }
-
-    /**
-     * Call v1 conans search ({@code GET /packages/conan/v1/conans/search}).
-     *
-     * @param q the q
-     * @param filter the optional query parameters
-     * @throws IllegalArgumentException if {@code q} is blank
+     * @param filter the query parameters
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callV1ConansSearch(
-            final String q, final GitLabProjectConanV1DistributionsCallV1ConansSearchFilter filter) throws IOException {
-        requireNotBlank(q, PARAM_Q);
+    public void callV1ConansSearch(final GitLabProjectConanV1DistributionsCallV1ConansSearchFilter filter)
+            throws IOException {
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters = GitLabQueryParameters.builder()
-                .all(filter.toQueryParameters())
-                .text(PARAM_Q, q)
-                .build();
-        caller.send(get(CALL_V1_CONANS_SEARCH).withQuery(queryParameters));
+        caller.send(get(CALL_V1_CONANS_SEARCH).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -975,7 +925,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
         requireNotBlank(packageUsername, PARAM_PACKAGEUSERNAME);
         requireNotBlank(packageChannel, PARAM_PACKAGECHANNEL);
         requireNotBlank(conanPackageReference, PARAM_CONANPACKAGEREFERENCE);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(
                         GET_V1_CONANS_PACKAGE,
                         packageName,
@@ -1010,7 +960,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
         requireNotBlank(packageVersion, PARAM_PACKAGEVERSION);
         requireNotBlank(packageUsername, PARAM_PACKAGEUSERNAME);
         requireNotBlank(packageChannel, PARAM_PACKAGECHANNEL);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_V1_CONAN, packageName, packageVersion, packageUsername, packageChannel),
                 GitLabPackageConanRecipeSnapshot.class);
     }
@@ -1068,7 +1018,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
         requireNotBlank(packageUsername, PARAM_PACKAGEUSERNAME);
         requireNotBlank(packageChannel, PARAM_PACKAGECHANNEL);
         requireNotBlank(conanPackageReference, PARAM_CONANPACKAGEREFERENCE);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(
                         GET_V1_CONANS_PACKAGES_DIGEST,
                         packageName,
@@ -1103,7 +1053,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
         requireNotBlank(packageVersion, PARAM_PACKAGEVERSION);
         requireNotBlank(packageUsername, PARAM_PACKAGEUSERNAME);
         requireNotBlank(packageChannel, PARAM_PACKAGECHANNEL);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_V1_CONANS_DIGEST, packageName, packageVersion, packageUsername, packageChannel),
                 GitLabPackageConanRecipeManifest.class);
     }
@@ -1135,7 +1085,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
         requireNotBlank(packageUsername, PARAM_PACKAGEUSERNAME);
         requireNotBlank(packageChannel, PARAM_PACKAGECHANNEL);
         requireNotBlank(conanPackageReference, PARAM_CONANPACKAGEREFERENCE);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(
                         GET_V1_CONANS_PACKAGES_DOWNLOAD_URLS,
                         packageName,
@@ -1170,7 +1120,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
         requireNotBlank(packageVersion, PARAM_PACKAGEVERSION);
         requireNotBlank(packageUsername, PARAM_PACKAGEUSERNAME);
         requireNotBlank(packageChannel, PARAM_PACKAGECHANNEL);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_V1_CONANS_DOWNLOAD_URLS, packageName, packageVersion, packageUsername, packageChannel),
                 GitLabPackageConanRecipeManifest.class);
     }
@@ -1279,7 +1229,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
                 packageUsername,
                 packageChannel,
                 recipeRevision,
-                fileName.wireValue()));
+                fileName.value()));
     }
 
     /**
@@ -1323,7 +1273,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
                         packageUsername,
                         packageChannel,
                         recipeRevision,
-                        fileName.wireValue()),
+                        fileName.value()),
                 form));
     }
 
@@ -1364,7 +1314,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
                 packageUsername,
                 packageChannel,
                 recipeRevision,
-                fileName.wireValue()));
+                fileName.value()));
     }
 
     /**
@@ -1413,7 +1363,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
                 recipeRevision,
                 conanPackageReference,
                 packageRevision,
-                fileName.wireValue()));
+                fileName.value()));
     }
 
     /**
@@ -1466,7 +1416,7 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
                         recipeRevision,
                         conanPackageReference,
                         packageRevision,
-                        fileName.wireValue()),
+                        fileName.value()),
                 form));
     }
 
@@ -1516,6 +1466,6 @@ public final class GitLabProjectConanV1DistributionsApi extends GitLabResourceAp
                 recipeRevision,
                 conanPackageReference,
                 packageRevision,
-                fileName.wireValue()));
+                fileName.value()));
     }
 }

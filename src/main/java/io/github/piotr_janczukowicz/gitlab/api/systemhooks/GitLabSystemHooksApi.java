@@ -4,9 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of system hooks. */
 public final class GitLabSystemHooksApi extends GitLabResourceApi {
     private static final String PARAM_KEY = "key";
     private static final String PARAM_PAYLOAD = "payload";
@@ -26,14 +25,8 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/hooks");
     private static final PathTemplate GET = PathTemplate.of("/hooks/{hook_id}");
     private static final JsonType<List<GitLabHook>> HOOK_LIST_TYPE = JsonTypes.listOf(GitLabHook.class);
-    private static final GitLabListSpec<GitLabHook> HOOK_SPEC = GitLabListSpec.offset(HOOK_LIST_TYPE);
+    private static final GitLabListSpec<GitLabHook> HOOK_SPEC = GitLabListSpec.pages(HOOK_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabSystemHooksApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -126,7 +119,7 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
      */
     public GitLabPage<GitLabHook> list(final GitLabPageRequest request) throws IOException {
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, HOOK_SPEC);
+        return list(LIST, Map.of(), request, HOOK_SPEC);
     }
 
     /**
@@ -152,7 +145,7 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabHook> get(final long hookId) throws IOException {
-        return caller.fetchOrEmpty(get(GET, hookId), GitLabHook.class);
+        return caller.find(get(GET, hookId), GitLabHook.class);
     }
 
     /**
@@ -182,10 +175,22 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
     }
 
     /**
+     * Update ({@code PUT /hooks/{hook_id}}).
+     *
+     * @param hookId the hook id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabHook update(final long hookId) throws IOException {
+        return caller.fetch(put(GET, hookId), GitLabHook.class);
+    }
+
+    /**
      * Delete ({@code DELETE /hooks/{hook_id}}).
      *
      * @param hookId the hook id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */

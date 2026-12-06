@@ -1,51 +1,39 @@
 package io.github.piotr_janczukowicz.gitlab.api.groupandprojectmigrationbydirecttransfer;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab group and project migration by direct transfer list entities sort. */
-@CatalogSchema("operations/getApiV4BulkImportsEntities/parameters/sort/schema")
 public enum GitLabGroupAndProjectMigrationByDirectTransferListEntitiesSort {
     ASC("asc"),
     DESC("desc");
 
-    private static final EnumUtils.WireIndex<GitLabGroupAndProjectMigrationByDirectTransferListEntitiesSort>
-            WIRE_INDEX = EnumUtils.index(
+    private static final EnumUtils.ValueIndex<GitLabGroupAndProjectMigrationByDirectTransferListEntitiesSort>
+            VALUE_INDEX = EnumUtils.index(
                     GitLabGroupAndProjectMigrationByDirectTransferListEntitiesSort.class,
-                    GitLabGroupAndProjectMigrationByDirectTransferListEntitiesSort::wireValue);
+                    GitLabGroupAndProjectMigrationByDirectTransferListEntitiesSort::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabGroupAndProjectMigrationByDirectTransferListEntitiesSort(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabGroupAndProjectMigrationByDirectTransferListEntitiesSort(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabGroupAndProjectMigrationByDirectTransferListEntitiesSort fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabGroupAndProjectMigrationByDirectTransferListEntitiesSort of(final String value) {
+        return VALUE_INDEX.require(value, "group and project migration by direct transfer list entities sort");
     }
 }

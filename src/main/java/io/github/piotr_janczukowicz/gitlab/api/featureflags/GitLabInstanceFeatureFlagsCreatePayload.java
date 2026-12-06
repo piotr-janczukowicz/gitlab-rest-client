@@ -1,35 +1,13 @@
 package io.github.piotr_janczukowicz.gitlab.api.featureflags;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.api.GitLabAnnotationValues;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSimpleXor;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code postApiV4FeaturesName}.
- *
- * @param value the value
- * @param key the key
- * @param featureGroup the feature group
- * @param user the user
- * @param group the group
- * @param namespace the namespace
- * @param project the project
- * @param organization the organization
- * @param repository the repository
- * @param runner the runner
- * @param endpoint the endpoint
- * @param force the force
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4FeaturesName/requestBody")
 public record GitLabInstanceFeatureFlagsCreatePayload(
-        @Nullable @CatalogSimpleXor(GitLabAnnotationValues.XOR_STRING_INTEGER)
-        String value,
-
+        GitLabInstanceFeatureFlagsCreateValue value,
         @Nullable GitLabInstanceFeatureFlagsCreateKey key,
         @Nullable String featureGroup,
         @Nullable String user,
@@ -40,4 +18,35 @@ public record GitLabInstanceFeatureFlagsCreatePayload(
         @Nullable String repository,
         @Nullable String runner,
         @Nullable String endpoint,
-        @Nullable Boolean force) {}
+        @Nullable Boolean force) {
+    public GitLabInstanceFeatureFlagsCreatePayload {
+        requireNonNull(value, "value");
+        if (key != null && featureGroup != null) {
+            throw new IllegalArgumentException("key and featureGroup must not both be given");
+        }
+        if (key != null && user != null) {
+            throw new IllegalArgumentException("key and user must not both be given");
+        }
+        if (key != null && group != null) {
+            throw new IllegalArgumentException("key and group must not both be given");
+        }
+        if (key != null && namespace != null) {
+            throw new IllegalArgumentException("key and namespace must not both be given");
+        }
+        if (key != null && project != null) {
+            throw new IllegalArgumentException("key and project must not both be given");
+        }
+        if (key != null && organization != null) {
+            throw new IllegalArgumentException("key and organization must not both be given");
+        }
+        if (key != null && repository != null) {
+            throw new IllegalArgumentException("key and repository must not both be given");
+        }
+        if (key != null && runner != null) {
+            throw new IllegalArgumentException("key and runner must not both be given");
+        }
+        if (key != null && endpoint != null) {
+            throw new IllegalArgumentException("key and endpoint must not both be given");
+        }
+    }
+}

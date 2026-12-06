@@ -12,7 +12,6 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
 
-/** The GitLab operations of project container registry protection tag rules. */
 public final class GitLabProjectContainerRegistryProtectionTagRulesApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/registry/protection/tag/rules");
@@ -22,12 +21,6 @@ public final class GitLabProjectContainerRegistryProtectionTagRulesApi extends G
             PROJECT_CONTAINER_REGISTRY_PROTECTION_TAG_RULE_LIST_TYPE =
                     JsonTypes.listOf(GitLabProjectContainerRegistryProtectionTagRule.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectContainerRegistryProtectionTagRulesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -85,6 +78,22 @@ public final class GitLabProjectContainerRegistryProtectionTagRulesApi extends G
         return caller.fetch(
                 caller.json(patch(UPDATE, id, protectionRuleId), payload),
                 GitLabProjectContainerRegistryProtectionTagRule.class);
+    }
+
+    /**
+     * Update ({@code PATCH /projects/{id}/registry/protection/tag/rules/{protection_rule_id}}).
+     *
+     * @param id the id
+     * @param protectionRuleId the protection rule id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabProjectContainerRegistryProtectionTagRule update(final String id, final long protectionRuleId)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(patch(UPDATE, id, protectionRuleId), GitLabProjectContainerRegistryProtectionTagRule.class);
     }
 
     /**

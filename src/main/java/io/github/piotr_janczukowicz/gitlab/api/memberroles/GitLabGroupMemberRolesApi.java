@@ -16,7 +16,6 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
 
-/** The GitLab operations of group member roles. */
 public final class GitLabGroupMemberRolesApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_PAYLOAD = "payload";
@@ -30,12 +29,6 @@ public final class GitLabGroupMemberRolesApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabMemberRole>> MEMBER_ROLE_LIST_TYPE =
             JsonTypes.listOf(GitLabMemberRole.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupMemberRolesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -52,7 +45,7 @@ public final class GitLabGroupMemberRolesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public List<GitLabMemberRole> listGroup(final String id) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4GroupsIdMemberRoles");
+        requireTier(GitLabTier.ULTIMATE, "getApiV4GroupsIdMemberRoles");
         requireNotBlank(id, PARAM_ID);
         return caller.fetch(get(LIST_GROUP, id), MEMBER_ROLE_LIST_TYPE);
     }
@@ -72,7 +65,7 @@ public final class GitLabGroupMemberRolesApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabMemberRole createGroup(final String id, final GitLabGroupMemberRolesCreateGroupPayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4GroupsIdMemberRoles");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4GroupsIdMemberRoles");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(post(LIST_GROUP, id), payload), GitLabMemberRole.class);
@@ -90,7 +83,7 @@ public final class GitLabGroupMemberRolesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public void deleteGroup(final String id, final long memberRoleId) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "deleteApiV4GroupsIdMemberRolesMemberRoleId");
+        requireTier(GitLabTier.ULTIMATE, "deleteApiV4GroupsIdMemberRolesMemberRoleId");
         requireNotBlank(id, PARAM_ID);
         caller.send(delete(DELETE_GROUP, id, memberRoleId));
     }
@@ -105,7 +98,7 @@ public final class GitLabGroupMemberRolesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public List<GitLabMemberRole> list() throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4MemberRoles");
+        requireTier(GitLabTier.ULTIMATE, "getApiV4MemberRoles");
         return caller.fetch(get(LIST), MEMBER_ROLE_LIST_TYPE);
     }
 
@@ -121,7 +114,7 @@ public final class GitLabGroupMemberRolesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabMemberRole create(final GitLabGroupMemberRolesCreatePayload payload) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4MemberRoles");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4MemberRoles");
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(post(LIST), payload), GitLabMemberRole.class);
     }
@@ -136,7 +129,7 @@ public final class GitLabGroupMemberRolesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public void delete(final long memberRoleId) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "deleteApiV4MemberRolesMemberRoleId");
+        requireTier(GitLabTier.ULTIMATE, "deleteApiV4MemberRolesMemberRoleId");
         caller.send(delete(DELETE, memberRoleId));
     }
 
@@ -150,7 +143,7 @@ public final class GitLabGroupMemberRolesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public List<GitLabMemberRole> listAdminMemberRoles() throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4AdminMemberRoles");
+        requireTier(GitLabTier.ULTIMATE, "getApiV4AdminMemberRoles");
         return caller.fetch(get(LIST_ADMIN_MEMBER_ROLES), MEMBER_ROLE_LIST_TYPE);
     }
 
@@ -167,9 +160,23 @@ public final class GitLabGroupMemberRolesApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabMemberRole createAdminMemberRole(final GitLabGroupMemberRolesCreateAdminMemberRolePayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4AdminMemberRoles");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4AdminMemberRoles");
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(post(LIST_ADMIN_MEMBER_ROLES), payload), GitLabMemberRole.class);
+    }
+
+    /**
+     * Create admin member role ({@code POST /admin_member_roles}).
+     *
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than ultimate
+     */
+    @RequiresTier(GitLabTier.ULTIMATE)
+    public GitLabMemberRole createAdminMemberRole() throws IOException {
+        requireTier(GitLabTier.ULTIMATE, "postApiV4AdminMemberRoles");
+        return caller.fetch(post(LIST_ADMIN_MEMBER_ROLES), GitLabMemberRole.class);
     }
 
     /**
@@ -182,7 +189,7 @@ public final class GitLabGroupMemberRolesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public void deleteAdminMemberRole(final long memberRoleId) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "deleteApiV4AdminMemberRolesMemberRoleId");
+        requireTier(GitLabTier.ULTIMATE, "deleteApiV4AdminMemberRolesMemberRoleId");
         caller.send(delete(DELETE_ADMIN_MEMBER_ROLE, memberRoleId));
     }
 }

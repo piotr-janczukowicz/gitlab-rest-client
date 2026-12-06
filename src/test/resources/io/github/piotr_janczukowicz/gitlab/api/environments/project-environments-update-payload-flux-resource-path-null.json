@@ -1,0 +1,9 @@
+{
+  "external_url": "external_url",
+  "tier": "production",
+  "cluster_agent_id": 3000000000,
+  "kubernetes_namespace": "kubernetes_namespace",
+  "flux_resource_path": null,
+  "description": "description",
+  "auto_stop_setting": "always"
+}

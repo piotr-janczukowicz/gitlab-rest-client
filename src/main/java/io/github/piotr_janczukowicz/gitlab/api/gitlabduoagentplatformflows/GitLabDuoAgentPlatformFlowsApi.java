@@ -4,19 +4,21 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.json.JsonType;
 import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of duo agent platform flows. */
 public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_PAYLOAD = "payload";
@@ -30,6 +32,12 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
     private static final PathTemplate CALL_CODE_REVIEW_CUSTOM_INSTRUCTIONS =
             PathTemplate.of("/ai/duo_workflows/code_review/custom_instructions");
     private static final PathTemplate CREATE_AGENT_WORKFLOW = PathTemplate.of("/ai/duo_workflows/agent_workflows");
+    private static final PathTemplate AUTHORIZE_WORKFLOWS_CAPSULE =
+            PathTemplate.of("/ai/duo_workflows/workflows/{workflow_id}/capsules/authorize");
+    private static final PathTemplate LIST_WORKFLOWS_CAPSULES =
+            PathTemplate.of("/ai/duo_workflows/workflows/{workflow_id}/capsules");
+    private static final PathTemplate GET_WORKFLOWS_CAPSULES_DOWNLOAD =
+            PathTemplate.of("/ai/duo_workflows/workflows/{workflow_id}/capsules/{capsule_id}/download");
     private static final PathTemplate REVOKE_TOKEN = PathTemplate.of("/ai/duo_workflows/revoke_token");
     private static final PathTemplate GET_WORKFLOW = PathTemplate.of("/ai/duo_workflows/workflows/{id}");
     private static final PathTemplate CALL_WORKFLOWS_CATALOG_ITEMS =
@@ -49,10 +57,10 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
     private static final PathTemplate DIRECT_ACCESS = PathTemplate.of("/ai/duo_workflows/direct_access");
     private static final PathTemplate CALL_LIST_TOOLS = PathTemplate.of("/ai/duo_workflows/list_tools");
     private static final PathTemplate CALL_WS = PathTemplate.of("/ai/duo_workflows/ws");
-    private static final PathTemplate CALL_WORKFLOWS_TRACE_JSONL =
+    private static final PathTemplate GET_WORKFLOWS_TRACE_JSONL =
             PathTemplate.of("/ai/duo_workflows/workflows/{workflow_id}/trace.jsonl");
     private static final PathTemplate CREATE_WORKFLOW = PathTemplate.of("/ai/duo_workflows/workflows");
-    private static final PathTemplate CALL_WORKFLOWS_AGENT_PRIVILEGES =
+    private static final PathTemplate GET_WORKFLOWS_AGENT_PRIVILEGES =
             PathTemplate.of("/ai/duo_workflows/workflows/agent_privileges");
     private static final PathTemplate EXECUTE_WORKFLOW =
             PathTemplate.of("/ai/duo_workflows/workflows/{workflow_id}/execute");
@@ -68,17 +76,15 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
             PathTemplate.of("/ai/duo_workflows/workflows/{workflow_id}/resume");
     private static final PathTemplate RESTART_WORKFLOW =
             PathTemplate.of("/ai/duo_workflows/workflows/{workflow_id}/restart");
+    private static final JsonType<List<GitLabAiDuoWorkflowsSessionCapsule>> AI_DUO_WORKFLOWS_SESSION_CAPSULE_LIST_TYPE =
+            JsonTypes.listOf(GitLabAiDuoWorkflowsSessionCapsule.class);
     private static final JsonType<List<GitLabAiDuoWorkflowsCheckpoint>> AI_DUO_WORKFLOWS_CHECKPOINT_LIST_TYPE =
             JsonTypes.listOf(GitLabAiDuoWorkflowsCheckpoint.class);
     private static final JsonType<List<GitLabAiDuoWorkflowsEvent>> AI_DUO_WORKFLOWS_EVENT_LIST_TYPE =
             JsonTypes.listOf(GitLabAiDuoWorkflowsEvent.class);
+    private static final GitLabListSpec<GitLabAiDuoWorkflowsSessionCapsule> AI_DUO_WORKFLOWS_SESSION_CAPSULE_SPEC =
+            GitLabListSpec.pages(AI_DUO_WORKFLOWS_SESSION_CAPSULE_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabDuoAgentPlatformFlowsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -130,22 +136,15 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
     /**
      * Call code review custom instructions ({@code GET /ai/duo_workflows/code_review/custom_instructions}).
      *
-     * @param projectId the project id
-     * @param mergeRequestIid the merge request iid
-     * @throws IllegalArgumentException if {@code projectId} is blank
-     * @throws NullPointerException if {@code mergeRequestIid} is {@code null}
+     * @param filter the query parameters
+     * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callCodeReviewCustomInstructions(final String projectId, final Long mergeRequestIid)
-            throws IOException {
-        requireNotBlank(projectId, "projectId");
-        requireNonNull(mergeRequestIid, "mergeRequestIid");
-        final Map<String, String> queryParameters = GitLabQueryParameters.builder()
-                .text("project_id", projectId)
-                .value("merge_request_iid", mergeRequestIid)
-                .build();
-        caller.send(get(CALL_CODE_REVIEW_CUSTOM_INSTRUCTIONS).withQuery(queryParameters));
+    public void callCodeReviewCustomInstructions(
+            final GitLabDuoAgentPlatformFlowsCallCodeReviewCustomInstructionsFilter filter) throws IOException {
+        requireNonNull(filter, PARAM_FILTER);
+        caller.send(get(CALL_CODE_REVIEW_CUSTOM_INSTRUCTIONS).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -160,6 +159,157 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(payload, PARAM_PAYLOAD);
         caller.send(caller.json(post(CREATE_AGENT_WORKFLOW), payload));
+    }
+
+    /**
+     * Create agent workflow ({@code POST /ai/duo_workflows/agent_workflows}).
+     *
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void createAgentWorkflow() throws IOException {
+        caller.send(post(CREATE_AGENT_WORKFLOW));
+    }
+
+    /**
+     * Authorize workflows capsule ({@code POST /ai/duo_workflows/workflows/{workflow_id}/capsules/authorize}).
+     *
+     * @param workflowId the workflow id
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void authorizeWorkflowsCapsule(final long workflowId) throws IOException {
+        caller.send(post(AUTHORIZE_WORKFLOWS_CAPSULE, workflowId));
+    }
+
+    /**
+     * List workflows capsules ({@code GET /ai/duo_workflows/workflows/{workflow_id}/capsules}).
+     *
+     * @param workflowId the workflow id
+     * @return the first page; the others are requested when they are asked for
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPage<GitLabAiDuoWorkflowsSessionCapsule> listWorkflowsCapsules(final long workflowId)
+            throws IOException {
+        return listWorkflowsCapsules(
+                workflowId, GitLabDuoAgentPlatformFlowsListWorkflowsCapsulesFilter.empty(), GitLabPageRequest.byPage());
+    }
+
+    /**
+     * List workflows capsules ({@code GET /ai/duo_workflows/workflows/{workflow_id}/capsules}).
+     *
+     * @param workflowId the workflow id
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws NullPointerException if {@code request} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPage<GitLabAiDuoWorkflowsSessionCapsule> listWorkflowsCapsules(
+            final long workflowId, final GitLabPageRequest request) throws IOException {
+        return listWorkflowsCapsules(
+                workflowId, GitLabDuoAgentPlatformFlowsListWorkflowsCapsulesFilter.empty(), request);
+    }
+
+    /**
+     * List workflows capsules ({@code GET /ai/duo_workflows/workflows/{workflow_id}/capsules}).
+     *
+     * @param workflowId the workflow id
+     * @param filter the optional query parameters
+     * @return the first page; the others are requested when they are asked for
+     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPage<GitLabAiDuoWorkflowsSessionCapsule> listWorkflowsCapsules(
+            final long workflowId, final GitLabDuoAgentPlatformFlowsListWorkflowsCapsulesFilter filter)
+            throws IOException {
+        return listWorkflowsCapsules(workflowId, filter, GitLabPageRequest.byPage());
+    }
+
+    /**
+     * List workflows capsules ({@code GET /ai/duo_workflows/workflows/{workflow_id}/capsules}).
+     *
+     * @param workflowId the workflow id
+     * @param filter the optional query parameters
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws NullPointerException if {@code filter} or {@code request} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPage<GitLabAiDuoWorkflowsSessionCapsule> listWorkflowsCapsules(
+            final long workflowId,
+            final GitLabDuoAgentPlatformFlowsListWorkflowsCapsulesFilter filter,
+            final GitLabPageRequest request)
+            throws IOException {
+        requireNonNull(filter, PARAM_FILTER);
+        requireNonNull(request, "request");
+        return list(
+                LIST_WORKFLOWS_CAPSULES,
+                filter.toQueryParameters(),
+                request,
+                AI_DUO_WORKFLOWS_SESSION_CAPSULE_SPEC,
+                workflowId);
+    }
+
+    /**
+     * Create workflows capsule ({@code POST /ai/duo_workflows/workflows/{workflow_id}/capsules}).
+     *
+     * @param workflowId the workflow id
+     * @param form the form to send
+     * @return the resource
+     * @throws NullPointerException if {@code form} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabAiDuoWorkflowsSessionCapsule createWorkflowsCapsule(
+            final long workflowId, final MultipartFormData form) throws IOException {
+        requireNonNull(form, "form");
+        return caller.fetch(
+                caller.multipart(post(LIST_WORKFLOWS_CAPSULES, workflowId), form),
+                GitLabAiDuoWorkflowsSessionCapsule.class);
+    }
+
+    /**
+     * Get workflows capsules download ({@code GET
+     * /ai/duo_workflows/workflows/{workflow_id}/capsules/{capsule_id}/download}).
+     *
+     * @param workflowId the workflow id
+     * @param capsuleId the capsule id
+     * @param out the stream to write the content to
+     * @return the number of bytes written
+     * @throws IllegalArgumentException if {@code capsuleId} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public long getWorkflowsCapsulesDownload(final long workflowId, final String capsuleId, final OutputStream out)
+            throws IOException {
+        requireNotBlank(capsuleId, "capsuleId");
+        requireNonNull(out, "out");
+        return caller.download(get(GET_WORKFLOWS_CAPSULES_DOWNLOAD, workflowId, capsuleId), out);
+    }
+
+    /**
+     * Get workflows capsules download ({@code GET
+     * /ai/duo_workflows/workflows/{workflow_id}/capsules/{capsule_id}/download}).
+     *
+     * @param workflowId the workflow id
+     * @param capsuleId the capsule id
+     * @param target the file to write the content to
+     * @return the file that was written
+     * @throws IllegalArgumentException if {@code capsuleId} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public Path getWorkflowsCapsulesDownload(final long workflowId, final String capsuleId, final Path target)
+            throws IOException {
+        requireNotBlank(capsuleId, "capsuleId");
+        requireNonNull(target, "target");
+        return caller.download(get(GET_WORKFLOWS_CAPSULES_DOWNLOAD, workflowId, capsuleId), target);
     }
 
     /**
@@ -184,7 +334,7 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabAiDuoWorkflowsWorkflow> getWorkflow(final long id) throws IOException {
-        return caller.fetchOrEmpty(get(GET_WORKFLOW, id), GitLabAiDuoWorkflowsWorkflow.class);
+        return caller.find(get(GET_WORKFLOW, id), GitLabAiDuoWorkflowsWorkflow.class);
     }
 
     /**
@@ -238,10 +388,9 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
     public List<GitLabAiDuoWorkflowsCheckpoint> listWorkflowsCheckpoints(
             final long id, final GitLabDuoAgentPlatformFlowsListWorkflowsCheckpointsFilter filter) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
         return caller.fetch(
-                get(LIST_WORKFLOWS_CHECKPOINTS, id).withQuery(queryParameters), AI_DUO_WORKFLOWS_CHECKPOINT_LIST_TYPE);
+                get(LIST_WORKFLOWS_CHECKPOINTS, id).withQuery(filter.toQueryParameters()),
+                AI_DUO_WORKFLOWS_CHECKPOINT_LIST_TYPE);
     }
 
     /**
@@ -265,43 +414,18 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
      * Get workflows checkpoints by thread ts ({@code GET /ai/duo_workflows/workflows/{id}/checkpoints/by_thread_ts}).
      *
      * @param id the id
-     * @param threadTs the thread ts
+     * @param filter the query parameters
      * @return the resource, or empty when GitLab answers 404
-     * @throws IllegalArgumentException if {@code threadTs} is blank
-     * @throws IOException if the transport fails
-     * @throws GitLabApiException if the response is unsuccessful
-     */
-    public Optional<GitLabAiDuoWorkflowsCheckpoint> getWorkflowsCheckpointsByThreadTs(
-            final long id, final String threadTs) throws IOException {
-        return getWorkflowsCheckpointsByThreadTs(
-                id, threadTs, GitLabDuoAgentPlatformFlowsGetWorkflowsCheckpointsByThreadTsFilter.empty());
-    }
-
-    /**
-     * Get workflows checkpoints by thread ts ({@code GET /ai/duo_workflows/workflows/{id}/checkpoints/by_thread_ts}).
-     *
-     * @param id the id
-     * @param threadTs the thread ts
-     * @param filter the optional query parameters
-     * @return the resource, or empty when GitLab answers 404
-     * @throws IllegalArgumentException if {@code threadTs} is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabAiDuoWorkflowsCheckpoint> getWorkflowsCheckpointsByThreadTs(
-            final long id,
-            final String threadTs,
-            final GitLabDuoAgentPlatformFlowsGetWorkflowsCheckpointsByThreadTsFilter filter)
+            final long id, final GitLabDuoAgentPlatformFlowsGetWorkflowsCheckpointsByThreadTsFilter filter)
             throws IOException {
-        requireNotBlank(threadTs, "threadTs");
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters = GitLabQueryParameters.builder()
-                .all(filter.toQueryParameters())
-                .text("thread_ts", threadTs)
-                .build();
-        return caller.fetchOrEmpty(
-                get(GET_WORKFLOWS_CHECKPOINTS_BY_THREAD_TS, id).withQuery(queryParameters),
+        return caller.find(
+                get(GET_WORKFLOWS_CHECKPOINTS_BY_THREAD_TS, id).withQuery(filter.toQueryParameters()),
                 GitLabAiDuoWorkflowsCheckpoint.class);
     }
 
@@ -337,10 +461,8 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
             final GitLabDuoAgentPlatformFlowsGetWorkflowsCheckpointFilter filter)
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(
-                get(GET_WORKFLOWS_CHECKPOINT, id, checkpointId).withQuery(queryParameters),
+        return caller.find(
+                get(GET_WORKFLOWS_CHECKPOINT, id, checkpointId).withQuery(filter.toQueryParameters()),
                 GitLabAiDuoWorkflowsCheckpoint.class);
     }
 
@@ -420,6 +542,16 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
     }
 
     /**
+     * Direct access ({@code POST /ai/duo_workflows/direct_access}).
+     *
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void directAccess() throws IOException {
+        caller.send(post(DIRECT_ACCESS));
+    }
+
+    /**
      * Call list tools ({@code GET /ai/duo_workflows/list_tools}).
      *
      * @throws IOException if the transport fails
@@ -439,9 +571,7 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
      */
     public void callListTools(final GitLabDuoAgentPlatformFlowsCallListToolsFilter filter) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(get(CALL_LIST_TOOLS).withQuery(queryParameters));
+        caller.send(get(CALL_LIST_TOOLS).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -464,61 +594,116 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
      */
     public void callWs(final GitLabDuoAgentPlatformFlowsCallWsFilter filter) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(get(CALL_WS).withQuery(queryParameters));
+        caller.send(get(CALL_WS).withQuery(filter.toQueryParameters()));
     }
 
     /**
-     * Call workflows trace jsonl ({@code GET /ai/duo_workflows/workflows/{workflow_id}/trace.jsonl}).
+     * Get workflows trace jsonl ({@code GET /ai/duo_workflows/workflows/{workflow_id}/trace.jsonl}).
      *
      * @param workflowId the workflow id
+     * @param out the stream to write the content to
+     * @return the number of bytes written
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callWorkflowsTraceJsonl(final long workflowId) throws IOException {
-        callWorkflowsTraceJsonl(workflowId, GitLabDuoAgentPlatformFlowsCallWorkflowsTraceJsonlFilter.empty());
+    public long getWorkflowsTraceJsonl(final long workflowId, final OutputStream out) throws IOException {
+        return getWorkflowsTraceJsonl(workflowId, GitLabDuoAgentPlatformFlowsGetWorkflowsTraceJsonlFilter.empty(), out);
     }
 
     /**
-     * Call workflows trace jsonl ({@code GET /ai/duo_workflows/workflows/{workflow_id}/trace.jsonl}).
+     * Get workflows trace jsonl ({@code GET /ai/duo_workflows/workflows/{workflow_id}/trace.jsonl}).
+     *
+     * @param workflowId the workflow id
+     * @param target the file to write the content to
+     * @return the file that was written
+     * @throws NullPointerException if {@code target} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public Path getWorkflowsTraceJsonl(final long workflowId, final Path target) throws IOException {
+        return getWorkflowsTraceJsonl(
+                workflowId, GitLabDuoAgentPlatformFlowsGetWorkflowsTraceJsonlFilter.empty(), target);
+    }
+
+    /**
+     * Get workflows trace jsonl ({@code GET /ai/duo_workflows/workflows/{workflow_id}/trace.jsonl}).
      *
      * @param workflowId the workflow id
      * @param filter the optional query parameters
-     * @throws NullPointerException if {@code filter} is {@code null}
+     * @param out the stream to write the content to
+     * @return the number of bytes written
+     * @throws NullPointerException if {@code filter} or {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callWorkflowsTraceJsonl(
-            final long workflowId, final GitLabDuoAgentPlatformFlowsCallWorkflowsTraceJsonlFilter filter)
+    public long getWorkflowsTraceJsonl(
+            final long workflowId,
+            final GitLabDuoAgentPlatformFlowsGetWorkflowsTraceJsonlFilter filter,
+            final OutputStream out)
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(get(CALL_WORKFLOWS_TRACE_JSONL, workflowId).withQuery(queryParameters));
+        requireNonNull(out, "out");
+        return caller.download(get(GET_WORKFLOWS_TRACE_JSONL, workflowId).withQuery(filter.toQueryParameters()), out);
+    }
+
+    /**
+     * Get workflows trace jsonl ({@code GET /ai/duo_workflows/workflows/{workflow_id}/trace.jsonl}).
+     *
+     * @param workflowId the workflow id
+     * @param filter the optional query parameters
+     * @param target the file to write the content to
+     * @return the file that was written
+     * @throws NullPointerException if {@code filter} or {@code target} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public Path getWorkflowsTraceJsonl(
+            final long workflowId,
+            final GitLabDuoAgentPlatformFlowsGetWorkflowsTraceJsonlFilter filter,
+            final Path target)
+            throws IOException {
+        requireNonNull(filter, PARAM_FILTER);
+        requireNonNull(target, "target");
+        return caller.download(
+                get(GET_WORKFLOWS_TRACE_JSONL, workflowId).withQuery(filter.toQueryParameters()), target);
     }
 
     /**
      * Create workflow ({@code POST /ai/duo_workflows/workflows}).
      *
      * @param payload the request body
+     * @return the resource
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void createWorkflow(final GitLabDuoAgentPlatformFlowsCreateWorkflowPayload payload) throws IOException {
+    public GitLabAiDuoWorkflowsWorkflow createWorkflow(final GitLabDuoAgentPlatformFlowsCreateWorkflowPayload payload)
+            throws IOException {
         requireNonNull(payload, PARAM_PAYLOAD);
-        caller.send(caller.json(post(CREATE_WORKFLOW), payload));
+        return caller.fetch(caller.json(post(CREATE_WORKFLOW), payload), GitLabAiDuoWorkflowsWorkflow.class);
     }
 
     /**
-     * Call workflows agent privileges ({@code GET /ai/duo_workflows/workflows/agent_privileges}).
+     * Create workflow ({@code POST /ai/duo_workflows/workflows}).
      *
+     * @return the resource
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callWorkflowsAgentPrivileges() throws IOException {
-        caller.send(get(CALL_WORKFLOWS_AGENT_PRIVILEGES));
+    public GitLabAiDuoWorkflowsWorkflow createWorkflow() throws IOException {
+        return caller.fetch(post(CREATE_WORKFLOW), GitLabAiDuoWorkflowsWorkflow.class);
+    }
+
+    /**
+     * Get workflows agent privileges ({@code GET /ai/duo_workflows/workflows/agent_privileges}).
+     *
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabAiDuoWorkflowsWorkflowAgentPrivileges getWorkflowsAgentPrivileges() throws IOException {
+        return caller.fetch(get(GET_WORKFLOWS_AGENT_PRIVILEGES), GitLabAiDuoWorkflowsWorkflowAgentPrivileges.class);
     }
 
     /**
@@ -537,6 +722,19 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
         requireNotBlank(workflowId, PARAM_WORKFLOWID);
         requireNonNull(payload, PARAM_PAYLOAD);
         caller.send(caller.json(post(EXECUTE_WORKFLOW, workflowId), payload));
+    }
+
+    /**
+     * Execute workflow ({@code POST /ai/duo_workflows/workflows/{workflow_id}/execute}).
+     *
+     * @param workflowId the workflow id
+     * @throws IllegalArgumentException if {@code workflowId} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void executeWorkflow(final String workflowId) throws IOException {
+        requireNotBlank(workflowId, PARAM_WORKFLOWID);
+        caller.send(post(EXECUTE_WORKFLOW, workflowId));
     }
 
     /**

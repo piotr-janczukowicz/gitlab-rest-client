@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-/** The GitLab operations of license. */
 public final class GitLabLicenseApi extends GitLabResourceApi {
     private static final PathTemplate GET = PathTemplate.of("/license");
     private static final PathTemplate CALL_USAGE_EXPORT = PathTemplate.of("/license/usage_export");
@@ -21,15 +20,9 @@ public final class GitLabLicenseApi extends GitLabResourceApi {
     private static final PathTemplate UPDATE_REFRESH_BILLABLE_USER =
             PathTemplate.of("/license/{id}/refresh_billable_users");
     private static final PathTemplate LIST_LICENSES = PathTemplate.of("/licenses");
-    private static final JsonType<List<GitLabGitlabLicense>> GITLAB_LICENSE_LIST_TYPE =
-            JsonTypes.listOf(GitLabGitlabLicense.class);
+    private static final JsonType<List<GitLabInstanceLicense>> INSTANCE_LICENSE_LIST_TYPE =
+            JsonTypes.listOf(GitLabInstanceLicense.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabLicenseApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -41,8 +34,8 @@ public final class GitLabLicenseApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabGitlabLicenseWithActiveUsers get() throws IOException {
-        return caller.fetch(get(GET), GitLabGitlabLicenseWithActiveUsers.class);
+    public GitLabInstanceLicenseWithActiveUsers get() throws IOException {
+        return caller.fetch(get(GET), GitLabInstanceLicenseWithActiveUsers.class);
     }
 
     /**
@@ -54,9 +47,9 @@ public final class GitLabLicenseApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabGitlabLicenseWithActiveUsers create(final GitLabLicenseCreatePayload payload) throws IOException {
+    public GitLabInstanceLicenseWithActiveUsers create(final GitLabLicenseCreatePayload payload) throws IOException {
         requireNonNull(payload, "payload");
-        return caller.fetch(caller.json(post(GET), payload), GitLabGitlabLicenseWithActiveUsers.class);
+        return caller.fetch(caller.json(post(GET), payload), GitLabInstanceLicenseWithActiveUsers.class);
     }
 
     /**
@@ -77,8 +70,8 @@ public final class GitLabLicenseApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabGitlabLicenseWithActiveUsers> getById(final long id) throws IOException {
-        return caller.fetchOrEmpty(get(GET_BY_ID, id), GitLabGitlabLicenseWithActiveUsers.class);
+    public Optional<GitLabInstanceLicenseWithActiveUsers> getById(final long id) throws IOException {
+        return caller.find(get(GET_BY_ID, id), GitLabInstanceLicenseWithActiveUsers.class);
     }
 
     /**
@@ -111,7 +104,7 @@ public final class GitLabLicenseApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public List<GitLabGitlabLicense> listLicenses() throws IOException {
-        return caller.fetch(get(LIST_LICENSES), GITLAB_LICENSE_LIST_TYPE);
+    public List<GitLabInstanceLicense> listLicenses() throws IOException {
+        return caller.fetch(get(LIST_LICENSES), INSTANCE_LICENSE_LIST_TYPE);
     }
 }

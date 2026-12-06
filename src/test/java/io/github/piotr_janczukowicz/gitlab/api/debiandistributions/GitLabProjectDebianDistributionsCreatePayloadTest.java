@@ -2,12 +2,9 @@ package io.github.piotr_janczukowicz.gitlab.api.debiandistributions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -15,193 +12,90 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectDebianDistributionsCreatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenCodenameIsNullable() {
+    void constructor_shouldRefuseNull_whenCodenameIsNull() {
         final GitLabProjectDebianDistributionsCreatePayloadBuilder builder =
                 GitLabProjectDebianDistributionsCreatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
                         .codename(null);
 
-        final GitLabProjectDebianDistributionsCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.codename()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("codename");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenSuiteIsNullable() {
+    void constructor_shouldRefuse_whenCodenameDoesNotMatchThePattern() {
         final GitLabProjectDebianDistributionsCreatePayloadBuilder builder =
                 GitLabProjectDebianDistributionsCreatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
-                        .suite(null);
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
+                        .codename("!");
 
-        final GitLabProjectDebianDistributionsCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.suite()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("codename");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenOriginIsNullable() {
+    void constructor_shouldRefuse_whenSuiteDoesNotMatchThePattern() {
         final GitLabProjectDebianDistributionsCreatePayloadBuilder builder =
                 GitLabProjectDebianDistributionsCreatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
-                        .origin(null);
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
+                        .suite("!");
 
-        final GitLabProjectDebianDistributionsCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.origin()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("suite");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenLabelIsNullable() {
+    void constructor_shouldRefuse_whenOriginDoesNotMatchThePattern() {
         final GitLabProjectDebianDistributionsCreatePayloadBuilder builder =
                 GitLabProjectDebianDistributionsCreatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
-                        .label(null);
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
+                        .origin("!");
 
-        final GitLabProjectDebianDistributionsCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.label()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("origin");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenDescriptionIsNullable() {
+    void constructor_shouldRefuse_whenLabelDoesNotMatchThePattern() {
         final GitLabProjectDebianDistributionsCreatePayloadBuilder builder =
                 GitLabProjectDebianDistributionsCreatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
-                        .description(null);
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
+                        .label("!");
 
-        final GitLabProjectDebianDistributionsCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.description()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("label");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenValidTimeDurationSecondsIsNullable() {
-        final GitLabProjectDebianDistributionsCreatePayloadBuilder builder =
-                GitLabProjectDebianDistributionsCreatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
-                        .validTimeDurationSeconds(null);
-
-        final GitLabProjectDebianDistributionsCreatePayload built = builder.build();
-
-        assertThat(built.validTimeDurationSeconds()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenComponentsIsNullable() {
-        final GitLabProjectDebianDistributionsCreatePayloadBuilder builder =
-                GitLabProjectDebianDistributionsCreatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
-                        .components(null);
-
-        final GitLabProjectDebianDistributionsCreatePayload built = builder.build();
-
-        assertThat(built.components()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenArchitecturesIsNullable() {
-        final GitLabProjectDebianDistributionsCreatePayloadBuilder builder =
-                GitLabProjectDebianDistributionsCreatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
-                        .architectures(null);
-
-        final GitLabProjectDebianDistributionsCreatePayload built = builder.build();
-
-        assertThat(built.architectures()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void constructor_shouldCopyComponents_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
         final GitLabProjectDebianDistributionsCreatePayload value =
-                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.codename()).isEqualTo("sid");
-            softly.assertThat(value.suite()).isEqualTo("unstable");
-            softly.assertThat(value.origin()).isEqualTo("Grep");
-            softly.assertThat(value.label()).isEqualTo("grep.be");
-            softly.assertThat(value.description()).isEqualTo("My description");
-            softly.assertThat(value.validTimeDurationSeconds()).isEqualTo(1);
-            softly.assertThat(value.components()).isEqualTo(List.of("components"));
-            softly.assertThat(value.architectures()).isEqualTo(List.of("architectures"));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectDebianDistributionsCreatePayload original =
-                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload();
-
-        final GitLabProjectDebianDistributionsCreatePayload rebuilt =
-                GitLabProjectDebianDistributionsCreatePayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenComponentsSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("components"));
-        final GitLabProjectDebianDistributionsCreatePayload built =
                 GitLabProjectDebianDistributionsCreatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
                         .components(source)
                         .build();
+
         source.clear();
 
-        assertThat(built.components()).isNotEmpty();
+        assertThat(value.components()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenComponentsIsRead() {
-        final GitLabProjectDebianDistributionsCreatePayload built =
-                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload();
-        final List<String> values = built.components();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenArchitecturesSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("architectures"));
-        final GitLabProjectDebianDistributionsCreatePayload built =
+    void constructor_shouldCopyArchitectures_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabProjectDebianDistributionsCreatePayload value =
                 GitLabProjectDebianDistributionsCreatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
                         .architectures(source)
                         .build();
+
         source.clear();
 
-        assertThat(built.architectures()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenArchitecturesIsRead() {
-        final GitLabProjectDebianDistributionsCreatePayload built =
-                DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload();
-        final List<String> values = built.architectures();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectDebianDistributionsCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly(
-                        "codename",
-                        "suite",
-                        "origin",
-                        "label",
-                        "description",
-                        "validTimeDurationSeconds",
-                        "components",
-                        "architectures");
+        assertThat(value.architectures()).isEqualTo(List.of("item-0"));
     }
 }

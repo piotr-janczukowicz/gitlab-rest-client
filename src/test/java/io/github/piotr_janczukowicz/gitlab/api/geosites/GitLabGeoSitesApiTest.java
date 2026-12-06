@@ -10,8 +10,10 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.pagination.GitLabOffsetRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
@@ -19,36 +21,30 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabGeoSitesApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabGeoSitesApi api() {
         return new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabGeoSitesApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
     }
 
     @Test
-    void list_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void list_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.list());
+        final Throwable thrown = catchThrowable(lowTier::list);
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -58,7 +54,7 @@ class GitLabGeoSitesApiTest {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.list());
+        final Throwable thrown = catchThrowable(lowTier::list);
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -73,8 +69,10 @@ class GitLabGeoSitesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(GeositesCatalogFixtures.geoSite());
+            softly.assertThat(page.items()).containsExactly(GeoSitesCatalogFixtures.geoSite());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/geo_sites");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -83,22 +81,46 @@ class GitLabGeoSitesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabGeoSite.class, "geo-site.json") + "]"));
 
-        final GitLabPage<GitLabGeoSite> page = api().list(GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabGeoSite> page = api().list(GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(GeositesCatalogFixtures.geoSite());
+            softly.assertThat(page.items()).containsExactly(GeoSitesCatalogFixtures.geoSite());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/geo_sites");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
 
     @Test
-    void create_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void list_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabGeoSitesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabGeoSitesApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.list(request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void create_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.create(GeositesCatalogFixtures.geoSitesCreatePayload()));
+        final Throwable thrown = catchThrowable(() -> lowTier.create(GeoSitesCatalogFixtures.geoSitesCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -108,7 +130,7 @@ class GitLabGeoSitesApiTest {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.create(GeositesCatalogFixtures.geoSitesCreatePayload()));
+        final Throwable thrown = catchThrowable(() -> lowTier.create(GeoSitesCatalogFixtures.geoSitesCreatePayload()));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -119,13 +141,14 @@ class GitLabGeoSitesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabGeoSite.class, "geo-site.json")));
 
-        final GitLabGeoSite result = api().create(GeositesCatalogFixtures.geoSitesCreatePayload());
+        final GitLabGeoSite result = api().create(GeoSitesCatalogFixtures.geoSitesCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(GeositesCatalogFixtures.geoSite());
+            softly.assertThat(result).isEqualTo(GeoSitesCatalogFixtures.geoSite());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/geo_sites");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"primary\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -133,17 +156,27 @@ class GitLabGeoSitesApiTest {
     void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().create(GeositesCatalogFixtures.geoSitesCreatePayload()));
+        final Throwable thrown = catchThrowable(() -> api().create(GeoSitesCatalogFixtures.geoSitesCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
     @Test
-    void listStatus_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabGeoSitesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listStatus_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.listStatus());
+        final Throwable thrown = catchThrowable(lowTier::listStatus);
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -153,7 +186,7 @@ class GitLabGeoSitesApiTest {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.listStatus());
+        final Throwable thrown = catchThrowable(lowTier::listStatus);
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -169,8 +202,10 @@ class GitLabGeoSitesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(GeositesCatalogFixtures.geoSiteStatus());
+            softly.assertThat(page.items()).containsExactly(GeoSitesCatalogFixtures.geoSiteStatus());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/geo_sites/status");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -180,22 +215,46 @@ class GitLabGeoSitesApiTest {
                 .thenReturn(response(
                         200, "[" + FileUtils.readString(GitLabGeoSiteStatus.class, "geo-site-status.json") + "]"));
 
-        final GitLabPage<GitLabGeoSiteStatus> page = api().listStatus(GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabGeoSiteStatus> page = api().listStatus(GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(GeositesCatalogFixtures.geoSiteStatus());
+            softly.assertThat(page.items()).containsExactly(GeoSitesCatalogFixtures.geoSiteStatus());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/geo_sites/status");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
 
     @Test
-    void get_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void listStatus_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabGeoSitesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listStatus(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listStatus_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabGeoSitesApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listStatus(request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void get_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.get(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.get(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -205,7 +264,7 @@ class GitLabGeoSitesApiTest {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.get(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.get(3_000_000_000L));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -216,12 +275,13 @@ class GitLabGeoSitesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabGeoSite.class, "geo-site.json")));
 
-        final Optional<GitLabGeoSite> result = api().get(1L);
+        final Optional<GitLabGeoSite> result = api().get(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(GeositesCatalogFixtures.geoSite());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/geo_sites/1");
+            softly.assertThat(result).contains(GeoSitesCatalogFixtures.geoSite());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/geo_sites/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -229,18 +289,18 @@ class GitLabGeoSitesApiTest {
     void get_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabGeoSite> result = api().get(1L);
+        final Optional<GitLabGeoSite> result = api().get(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
 
     @Test
-    void update_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void update_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown =
-                catchThrowable(() -> lowTier.update(1L, GeositesCatalogFixtures.geoSitesUpdatePayload()));
+                catchThrowable(() -> lowTier.update(3_000_000_000L, GeoSitesCatalogFixtures.geoSitesUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -251,7 +311,7 @@ class GitLabGeoSitesApiTest {
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown =
-                catchThrowable(() -> lowTier.update(1L, GeositesCatalogFixtures.geoSitesUpdatePayload()));
+                catchThrowable(() -> lowTier.update(3_000_000_000L, GeoSitesCatalogFixtures.geoSitesUpdatePayload()));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -262,13 +322,14 @@ class GitLabGeoSitesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabGeoSite.class, "geo-site.json")));
 
-        final GitLabGeoSite result = api().update(1L, GeositesCatalogFixtures.geoSitesUpdatePayload());
+        final GitLabGeoSite result = api().update(3_000_000_000L, GeoSitesCatalogFixtures.geoSitesUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(GeositesCatalogFixtures.geoSite());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/geo_sites/1");
+            softly.assertThat(result).isEqualTo(GeoSitesCatalogFixtures.geoSite());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/geo_sites/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"enabled\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -277,17 +338,72 @@ class GitLabGeoSitesApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown =
-                catchThrowable(() -> api().update(1L, GeositesCatalogFixtures.geoSitesUpdatePayload()));
+                catchThrowable(() -> api().update(3_000_000_000L, GeoSitesCatalogFixtures.geoSitesUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
     @Test
-    void delete_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabGeoSitesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithoutBody_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.delete(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.update(3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(GitLabTierException.class);
+    }
+
+    @Test
+    void updateWithoutBody_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
+        final GitLabGeoSitesApi lowTier =
+                new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown = catchThrowable(() -> lowTier.update(3_000_000_000L));
+
+        GitLabApiTestClients.verifyNoRequest(transport);
+        assertThat(thrown).isNotNull();
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabGeoSite.class, "geo-site.json")));
+
+        final GitLabGeoSite result = api().update(3_000_000_000L);
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(GeoSitesCatalogFixtures.geoSite());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/geo_sites/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updateWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().update(3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void delete_shouldRefuse_whenTheTierIsTooLow() {
+        final GitLabGeoSitesApi lowTier =
+                new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown = catchThrowable(() -> lowTier.delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -297,7 +413,7 @@ class GitLabGeoSitesApiTest {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.delete(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.delete(3_000_000_000L));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -307,27 +423,30 @@ class GitLabGeoSitesApiTest {
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().delete(1L);
+        api().delete(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/geo_sites/1");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/geo_sites/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void delete_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().delete(1L));
+        final Throwable thrown = catchThrowable(() -> api().delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
     @Test
-    void getStatus_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void getStatus_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.getStatus(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.getStatus(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -337,7 +456,7 @@ class GitLabGeoSitesApiTest {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.getStatus(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.getStatus(3_000_000_000L));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -348,12 +467,13 @@ class GitLabGeoSitesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabGeoSiteStatus.class, "geo-site-status.json")));
 
-        final Optional<GitLabGeoSiteStatus> result = api().getStatus(1L);
+        final Optional<GitLabGeoSiteStatus> result = api().getStatus(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(GeositesCatalogFixtures.geoSiteStatus());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/geo_sites/1/status");
+            softly.assertThat(result).contains(GeoSitesCatalogFixtures.geoSiteStatus());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/geo_sites/3000000000/status");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -361,7 +481,7 @@ class GitLabGeoSitesApiTest {
     void getStatus_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabGeoSiteStatus> result = api().getStatus(1L);
+        final Optional<GitLabGeoSiteStatus> result = api().getStatus(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -371,22 +491,28 @@ class GitLabGeoSitesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabGeoSiteStatus.class, "geo-site-status.json")));
 
-        api().getStatus(
-                        1L,
-                        GitLabGeoSitesGetStatusFilterBuilder.builder()
-                                .refresh(true)
-                                .build());
+        api().getStatus(3_000_000_000L, GeoSitesCatalogFixtures.geoSitesGetStatusFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertThat(request.uri()).hasParameter("refresh", "true");
     }
 
     @Test
-    void repair_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void getStatus_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabGeoSitesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getStatus(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void repair_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.repair(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.repair(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -396,7 +522,7 @@ class GitLabGeoSitesApiTest {
         final GitLabGeoSitesApi lowTier =
                 new GitLabGeoSitesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.repair(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.repair(3_000_000_000L));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -407,12 +533,13 @@ class GitLabGeoSitesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabGeoSiteStatus.class, "geo-site-status.json")));
 
-        final GitLabGeoSiteStatus result = api().repair(1L);
+        final GitLabGeoSiteStatus result = api().repair(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(GeositesCatalogFixtures.geoSiteStatus());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/geo_sites/1/repair");
+            softly.assertThat(result).isEqualTo(GeoSitesCatalogFixtures.geoSiteStatus());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/geo_sites/3000000000/repair");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -420,7 +547,7 @@ class GitLabGeoSitesApiTest {
     void repair_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().repair(1L));
+        final Throwable thrown = catchThrowable(() -> api().repair(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }

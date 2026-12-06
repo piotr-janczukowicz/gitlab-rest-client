@@ -4,8 +4,7 @@
   "auth_method": "ssh_public_key",
   "keep_divergent_refs": true,
   "only_protected_branches": true,
-  "mirror_branch_regex": "mirror_branch_regex",
   "host_keys": [
-    "host_keys"
+    "host_key"
   ]
 }

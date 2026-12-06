@@ -1,14 +1,9 @@
 package io.github.piotr_janczukowicz.gitlab.api.deployments;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab project deployments list merge requests scope. */
-@CatalogSchema("operations/getApiV4ProjectsIdDeploymentsDeploymentIdMergeRequests/parameters/scope/schema")
 public enum GitLabProjectDeploymentsListMergeRequestsScope {
     CREATED_BY_ME_DASHED("created-by-me"),
     ASSIGNED_TO_ME_DASHED("assigned-to-me"),
@@ -17,39 +12,32 @@ public enum GitLabProjectDeploymentsListMergeRequestsScope {
     REVIEWS_FOR_ME("reviews_for_me"),
     ALL("all");
 
-    private static final EnumUtils.WireIndex<GitLabProjectDeploymentsListMergeRequestsScope> WIRE_INDEX =
+    private static final EnumUtils.ValueIndex<GitLabProjectDeploymentsListMergeRequestsScope> VALUE_INDEX =
             EnumUtils.index(
                     GitLabProjectDeploymentsListMergeRequestsScope.class,
-                    GitLabProjectDeploymentsListMergeRequestsScope::wireValue);
+                    GitLabProjectDeploymentsListMergeRequestsScope::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabProjectDeploymentsListMergeRequestsScope(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabProjectDeploymentsListMergeRequestsScope(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabProjectDeploymentsListMergeRequestsScope fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabProjectDeploymentsListMergeRequestsScope of(final String value) {
+        return VALUE_INDEX.require(value, "project deployments list merge requests scope");
     }
 }

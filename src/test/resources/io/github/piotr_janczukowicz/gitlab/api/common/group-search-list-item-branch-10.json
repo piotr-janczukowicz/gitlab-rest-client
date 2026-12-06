@@ -1,0 +1,17 @@
+{
+  "id": 3000000000,
+  "web_url": "https://gitlab.example.com/root",
+  "name": "Administrator",
+  "avatar_url": "https://gravatar.com/avatar/1",
+  "custom_attributes": [
+    {
+      "key": "foo",
+      "value": "bar"
+    }
+  ],
+  "state": "state",
+  "username": "admin",
+  "public_email": "john@example.com",
+  "locked": true,
+  "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png"
+}

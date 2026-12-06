@@ -16,36 +16,34 @@ import io.github.piotr_janczukowicz.http.HttpStreamResponse;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
+import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.nio.file.Path;
-import org.junit.jupiter.api.BeforeEach;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabDependencyManagementApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabDependencyManagementApi api() {
         return new GitLabDependencyManagementApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabDependencyManagementApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
     }
 
     @Test
-    void call_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void call_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabDependencyManagementApi lowTier =
                 new GitLabDependencyManagementApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
@@ -72,7 +70,11 @@ class GitLabDependencyManagementApiTest {
         api().call("export_id");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/dependency_list_exports/export_id");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/dependency_list_exports/export_id");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -84,8 +86,19 @@ class GitLabDependencyManagementApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void call_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDependencyManagementApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.call(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("exportId");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
-    void get_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void get_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabDependencyManagementApi lowTier =
                 new GitLabDependencyManagementApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
@@ -128,46 +141,66 @@ class GitLabDependencyManagementApiTest {
         assertThat(written).hasContent("abc");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDependencyManagementApi api = api();
+        final OutputStream out = OutputStream.nullOutputStream();
+
+        final Throwable thrown = catchThrowable(() -> api.get(value, out));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("exportId");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
-    void callVulnerabilities_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void list_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabDependencyManagementApi lowTier =
                 new GitLabDependencyManagementApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.callVulnerabilities("id"));
+        final Throwable thrown = catchThrowable(() -> lowTier.list(GitLabDependencyManagementListFilter.of("id")));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
 
     @Test
-    void callVulnerabilities_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
+    void list_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
         final GitLabDependencyManagementApi lowTier =
                 new GitLabDependencyManagementApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.callVulnerabilities("id"));
+        final Throwable thrown = catchThrowable(() -> lowTier.list(GitLabDependencyManagementListFilter.of("id")));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
     }
 
     @Test
-    void callVulnerabilities_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void list_shouldReturnTheItems_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabDependencyVulnerabilities.class, "dependency-vulnerabilities.json")
+                                + "]"));
 
-        api().callVulnerabilities("id");
-
+        final List<GitLabDependencyVulnerabilities> result = api().list(GitLabDependencyManagementListFilter.of("id"));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).containsExactly(DependencyManagementCatalogFixtures.dependencyVulnerabilities());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/occurrences/vulnerabilities");
             softly.assertThat(request.uri()).hasParameter("id", "id");
         });
     }
 
     @Test
-    void callVulnerabilities_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
-        when(transport.execute(any())).thenReturn(response(404, null));
+    void list_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabDependencyManagementApi api = api();
 
-        final Throwable thrown = catchThrowable(() -> api().callVulnerabilities("id"));
+        final Throwable thrown = catchThrowable(() -> api.list(null));
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

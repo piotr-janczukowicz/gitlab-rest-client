@@ -13,7 +13,6 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
 
-/** The GitLab operations of instance feature flags. */
 public final class GitLabInstanceFeatureFlagsApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/features");
     private static final PathTemplate LIST_DEFINITIONS = PathTemplate.of("/features/definitions");
@@ -22,12 +21,6 @@ public final class GitLabInstanceFeatureFlagsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabFeatureDefinition>> FEATURE_DEFINITION_LIST_TYPE =
             JsonTypes.listOf(GitLabFeatureDefinition.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabInstanceFeatureFlagsApi(final GitLabCaller caller) {
         super(caller);
     }

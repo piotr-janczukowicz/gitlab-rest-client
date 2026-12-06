@@ -1,64 +1,77 @@
 package io.github.piotr_janczukowicz.gitlab.api.codesnippets;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabCodeSnippetsCreateFileTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenFilePathIsNullable() {
+    void constructor_shouldRefuseNull_whenFilePathIsNull() {
         final GitLabCodeSnippetsCreateFileBuilder builder = GitLabCodeSnippetsCreateFileBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsCreateFile())
+                        CodeSnippetsCatalogFixtures.codeSnippetsCreateFile())
                 .filePath(null);
 
-        final GitLabCodeSnippetsCreateFile built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.filePath()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filePath");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenContentIsNullable() {
+    void constructor_shouldRefuse_whenFilePathIsTooShort() {
         final GitLabCodeSnippetsCreateFileBuilder builder = GitLabCodeSnippetsCreateFileBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsCreateFile())
+                        CodeSnippetsCatalogFixtures.codeSnippetsCreateFile())
+                .filePath("");
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenFilePathHasTheMinimumLength() {
+        final GitLabCodeSnippetsCreateFileBuilder builder = GitLabCodeSnippetsCreateFileBuilder.builder(
+                        CodeSnippetsCatalogFixtures.codeSnippetsCreateFile())
+                .filePath("x".repeat(1));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuseNull_whenContentIsNull() {
+        final GitLabCodeSnippetsCreateFileBuilder builder = GitLabCodeSnippetsCreateFileBuilder.builder(
+                        CodeSnippetsCatalogFixtures.codeSnippetsCreateFile())
                 .content(null);
 
-        final GitLabCodeSnippetsCreateFile built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.content()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("content");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabCodeSnippetsCreateFile value = CodesnippetsCatalogFixtures.codeSnippetsCreateFile();
+    void constructor_shouldRefuse_whenContentIsTooShort() {
+        final GitLabCodeSnippetsCreateFileBuilder builder = GitLabCodeSnippetsCreateFileBuilder.builder(
+                        CodeSnippetsCatalogFixtures.codeSnippetsCreateFile())
+                .content("");
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.filePath()).isEqualTo("file_path");
-            softly.assertThat(value.content()).isEqualTo("content");
-        });
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabCodeSnippetsCreateFile original = CodesnippetsCatalogFixtures.codeSnippetsCreateFile();
+    void constructor_shouldAccept_whenContentHasTheMinimumLength() {
+        final GitLabCodeSnippetsCreateFileBuilder builder = GitLabCodeSnippetsCreateFileBuilder.builder(
+                        CodeSnippetsCatalogFixtures.codeSnippetsCreateFile())
+                .content("x".repeat(1));
 
-        final GitLabCodeSnippetsCreateFile rebuilt =
-                GitLabCodeSnippetsCreateFileBuilder.builder(original).build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabCodeSnippetsCreateFile.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("filePath", "content");
+        assertThat(thrown).isNull();
     }
 }

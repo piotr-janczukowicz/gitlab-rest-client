@@ -6,14 +6,16 @@ import java.util.Map;
 
 public final class ExperimentsCatalogFixtures {
 
-    private ExperimentsCatalogFixtures() {}
+    private ExperimentsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabExperiment experiment() {
         return GitLabExperimentBuilder.builder()
                 .key("code_quality_walkthrough")
                 .context(List.of("user"))
                 .definition(CommonCatalogFixtures.featureDefinition())
-                .currentStatus(ExperimentsCatalogFixtures.experimentCurrentStatus())
+                .currentStatus(experimentCurrentStatus())
                 .build();
     }
 
@@ -29,13 +31,25 @@ public final class ExperimentsCatalogFixtures {
     public static GitLabExperimentCurrentStatus experimentCurrentStatus() {
         return GitLabExperimentCurrentStatusBuilder.builder()
                 .state("on")
-                .gates(CommonCatalogFixtures.featureGate())
+                .gates(List.of(CommonCatalogFixtures.featureGate()))
                 .build();
     }
 
     public static GitLabExperimentsCreateAssignmentPayload experimentsCreateAssignmentPayload() {
         return GitLabExperimentsCreateAssignmentPayloadBuilder.builder()
                 .variant("variant")
+                .context(Map.of("key", "value"))
+                .build();
+    }
+
+    public static GitLabExperimentsDeleteAssignmentFilter experimentsDeleteAssignmentFilter() {
+        return GitLabExperimentsDeleteAssignmentFilterBuilder.builder()
+                .context(Map.of("key", "value"))
+                .build();
+    }
+
+    public static GitLabExperimentsGetAssignmentsFilter experimentsGetAssignmentsFilter() {
+        return GitLabExperimentsGetAssignmentsFilterBuilder.builder()
                 .context(Map.of("key", "value"))
                 .build();
     }

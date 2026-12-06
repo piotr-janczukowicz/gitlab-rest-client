@@ -4,8 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -13,17 +11,131 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectRepositoriesGetDivergingCommitsFilterTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenMaxCountIsNullable() {
+    void constructor_shouldRefuseNull_whenFromIsNull() {
         final GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder builder =
                 GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder(
                                 GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
                                         .maxCount(1)
                                         .build())
-                        .maxCount(null);
+                        .from(null);
 
-        final GitLabProjectRepositoriesGetDivergingCommitsFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.maxCount()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("from");
+    }
+
+    @Test
+    void constructor_shouldRefuseBlank_whenFromIsBlank() {
+        final GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder builder =
+                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder(
+                                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .maxCount(1)
+                                        .build())
+                        .from(" ");
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("from");
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenFromIsTooLong() {
+        final GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder builder =
+                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder(
+                                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .maxCount(1)
+                                        .build())
+                        .from("x".repeat(256));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenFromHasTheMaximumLength() {
+        final GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder builder =
+                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder(
+                                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .maxCount(1)
+                                        .build())
+                        .from("x".repeat(255));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuseNull_whenToIsNull() {
+        final GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder builder =
+                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder(
+                                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .maxCount(1)
+                                        .build())
+                        .to(null);
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("to");
+    }
+
+    @Test
+    void constructor_shouldRefuseBlank_whenToIsBlank() {
+        final GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder builder =
+                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder(
+                                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .maxCount(1)
+                                        .build())
+                        .to(" ");
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("to");
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenToIsTooLong() {
+        final GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder builder =
+                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder(
+                                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .maxCount(1)
+                                        .build())
+                        .to("x".repeat(256));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenToHasTheMaximumLength() {
+        final GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder builder =
+                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder(
+                                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .maxCount(1)
+                                        .build())
+                        .to("x".repeat(255));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 
     @Test
@@ -31,6 +143,8 @@ class GitLabProjectRepositoriesGetDivergingCommitsFilterTest {
         final GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder builder =
                 GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder(
                                 GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
                                         .maxCount(1)
                                         .build())
                         .maxCount(-1);
@@ -45,6 +159,8 @@ class GitLabProjectRepositoriesGetDivergingCommitsFilterTest {
         final GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder builder =
                 GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder(
                                 GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
                                         .maxCount(1)
                                         .build())
                         .maxCount(0);
@@ -55,83 +171,27 @@ class GitLabProjectRepositoriesGetDivergingCommitsFilterTest {
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectRepositoriesGetDivergingCommitsFilter value =
-                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
-                        .maxCount(1)
-                        .build();
-
-        assertThat(value.maxCount()).isEqualTo(1);
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectRepositoriesGetDivergingCommitsFilter original =
-                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
-                        .maxCount(1)
-                        .build();
-
-        final GitLabProjectRepositoriesGetDivergingCommitsFilter rebuilt =
-                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabProjectRepositoriesGetDivergingCommitsFilter.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("maxCount");
-    }
-
-    @Test
-    void empty_shouldHaveNoParameters() {
-        final GitLabProjectRepositoriesGetDivergingCommitsFilter empty =
-                GitLabProjectRepositoriesGetDivergingCommitsFilter.empty();
-
-        final Map<String, String> query = empty.toQueryParameters();
-
-        assertThat(query).isEmpty();
-    }
-
-    @Test
     void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
         final GitLabProjectRepositoriesGetDivergingCommitsFilter filter =
                 GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                        .from("from")
+                        .to("to")
                         .maxCount(1)
                         .build();
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("max_count", "1"));
+        assertThat(query)
+                .containsExactly(Map.entry("from", "from"), Map.entry("to", "to"), Map.entry("max_count", "1"));
     }
 
     @Test
-    void toQueryParameters_shouldSkipNull_whenOnlyOneParameterIsSet() {
+    void toQueryParameters_shouldHoldOnlyTheRequiredParameters_whenBuiltWithOf() {
         final GitLabProjectRepositoriesGetDivergingCommitsFilter filter =
-                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
-                        .maxCount(1)
-                        .build();
+                GitLabProjectRepositoriesGetDivergingCommitsFilter.of("from", "to");
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("max_count", "1"));
-    }
-
-    @Test
-    void toQueryParameters_shouldBeUnmodifiable_whenRead() {
-        final GitLabProjectRepositoriesGetDivergingCommitsFilter filter =
-                GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
-                        .maxCount(1)
-                        .build();
-        final Map<String, String> query = filter.toQueryParameters();
-
-        final Throwable thrown = catchThrowable(() -> query.put("extra", "value"));
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(query).containsExactly(Map.entry("from", "from"), Map.entry("to", "to"));
     }
 }

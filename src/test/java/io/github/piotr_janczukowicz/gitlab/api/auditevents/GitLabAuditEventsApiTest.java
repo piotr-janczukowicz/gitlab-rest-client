@@ -11,46 +11,40 @@ import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAuditEvent;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.pagination.GitLabOffsetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import java.time.Instant;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabAuditEventsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabAuditEventsApi api() {
         return new GitLabAuditEventsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabAuditEventsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
     }
 
     @Test
-    void list_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void list_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabAuditEventsApi lowTier =
                 new GitLabAuditEventsApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.list(GitLabAuditEventsListEntityType.PROJECT));
+        final Throwable thrown = catchThrowable(
+                () -> lowTier.list(GitLabAuditEventsListFilter.of(GitLabAuditEventsListEntityType.PROJECT)));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -60,7 +54,8 @@ class GitLabAuditEventsApiTest {
         final GitLabAuditEventsApi lowTier =
                 new GitLabAuditEventsApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.list(GitLabAuditEventsListEntityType.PROJECT));
+        final Throwable thrown = catchThrowable(
+                () -> lowTier.list(GitLabAuditEventsListFilter.of(GitLabAuditEventsListEntityType.PROJECT)));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -72,13 +67,16 @@ class GitLabAuditEventsApiTest {
                 .thenReturn(
                         response(200, "[" + FileUtils.readString(GitLabAuditEvent.class, "audit-event.json") + "]"));
 
-        final GitLabPage<GitLabAuditEvent> page = api().list(GitLabAuditEventsListEntityType.PROJECT);
+        final GitLabPage<GitLabAuditEvent> page =
+                api().list(GitLabAuditEventsListFilter.of(GitLabAuditEventsListEntityType.PROJECT));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.auditEvent());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/audit_events");
             softly.assertThat(request.uri()).hasParameter("entity_type", "Project");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -88,20 +86,16 @@ class GitLabAuditEventsApiTest {
                 .thenReturn(
                         response(200, "[" + FileUtils.readString(GitLabAuditEvent.class, "audit-event.json") + "]"));
 
-        final GitLabPage<GitLabAuditEvent> page = api().list(
-                        GitLabAuditEventsListEntityType.PROJECT,
-                        GitLabAuditEventsListFilterBuilder.builder()
-                                .entityId(1L)
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .build());
+        final GitLabPage<GitLabAuditEvent> page = api().list(AuditEventsCatalogFixtures.auditEventsListFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.auditEvent());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/audit_events");
             softly.assertThat(request.uri()).hasParameter("entity_type", "Project");
-            softly.assertThat(request.uri()).hasParameter("entity_id", "1");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+            softly.assertThat(request.uri()).hasParameter("entity_id", "3000000000");
         });
     }
 
@@ -111,14 +105,16 @@ class GitLabAuditEventsApiTest {
                 .thenReturn(
                         response(200, "[" + FileUtils.readString(GitLabAuditEvent.class, "audit-event.json") + "]"));
 
-        final GitLabPage<GitLabAuditEvent> page =
-                api().list(GitLabAuditEventsListEntityType.PROJECT, GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabAuditEvent> page = api().list(
+                        GitLabAuditEventsListFilter.of(GitLabAuditEventsListEntityType.PROJECT),
+                        GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.auditEvent());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/audit_events");
             softly.assertThat(request.uri()).hasParameter("entity_type", "Project");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -129,31 +125,48 @@ class GitLabAuditEventsApiTest {
                 .thenReturn(
                         response(200, "[" + FileUtils.readString(GitLabAuditEvent.class, "audit-event.json") + "]"));
 
-        final GitLabPage<GitLabAuditEvent> page = api().list(
-                        GitLabAuditEventsListEntityType.PROJECT,
-                        GitLabAuditEventsListFilterBuilder.builder()
-                                .entityId(1L)
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabAuditEvent> page =
+                api().list(AuditEventsCatalogFixtures.auditEventsListFilter(), GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.auditEvent());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/audit_events");
             softly.assertThat(request.uri()).hasParameter("entity_type", "Project");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
-            softly.assertThat(request.uri()).hasParameter("entity_id", "1");
+            softly.assertThat(request.uri()).hasParameter("entity_id", "3000000000");
         });
     }
 
     @Test
-    void get_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void list_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabAuditEventsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabAuditEventsApi api = api();
+        final GitLabAuditEventsListFilter filter =
+                GitLabAuditEventsListFilter.of(GitLabAuditEventsListEntityType.PROJECT);
+
+        final Throwable thrown = catchThrowable(() -> api.list(filter, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void get_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabAuditEventsApi lowTier =
                 new GitLabAuditEventsApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.get(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.get(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -163,7 +176,7 @@ class GitLabAuditEventsApiTest {
         final GitLabAuditEventsApi lowTier =
                 new GitLabAuditEventsApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.get(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.get(3_000_000_000L));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -174,12 +187,13 @@ class GitLabAuditEventsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabAuditEvent.class, "audit-event.json")));
 
-        final Optional<GitLabAuditEvent> result = api().get(1L);
+        final Optional<GitLabAuditEvent> result = api().get(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(CommonCatalogFixtures.auditEvent());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/audit_events/1");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/audit_events/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -187,7 +201,7 @@ class GitLabAuditEventsApiTest {
     void get_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabAuditEvent> result = api().get(1L);
+        final Optional<GitLabAuditEvent> result = api().get(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }

@@ -1,28 +1,24 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4ProjectsIdIntegrationsHarbor}.
- *
- * @param url the url
- * @param projectName the project name
- * @param username the username
- * @param password the password
- * @param useInheritedSettings the use inherited settings
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4ProjectsIdIntegrationsHarbor/requestBody")
 public record GitLabProjectIntegrationsHarborPayload(
-        @Nullable String url,
-        @Nullable String projectName,
-        @Nullable String username,
-        @Nullable String password,
+        String url,
+        String projectName,
+        String username,
+        String password,
         @Nullable Boolean useInheritedSettings) {
+    public GitLabProjectIntegrationsHarborPayload {
+        requireNonNull(url, "url");
+        requireNonNull(projectName, "projectName");
+        requireNonNull(username, "username");
+        requireNonNull(password, "password");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -30,7 +26,7 @@ public record GitLabProjectIntegrationsHarborPayload(
      */
     @Override
     public String toString() {
-        return "GitLabProjectIntegrationsHarborPayload[" + "url=" + url + ", projectName=" + projectName + ", username="
-                + username + ", password=<redacted>" + ", useInheritedSettings=" + useInheritedSettings + "]";
+        return "GitLabProjectIntegrationsHarborPayload[url=" + url + ", projectName=" + projectName + ", username="
+                + username + ", password=<redacted>, useInheritedSettings=" + useInheritedSettings + "]";
     }
 }

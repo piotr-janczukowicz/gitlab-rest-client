@@ -1,18 +1,14 @@
 package io.github.piotr_janczukowicz.gitlab.api.composerdistributions;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdPackagesComposer}.
- *
- * @param branch the branch
- * @param tag the tag
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdPackagesComposer/requestBody")
 public record GitLabProjectComposerDistributionsCreatePayload(
-        @Nullable String branch, @Nullable String tag) {}
+        @Nullable String branch, @Nullable String tag) {
+    public GitLabProjectComposerDistributionsCreatePayload {
+        if ((branch == null && tag == null) || (branch != null && tag != null)) {
+            throw new IllegalArgumentException("exactly one of branch or tag is required");
+        }
+    }
+}

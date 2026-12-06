@@ -4,8 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -13,97 +11,219 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectRepositoriesListChangedPathsFilterTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenFindRenamesIsNullable() {
+    void constructor_shouldRefuseNull_whenFromIsNull() {
         final GitLabProjectRepositoriesListChangedPathsFilterBuilder builder =
                 GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(
                                 GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
                                         .findRenames(true)
                                         .build())
-                        .findRenames(null);
+                        .from(null);
 
-        final GitLabProjectRepositoriesListChangedPathsFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.findRenames()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("from");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectRepositoriesListChangedPathsFilter value =
-                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
-                        .findRenames(true)
-                        .build();
+    void constructor_shouldRefuseBlank_whenFromIsBlank() {
+        final GitLabProjectRepositoriesListChangedPathsFilterBuilder builder =
+                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(
+                                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .findRenames(true)
+                                        .build())
+                        .from(" ");
 
-        assertThat(value.findRenames()).isEqualTo(true);
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("from");
     }
 
     @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectRepositoriesListChangedPathsFilter original =
-                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
-                        .findRenames(true)
-                        .build();
+    void constructor_shouldRefuse_whenFromIsTooShort() {
+        final GitLabProjectRepositoriesListChangedPathsFilterBuilder builder =
+                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(
+                                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .findRenames(true)
+                                        .build())
+                        .from("");
 
-        final GitLabProjectRepositoriesListChangedPathsFilter rebuilt =
-                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(original)
-                        .build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabProjectRepositoriesListChangedPathsFilter.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    void constructor_shouldAccept_whenFromHasTheMinimumLength() {
+        final GitLabProjectRepositoriesListChangedPathsFilterBuilder builder =
+                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(
+                                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .findRenames(true)
+                                        .build())
+                        .from("x".repeat(1));
 
-        assertThat(names).containsExactly("findRenames");
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 
     @Test
-    void empty_shouldHaveNoParameters() {
-        final GitLabProjectRepositoriesListChangedPathsFilter empty =
-                GitLabProjectRepositoriesListChangedPathsFilter.empty();
+    void constructor_shouldRefuse_whenFromIsTooLong() {
+        final GitLabProjectRepositoriesListChangedPathsFilterBuilder builder =
+                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(
+                                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .findRenames(true)
+                                        .build())
+                        .from("x".repeat(256));
 
-        final Map<String, String> query = empty.toQueryParameters();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(query).isEmpty();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenFromHasTheMaximumLength() {
+        final GitLabProjectRepositoriesListChangedPathsFilterBuilder builder =
+                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(
+                                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .findRenames(true)
+                                        .build())
+                        .from("x".repeat(255));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuseNull_whenToIsNull() {
+        final GitLabProjectRepositoriesListChangedPathsFilterBuilder builder =
+                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(
+                                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .findRenames(true)
+                                        .build())
+                        .to(null);
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("to");
+    }
+
+    @Test
+    void constructor_shouldRefuseBlank_whenToIsBlank() {
+        final GitLabProjectRepositoriesListChangedPathsFilterBuilder builder =
+                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(
+                                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .findRenames(true)
+                                        .build())
+                        .to(" ");
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("to");
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenToIsTooShort() {
+        final GitLabProjectRepositoriesListChangedPathsFilterBuilder builder =
+                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(
+                                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .findRenames(true)
+                                        .build())
+                        .to("");
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenToHasTheMinimumLength() {
+        final GitLabProjectRepositoriesListChangedPathsFilterBuilder builder =
+                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(
+                                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .findRenames(true)
+                                        .build())
+                        .to("x".repeat(1));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenToIsTooLong() {
+        final GitLabProjectRepositoriesListChangedPathsFilterBuilder builder =
+                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(
+                                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .findRenames(true)
+                                        .build())
+                        .to("x".repeat(256));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenToHasTheMaximumLength() {
+        final GitLabProjectRepositoriesListChangedPathsFilterBuilder builder =
+                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder(
+                                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .findRenames(true)
+                                        .build())
+                        .to("x".repeat(255));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 
     @Test
     void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
         final GitLabProjectRepositoriesListChangedPathsFilter filter =
                 GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                        .from("from")
+                        .to("to")
                         .findRenames(true)
                         .build();
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("find_renames", "true"));
+        assertThat(query)
+                .containsExactly(Map.entry("from", "from"), Map.entry("to", "to"), Map.entry("find_renames", "true"));
     }
 
     @Test
-    void toQueryParameters_shouldSkipNull_whenOnlyOneParameterIsSet() {
+    void toQueryParameters_shouldHoldOnlyTheRequiredParameters_whenBuiltWithOf() {
         final GitLabProjectRepositoriesListChangedPathsFilter filter =
-                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
-                        .findRenames(true)
-                        .build();
+                GitLabProjectRepositoriesListChangedPathsFilter.of("from", "to");
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("find_renames", "true"));
-    }
-
-    @Test
-    void toQueryParameters_shouldBeUnmodifiable_whenRead() {
-        final GitLabProjectRepositoriesListChangedPathsFilter filter =
-                GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
-                        .findRenames(true)
-                        .build();
-        final Map<String, String> query = filter.toQueryParameters();
-
-        final Throwable thrown = catchThrowable(() -> query.put("extra", "value"));
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(query).containsExactly(Map.entry("from", "from"), Map.entry("to", "to"));
     }
 }

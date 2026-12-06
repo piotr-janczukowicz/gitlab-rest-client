@@ -1,34 +1,27 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4ProjectsIdServicesTeamcity}.
- *
- * @param enableSslVerification the enable ssl verification
- * @param teamcityUrl the teamcity url
- * @param buildType the build type
- * @param username the username
- * @param password the password
- * @param pushEvents the push events
- * @param mergeRequestsEvents the merge requests events
- * @param useInheritedSettings the use inherited settings
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4ProjectsIdServicesTeamcity/requestBody")
 public record GitLabProjectIntegrationsTeamcityServicePayload(
         @Nullable Boolean enableSslVerification,
-        @Nullable String teamcityUrl,
-        @Nullable String buildType,
-        @Nullable String username,
-        @Nullable String password,
+        String teamcityUrl,
+        String buildType,
+        String username,
+        String password,
         @Nullable Boolean pushEvents,
         @Nullable Boolean mergeRequestsEvents,
         @Nullable Boolean useInheritedSettings) {
+    public GitLabProjectIntegrationsTeamcityServicePayload {
+        requireNonNull(teamcityUrl, "teamcityUrl");
+        requireNonNull(buildType, "buildType");
+        requireNonNull(username, "username");
+        requireNonNull(password, "password");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -36,9 +29,9 @@ public record GitLabProjectIntegrationsTeamcityServicePayload(
      */
     @Override
     public String toString() {
-        return "GitLabProjectIntegrationsTeamcityServicePayload[" + "enableSslVerification=" + enableSslVerification
+        return "GitLabProjectIntegrationsTeamcityServicePayload[enableSslVerification=" + enableSslVerification
                 + ", teamcityUrl=" + teamcityUrl + ", buildType=" + buildType + ", username=" + username
-                + ", password=<redacted>" + ", pushEvents=" + pushEvents + ", mergeRequestsEvents="
-                + mergeRequestsEvents + ", useInheritedSettings=" + useInheritedSettings + "]";
+                + ", password=<redacted>, pushEvents=" + pushEvents + ", mergeRequestsEvents=" + mergeRequestsEvents
+                + ", useInheritedSettings=" + useInheritedSettings + "]";
     }
 }

@@ -1,0 +1,125 @@
+{
+  "examples": [
+    {
+      "from": "merge-request-merged",
+      "json": {
+        "id": 1,
+        "iid": 1,
+        "project_id": 3,
+        "title": "test1",
+        "description": "fixed login page",
+        "state": "merged",
+        "created_at": "2026-11-13T10:00:00.000Z",
+        "updated_at": "2026-11-13T10:00:00.000Z",
+        "merged_by": {
+          "id": 1,
+          "username": "john_smith",
+          "name": "John Smith",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+          "web_url": "http://localhost:3000/john_smith"
+        },
+        "merge_user": {
+          "id": 1,
+          "username": "john_smith",
+          "name": "John Smith",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+          "web_url": "http://localhost:3000/john_smith"
+        },
+        "merged_at": "2026-11-13T10:00:00.000Z",
+        "closed_by": null,
+        "closed_at": null,
+        "target_branch": "main",
+        "source_branch": "test1",
+        "user_notes_count": 1,
+        "upvotes": 0,
+        "downvotes": 0,
+        "author": {
+          "id": 1,
+          "username": "john_smith",
+          "name": "John Smith",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+          "web_url": "http://localhost:3000/john_smith"
+        },
+        "assignees": [
+          {
+            "id": 1,
+            "username": "john_smith",
+            "name": "John Smith",
+            "state": "active",
+            "locked": false,
+            "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+            "web_url": "http://localhost:3000/john_smith"
+          }
+        ],
+        "assignee": {
+          "id": 1,
+          "username": "john_smith",
+          "name": "John Smith",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+          "web_url": "http://localhost:3000/john_smith"
+        },
+        "reviewers": [],
+        "source_project_id": 2,
+        "target_project_id": 3,
+        "labels": [
+          "Community contribution"
+        ],
+        "draft": false,
+        "work_in_progress": false,
+        "milestone": {
+          "id": 5,
+          "iid": 1,
+          "project_id": 3,
+          "title": "v2.0",
+          "description": "Assumenda",
+          "state": "closed",
+          "created_at": "2026-11-13T10:00:00.000Z",
+          "updated_at": "2026-11-13T10:00:00.000Z",
+          "due_date": "2026-11-20",
+          "start_date": null,
+          "web_url": "http://localhost/p/-/milestones/1"
+        },
+        "merge_when_pipeline_succeeds": false,
+        "merge_status": "can_be_merged",
+        "detailed_merge_status": "not_open",
+        "merge_after": null,
+        "sha": "8888888888888888888888888888888888888888",
+        "merge_commit_sha": null,
+        "squash_commit_sha": null,
+        "discussion_locked": null,
+        "should_remove_source_branch": true,
+        "force_remove_source_branch": false,
+        "prepared_at": null,
+        "reference": "!1",
+        "references": {
+          "short": "!1",
+          "relative": "!1",
+          "full": "my-group/my-project!1"
+        },
+        "web_url": "http://localhost/p/-/merge_requests/1",
+        "time_stats": {
+          "time_estimate": 0,
+          "total_time_spent": 0,
+          "human_time_estimate": null,
+          "human_total_time_spent": null
+        },
+        "squash": false,
+        "squash_on_merge": false,
+        "task_completion_status": {
+          "count": 0,
+          "completed_count": 0
+        },
+        "has_conflicts": false,
+        "blocking_discussions_resolved": true
+      }
+    }
+  ]
+}

@@ -1,53 +1,40 @@
 package io.github.piotr_janczukowicz.gitlab.api.terraformstate;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab project terraform state rule update allowed from. */
-@CatalogSchema(
-        "operations/patchApiV4ProjectsIdTerraformStateProtectionRulesTerraformStateProtectionRuleId/requestBody/properties/allowed_from")
 public enum GitLabProjectTerraformStateRuleUpdateAllowedFrom {
     ANYWHERE("anywhere"),
     CI_ONLY("ci_only"),
     CI_ON_PROTECTED_BRANCH_ONLY("ci_on_protected_branch_only");
 
-    private static final EnumUtils.WireIndex<GitLabProjectTerraformStateRuleUpdateAllowedFrom> WIRE_INDEX =
+    private static final EnumUtils.ValueIndex<GitLabProjectTerraformStateRuleUpdateAllowedFrom> VALUE_INDEX =
             EnumUtils.index(
                     GitLabProjectTerraformStateRuleUpdateAllowedFrom.class,
-                    GitLabProjectTerraformStateRuleUpdateAllowedFrom::wireValue);
+                    GitLabProjectTerraformStateRuleUpdateAllowedFrom::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabProjectTerraformStateRuleUpdateAllowedFrom(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabProjectTerraformStateRuleUpdateAllowedFrom(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabProjectTerraformStateRuleUpdateAllowedFrom fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabProjectTerraformStateRuleUpdateAllowedFrom of(final String value) {
+        return VALUE_INDEX.require(value, "project terraform state rule update allowed from");
     }
 }

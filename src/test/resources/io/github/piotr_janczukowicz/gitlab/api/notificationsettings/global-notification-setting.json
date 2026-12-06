@@ -1,5 +1,5 @@
 {
-  "level": "level",
+  "level": "global",
   "events": "events",
-  "notification_email": "notification_email"
+  "notification_email": "user@example.com"
 }

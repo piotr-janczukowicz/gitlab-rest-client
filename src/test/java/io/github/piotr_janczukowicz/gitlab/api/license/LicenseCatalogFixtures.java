@@ -6,11 +6,13 @@ import java.util.Map;
 
 public final class LicenseCatalogFixtures {
 
-    private LicenseCatalogFixtures() {}
+    private LicenseCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
-    public static GitLabGitlabLicense gitlabLicense() {
-        return GitLabGitlabLicenseBuilder.builder()
-                .id(1L)
+    public static GitLabInstanceLicense instanceLicense() {
+        return GitLabInstanceLicenseBuilder.builder()
+                .id(3_000_000_000L)
                 .plan("silver")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .startsAt(LocalDate.parse("2026-01-01"))
@@ -25,9 +27,9 @@ public final class LicenseCatalogFixtures {
                 .build();
     }
 
-    public static GitLabGitlabLicenseWithActiveUsers gitlabLicenseWithActiveUsers() {
-        return GitLabGitlabLicenseWithActiveUsersBuilder.builder()
-                .id(1L)
+    public static GitLabInstanceLicenseWithActiveUsers instanceLicenseWithActiveUsers() {
+        return GitLabInstanceLicenseWithActiveUsersBuilder.builder()
+                .id(3_000_000_000L)
                 .plan("silver")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .startsAt(LocalDate.parse("2026-01-01"))

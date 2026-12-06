@@ -3,70 +3,64 @@ package io.github.piotr_janczukowicz.gitlab.api.search;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroupSearchListItem;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
+import io.github.piotr_janczukowicz.json.JsonType;
+import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
-import java.util.Map;
+import java.util.List;
 
-/** The GitLab operations of group search. */
 public final class GitLabGroupSearchApi extends GitLabResourceApi {
-    private static final PathTemplate CALL = PathTemplate.of("/groups/{id}/search");
+    private static final PathTemplate LIST = PathTemplate.of("/groups/{id}/search");
+    private static final JsonType<List<GitLabGroupSearchListItem>> GROUP_SEARCH_LIST_ITEM_LIST_TYPE =
+            JsonTypes.listOf(GitLabGroupSearchListItem.class);
+    private static final GitLabListSpec<GitLabGroupSearchListItem> GROUP_SEARCH_LIST_ITEM_SPEC =
+            GitLabListSpec.pages(GROUP_SEARCH_LIST_ITEM_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupSearchApi(final GitLabCaller caller) {
         super(caller);
     }
 
     /**
-     * Call ({@code GET /groups/{id}/(-/)search}).
+     * List ({@code GET /groups/{id}/(-/)search}).
      *
      * @param id the id
-     * @param search the search
-     * @param scope the scope
-     * @throws IllegalArgumentException if {@code id} or {@code search} is blank
-     * @throws NullPointerException if {@code scope} is {@code null}
+     * @param filter the query parameters
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void call(final String id, final String search, final GitLabGroupSearchCallScope scope) throws IOException {
-        call(id, search, scope, GitLabGroupSearchCallFilter.empty());
+    public GitLabPage<GitLabGroupSearchListItem> list(final String id, final GitLabGroupSearchListFilter filter)
+            throws IOException {
+        return list(id, filter, GitLabPageRequest.byPage());
     }
 
     /**
-     * Call ({@code GET /groups/{id}/(-/)search}).
+     * List ({@code GET /groups/{id}/(-/)search}).
      *
      * @param id the id
-     * @param search the search
-     * @param scope the scope
-     * @param filter the optional query parameters
-     * @throws IllegalArgumentException if {@code id} or {@code search} is blank
-     * @throws NullPointerException if {@code scope} or {@code filter} is {@code null}
+     * @param filter the query parameters
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code filter} or {@code request} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void call(
-            final String id,
-            final String search,
-            final GitLabGroupSearchCallScope scope,
-            final GitLabGroupSearchCallFilter filter)
+    public GitLabPage<GitLabGroupSearchListItem> list(
+            final String id, final GitLabGroupSearchListFilter filter, final GitLabPageRequest request)
             throws IOException {
         requireNotBlank(id, "id");
-        requireNotBlank(search, "search");
-        requireNonNull(scope, "scope");
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters = GitLabQueryParameters.builder()
-                .all(filter.toQueryParameters())
-                .text("search", search)
-                .wire("scope", scope, GitLabGroupSearchCallScope::wireValue)
-                .build();
-        caller.send(get(CALL, id).withQuery(queryParameters));
+        requireNonNull(request, "request");
+        return list(LIST, filter.toQueryParameters(), request, GROUP_SEARCH_LIST_ITEM_SPEC, id);
     }
 }

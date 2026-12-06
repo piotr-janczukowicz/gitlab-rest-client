@@ -5,12 +5,14 @@ import java.util.Map;
 
 public final class OrbitCatalogFixtures {
 
-    private OrbitCatalogFixtures() {}
+    private OrbitCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabOrbitContext orbitContext() {
         return GitLabOrbitContextBuilder.builder()
-                .version("1.3.0")
-                .entities(List.of(OrbitCatalogFixtures.orbitContextEntity()))
+                .version("1.4.0")
+                .entities(List.of(orbitContextEntity()))
                 .build();
     }
 
@@ -29,9 +31,34 @@ public final class OrbitCatalogFixtures {
 
     public static GitLabOrbitContextPayload orbitContextPayload() {
         return GitLabOrbitContextPayloadBuilder.builder()
-                .tokens(List.of("tokens"))
+                .tokens(List.of("token"))
                 .expand(true)
                 .responseFormat(GitLabOrbitContextResponseFormat.RAW)
+                .build();
+    }
+
+    public static GitLabOrbitCreateQueryPayload orbitCreateQueryPayload() {
+        return GitLabOrbitCreateQueryPayloadBuilder.builder()
+                .parameters(Map.of("key", "value"))
+                .responseFormat(GitLabOrbitCreateQueryResponseFormat.RAW)
+                .sourceType("source_type")
+                .build();
+    }
+
+    public static GitLabOrbitQueryPayload orbitQueryPayload() {
+        return GitLabOrbitQueryPayloadBuilder.builder()
+                .query("query")
+                .responseFormat(GitLabOrbitQueryResponseFormat.RAW)
+                .sourceType("source_type")
+                .build();
+    }
+
+    public static GitLabOrbitQueryResponse orbitQueryResponse() {
+        return GitLabOrbitQueryResponseBuilder.builder()
+                .result(GitLabOrbitQueryResponseResult.of(Map.of("key", "value")))
+                .queryType("traversal")
+                .rawQueryStrings(List.of("raw_query_string"))
+                .rowCount(1)
                 .build();
     }
 
@@ -41,13 +68,13 @@ public final class OrbitCatalogFixtures {
                 .version("0.29.0")
                 .compatibility("Orbit CLI")
                 .serverVersion("0.31.0")
-                .files(List.of(OrbitCatalogFixtures.orbitSkillFile()))
+                .files(List.of(orbitSkillFile()))
                 .build();
     }
 
     public static GitLabOrbitSkillCollection orbitSkillCollection() {
         return GitLabOrbitSkillCollectionBuilder.builder()
-                .skills(List.of(OrbitCatalogFixtures.orbitSkillSummary()))
+                .skills(List.of(orbitSkillSummary()))
                 .serverVersion("0.31.0")
                 .build();
     }

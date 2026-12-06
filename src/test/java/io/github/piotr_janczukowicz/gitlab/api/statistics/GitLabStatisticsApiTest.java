@@ -14,25 +14,19 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabStatisticsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabStatisticsApi api() {
         return new GitLabStatisticsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabStatisticsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -50,6 +44,7 @@ class GitLabStatisticsApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(StatisticsCatalogFixtures.applicationStatistics());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/application/statistics");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 

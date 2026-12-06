@@ -5,10 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMember;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -16,10 +15,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project members. */
 public final class GitLabProjectMembersApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_ID = "id";
@@ -28,14 +25,8 @@ public final class GitLabProjectMembersApi extends GitLabResourceApi {
     private static final PathTemplate GET = PathTemplate.of("/projects/{id}/members/{user_id}");
     private static final PathTemplate GET_ALL = PathTemplate.of("/projects/{id}/members/all/{user_id}");
     private static final JsonType<List<GitLabMember>> MEMBER_LIST_TYPE = JsonTypes.listOf(GitLabMember.class);
-    private static final GitLabListSpec<GitLabMember> MEMBER_SPEC = GitLabListSpec.offset(MEMBER_LIST_TYPE);
+    private static final GitLabListSpec<GitLabMember> MEMBER_SPEC = GitLabListSpec.pages(MEMBER_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectMembersApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -102,9 +93,7 @@ public final class GitLabProjectMembersApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, MEMBER_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, MEMBER_SPEC, id);
     }
 
     /**
@@ -186,9 +175,7 @@ public final class GitLabProjectMembersApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_ALL, queryParameters, request, MEMBER_SPEC, id);
+        return list(LIST_ALL, filter.toQueryParameters(), request, MEMBER_SPEC, id);
     }
 
     /**
@@ -203,7 +190,7 @@ public final class GitLabProjectMembersApi extends GitLabResourceApi {
      */
     public Optional<GitLabMember> get(final String id, final long userId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, userId), GitLabMember.class);
+        return caller.find(get(GET, id, userId), GitLabMember.class);
     }
 
     /**
@@ -253,9 +240,7 @@ public final class GitLabProjectMembersApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(delete(GET, id, userId).withQuery(queryParameters));
+        caller.send(delete(GET, id, userId).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -270,6 +255,6 @@ public final class GitLabProjectMembersApi extends GitLabResourceApi {
      */
     public Optional<GitLabMember> getAll(final String id, final long userId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_ALL, id, userId), GitLabMember.class);
+        return caller.find(get(GET_ALL, id, userId), GitLabMember.class);
     }
 }

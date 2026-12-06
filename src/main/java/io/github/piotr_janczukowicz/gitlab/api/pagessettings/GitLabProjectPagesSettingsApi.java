@@ -9,32 +9,26 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of project pages settings. */
 public final class GitLabProjectPagesSettingsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
-    private static final PathTemplate CALL = PathTemplate.of("/projects/{id}/pages");
+    private static final PathTemplate GET = PathTemplate.of("/projects/{id}/pages");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectPagesSettingsApi(final GitLabCaller caller) {
         super(caller);
     }
 
     /**
-     * Call ({@code GET /projects/{id}/pages}).
+     * Get ({@code GET /projects/{id}/pages}).
      *
      * @param id the id
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void call(final String id) throws IOException {
+    public GitLabPagesProjectSettings get(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        caller.send(get(CALL, id));
+        return caller.fetch(get(GET, id), GitLabPagesProjectSettings.class);
     }
 
     /**
@@ -42,15 +36,31 @@ public final class GitLabProjectPagesSettingsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param payload the request body
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void update(final String id, final GitLabProjectPagesSettingsUpdatePayload payload) throws IOException {
+    public GitLabPagesProjectSettings update(final String id, final GitLabProjectPagesSettingsUpdatePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
-        caller.send(caller.json(patch(CALL, id), payload));
+        return caller.fetch(caller.json(patch(GET, id), payload), GitLabPagesProjectSettings.class);
+    }
+
+    /**
+     * Update ({@code PATCH /projects/{id}/pages}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPagesProjectSettings update(final String id) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(patch(GET, id), GitLabPagesProjectSettings.class);
     }
 
     /**
@@ -63,6 +73,6 @@ public final class GitLabProjectPagesSettingsApi extends GitLabResourceApi {
      */
     public void delete(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        caller.send(delete(CALL, id));
+        caller.send(delete(GET, id));
     }
 }

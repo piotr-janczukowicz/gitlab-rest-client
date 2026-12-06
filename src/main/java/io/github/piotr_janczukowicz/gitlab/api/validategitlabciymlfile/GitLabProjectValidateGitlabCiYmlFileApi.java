@@ -4,23 +4,14 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
-import java.util.Map;
 
-/** The GitLab operations of project validate gitlab ci yml file. */
 public final class GitLabProjectValidateGitlabCiYmlFileApi extends GitLabResourceApi {
     private static final PathTemplate GET = PathTemplate.of("/projects/{id}/ci/lint");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectValidateGitlabCiYmlFileApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -53,9 +44,7 @@ public final class GitLabProjectValidateGitlabCiYmlFileApi extends GitLabResourc
             throws IOException {
         requireNotBlank(id, "id");
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetch(get(GET, id).withQuery(queryParameters), GitLabCiLintResult.class);
+        return caller.fetch(get(GET, id).withQuery(filter.toQueryParameters()), GitLabCiLintResult.class);
     }
 
     /**

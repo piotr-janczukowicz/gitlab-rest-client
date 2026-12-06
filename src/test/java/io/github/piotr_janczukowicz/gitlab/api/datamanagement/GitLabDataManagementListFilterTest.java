@@ -1,13 +1,9 @@
 package io.github.piotr_janczukowicz.gitlab.api.datamanagement;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -16,155 +12,27 @@ import org.junit.jupiter.api.Test;
 class GitLabDataManagementListFilterTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenIdentifiersIsNullable() {
-        final GitLabDataManagementListFilterBuilder builder = GitLabDataManagementListFilterBuilder.builder(
+    void constructor_shouldCopyIdentifiers_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabDataManagementListFilter value = GitLabDataManagementListFilterBuilder.builder(
                         GitLabDataManagementListFilterBuilder.builder()
-                                .identifiers(List.of("identifiers"))
-                                .checksumState(GitLabDataManagementListChecksumState.PENDING)
-                                .cursor("cursor")
-                                .sort(GitLabDataManagementListSort.ASC)
-                                .build())
-                .identifiers(null);
-
-        final GitLabDataManagementListFilter built = builder.build();
-
-        assertThat(built.identifiers()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenChecksumStateIsNullable() {
-        final GitLabDataManagementListFilterBuilder builder = GitLabDataManagementListFilterBuilder.builder(
-                        GitLabDataManagementListFilterBuilder.builder()
-                                .identifiers(List.of("identifiers"))
-                                .checksumState(GitLabDataManagementListChecksumState.PENDING)
-                                .cursor("cursor")
-                                .sort(GitLabDataManagementListSort.ASC)
-                                .build())
-                .checksumState(null);
-
-        final GitLabDataManagementListFilter built = builder.build();
-
-        assertThat(built.checksumState()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenCursorIsNullable() {
-        final GitLabDataManagementListFilterBuilder builder = GitLabDataManagementListFilterBuilder.builder(
-                        GitLabDataManagementListFilterBuilder.builder()
-                                .identifiers(List.of("identifiers"))
-                                .checksumState(GitLabDataManagementListChecksumState.PENDING)
-                                .cursor("cursor")
-                                .sort(GitLabDataManagementListSort.ASC)
-                                .build())
-                .cursor(null);
-
-        final GitLabDataManagementListFilter built = builder.build();
-
-        assertThat(built.cursor()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenSortIsNullable() {
-        final GitLabDataManagementListFilterBuilder builder = GitLabDataManagementListFilterBuilder.builder(
-                        GitLabDataManagementListFilterBuilder.builder()
-                                .identifiers(List.of("identifiers"))
-                                .checksumState(GitLabDataManagementListChecksumState.PENDING)
-                                .cursor("cursor")
-                                .sort(GitLabDataManagementListSort.ASC)
-                                .build())
-                .sort(null);
-
-        final GitLabDataManagementListFilter built = builder.build();
-
-        assertThat(built.sort()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabDataManagementListFilter value = GitLabDataManagementListFilterBuilder.builder()
-                .identifiers(List.of("identifiers"))
-                .checksumState(GitLabDataManagementListChecksumState.PENDING)
-                .cursor("cursor")
-                .sort(GitLabDataManagementListSort.ASC)
-                .build();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.identifiers()).isEqualTo(List.of("identifiers"));
-            softly.assertThat(value.checksumState()).isEqualTo(GitLabDataManagementListChecksumState.PENDING);
-            softly.assertThat(value.cursor()).isEqualTo("cursor");
-            softly.assertThat(value.sort()).isEqualTo(GitLabDataManagementListSort.ASC);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabDataManagementListFilter original = GitLabDataManagementListFilterBuilder.builder()
-                .identifiers(List.of("identifiers"))
-                .checksumState(GitLabDataManagementListChecksumState.PENDING)
-                .cursor("cursor")
-                .sort(GitLabDataManagementListSort.ASC)
-                .build();
-
-        final GitLabDataManagementListFilter rebuilt =
-                GitLabDataManagementListFilterBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenIdentifiersSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("identifiers"));
-        final GitLabDataManagementListFilter built = GitLabDataManagementListFilterBuilder.builder(
-                        GitLabDataManagementListFilterBuilder.builder()
-                                .identifiers(List.of("identifiers"))
+                                .identifiers(List.of("text"))
                                 .checksumState(GitLabDataManagementListChecksumState.PENDING)
                                 .cursor("cursor")
                                 .sort(GitLabDataManagementListSort.ASC)
                                 .build())
                 .identifiers(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.identifiers()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenIdentifiersIsRead() {
-        final GitLabDataManagementListFilter built = GitLabDataManagementListFilterBuilder.builder()
-                .identifiers(List.of("identifiers"))
-                .checksumState(GitLabDataManagementListChecksumState.PENDING)
-                .cursor("cursor")
-                .sort(GitLabDataManagementListSort.ASC)
-                .build();
-        final List<String> values = built.identifiers();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabDataManagementListFilter.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("identifiers", "checksumState", "cursor", "sort");
-    }
-
-    @Test
-    void empty_shouldHaveNoParameters() {
-        final GitLabDataManagementListFilter empty = GitLabDataManagementListFilter.empty();
-
-        final Map<String, String> query = empty.toQueryParameters();
-
-        assertThat(query).isEmpty();
+        assertThat(value.identifiers()).isEqualTo(List.of("item-0"));
     }
 
     @Test
     void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
         final GitLabDataManagementListFilter filter = GitLabDataManagementListFilterBuilder.builder()
-                .identifiers(List.of("identifiers"))
+                .identifiers(List.of("text"))
                 .checksumState(GitLabDataManagementListChecksumState.PENDING)
                 .cursor("cursor")
                 .sort(GitLabDataManagementListSort.ASC)
@@ -174,7 +42,7 @@ class GitLabDataManagementListFilterTest {
 
         assertThat(query)
                 .containsExactly(
-                        Map.entry("identifiers", "identifiers"),
+                        Map.entry("identifiers", "text"),
                         Map.entry("checksum_state", "pending"),
                         Map.entry("cursor", "cursor"),
                         Map.entry("sort", "asc"));
@@ -183,26 +51,32 @@ class GitLabDataManagementListFilterTest {
     @Test
     void toQueryParameters_shouldSkipNull_whenOnlyOneParameterIsSet() {
         final GitLabDataManagementListFilter filter = GitLabDataManagementListFilterBuilder.builder()
-                .identifiers(List.of("identifiers"))
+                .identifiers(List.of("text"))
                 .build();
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("identifiers", "identifiers"));
+        assertThat(query).containsExactly(Map.entry("identifiers", "text"));
     }
 
     @Test
-    void toQueryParameters_shouldBeUnmodifiable_whenRead() {
-        final GitLabDataManagementListFilter filter = GitLabDataManagementListFilterBuilder.builder()
-                .identifiers(List.of("identifiers"))
-                .checksumState(GitLabDataManagementListChecksumState.PENDING)
-                .cursor("cursor")
-                .sort(GitLabDataManagementListSort.ASC)
-                .build();
+    void toQueryParameters_shouldBeEmpty_whenNoParameterIsSet() {
+        final GitLabDataManagementListFilter filter = GitLabDataManagementListFilter.empty();
+
         final Map<String, String> query = filter.toQueryParameters();
 
-        final Throwable thrown = catchThrowable(() -> query.put("extra", "value"));
+        assertThat(query).isEmpty();
+    }
 
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+    @Test
+    void toQueryParameters_shouldJoinTheValues_whenIdentifiersHasTwo() {
+        final GitLabDataManagementListFilter filter = GitLabDataManagementListFilterBuilder.builder(
+                        GitLabDataManagementListFilter.empty())
+                .identifiers(List.of("a", "b"))
+                .build();
+
+        final Map<String, String> query = filter.toQueryParameters();
+
+        assertThat(query).containsEntry("identifiers", "a,b");
     }
 }

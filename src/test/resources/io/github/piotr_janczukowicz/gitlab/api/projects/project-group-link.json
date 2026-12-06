@@ -1,8 +1,8 @@
 {
-  "id": 1,
-  "project_id": 1,
-  "group_id": 1,
-  "group_access": 1,
+  "id": 3000000000,
+  "project_id": 3000000000,
+  "group_id": 3000000000,
+  "group_access": 5,
   "expires_at": "2026-01-01",
-  "member_role_id": 1
+  "member_role_id": 3000000000
 }

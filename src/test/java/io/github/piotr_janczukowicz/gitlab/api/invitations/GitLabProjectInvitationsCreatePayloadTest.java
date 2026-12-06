@@ -2,15 +2,15 @@ package io.github.piotr_janczukowicz.gitlab.api.invitations;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectInvitationsCreatePayloadTest {
@@ -28,144 +28,66 @@ class GitLabProjectInvitationsCreatePayloadTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenEmailIsNullable() {
-        final GitLabProjectInvitationsCreatePayloadBuilder builder =
-                GitLabProjectInvitationsCreatePayloadBuilder.builder(
-                                InvitationsCatalogFixtures.projectInvitationsCreatePayload())
-                        .email(null);
-
-        final GitLabProjectInvitationsCreatePayload built = builder.build();
-
-        assertThat(built.email()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenUserIdIsNullable() {
-        final GitLabProjectInvitationsCreatePayloadBuilder builder =
-                GitLabProjectInvitationsCreatePayloadBuilder.builder(
-                                InvitationsCatalogFixtures.projectInvitationsCreatePayload())
-                        .userId(null);
-
-        final GitLabProjectInvitationsCreatePayload built = builder.build();
-
-        assertThat(built.userId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenExpiresAtIsNullable() {
-        final GitLabProjectInvitationsCreatePayloadBuilder builder =
-                GitLabProjectInvitationsCreatePayloadBuilder.builder(
-                                InvitationsCatalogFixtures.projectInvitationsCreatePayload())
-                        .expiresAt(null);
-
-        final GitLabProjectInvitationsCreatePayload built = builder.build();
-
-        assertThat(built.expiresAt()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenInviteSourceIsNullable() {
-        final GitLabProjectInvitationsCreatePayloadBuilder builder =
-                GitLabProjectInvitationsCreatePayloadBuilder.builder(
-                                InvitationsCatalogFixtures.projectInvitationsCreatePayload())
-                        .inviteSource(null);
-
-        final GitLabProjectInvitationsCreatePayload built = builder.build();
-
-        assertThat(built.inviteSource()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMemberRoleIdIsNullable() {
-        final GitLabProjectInvitationsCreatePayloadBuilder builder =
-                GitLabProjectInvitationsCreatePayloadBuilder.builder(
-                                InvitationsCatalogFixtures.projectInvitationsCreatePayload())
-                        .memberRoleId(null);
-
-        final GitLabProjectInvitationsCreatePayload built = builder.build();
-
-        assertThat(built.memberRoleId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectInvitationsCreatePayload value =
-                InvitationsCatalogFixtures.projectInvitationsCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.accessLevel()).isEqualTo(GitLabProjectInvitationsCreateAccessLevel.GUEST);
-            softly.assertThat(value.email()).isEqualTo(List.of("email"));
-            softly.assertThat(value.userId()).isEqualTo(List.of("user_id"));
-            softly.assertThat(value.expiresAt()).isEqualTo(Instant.parse("2026-01-01T00:00:00Z"));
-            softly.assertThat(value.inviteSource()).isEqualTo("invite_source");
-            softly.assertThat(value.memberRoleId()).isEqualTo(1L);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectInvitationsCreatePayload original =
-                InvitationsCatalogFixtures.projectInvitationsCreatePayload();
-
-        final GitLabProjectInvitationsCreatePayload rebuilt =
-                GitLabProjectInvitationsCreatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenEmailSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("email"));
-        final GitLabProjectInvitationsCreatePayload built = GitLabProjectInvitationsCreatePayloadBuilder.builder(
+    void constructor_shouldCopyEmail_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabProjectInvitationsCreatePayload value = GitLabProjectInvitationsCreatePayloadBuilder.builder(
                         InvitationsCatalogFixtures.projectInvitationsCreatePayload())
+                .userId(null)
                 .email(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.email()).isNotEmpty();
+        assertThat(value.email()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenEmailIsRead() {
-        final GitLabProjectInvitationsCreatePayload built =
-                InvitationsCatalogFixtures.projectInvitationsCreatePayload();
-        final List<String> values = built.email();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenUserIdSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("user_id"));
-        final GitLabProjectInvitationsCreatePayload built = GitLabProjectInvitationsCreatePayloadBuilder.builder(
+    void constructor_shouldCopyUserId_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabProjectInvitationsCreatePayload value = GitLabProjectInvitationsCreatePayloadBuilder.builder(
                         InvitationsCatalogFixtures.projectInvitationsCreatePayload())
+                .email(null)
                 .userId(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.userId()).isNotEmpty();
+        assertThat(value.userId()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenUserIdIsRead() {
-        final GitLabProjectInvitationsCreatePayload built =
-                InvitationsCatalogFixtures.projectInvitationsCreatePayload();
-        final List<String> values = built.userId();
+    void constructor_shouldRefuse_whenNoRequiredSetIsGiven() {
+        final GitLabProjectInvitationsCreatePayloadBuilder builder =
+                GitLabProjectInvitationsCreatePayloadBuilder.builder(
+                                InvitationsCatalogFixtures.projectInvitationsCreatePayload())
+                        .email(null)
+                        .userId(null);
 
-        final Throwable thrown = catchThrowable(values::clear);
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("at least one of email or userId is required");
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectInvitationsCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    private static GitLabProjectInvitationsCreatePayloadBuilder valid() {
+        return GitLabProjectInvitationsCreatePayloadBuilder.builder(
+                InvitationsCatalogFixtures.projectInvitationsCreatePayload());
+    }
 
-        assertThat(names)
-                .containsExactly("accessLevel", "email", "userId", "expiresAt", "inviteSource", "memberRoleId");
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only email is given", valid().email(List.of("item-0")).userId(null)),
+                Arguments.of("only user id is given", valid().email(null).userId(List.of("item-0"))));
+    }
+
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectInvitationsCreatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 }

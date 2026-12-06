@@ -1,90 +1,58 @@
 package io.github.piotr_janczukowicz.gitlab.api.userapplications;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabUserApplicationsCreatePayloadTest {
 
+    private static GitLabUserApplicationsCreatePayloadBuilder valid() {
+        return GitLabUserApplicationsCreatePayloadBuilder.builder(
+                UserApplicationsCatalogFixtures.userApplicationsCreatePayload());
+    }
+
+    private static Stream<Arguments> requiredComponents() {
+        return Stream.of(
+                Arguments.of("name", valid().name(null)),
+                Arguments.of("redirectUri", valid().redirectUri(null)),
+                Arguments.of("scopes", valid().scopes(null)));
+    }
+
+    @MethodSource("requiredComponents")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuseNull_whenARequiredComponentIsNull(
+            final String component, final GitLabUserApplicationsCreatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining(component);
+    }
+
     @Test
-    void constructor_shouldAcceptNull_whenNameIsNullable() {
+    void constructor_shouldRefuse_whenScopesIsTooShort() {
         final GitLabUserApplicationsCreatePayloadBuilder builder = GitLabUserApplicationsCreatePayloadBuilder.builder(
-                        UserapplicationsCatalogFixtures.userApplicationsCreatePayload())
-                .name(null);
+                        UserApplicationsCatalogFixtures.userApplicationsCreatePayload())
+                .scopes("");
 
-        final GitLabUserApplicationsCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.name()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenRedirectUriIsNullable() {
+    void constructor_shouldAccept_whenScopesHasTheMinimumLength() {
         final GitLabUserApplicationsCreatePayloadBuilder builder = GitLabUserApplicationsCreatePayloadBuilder.builder(
-                        UserapplicationsCatalogFixtures.userApplicationsCreatePayload())
-                .redirectUri(null);
+                        UserApplicationsCatalogFixtures.userApplicationsCreatePayload())
+                .scopes("x".repeat(1));
 
-        final GitLabUserApplicationsCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.redirectUri()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenScopesIsNullable() {
-        final GitLabUserApplicationsCreatePayloadBuilder builder = GitLabUserApplicationsCreatePayloadBuilder.builder(
-                        UserapplicationsCatalogFixtures.userApplicationsCreatePayload())
-                .scopes(null);
-
-        final GitLabUserApplicationsCreatePayload built = builder.build();
-
-        assertThat(built.scopes()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenConfidentialIsNullable() {
-        final GitLabUserApplicationsCreatePayloadBuilder builder = GitLabUserApplicationsCreatePayloadBuilder.builder(
-                        UserapplicationsCatalogFixtures.userApplicationsCreatePayload())
-                .confidential(null);
-
-        final GitLabUserApplicationsCreatePayload built = builder.build();
-
-        assertThat(built.confidential()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabUserApplicationsCreatePayload value =
-                UserapplicationsCatalogFixtures.userApplicationsCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.name()).isEqualTo("MyApplication");
-            softly.assertThat(value.redirectUri()).isEqualTo("https://redirect.uri");
-            softly.assertThat(value.scopes()).isEqualTo("scopes");
-            softly.assertThat(value.confidential()).isEqualTo(true);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabUserApplicationsCreatePayload original =
-                UserapplicationsCatalogFixtures.userApplicationsCreatePayload();
-
-        final GitLabUserApplicationsCreatePayload rebuilt =
-                GitLabUserApplicationsCreatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabUserApplicationsCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("name", "redirectUri", "scopes", "confidential");
+        assertThat(thrown).isNull();
     }
 }

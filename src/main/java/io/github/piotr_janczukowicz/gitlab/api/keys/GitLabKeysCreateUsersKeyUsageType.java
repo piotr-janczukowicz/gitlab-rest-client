@@ -1,50 +1,38 @@
 package io.github.piotr_janczukowicz.gitlab.api.keys;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab keys create users key usage type. */
-@CatalogSchema("operations/postApiV4UsersUserIdKeys/requestBody/properties/usage_type")
 public enum GitLabKeysCreateUsersKeyUsageType {
     AUTH_AND_SIGNING("auth_and_signing"),
     AUTH("auth"),
     SIGNING("signing");
 
-    private static final EnumUtils.WireIndex<GitLabKeysCreateUsersKeyUsageType> WIRE_INDEX =
-            EnumUtils.index(GitLabKeysCreateUsersKeyUsageType.class, GitLabKeysCreateUsersKeyUsageType::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabKeysCreateUsersKeyUsageType> VALUE_INDEX =
+            EnumUtils.index(GitLabKeysCreateUsersKeyUsageType.class, GitLabKeysCreateUsersKeyUsageType::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabKeysCreateUsersKeyUsageType(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabKeysCreateUsersKeyUsageType(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabKeysCreateUsersKeyUsageType fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabKeysCreateUsersKeyUsageType of(final String value) {
+        return VALUE_INDEX.require(value, "keys create users key usage type");
     }
 }

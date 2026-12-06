@@ -4,13 +4,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -18,10 +17,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project merge trains. */
 public final class GitLabProjectMergeTrainsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/merge_trains");
@@ -32,14 +29,8 @@ public final class GitLabProjectMergeTrainsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabMergeTrainsCar>> MERGE_TRAINS_CAR_LIST_TYPE =
             JsonTypes.listOf(GitLabMergeTrainsCar.class);
     private static final GitLabListSpec<GitLabMergeTrainsCar> MERGE_TRAINS_CAR_SPEC =
-            GitLabListSpec.offset(MERGE_TRAINS_CAR_LIST_TYPE);
+            GitLabListSpec.pages(MERGE_TRAINS_CAR_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectMergeTrainsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -111,13 +102,11 @@ public final class GitLabProjectMergeTrainsApi extends GitLabResourceApi {
     public GitLabPage<GitLabMergeTrainsCar> list(
             final String id, final GitLabProjectMergeTrainsListFilter filter, final GitLabPageRequest request)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMergeTrains");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMergeTrains");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, MERGE_TRAINS_CAR_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, MERGE_TRAINS_CAR_SPEC, id);
     }
 
     /**
@@ -198,14 +187,13 @@ public final class GitLabProjectMergeTrainsApi extends GitLabResourceApi {
             final GitLabProjectMergeTrainsListByTargetBranchFilter filter,
             final GitLabPageRequest request)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMergeTrainsTargetBranch");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMergeTrainsTargetBranch");
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(targetBranch, "targetBranch");
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_BY_TARGET_BRANCH, queryParameters, request, MERGE_TRAINS_CAR_SPEC, id, targetBranch);
+        return list(
+                LIST_BY_TARGET_BRANCH, filter.toQueryParameters(), request, MERGE_TRAINS_CAR_SPEC, id, targetBranch);
     }
 
     /**
@@ -222,9 +210,9 @@ public final class GitLabProjectMergeTrainsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabMergeTrainsCar> getMergeRequest(final String id, final long mergeRequestIid)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMergeTrainsMergeRequestsMergeRequestIid");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMergeTrainsMergeRequestsMergeRequestIid");
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_MERGE_REQUEST, id, mergeRequestIid), GitLabMergeTrainsCar.class);
+        return caller.find(get(GET_MERGE_REQUEST, id, mergeRequestIid), GitLabMergeTrainsCar.class);
     }
 
     /**
@@ -246,10 +234,29 @@ public final class GitLabProjectMergeTrainsApi extends GitLabResourceApi {
             final long mergeRequestIid,
             final GitLabProjectMergeTrainsCreateMergeRequestPayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdMergeTrainsMergeRequestsMergeRequestIid");
+        requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdMergeTrainsMergeRequestsMergeRequestIid");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
         return caller.fetch(
                 caller.json(post(GET_MERGE_REQUEST, id, mergeRequestIid), payload), MERGE_TRAINS_CAR_LIST_TYPE);
+    }
+
+    /**
+     * Create merge request ({@code POST /projects/{id}/merge_trains/merge_requests/{merge_request_iid}}).
+     *
+     * @param id the id
+     * @param mergeRequestIid the merge request iid
+     * @return the items
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public List<GitLabMergeTrainsCar> createMergeRequest(final String id, final long mergeRequestIid)
+            throws IOException {
+        requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdMergeTrainsMergeRequestsMergeRequestIid");
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(post(GET_MERGE_REQUEST, id, mergeRequestIid), MERGE_TRAINS_CAR_LIST_TYPE);
     }
 }

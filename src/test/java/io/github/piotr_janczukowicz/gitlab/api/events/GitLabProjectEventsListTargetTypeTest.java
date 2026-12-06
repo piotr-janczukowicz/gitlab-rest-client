@@ -1,48 +1,16 @@
 package io.github.piotr_janczukowicz.gitlab.api.events;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.util.Arrays;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import io.github.piotr_janczukowicz.testsupport.enums.AbstractClosedStringEnumTest;
 
 @UnitTest
-class GitLabProjectEventsListTargetTypeTest {
+class GitLabProjectEventsListTargetTypeTest extends AbstractClosedStringEnumTest<GitLabProjectEventsListTargetType> {
 
-    @Test
-    void values_shouldMatchTheSpecEnum() {
-        final String[] wires = Arrays.stream(GitLabProjectEventsListTargetType.values())
-                .map(GitLabProjectEventsListTargetType::wireValue)
-                .toArray(String[]::new);
-
-        assertThat(wires)
-                .containsExactly(
-                        "issue", "milestone", "merge_request", "note", "project", "snippet", "user", "wiki", "design");
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = GitLabProjectEventsListTargetType.class)
-    void fromWire_shouldReturnTheConstant_whenTheWireValueIsGiven(final GitLabProjectEventsListTargetType constant) {
-        final GitLabProjectEventsListTargetType decoded =
-                GitLabProjectEventsListTargetType.fromWire(constant.wireValue());
-
-        assertThat(decoded).isEqualTo(constant);
-    }
-
-    @Test
-    void fromWire_shouldRefuseNull_whenTheValueIsNull() {
-        final Throwable thrown = catchThrowable(() -> GitLabProjectEventsListTargetType.fromWire(null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
-    }
-
-    @Test
-    void fromWire_shouldRefuse_whenTheValueIsUnknown() {
-        final Throwable thrown = catchThrowable(() -> GitLabProjectEventsListTargetType.fromWire("unknown-value"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    GitLabProjectEventsListTargetTypeTest() {
+        super(
+                GitLabProjectEventsListTargetType.class,
+                GitLabProjectEventsListTargetType::of,
+                GitLabProjectEventsListTargetType::value,
+                "unknown-value");
     }
 }

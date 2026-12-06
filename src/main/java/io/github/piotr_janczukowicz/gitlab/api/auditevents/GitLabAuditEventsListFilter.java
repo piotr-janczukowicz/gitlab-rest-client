@@ -1,43 +1,32 @@
 package io.github.piotr_janczukowicz.gitlab.api.auditevents;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.http.uri.QueryParameters;
 import java.time.Instant;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Optional query parameters of the operation {@code getApiV4AuditEvents}, without paging.
- *
- * @param entityId the entity id
- * @param createdAfter the created after
- * @param createdBefore the created before
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/getApiV4AuditEvents/parameters")
 public record GitLabAuditEventsListFilter(
+        GitLabAuditEventsListEntityType entityType,
         @Nullable Long entityId,
         @Nullable Instant createdAfter,
         @Nullable Instant createdBefore) {
-    /**
-     * A filter with no parameter set.
-     *
-     * @return the empty filter
-     */
-    public static GitLabAuditEventsListFilter empty() {
-        return GitLabAuditEventsListFilterBuilder.builder().build();
+    public GitLabAuditEventsListFilter {
+        requireNonNull(entityType, "entityType");
     }
 
-    /**
-     * The query parameters that are set, in declaration order.
-     *
-     * @return an unmodifiable map
-     */
+    public static GitLabAuditEventsListFilter of(final GitLabAuditEventsListEntityType entityType) {
+        return GitLabAuditEventsListFilterBuilder.builder()
+                .entityType(entityType)
+                .build();
+    }
+
     public Map<String, String> toQueryParameters() {
-        return GitLabQueryParameters.builder()
+        return QueryParameters.builder()
+                .value("entity_type", entityType, GitLabAuditEventsListEntityType::value)
                 .value("entity_id", entityId)
                 .value("created_after", createdAfter)
                 .value("created_before", createdBefore)

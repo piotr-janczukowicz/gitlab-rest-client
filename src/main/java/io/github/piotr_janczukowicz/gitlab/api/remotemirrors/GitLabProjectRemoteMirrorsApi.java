@@ -4,9 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project remote mirrors. */
 public final class GitLabProjectRemoteMirrorsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_MIRRORID = "mirrorId";
@@ -29,14 +28,8 @@ public final class GitLabProjectRemoteMirrorsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabRemoteMirror>> REMOTE_MIRROR_LIST_TYPE =
             JsonTypes.listOf(GitLabRemoteMirror.class);
     private static final GitLabListSpec<GitLabRemoteMirror> REMOTE_MIRROR_SPEC =
-            GitLabListSpec.offset(REMOTE_MIRROR_LIST_TYPE);
+            GitLabListSpec.pages(REMOTE_MIRROR_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectRemoteMirrorsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -68,7 +61,7 @@ public final class GitLabProjectRemoteMirrorsApi extends GitLabResourceApi {
     public GitLabPage<GitLabRemoteMirror> list(final String id, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, REMOTE_MIRROR_SPEC, id);
+        return list(LIST, Map.of(), request, REMOTE_MIRROR_SPEC, id);
     }
 
     /**
@@ -102,7 +95,7 @@ public final class GitLabProjectRemoteMirrorsApi extends GitLabResourceApi {
     public Optional<GitLabRemoteMirror> get(final String id, final String mirrorId) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(mirrorId, PARAM_MIRRORID);
-        return caller.fetchOrEmpty(get(GET, id, mirrorId), GitLabRemoteMirror.class);
+        return caller.find(get(GET, id, mirrorId), GitLabRemoteMirror.class);
     }
 
     /**
@@ -124,6 +117,22 @@ public final class GitLabProjectRemoteMirrorsApi extends GitLabResourceApi {
         requireNotBlank(mirrorId, PARAM_MIRRORID);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(GET, id, mirrorId), payload), GitLabRemoteMirror.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/remote_mirrors/{mirror_id}}).
+     *
+     * @param id the id
+     * @param mirrorId the mirror id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code mirrorId} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabRemoteMirror update(final String id, final String mirrorId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(mirrorId, PARAM_MIRRORID);
+        return caller.fetch(put(GET, id, mirrorId), GitLabRemoteMirror.class);
     }
 
     /**

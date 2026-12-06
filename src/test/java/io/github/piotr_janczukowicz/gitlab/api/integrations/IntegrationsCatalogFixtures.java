@@ -1,11 +1,14 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
 public final class IntegrationsCatalogFixtures {
 
-    private IntegrationsCatalogFixtures() {}
+    private IntegrationsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabProjectGoogleCloudArtifactRegistryPayload projectGoogleCloudArtifactRegistryPayload() {
         return GitLabProjectGoogleCloudArtifactRegistryPayloadBuilder.builder()
@@ -214,8 +217,8 @@ public final class IntegrationsCatalogFixtures {
                 .event(Map.of("key", "value"))
                 .type("type")
                 .eventId("event_id")
-                .eventTime(1)
-                .authedUsers(List.of("authed_users"))
+                .eventTime(Instant.ofEpochSecond(1767225600L))
+                .authedUsers(List.of("authed_user"))
                 .build();
     }
 
@@ -679,6 +682,34 @@ public final class IntegrationsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabProjectIntegrationsJenkinsPayload projectIntegrationsJenkinsPayload() {
+        return GitLabProjectIntegrationsJenkinsPayloadBuilder.builder()
+                .enableSslVerification(true)
+                .jenkinsUrl("jenkins_url")
+                .projectName("project_name")
+                .username("username")
+                .password("password")
+                .pushEvents(true)
+                .mergeRequestsEvents(true)
+                .tagPushEvents(true)
+                .useInheritedSettings(true)
+                .build();
+    }
+
+    public static GitLabProjectIntegrationsJenkinsServicePayload projectIntegrationsJenkinsServicePayload() {
+        return GitLabProjectIntegrationsJenkinsServicePayloadBuilder.builder()
+                .enableSslVerification(true)
+                .jenkinsUrl("jenkins_url")
+                .projectName("project_name")
+                .username("username")
+                .password("password")
+                .pushEvents(true)
+                .mergeRequestsEvents(true)
+                .tagPushEvents(true)
+                .useInheritedSettings(true)
+                .build();
+    }
+
     public static GitLabProjectIntegrationsJiraCloudAppPayload projectIntegrationsJiraCloudAppPayload() {
         return GitLabProjectIntegrationsJiraCloudAppPayloadBuilder.builder()
                 .jiraCloudAppServiceIds("jira_cloud_app_service_ids")
@@ -708,7 +739,7 @@ public final class IntegrationsCatalogFixtures {
                 .jiraIssuePrefix("jira_issue_prefix")
                 .jiraIssueTransitionId("jira_issue_transition_id")
                 .issuesEnabled("issues_enabled")
-                .projectKeys(List.of("project_keys"))
+                .projectKeys(List.of("project_key"))
                 .vulnerabilitiesEnabled(true)
                 .vulnerabilitiesIssuetype("vulnerabilities_issuetype")
                 .projectKey("project_key")
@@ -736,7 +767,7 @@ public final class IntegrationsCatalogFixtures {
                 .jiraIssuePrefix("jira_issue_prefix")
                 .jiraIssueTransitionId("jira_issue_transition_id")
                 .issuesEnabled("issues_enabled")
-                .projectKeys(List.of("project_keys"))
+                .projectKeys(List.of("project_key"))
                 .vulnerabilitiesEnabled(true)
                 .vulnerabilitiesIssuetype("vulnerabilities_issuetype")
                 .projectKey("project_key")
@@ -897,6 +928,65 @@ public final class IntegrationsCatalogFixtures {
                 .workItemEvents(true)
                 .confidentialWorkItemEvents(true)
                 .vulnerabilityEvents(true)
+                .useInheritedSettings(true)
+                .build();
+    }
+
+    public static GitLabProjectIntegrationsMattermostSlashCommandsPayload
+            projectIntegrationsMattermostSlashCommandsPayload() {
+        return GitLabProjectIntegrationsMattermostSlashCommandsPayloadBuilder.builder()
+                .token("token")
+                .useInheritedSettings(true)
+                .build();
+    }
+
+    public static GitLabProjectIntegrationsMattermostSlashCommandsServicePayload
+            projectIntegrationsMattermostSlashCommandsServicePayload() {
+        return GitLabProjectIntegrationsMattermostSlashCommandsServicePayloadBuilder.builder()
+                .token("token")
+                .useInheritedSettings(true)
+                .build();
+    }
+
+    public static GitLabProjectIntegrationsMicrosoftTeamsPayload projectIntegrationsMicrosoftTeamsPayload() {
+        return GitLabProjectIntegrationsMicrosoftTeamsPayloadBuilder.builder()
+                .webhook("webhook")
+                .notifyOnlyBrokenPipelines(true)
+                .notifyOnlyWhenPipelineStatusChanges(true)
+                .branchesToBeNotified("branches_to_be_notified")
+                .pushEvents(true)
+                .issuesEvents(true)
+                .confidentialIssuesEvents(true)
+                .workItemEvents(true)
+                .confidentialWorkItemEvents(true)
+                .mergeRequestsEvents(true)
+                .noteEvents(true)
+                .confidentialNoteEvents(true)
+                .tagPushEvents(true)
+                .pipelineEvents(true)
+                .wikiPageEvents(true)
+                .useInheritedSettings(true)
+                .build();
+    }
+
+    public static GitLabProjectIntegrationsMicrosoftTeamsServicePayload
+            projectIntegrationsMicrosoftTeamsServicePayload() {
+        return GitLabProjectIntegrationsMicrosoftTeamsServicePayloadBuilder.builder()
+                .webhook("webhook")
+                .notifyOnlyBrokenPipelines(true)
+                .notifyOnlyWhenPipelineStatusChanges(true)
+                .branchesToBeNotified("branches_to_be_notified")
+                .pushEvents(true)
+                .issuesEvents(true)
+                .confidentialIssuesEvents(true)
+                .workItemEvents(true)
+                .confidentialWorkItemEvents(true)
+                .mergeRequestsEvents(true)
+                .noteEvents(true)
+                .confidentialNoteEvents(true)
+                .tagPushEvents(true)
+                .pipelineEvents(true)
+                .wikiPageEvents(true)
                 .useInheritedSettings(true)
                 .build();
     }
@@ -1350,30 +1440,8 @@ public final class IntegrationsCatalogFixtures {
                 .build();
     }
 
-    public static GitLabProjectIntegrationsUpdateJenkinPayload projectIntegrationsUpdateJenkinPayload() {
-        return GitLabProjectIntegrationsUpdateJenkinPayloadBuilder.builder()
-                .enableSslVerification(true)
-                .jenkinsUrl("jenkins_url")
-                .projectName("project_name")
-                .username("username")
-                .password("password")
-                .pushEvents(true)
-                .mergeRequestsEvents(true)
-                .tagPushEvents(true)
-                .useInheritedSettings(true)
-                .build();
-    }
-
-    public static GitLabProjectIntegrationsUpdateMattermostSlashCommandPayload
-            projectIntegrationsUpdateMattermostSlashCommandPayload() {
-        return GitLabProjectIntegrationsUpdateMattermostSlashCommandPayloadBuilder.builder()
-                .token("token")
-                .useInheritedSettings(true)
-                .build();
-    }
-
-    public static GitLabProjectIntegrationsUpdateMicrosoftTeamPayload projectIntegrationsUpdateMicrosoftTeamPayload() {
-        return GitLabProjectIntegrationsUpdateMicrosoftTeamPayloadBuilder.builder()
+    public static GitLabProjectIntegrationsWebexTeamsPayload projectIntegrationsWebexTeamsPayload() {
+        return GitLabProjectIntegrationsWebexTeamsPayloadBuilder.builder()
                 .webhook("webhook")
                 .notifyOnlyBrokenPipelines(true)
                 .notifyOnlyWhenPipelineStatusChanges(true)
@@ -1393,32 +1461,8 @@ public final class IntegrationsCatalogFixtures {
                 .build();
     }
 
-    public static GitLabProjectIntegrationsUpdateServicesJenkinPayload
-            projectIntegrationsUpdateServicesJenkinPayload() {
-        return GitLabProjectIntegrationsUpdateServicesJenkinPayloadBuilder.builder()
-                .enableSslVerification(true)
-                .jenkinsUrl("jenkins_url")
-                .projectName("project_name")
-                .username("username")
-                .password("password")
-                .pushEvents(true)
-                .mergeRequestsEvents(true)
-                .tagPushEvents(true)
-                .useInheritedSettings(true)
-                .build();
-    }
-
-    public static GitLabProjectIntegrationsUpdateServicesMattermostSlashCommandPayload
-            projectIntegrationsUpdateServicesMattermostSlashCommandPayload() {
-        return GitLabProjectIntegrationsUpdateServicesMattermostSlashCommandPayloadBuilder.builder()
-                .token("token")
-                .useInheritedSettings(true)
-                .build();
-    }
-
-    public static GitLabProjectIntegrationsUpdateServicesMicrosoftTeamPayload
-            projectIntegrationsUpdateServicesMicrosoftTeamPayload() {
-        return GitLabProjectIntegrationsUpdateServicesMicrosoftTeamPayloadBuilder.builder()
+    public static GitLabProjectIntegrationsWebexTeamsServicePayload projectIntegrationsWebexTeamsServicePayload() {
+        return GitLabProjectIntegrationsWebexTeamsServicePayloadBuilder.builder()
                 .webhook("webhook")
                 .notifyOnlyBrokenPipelines(true)
                 .notifyOnlyWhenPipelineStatusChanges(true)
@@ -1438,45 +1482,26 @@ public final class IntegrationsCatalogFixtures {
                 .build();
     }
 
-    public static GitLabProjectIntegrationsUpdateServicesWebexTeamPayload
-            projectIntegrationsUpdateServicesWebexTeamPayload() {
-        return GitLabProjectIntegrationsUpdateServicesWebexTeamPayloadBuilder.builder()
-                .webhook("webhook")
-                .notifyOnlyBrokenPipelines(true)
-                .notifyOnlyWhenPipelineStatusChanges(true)
-                .branchesToBeNotified("branches_to_be_notified")
-                .pushEvents(true)
-                .issuesEvents(true)
-                .confidentialIssuesEvents(true)
-                .workItemEvents(true)
-                .confidentialWorkItemEvents(true)
-                .mergeRequestsEvents(true)
-                .noteEvents(true)
-                .confidentialNoteEvents(true)
-                .tagPushEvents(true)
-                .pipelineEvents(true)
-                .wikiPageEvents(true)
+    public static GitLabProjectIntegrationsWorkdayPayload projectIntegrationsWorkdayPayload() {
+        return GitLabProjectIntegrationsWorkdayPayloadBuilder.builder()
+                .peopleReportUrl("people_report_url")
+                .workforceUnitsReportUrl("workforce_units_report_url")
+                .tokenUrl("token_url")
+                .clientId("client_id")
+                .clientSecret("client_secret")
+                .refreshToken("refresh_token")
                 .useInheritedSettings(true)
                 .build();
     }
 
-    public static GitLabProjectIntegrationsUpdateWebexTeamPayload projectIntegrationsUpdateWebexTeamPayload() {
-        return GitLabProjectIntegrationsUpdateWebexTeamPayloadBuilder.builder()
-                .webhook("webhook")
-                .notifyOnlyBrokenPipelines(true)
-                .notifyOnlyWhenPipelineStatusChanges(true)
-                .branchesToBeNotified("branches_to_be_notified")
-                .pushEvents(true)
-                .issuesEvents(true)
-                .confidentialIssuesEvents(true)
-                .workItemEvents(true)
-                .confidentialWorkItemEvents(true)
-                .mergeRequestsEvents(true)
-                .noteEvents(true)
-                .confidentialNoteEvents(true)
-                .tagPushEvents(true)
-                .pipelineEvents(true)
-                .wikiPageEvents(true)
+    public static GitLabProjectIntegrationsWorkdayServicePayload projectIntegrationsWorkdayServicePayload() {
+        return GitLabProjectIntegrationsWorkdayServicePayloadBuilder.builder()
+                .peopleReportUrl("people_report_url")
+                .workforceUnitsReportUrl("workforce_units_report_url")
+                .tokenUrl("token_url")
+                .clientId("client_id")
+                .clientSecret("client_secret")
+                .refreshToken("refresh_token")
                 .useInheritedSettings(true)
                 .build();
     }

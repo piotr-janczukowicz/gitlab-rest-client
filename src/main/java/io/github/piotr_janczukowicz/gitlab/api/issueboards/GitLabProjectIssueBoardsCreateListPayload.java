@@ -1,25 +1,29 @@
 package io.github.piotr_janczukowicz.gitlab.api.issueboards;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdBoardsBoardIdLists}.
- *
- * @param labelId the label id
- * @param milestoneId the milestone id
- * @param iterationId the iteration id
- * @param assigneeId the assignee id
- * @param statusId the status id
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdBoardsBoardIdLists/requestBody")
 public record GitLabProjectIssueBoardsCreateListPayload(
         @Nullable Long labelId,
         @Nullable Long milestoneId,
         @Nullable Long iterationId,
         @Nullable Long assigneeId,
-        @Nullable Long statusId) {}
+        @Nullable Long statusId) {
+    public GitLabProjectIssueBoardsCreateListPayload {
+        if ((labelId == null && milestoneId == null && iterationId == null && assigneeId == null && statusId == null)
+                || (labelId != null && milestoneId != null)
+                || (labelId != null && iterationId != null)
+                || (labelId != null && assigneeId != null)
+                || (labelId != null && statusId != null)
+                || (milestoneId != null && iterationId != null)
+                || (milestoneId != null && assigneeId != null)
+                || (milestoneId != null && statusId != null)
+                || (iterationId != null && assigneeId != null)
+                || (iterationId != null && statusId != null)
+                || (assigneeId != null && statusId != null)) {
+            throw new IllegalArgumentException(
+                    "exactly one of labelId, milestoneId, iterationId, assigneeId or statusId is required");
+        }
+    }
+}

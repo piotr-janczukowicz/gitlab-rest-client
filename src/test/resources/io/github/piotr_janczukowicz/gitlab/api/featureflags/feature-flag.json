@@ -7,18 +7,20 @@
   "updated_at": "2026-01-01T00:00:00Z",
   "strategies": [
     {
-      "id": 1,
+      "id": 3000000000,
       "name": "userWithId",
-      "parameters": "{\"userIds\": \"user1\"}",
+      "parameters": {
+        "key": "value"
+      },
       "scopes": [
         {
-          "id": 1,
+          "id": 3000000000,
           "environment_scope": "production"
         }
       ],
       "user_list": {
-        "id": 1,
-        "iid": 1,
+        "id": 3000000000,
+        "iid": 3000000000,
         "name": "user_list",
         "user_xids": "user1,user2"
       }

@@ -1,10 +1,10 @@
 {
-  "geo_node_id": 1,
+  "geo_node_id": 3000000000,
   "failures": [
     {
       "error_type": "checksum_mismatch",
       "replicable_name": "upload",
-      "replicable_id": 1,
+      "replicable_id": 3000000000,
       "verification_retry_count": 1,
       "context": {
         "key": "value"

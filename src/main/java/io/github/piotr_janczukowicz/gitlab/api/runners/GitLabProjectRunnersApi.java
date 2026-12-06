@@ -7,10 +7,9 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiResetTokenResult;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunner;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerWithUuid;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -18,10 +17,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project runners. */
 public final class GitLabProjectRunnersApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/runners");
@@ -31,14 +28,8 @@ public final class GitLabProjectRunnersApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabCiRunnerWithUuid>> CI_RUNNER_WITH_UUID_LIST_TYPE =
             JsonTypes.listOf(GitLabCiRunnerWithUuid.class);
     private static final GitLabListSpec<GitLabCiRunnerWithUuid> CI_RUNNER_WITH_UUID_SPEC =
-            GitLabListSpec.offset(CI_RUNNER_WITH_UUID_LIST_TYPE);
+            GitLabListSpec.pages(CI_RUNNER_WITH_UUID_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectRunnersApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -106,9 +97,7 @@ public final class GitLabProjectRunnersApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, CI_RUNNER_WITH_UUID_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, CI_RUNNER_WITH_UUID_SPEC, id);
     }
 
     /**
@@ -134,7 +123,7 @@ public final class GitLabProjectRunnersApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param runnerId the runner id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

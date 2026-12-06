@@ -13,8 +13,10 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCommitDetail;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDiff;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestBasic;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
-import io.github.piotr_janczukowicz.gitlab.pagination.GitLabOffsetRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
@@ -22,27 +24,22 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import java.time.Instant;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectCommitsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectCommitsApi api() {
         return new GitLabProjectCommitsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectCommitsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -61,6 +58,8 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(page.items()).containsExactly(CommitsCatalogFixtures.commitStatus());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/statuses");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -71,23 +70,15 @@ class GitLabProjectCommitsApiTest {
                         200, "[" + FileUtils.readString(GitLabCommitStatus.class, "commit-status.json") + "]"));
 
         final GitLabPage<GitLabCommitStatus> page = api().listStatuses(
-                        "group/sub/project",
-                        "sha",
-                        GitLabProjectCommitsListStatusesFilterBuilder.builder()
-                                .ref("ref")
-                                .stage("stage")
-                                .name("name")
-                                .pipelineId(1L)
-                                .all(true)
-                                .orderBy(GitLabProjectCommitsListStatusesOrderBy.ID)
-                                .sort(GitLabProjectCommitsListStatusesSort.ASC)
-                                .build());
+                        "group/sub/project", "sha", CommitsCatalogFixtures.projectCommitsListStatusesFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommitsCatalogFixtures.commitStatus());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/statuses");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("ref", "ref");
         });
     }
@@ -99,13 +90,14 @@ class GitLabProjectCommitsApiTest {
                         200, "[" + FileUtils.readString(GitLabCommitStatus.class, "commit-status.json") + "]"));
 
         final GitLabPage<GitLabCommitStatus> page =
-                api().listStatuses("group/sub/project", "sha", GitLabOffsetRequest.of(2));
+                api().listStatuses("group/sub/project", "sha", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommitsCatalogFixtures.commitStatus());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/statuses");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -119,25 +111,64 @@ class GitLabProjectCommitsApiTest {
         final GitLabPage<GitLabCommitStatus> page = api().listStatuses(
                         "group/sub/project",
                         "sha",
-                        GitLabProjectCommitsListStatusesFilterBuilder.builder()
-                                .ref("ref")
-                                .stage("stage")
-                                .name("name")
-                                .pipelineId(1L)
-                                .all(true)
-                                .orderBy(GitLabProjectCommitsListStatusesOrderBy.ID)
-                                .sort(GitLabProjectCommitsListStatusesSort.ASC)
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+                        CommitsCatalogFixtures.projectCommitsListStatusesFilter(),
+                        GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommitsCatalogFixtures.commitStatus());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/statuses");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("ref", "ref");
         });
+    }
+
+    @Test
+    void listStatuses_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(
+                () -> api.listStatuses("group/sub/project", "sha", (GitLabProjectCommitsListStatusesFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listStatuses_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.listStatuses("group/sub/project", "sha", (GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listStatuses_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listStatuses("group/sub/project", "sha", request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listStatuses_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listStatuses(value, "sha"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -154,6 +185,7 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/statuses/sha");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"state\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -168,6 +200,28 @@ class GitLabProjectCommitsApiTest {
     }
 
     @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create("group/sub/project", "sha", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void create_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+        final GitLabProjectCommitsCreatePayload payload = CommitsCatalogFixtures.projectCommitsCreatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.create(value, "sha", payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void list_shouldReturnTheFirstPage_whenCalledWithTheDefaults() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabCommit.class, "commit.json") + "]"));
@@ -179,6 +233,8 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.commit());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -187,28 +243,16 @@ class GitLabProjectCommitsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabCommit.class, "commit.json") + "]"));
 
-        final GitLabPage<GitLabCommit> page = api().list(
-                        "group/sub/project",
-                        GitLabProjectCommitsListFilterBuilder.builder()
-                                .refName("ref_name")
-                                .since(Instant.parse("2026-01-01T00:00:00Z"))
-                                .until(Instant.parse("2026-01-01T00:00:00Z"))
-                                .path("path")
-                                .follow(true)
-                                .author("author")
-                                .all(true)
-                                .withStats(true)
-                                .firstParent(true)
-                                .order(GitLabProjectCommitsListOrder.DEFAULT)
-                                .trailers(true)
-                                .pageToken("page_token")
-                                .build());
+        final GitLabPage<GitLabCommit> page =
+                api().list("group/sub/project", CommitsCatalogFixtures.projectCommitsListFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.commit());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("ref_name", "ref_name");
         });
     }
@@ -218,13 +262,14 @@ class GitLabProjectCommitsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabCommit.class, "commit.json") + "]"));
 
-        final GitLabPage<GitLabCommit> page = api().list("group/sub/project", GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabCommit> page = api().list("group/sub/project", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.commit());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -236,30 +281,63 @@ class GitLabProjectCommitsApiTest {
 
         final GitLabPage<GitLabCommit> page = api().list(
                         "group/sub/project",
-                        GitLabProjectCommitsListFilterBuilder.builder()
-                                .refName("ref_name")
-                                .since(Instant.parse("2026-01-01T00:00:00Z"))
-                                .until(Instant.parse("2026-01-01T00:00:00Z"))
-                                .path("path")
-                                .follow(true)
-                                .author("author")
-                                .all(true)
-                                .withStats(true)
-                                .firstParent(true)
-                                .order(GitLabProjectCommitsListOrder.DEFAULT)
-                                .trailers(true)
-                                .pageToken("page_token")
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+                        CommitsCatalogFixtures.projectCommitsListFilter(),
+                        GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.commit());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("ref_name", "ref_name");
         });
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.list("group/sub/project", (GitLabProjectCommitsListFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list("group/sub/project", (GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.list("group/sub/project", request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void list_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -276,6 +354,7 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.commitDetail());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/repository/commits");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
         });
     }
 
@@ -290,6 +369,19 @@ class GitLabProjectCommitsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void createCommits_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+        final MultipartFormData form =
+                MultipartFormData.builder().text("field", "value").build();
+
+        final Throwable thrown = catchThrowable(() -> api.createCommits(value, form));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
@@ -302,6 +394,7 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(result).contains(CommonCatalogFixtures.commitDetail());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -319,15 +412,31 @@ class GitLabProjectCommitsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabCommitDetail.class, "commit-detail.json")));
 
-        api().get(
-                        "group/sub/project",
-                        "sha",
-                        GitLabProjectCommitsGetFilterBuilder.builder()
-                                .stats(true)
-                                .build());
+        api().get("group/sub/project", "sha", CommitsCatalogFixtures.projectCommitsGetFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertThat(request.uri()).hasParameter("stats", "true");
+    }
+
+    @Test
+    void get_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get("group/sub/project", "sha", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(value, "sha"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -342,6 +451,8 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.diff());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/diff");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -350,18 +461,16 @@ class GitLabProjectCommitsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabDiff.class, "diff.json") + "]"));
 
-        final GitLabPage<GitLabDiff> page = api().listDiff(
-                        "group/sub/project",
-                        "sha",
-                        GitLabProjectCommitsListDiffFilterBuilder.builder()
-                                .unidiff(true)
-                                .build());
+        final GitLabPage<GitLabDiff> page =
+                api().listDiff("group/sub/project", "sha", CommitsCatalogFixtures.projectCommitsListDiffFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.diff());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/diff");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("unidiff", "true");
         });
     }
@@ -371,13 +480,14 @@ class GitLabProjectCommitsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabDiff.class, "diff.json") + "]"));
 
-        final GitLabPage<GitLabDiff> page = api().listDiff("group/sub/project", "sha", GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabDiff> page = api().listDiff("group/sub/project", "sha", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.diff());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/diff");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -390,19 +500,64 @@ class GitLabProjectCommitsApiTest {
         final GitLabPage<GitLabDiff> page = api().listDiff(
                         "group/sub/project",
                         "sha",
-                        GitLabProjectCommitsListDiffFilterBuilder.builder()
-                                .unidiff(true)
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+                        CommitsCatalogFixtures.projectCommitsListDiffFilter(),
+                        GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.diff());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/diff");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("unidiff", "true");
         });
+    }
+
+    @Test
+    void listDiff_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(
+                () -> api.listDiff("group/sub/project", "sha", (GitLabProjectCommitsListDiffFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listDiff_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.listDiff("group/sub/project", "sha", (GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listDiff_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listDiff("group/sub/project", "sha", request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listDiff_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listDiff(value, "sha"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -418,6 +573,8 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(page.items()).containsExactly(CommitsCatalogFixtures.commitNote());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/comments");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -428,15 +585,50 @@ class GitLabProjectCommitsApiTest {
                         response(200, "[" + FileUtils.readString(GitLabCommitNote.class, "commit-note.json") + "]"));
 
         final GitLabPage<GitLabCommitNote> page =
-                api().listComments("group/sub/project", "sha", GitLabOffsetRequest.of(2));
+                api().listComments("group/sub/project", "sha", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommitsCatalogFixtures.commitNote());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/comments");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
+    }
+
+    @Test
+    void listComments_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listComments("group/sub/project", "sha", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listComments_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listComments("group/sub/project", "sha", request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listComments_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listComments(value, "sha"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -453,6 +645,7 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/comments");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"note\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -467,6 +660,29 @@ class GitLabProjectCommitsApiTest {
     }
 
     @Test
+    void createComment_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createComment("group/sub/project", "sha", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void createComment_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+        final GitLabProjectCommitsCreateCommentPayload payload =
+                CommitsCatalogFixtures.projectCommitsCreateCommentPayload();
+
+        final Throwable thrown = catchThrowable(() -> api.createComment(value, "sha", payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void getSequence_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabCommitSequence.class, "commit-sequence.json")));
@@ -478,6 +694,7 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(result).contains(CommitsCatalogFixtures.commitSequence());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/sequence");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -495,15 +712,31 @@ class GitLabProjectCommitsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabCommitSequence.class, "commit-sequence.json")));
 
-        api().getSequence(
-                        "group/sub/project",
-                        "sha",
-                        GitLabProjectCommitsGetSequenceFilterBuilder.builder()
-                                .firstParent(true)
-                                .build());
+        api().getSequence("group/sub/project", "sha", CommitsCatalogFixtures.projectCommitsGetSequenceFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertThat(request.uri()).hasParameter("first_parent", "true");
+    }
+
+    @Test
+    void getSequence_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getSequence("group/sub/project", "sha", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getSequence_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getSequence(value, "sha"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -520,6 +753,7 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/cherry_pick");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"branch\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -531,6 +765,28 @@ class GitLabProjectCommitsApiTest {
                 api().cherryPick("group/sub/project", "sha", CommitsCatalogFixtures.projectCommitsCherryPickPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void cherryPick_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.cherryPick("group/sub/project", "sha", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void cherryPick_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+        final GitLabProjectCommitsCherryPickPayload payload = CommitsCatalogFixtures.projectCommitsCherryPickPayload();
+
+        final Throwable thrown = catchThrowable(() -> api.cherryPick(value, "sha", payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -547,6 +803,7 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/revert");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"branch\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -561,6 +818,28 @@ class GitLabProjectCommitsApiTest {
     }
 
     @Test
+    void revert_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.revert("group/sub/project", "sha", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void revert_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+        final GitLabProjectCommitsRevertPayload payload = CommitsCatalogFixtures.projectCommitsRevertPayload();
+
+        final Throwable thrown = catchThrowable(() -> api.revert(value, "sha", payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void listRefs_shouldReturnTheFirstPage_whenCalledWithTheDefaults() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabBasicRef.class, "basic-ref.json") + "]"));
@@ -572,6 +851,8 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(page.items()).containsExactly(CommitsCatalogFixtures.basicRef());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/refs");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -580,18 +861,16 @@ class GitLabProjectCommitsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabBasicRef.class, "basic-ref.json") + "]"));
 
-        final GitLabPage<GitLabBasicRef> page = api().listRefs(
-                        "group/sub/project",
-                        "sha",
-                        GitLabProjectCommitsListRefsFilterBuilder.builder()
-                                .type(GitLabProjectCommitsListRefsType.BRANCH)
-                                .build());
+        final GitLabPage<GitLabBasicRef> page =
+                api().listRefs("group/sub/project", "sha", CommitsCatalogFixtures.projectCommitsListRefsFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommitsCatalogFixtures.basicRef());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/refs");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("type", "branch");
         });
     }
@@ -601,13 +880,15 @@ class GitLabProjectCommitsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabBasicRef.class, "basic-ref.json") + "]"));
 
-        final GitLabPage<GitLabBasicRef> page = api().listRefs("group/sub/project", "sha", GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabBasicRef> page =
+                api().listRefs("group/sub/project", "sha", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommitsCatalogFixtures.basicRef());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/refs");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -620,19 +901,64 @@ class GitLabProjectCommitsApiTest {
         final GitLabPage<GitLabBasicRef> page = api().listRefs(
                         "group/sub/project",
                         "sha",
-                        GitLabProjectCommitsListRefsFilterBuilder.builder()
-                                .type(GitLabProjectCommitsListRefsType.BRANCH)
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+                        CommitsCatalogFixtures.projectCommitsListRefsFilter(),
+                        GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommitsCatalogFixtures.basicRef());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/refs");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("type", "branch");
         });
+    }
+
+    @Test
+    void listRefs_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(
+                () -> api.listRefs("group/sub/project", "sha", (GitLabProjectCommitsListRefsFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listRefs_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.listRefs("group/sub/project", "sha", (GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listRefs_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listRefs("group/sub/project", "sha", request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listRefs_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listRefs(value, "sha"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -649,6 +975,8 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.mergeRequestBasic());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/merge_requests");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -660,17 +988,15 @@ class GitLabProjectCommitsApiTest {
                         "[" + FileUtils.readString(GitLabMergeRequestBasic.class, "merge-request-basic.json") + "]"));
 
         final GitLabPage<GitLabMergeRequestBasic> page = api().listMergeRequests(
-                        "group/sub/project",
-                        "sha",
-                        GitLabProjectCommitsListMergeRequestsFilterBuilder.builder()
-                                .state("state")
-                                .build());
+                        "group/sub/project", "sha", CommitsCatalogFixtures.projectCommitsListMergeRequestsFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.mergeRequestBasic());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/merge_requests");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("state", "state");
         });
     }
@@ -683,13 +1009,14 @@ class GitLabProjectCommitsApiTest {
                         "[" + FileUtils.readString(GitLabMergeRequestBasic.class, "merge-request-basic.json") + "]"));
 
         final GitLabPage<GitLabMergeRequestBasic> page =
-                api().listMergeRequests("group/sub/project", "sha", GitLabOffsetRequest.of(2));
+                api().listMergeRequests("group/sub/project", "sha", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.mergeRequestBasic());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/merge_requests");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -704,19 +1031,64 @@ class GitLabProjectCommitsApiTest {
         final GitLabPage<GitLabMergeRequestBasic> page = api().listMergeRequests(
                         "group/sub/project",
                         "sha",
-                        GitLabProjectCommitsListMergeRequestsFilterBuilder.builder()
-                                .state("state")
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+                        CommitsCatalogFixtures.projectCommitsListMergeRequestsFilter(),
+                        GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.mergeRequestBasic());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/merge_requests");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("state", "state");
         });
+    }
+
+    @Test
+    void listMergeRequests_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() ->
+                api.listMergeRequests("group/sub/project", "sha", (GitLabProjectCommitsListMergeRequestsFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listMergeRequests_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.listMergeRequests("group/sub/project", "sha", (GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listMergeRequests_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listMergeRequests("group/sub/project", "sha", request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listMergeRequests_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listMergeRequests(value, "sha"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -731,6 +1103,7 @@ class GitLabProjectCommitsApiTest {
             softly.assertThat(result).contains(CommitsCatalogFixtures.commitSignature());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/repository/commits/sha/signature");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -741,5 +1114,16 @@ class GitLabProjectCommitsApiTest {
         final Optional<GitLabCommitSignature> result = api().getSignature("group/sub/project", "sha");
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getSignature_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getSignature(value, "sha"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

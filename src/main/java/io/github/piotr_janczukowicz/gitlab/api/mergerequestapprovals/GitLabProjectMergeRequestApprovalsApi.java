@@ -5,12 +5,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestApprovals;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project merge request approvals. */
 public final class GitLabProjectMergeRequestApprovalsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_PAYLOAD = "payload";
@@ -35,14 +34,8 @@ public final class GitLabProjectMergeRequestApprovalsApi extends GitLabResourceA
     private static final JsonType<List<GitLabMergeRequestApprovalRule>> MERGE_REQUEST_APPROVAL_RULE_LIST_TYPE =
             JsonTypes.listOf(GitLabMergeRequestApprovalRule.class);
     private static final GitLabListSpec<GitLabMergeRequestApprovalRule> MERGE_REQUEST_APPROVAL_RULE_SPEC =
-            GitLabListSpec.offset(MERGE_REQUEST_APPROVAL_RULE_LIST_TYPE);
+            GitLabListSpec.pages(MERGE_REQUEST_APPROVAL_RULE_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectMergeRequestApprovalsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -82,10 +75,10 @@ public final class GitLabProjectMergeRequestApprovalsApi extends GitLabResourceA
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabPage<GitLabMergeRequestApprovalRule> listMergeRequestsApprovalRules(
             final String id, final long mergeRequestIid, final GitLabPageRequest request) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalRules");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalRules");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(
+        return list(
                 LIST_MERGE_REQUESTS_APPROVAL_RULES,
                 Map.of(),
                 request,
@@ -114,7 +107,7 @@ public final class GitLabProjectMergeRequestApprovalsApi extends GitLabResourceA
             final long mergeRequestIid,
             final GitLabProjectMergeRequestApprovalsCreateMergeRequestsApprovalRulePayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalRules");
+        requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalRules");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
@@ -138,10 +131,9 @@ public final class GitLabProjectMergeRequestApprovalsApi extends GitLabResourceA
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabMergeRequestApprovalRule> getMergeRequestsApprovalRule(
             final String id, final long mergeRequestIid, final long approvalRuleId) throws IOException {
-        caller.requireTier(
-                GitLabTier.PREMIUM, "getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalRulesApprovalRuleId");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalRulesApprovalRuleId");
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_MERGE_REQUESTS_APPROVAL_RULE, id, mergeRequestIid, approvalRuleId),
                 GitLabMergeRequestApprovalRule.class);
     }
@@ -168,12 +160,34 @@ public final class GitLabProjectMergeRequestApprovalsApi extends GitLabResourceA
             final long approvalRuleId,
             final GitLabProjectMergeRequestApprovalsUpdateMergeRequestsApprovalRulePayload payload)
             throws IOException {
-        caller.requireTier(
-                GitLabTier.PREMIUM, "putApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalRulesApprovalRuleId");
+        requireTier(GitLabTier.PREMIUM, "putApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalRulesApprovalRuleId");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
                 caller.json(put(GET_MERGE_REQUESTS_APPROVAL_RULE, id, mergeRequestIid, approvalRuleId), payload),
+                GitLabMergeRequestApprovalRule.class);
+    }
+
+    /**
+     * Update merge requests approval rule ({@code PUT
+     * /projects/{id}/merge_requests/{merge_request_iid}/approval_rules/{approval_rule_id}}).
+     *
+     * @param id the id
+     * @param mergeRequestIid the merge request iid
+     * @param approvalRuleId the approval rule id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public GitLabMergeRequestApprovalRule updateMergeRequestsApprovalRule(
+            final String id, final long mergeRequestIid, final long approvalRuleId) throws IOException {
+        requireTier(GitLabTier.PREMIUM, "putApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalRulesApprovalRuleId");
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(
+                put(GET_MERGE_REQUESTS_APPROVAL_RULE, id, mergeRequestIid, approvalRuleId),
                 GitLabMergeRequestApprovalRule.class);
     }
 
@@ -192,8 +206,7 @@ public final class GitLabProjectMergeRequestApprovalsApi extends GitLabResourceA
     @RequiresTier(GitLabTier.PREMIUM)
     public void deleteMergeRequestsApprovalRule(final String id, final long mergeRequestIid, final long approvalRuleId)
             throws IOException {
-        caller.requireTier(
-                GitLabTier.PREMIUM, "deleteApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalRulesApprovalRuleId");
+        requireTier(GitLabTier.PREMIUM, "deleteApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalRulesApprovalRuleId");
         requireNotBlank(id, PARAM_ID);
         caller.send(delete(GET_MERGE_REQUESTS_APPROVAL_RULE, id, mergeRequestIid, approvalRuleId));
     }
@@ -210,7 +223,7 @@ public final class GitLabProjectMergeRequestApprovalsApi extends GitLabResourceA
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabApprovalSettings getApprovals(final String id) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdApprovals");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdApprovals");
         requireNotBlank(id, PARAM_ID);
         return caller.fetch(get(GET_APPROVALS, id), GitLabApprovalSettings.class);
     }
@@ -231,10 +244,27 @@ public final class GitLabProjectMergeRequestApprovalsApi extends GitLabResourceA
     public GitLabApprovalSettings createApprovals(
             final String id, final GitLabProjectMergeRequestApprovalsCreateApprovalsPayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdApprovals");
+        requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdApprovals");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(post(GET_APPROVALS, id), payload), GitLabApprovalSettings.class);
+    }
+
+    /**
+     * Create approvals ({@code POST /projects/{id}/approvals}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public GitLabApprovalSettings createApprovals(final String id) throws IOException {
+        requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdApprovals");
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(post(GET_APPROVALS, id), GitLabApprovalSettings.class);
     }
 
     /**
@@ -250,7 +280,7 @@ public final class GitLabProjectMergeRequestApprovalsApi extends GitLabResourceA
     public Optional<GitLabMergeRequestApprovals> getRequestsApprovals(final String id, final long mergeRequestIid)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_REQUESTS_APPROVALS, id, mergeRequestIid), GitLabMergeRequestApprovals.class);
+        return caller.find(get(GET_REQUESTS_APPROVALS, id, mergeRequestIid), GitLabMergeRequestApprovals.class);
     }
 
     /**
@@ -265,16 +295,16 @@ public final class GitLabProjectMergeRequestApprovalsApi extends GitLabResourceA
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than premium
-     * @deprecated GitLab marks this operation as deprecated
+     * @deprecated Deprecated in the API description.
      */
-    @Deprecated
     @RequiresTier(GitLabTier.PREMIUM)
+    @Deprecated
     public GitLabApprovalState createRequestsApprovals(
             final String id,
             final long mergeRequestIid,
             final GitLabProjectMergeRequestApprovalsCreateRequestsApprovalsPayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals");
+        requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdMergeRequestsMergeRequestIidApprovals");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(

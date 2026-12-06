@@ -1,0 +1,22 @@
+{
+  "examples": [
+    {
+      "from": "wiki-page-front-matter",
+      "json": {
+        "content": "home page",
+        "format": "markdown",
+        "slug": "home",
+        "title": "home",
+        "encoding": "UTF-8",
+        "wiki_page_meta_id": 7,
+        "front_matter": {
+          "title": "home",
+          "tags": [
+            "a",
+            "b"
+          ]
+        }
+      }
+    }
+  ]
+}

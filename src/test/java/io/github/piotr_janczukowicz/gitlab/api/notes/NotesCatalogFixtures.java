@@ -4,7 +4,9 @@ import java.time.Instant;
 
 public final class NotesCatalogFixtures {
 
-    private NotesCatalogFixtures() {}
+    private NotesCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabGroupNotesCreateAwardEmojiPayload groupNotesCreateAwardEmojiPayload() {
         return GitLabGroupNotesCreateAwardEmojiPayloadBuilder.builder()
@@ -39,10 +41,25 @@ public final class NotesCatalogFixtures {
                 .build();
     }
 
+    public static GitLabGroupNotesListEpicsNotesFilter groupNotesListEpicsNotesFilter() {
+        return GitLabGroupNotesListEpicsNotesFilterBuilder.builder()
+                .orderBy(GitLabGroupNotesListEpicsNotesOrderBy.CREATED_AT)
+                .sort(GitLabGroupNotesListEpicsNotesSort.ASC)
+                .activityFilter(GitLabGroupNotesListEpicsNotesActivityFilter.ALL_NOTES)
+                .build();
+    }
+
+    public static GitLabGroupNotesListWikiPagesNotesFilter groupNotesListWikiPagesNotesFilter() {
+        return GitLabGroupNotesListWikiPagesNotesFilterBuilder.builder()
+                .orderBy(GitLabGroupNotesListWikiPagesNotesOrderBy.CREATED_AT)
+                .sort(GitLabGroupNotesListWikiPagesNotesSort.ASC)
+                .activityFilter(GitLabGroupNotesListWikiPagesNotesActivityFilter.ALL_NOTES)
+                .build();
+    }
+
     public static GitLabGroupNotesUpdateDiscussionsNotesPayload groupNotesUpdateDiscussionsNotesPayload() {
         return GitLabGroupNotesUpdateDiscussionsNotesPayloadBuilder.builder()
                 .body("body")
-                .resolved(true)
                 .build();
     }
 
@@ -124,11 +141,42 @@ public final class NotesCatalogFixtures {
                 .build();
     }
 
+    public static GitLabProjectNotesListIssuesNotesFilter projectNotesListIssuesNotesFilter() {
+        return GitLabProjectNotesListIssuesNotesFilterBuilder.builder()
+                .orderBy(GitLabProjectNotesListIssuesNotesOrderBy.CREATED_AT)
+                .sort(GitLabProjectNotesListIssuesNotesSort.ASC)
+                .activityFilter(GitLabProjectNotesListIssuesNotesActivityFilter.ALL_NOTES)
+                .build();
+    }
+
+    public static GitLabProjectNotesListRequestsNotesFilter projectNotesListRequestsNotesFilter() {
+        return GitLabProjectNotesListRequestsNotesFilterBuilder.builder()
+                .orderBy(GitLabProjectNotesListRequestsNotesOrderBy.CREATED_AT)
+                .sort(GitLabProjectNotesListRequestsNotesSort.ASC)
+                .activityFilter(GitLabProjectNotesListRequestsNotesActivityFilter.ALL_NOTES)
+                .build();
+    }
+
+    public static GitLabProjectNotesListSnippetsNotesFilter projectNotesListSnippetsNotesFilter() {
+        return GitLabProjectNotesListSnippetsNotesFilterBuilder.builder()
+                .orderBy(GitLabProjectNotesListSnippetsNotesOrderBy.CREATED_AT)
+                .sort(GitLabProjectNotesListSnippetsNotesSort.ASC)
+                .activityFilter(GitLabProjectNotesListSnippetsNotesActivityFilter.ALL_NOTES)
+                .build();
+    }
+
+    public static GitLabProjectNotesListWikiPagesNotesFilter projectNotesListWikiPagesNotesFilter() {
+        return GitLabProjectNotesListWikiPagesNotesFilterBuilder.builder()
+                .orderBy(GitLabProjectNotesListWikiPagesNotesOrderBy.CREATED_AT)
+                .sort(GitLabProjectNotesListWikiPagesNotesSort.ASC)
+                .activityFilter(GitLabProjectNotesListWikiPagesNotesActivityFilter.ALL_NOTES)
+                .build();
+    }
+
     public static GitLabProjectNotesUpdateIssuesDiscussionsNotesPayload
             projectNotesUpdateIssuesDiscussionsNotesPayload() {
         return GitLabProjectNotesUpdateIssuesDiscussionsNotesPayloadBuilder.builder()
                 .body("body")
-                .resolved(true)
                 .build();
     }
 
@@ -143,7 +191,6 @@ public final class NotesCatalogFixtures {
             projectNotesUpdateRequestsDiscussionsNotesPayload() {
         return GitLabProjectNotesUpdateRequestsDiscussionsNotesPayloadBuilder.builder()
                 .body("body")
-                .resolved(true)
                 .build();
     }
 
@@ -158,7 +205,6 @@ public final class NotesCatalogFixtures {
             projectNotesUpdateSnippetsDiscussionsNotesPayload() {
         return GitLabProjectNotesUpdateSnippetsDiscussionsNotesPayloadBuilder.builder()
                 .body("body")
-                .resolved(true)
                 .build();
     }
 

@@ -1,0 +1,9 @@
+{
+  "name": "name",
+  "hide_backlog_list": true,
+  "hide_closed_list": true,
+  "assignee_id": 3000000000,
+  "milestone_id": 3000000000,
+  "labels": "labels",
+  "weight": 1
+}

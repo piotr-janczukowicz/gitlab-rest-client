@@ -16,25 +16,21 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectConanV2DistributionsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectConanV2DistributionsApi api() {
         return new GitLabProjectConanV2DistributionsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectConanV2DistributionsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -47,8 +43,11 @@ class GitLabProjectConanV2DistributionsApiTest {
         api().callV2UsersAuthenticate("group/sub/project");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/authenticate");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/authenticate");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -60,6 +59,17 @@ class GitLabProjectConanV2DistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callV2UsersAuthenticate_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callV2UsersAuthenticate(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callV2UsersCheckCredentials_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -67,8 +77,11 @@ class GitLabProjectConanV2DistributionsApiTest {
         api().callV2UsersCheckCredentials("group/sub/project");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/check_credentials");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/check_credentials");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -80,16 +93,29 @@ class GitLabProjectConanV2DistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callV2UsersCheckCredentials_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callV2UsersCheckCredentials(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callV2ConansSearch_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().callV2ConansSearch("group/sub/project", "q");
+        api().callV2ConansSearch(
+                        "group/sub/project", GitLabProjectConanV2DistributionsCallV2ConansSearchFilter.of("q"));
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/search");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
             softly.assertThat(request.uri()).hasParameter("q", "q");
         });
     }
@@ -98,7 +124,8 @@ class GitLabProjectConanV2DistributionsApiTest {
     void callV2ConansSearch_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().callV2ConansSearch("group/sub/project", "q"));
+        final Throwable thrown = catchThrowable(() -> api().callV2ConansSearch(
+                        "group/sub/project", GitLabProjectConanV2DistributionsCallV2ConansSearchFilter.of("q")));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -109,13 +136,33 @@ class GitLabProjectConanV2DistributionsApiTest {
 
         api().callV2ConansSearch(
                         "group/sub/project",
-                        "q",
-                        GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder.builder()
-                                .ignorecase(true)
-                                .build());
+                        ConanV2DistributionsCatalogFixtures.projectConanV2DistributionsCallV2ConansSearchFilter());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertThat(request.uri()).hasParameter("ignorecase", "true");
+    }
+
+    @Test
+    void callV2ConansSearch_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callV2ConansSearch("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callV2ConansSearch_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+        final GitLabProjectConanV2DistributionsCallV2ConansSearchFilter filter =
+                GitLabProjectConanV2DistributionsCallV2ConansSearchFilter.of("q");
+
+        final Throwable thrown = catchThrowable(() -> api.callV2ConansSearch(value, filter));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -128,9 +175,12 @@ class GitLabProjectConanV2DistributionsApiTest {
                         "group/sub/project", "package_name", "package_version", "package_username", "package_channel");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/search");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/search");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -150,6 +200,21 @@ class GitLabProjectConanV2DistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void
+            callV2ConansSearchByPackageNameAndPackageVersionAndPackageUsernameAndPackageChannel_shouldRefuse_whenAPathVariableIsBlank(
+                    final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(
+                () -> api.callV2ConansSearchByPackageNameAndPackageVersionAndPackageUsernameAndPackageChannel(
+                        value, "package_name", "package_version", "package_username", "package_channel"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void getV2ConansLatest_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
@@ -161,10 +226,11 @@ class GitLabProjectConanV2DistributionsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(Conanv2distributionsCatalogFixtures.packageConanRevision());
+            softly.assertThat(result).contains(ConanV2DistributionsCatalogFixtures.packageConanRevision());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/latest");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -176,6 +242,18 @@ class GitLabProjectConanV2DistributionsApiTest {
                         "group/sub/project", "package_name", "package_version", "package_username", "package_channel");
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getV2ConansLatest_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() ->
+                api.getV2ConansLatest(value, "package_name", "package_version", "package_username", "package_channel"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -191,10 +269,11 @@ class GitLabProjectConanV2DistributionsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(Conanv2distributionsCatalogFixtures.packageConanRecipeRevisions());
+            softly.assertThat(result).contains(ConanV2DistributionsCatalogFixtures.packageConanRecipeRevisions());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -206,6 +285,18 @@ class GitLabProjectConanV2DistributionsApiTest {
                         "group/sub/project", "package_name", "package_version", "package_username", "package_channel");
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getV2ConansRevisions_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getV2ConansRevisions(
+                value, "package_name", "package_version", "package_username", "package_channel"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -221,9 +312,12 @@ class GitLabProjectConanV2DistributionsApiTest {
                         "recipe_revision");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "DELETE /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "DELETE /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -239,6 +333,18 @@ class GitLabProjectConanV2DistributionsApiTest {
                         "recipe_revision"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void deleteV2ConansRevision_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteV2ConansRevision(
+                value, "package_name", "package_version", "package_username", "package_channel", "recipe_revision"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -257,10 +363,11 @@ class GitLabProjectConanV2DistributionsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(Conanv2distributionsCatalogFixtures.packageConanFilesList());
+            softly.assertThat(result).contains(ConanV2DistributionsCatalogFixtures.packageConanFilesList());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -279,6 +386,18 @@ class GitLabProjectConanV2DistributionsApiTest {
         assertThat(result).isEmpty();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getV2ConansRevisionsFiles_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getV2ConansRevisionsFiles(
+                value, "package_name", "package_version", "package_username", "package_channel", "recipe_revision"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callV2ConansRevisionsFile_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -293,9 +412,12 @@ class GitLabProjectConanV2DistributionsApiTest {
                         GitLabProjectConanV2DistributionsCallV2ConansRevisionsFileName.CONANFILE_PY);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -314,6 +436,24 @@ class GitLabProjectConanV2DistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callV2ConansRevisionsFile_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callV2ConansRevisionsFile(
+                value,
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                GitLabProjectConanV2DistributionsCallV2ConansRevisionsFileName.CONANFILE_PY));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void updateV2ConansRevisionsFile_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -329,9 +469,12 @@ class GitLabProjectConanV2DistributionsApiTest {
                         MultipartFormData.builder().text("field", "value").build());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
+        });
     }
 
     @Test
@@ -351,6 +494,27 @@ class GitLabProjectConanV2DistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateV2ConansRevisionsFile_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+        final MultipartFormData form =
+                MultipartFormData.builder().text("field", "value").build();
+
+        final Throwable thrown = catchThrowable(() -> api.updateV2ConansRevisionsFile(
+                value,
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName.CONANFILE_PY,
+                form));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void authorizeV2ConansRevisionsFile_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -365,9 +529,12 @@ class GitLabProjectConanV2DistributionsApiTest {
                         GitLabProjectConanV2DistributionsAuthorizeV2ConansRevisionsFileName.CONANFILE_PY);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py/authorize");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py/authorize");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -386,6 +553,24 @@ class GitLabProjectConanV2DistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void authorizeV2ConansRevisionsFile_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.authorizeV2ConansRevisionsFile(
+                value,
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                GitLabProjectConanV2DistributionsAuthorizeV2ConansRevisionsFileName.CONANFILE_PY));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callV2ConansRevisionsSearch_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -399,9 +584,12 @@ class GitLabProjectConanV2DistributionsApiTest {
                         "recipe_revision");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/search");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/search");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -417,6 +605,18 @@ class GitLabProjectConanV2DistributionsApiTest {
                         "recipe_revision"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callV2ConansRevisionsSearch_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callV2ConansRevisionsSearch(
+                value, "package_name", "package_version", "package_username", "package_channel", "recipe_revision"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -436,10 +636,11 @@ class GitLabProjectConanV2DistributionsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(Conanv2distributionsCatalogFixtures.packageConanRevision());
+            softly.assertThat(result).contains(ConanV2DistributionsCatalogFixtures.packageConanRevision());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/latest");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -457,6 +658,24 @@ class GitLabProjectConanV2DistributionsApiTest {
                         "conan_package_reference");
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getV2ConansRevisionsPackagesLatest_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getV2ConansRevisionsPackagesLatest(
+                value,
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -478,10 +697,11 @@ class GitLabProjectConanV2DistributionsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(Conanv2distributionsCatalogFixtures.packageConanPackageRevisions());
+            softly.assertThat(result).contains(ConanV2DistributionsCatalogFixtures.packageConanPackageRevisions());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -501,6 +721,25 @@ class GitLabProjectConanV2DistributionsApiTest {
         assertThat(result).isEmpty();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getV2ConansRevisionsPackagesRevisions_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getV2ConansRevisionsPackagesRevisions(
+                value,
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void deleteV2ConansRevisionsPackagesRevision_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -516,9 +755,12 @@ class GitLabProjectConanV2DistributionsApiTest {
                         "package_revision");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "DELETE /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "DELETE /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -536,6 +778,26 @@ class GitLabProjectConanV2DistributionsApiTest {
                         "package_revision"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void deleteV2ConansRevisionsPackagesRevision_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteV2ConansRevisionsPackagesRevision(
+                value,
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference",
+                "package_revision"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -556,10 +818,11 @@ class GitLabProjectConanV2DistributionsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(Conanv2distributionsCatalogFixtures.packageConanFilesList());
+            softly.assertThat(result).contains(ConanV2DistributionsCatalogFixtures.packageConanFilesList());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -580,6 +843,26 @@ class GitLabProjectConanV2DistributionsApiTest {
         assertThat(result).isEmpty();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getV2ConansRevisionsPackagesRevisionsFiles_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getV2ConansRevisionsPackagesRevisionsFiles(
+                value,
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference",
+                "package_revision"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callV2ConansRevisionsPackagesRevisionsFile_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -596,9 +879,12 @@ class GitLabProjectConanV2DistributionsApiTest {
                         GitLabConanV2PackageFileCallFileName.CONANFILE_PY);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -619,6 +905,27 @@ class GitLabProjectConanV2DistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callV2ConansRevisionsPackagesRevisionsFile_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callV2ConansRevisionsPackagesRevisionsFile(
+                value,
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference",
+                "package_revision",
+                GitLabConanV2PackageFileCallFileName.CONANFILE_PY));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void updateV2ConansRevisionsPackagesRevisionsFile_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -636,9 +943,12 @@ class GitLabProjectConanV2DistributionsApiTest {
                         MultipartFormData.builder().text("field", "value").build());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
+        });
     }
 
     @Test
@@ -660,6 +970,30 @@ class GitLabProjectConanV2DistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateV2ConansRevisionsPackagesRevisionsFile_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+        final MultipartFormData form =
+                MultipartFormData.builder().text("field", "value").build();
+
+        final Throwable thrown = catchThrowable(() -> api.updateV2ConansRevisionsPackagesRevisionsFile(
+                value,
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference",
+                "package_revision",
+                GitLabConanV2PackageFileUpdateFileName.CONANFILE_PY,
+                form));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void authorizeV2ConansRevisionsPackagesRevisionsFile_shouldSendTheRequest_whenResponseIsNoContent()
             throws Exception {
@@ -677,9 +1011,12 @@ class GitLabProjectConanV2DistributionsApiTest {
                         GitLabConanV2PackageFileAuthorizeFileName.CONANFILE_PY);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py/authorize");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py/authorize");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -698,5 +1035,26 @@ class GitLabProjectConanV2DistributionsApiTest {
                         GitLabConanV2PackageFileAuthorizeFileName.CONANFILE_PY));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void authorizeV2ConansRevisionsPackagesRevisionsFile_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabProjectConanV2DistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.authorizeV2ConansRevisionsPackagesRevisionsFile(
+                value,
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference",
+                "package_revision",
+                GitLabConanV2PackageFileAuthorizeFileName.CONANFILE_PY));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

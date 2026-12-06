@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-/** The GitLab operations of project alert management alerts. */
 public final class GitLabProjectAlertManagementAlertsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate AUTHORIZE =
@@ -26,12 +25,6 @@ public final class GitLabProjectAlertManagementAlertsApi extends GitLabResourceA
     private static final JsonType<List<GitLabMetricImage>> METRIC_IMAGE_LIST_TYPE =
             JsonTypes.listOf(GitLabMetricImage.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectAlertManagementAlertsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -106,12 +99,28 @@ public final class GitLabProjectAlertManagementAlertsApi extends GitLabResourceA
     }
 
     /**
+     * Update ({@code PUT /projects/{id}/alert_management_alerts/{alert_iid}/metric_images/{metric_image_id}}).
+     *
+     * @param id the id
+     * @param alertIid the alert iid
+     * @param metricImageId the metric image id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabMetricImage update(final String id, final long alertIid, final long metricImageId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(UPDATE, id, alertIid, metricImageId), GitLabMetricImage.class);
+    }
+
+    /**
      * Delete ({@code DELETE /projects/{id}/alert_management_alerts/{alert_iid}/metric_images/{metric_image_id}}).
      *
      * @param id the id
      * @param alertIid the alert iid
      * @param metricImageId the metric image id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

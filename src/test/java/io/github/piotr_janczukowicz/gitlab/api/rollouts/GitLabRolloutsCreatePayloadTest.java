@@ -2,41 +2,20 @@ package io.github.piotr_janczukowicz.gitlab.api.rollouts;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabRolloutsCreatePayloadTest {
-
-    @Test
-    void constructor_shouldAcceptNull_whenTopicIsNullable() {
-        final GitLabRolloutsCreatePayloadBuilder builder = GitLabRolloutsCreatePayloadBuilder.builder(
-                        RolloutsCatalogFixtures.rolloutsCreatePayload())
-                .topic(null);
-
-        final GitLabRolloutsCreatePayload built = builder.build();
-
-        assertThat(built.topic()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenTypeIsNullable() {
-        final GitLabRolloutsCreatePayloadBuilder builder = GitLabRolloutsCreatePayloadBuilder.builder(
-                        RolloutsCatalogFixtures.rolloutsCreatePayload())
-                .type(null);
-
-        final GitLabRolloutsCreatePayload built = builder.build();
-
-        assertThat(built.type()).isNull();
-    }
 
     @Test
     void constructor_shouldRefuse_whenTypeIsTooLong() {
@@ -61,103 +40,101 @@ class GitLabRolloutsCreatePayloadTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenDataIsNullable() {
-        final GitLabRolloutsCreatePayloadBuilder builder = GitLabRolloutsCreatePayloadBuilder.builder(
+    void constructor_shouldLeaveValueNull_whenValueIsNull() {
+        final GitLabRolloutsCreatePayload value = GitLabRolloutsCreatePayloadBuilder.builder(
                         RolloutsCatalogFixtures.rolloutsCreatePayload())
-                .data(null);
+                .data(RolloutsCatalogFixtures.rolloutsCreateData())
+                .value(null)
+                .build();
 
-        final GitLabRolloutsCreatePayload built = builder.build();
-
-        assertThat(built.data()).isNull();
+        assertThat(value.value()).isNull();
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenValueIsNullable() {
-        final GitLabRolloutsCreatePayloadBuilder builder = GitLabRolloutsCreatePayloadBuilder.builder(
+    void constructor_shouldKeepANullValue_whenValueHasOne() {
+        final Map<String, Object> values = new HashMap<>();
+        values.put("k", null);
+
+        final GitLabRolloutsCreatePayload value = GitLabRolloutsCreatePayloadBuilder.builder(
                         RolloutsCatalogFixtures.rolloutsCreatePayload())
-                .value(null);
+                .data(null)
+                .value(values)
+                .build();
 
-        final GitLabRolloutsCreatePayload built = builder.build();
-
-        assertThat(built.value()).isNull();
+        assertThat(value.value()).containsEntry("k", null);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenChannelTokensIsNullable() {
-        final GitLabRolloutsCreatePayloadBuilder builder = GitLabRolloutsCreatePayloadBuilder.builder(
+    void constructor_shouldCopyValue_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final Map<String, Object> source = new HashMap<>(Map.of("key", nested));
+        final GitLabRolloutsCreatePayload value = GitLabRolloutsCreatePayloadBuilder.builder(
                         RolloutsCatalogFixtures.rolloutsCreatePayload())
-                .channelTokens(null);
-
-        final GitLabRolloutsCreatePayload built = builder.build();
-
-        assertThat(built.channelTokens()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabRolloutsCreatePayload value = RolloutsCatalogFixtures.rolloutsCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.topic()).isEqualTo("topic");
-            softly.assertThat(value.type()).isEqualTo("type");
-            softly.assertThat(value.data()).isEqualTo(RolloutsCatalogFixtures.rolloutsCreateData());
-            softly.assertThat(value.value()).isEqualTo(Map.of("key", "value"));
-            softly.assertThat(value.channelTokens())
-                    .isEqualTo(List.of(RolloutsCatalogFixtures.rolloutsCreateChannelToken()));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabRolloutsCreatePayload original = RolloutsCatalogFixtures.rolloutsCreatePayload();
-
-        final GitLabRolloutsCreatePayload rebuilt =
-                GitLabRolloutsCreatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheMap_whenValueSourceChangesLater() {
-        final Map<String, Object> source = new LinkedHashMap<>(Map.of("key", "value"));
-        final GitLabRolloutsCreatePayload built = GitLabRolloutsCreatePayloadBuilder.builder(
-                        RolloutsCatalogFixtures.rolloutsCreatePayload())
+                .data(null)
                 .value(source)
                 .build();
-        source.clear();
 
-        assertThat(built.value()).isNotEmpty();
+        source.clear();
+        nested.clear();
+
+        assertThat(value.value()).isEqualTo(Map.of("key", Map.of("key", "value")));
     }
 
     @Test
-    void constructor_shouldCopyTheList_whenChannelTokensSourceChangesLater() {
+    void constructor_shouldCopyChannelTokens_whenSourceChanges() {
         final List<GitLabRolloutsCreateChannelToken> source =
                 new ArrayList<>(List.of(RolloutsCatalogFixtures.rolloutsCreateChannelToken()));
-        final GitLabRolloutsCreatePayload built = GitLabRolloutsCreatePayloadBuilder.builder(
+        final GitLabRolloutsCreatePayload value = GitLabRolloutsCreatePayloadBuilder.builder(
                         RolloutsCatalogFixtures.rolloutsCreatePayload())
                 .channelTokens(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.channelTokens()).isNotEmpty();
+        assertThat(value.channelTokens()).isEqualTo(List.of(RolloutsCatalogFixtures.rolloutsCreateChannelToken()));
     }
 
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenChannelTokensIsRead() {
-        final GitLabRolloutsCreatePayload built = RolloutsCatalogFixtures.rolloutsCreatePayload();
-        final List<GitLabRolloutsCreateChannelToken> values = built.channelTokens();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+    private static GitLabRolloutsCreatePayloadBuilder valid() {
+        return GitLabRolloutsCreatePayloadBuilder.builder(RolloutsCatalogFixtures.rolloutsCreatePayload());
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabRolloutsCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    private static Stream<Arguments> unmetRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "no required set is given",
+                        valid().data(null).value(null),
+                        "exactly one of data or value is required"),
+                Arguments.of(
+                        "data and value are given",
+                        valid().data(RolloutsCatalogFixtures.rolloutsCreateData())
+                                .value(Map.of("key", "value")),
+                        "exactly one of data or value is required"));
+    }
 
-        assertThat(names).containsExactly("topic", "type", "data", "value", "channelTokens");
+    @MethodSource("unmetRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuse_whenARequirementIsNotMet(
+            final String name, final GitLabRolloutsCreatePayloadBuilder builder, final String message) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessage(message);
+    }
+
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only data is given",
+                        valid().data(RolloutsCatalogFixtures.rolloutsCreateData())
+                                .value(null)),
+                Arguments.of("only value is given", valid().data(null).value(Map.of("key", "value"))));
+    }
+
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabRolloutsCreatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 }

@@ -13,7 +13,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -23,6 +26,19 @@ class GitLabProjectProtectedContainerRegistryApiIntegrationTest {
 
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
+
+    private static <R> R call(final IoFunction<GitLabProjectProtectedContainerRegistryApi, R> request)
+            throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectProtectedContainerRegistryApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectProtectedContainerRegistryApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectProtectedContainerRegistryApi(GitLabCaller.of(client)));
+        }
+    }
 
     @Test
     void listRegistryProtectionRepositoryRules_shouldReturnTheItems_whenResponseIsOk() throws Exception {
@@ -35,15 +51,13 @@ class GitLabProjectProtectedContainerRegistryApiIntegrationTest {
                                 "project-container-registry-protection-rule.json")
                         + "]"));
 
-        final List<GitLabProjectContainerRegistryProtectionRule> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectProtectedContainerRegistryApi(GitLabCaller.of(client))
-                    .listRegistryProtectionRepositoryRules("group/sub/project");
-        }
+        final List<GitLabProjectContainerRegistryProtectionRule> result =
+                call(api -> api.listRegistryProtectionRepositoryRules("group/sub/project"));
 
         assertThat(result)
-                .containsExactly(ProtectedcontainerregistryCatalogFixtures.projectContainerRegistryProtectionRule());
+                .containsExactly(ProtectedContainerRegistryCatalogFixtures.projectContainerRegistryProtectionRule());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules");
     }
 
     @Test
@@ -55,34 +69,38 @@ class GitLabProjectProtectedContainerRegistryApiIntegrationTest {
                         GitLabProjectContainerRegistryProtectionRule.class,
                         "project-container-registry-protection-rule.json")));
 
-        final GitLabProjectContainerRegistryProtectionRule result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectProtectedContainerRegistryApi(GitLabCaller.of(client))
-                    .createRegistryProtectionRepositoryRule(
-                            "group/sub/project",
-                            ProtectedcontainerregistryCatalogFixtures.containerRegistryRuleCreatePayload());
-        }
+        final GitLabProjectContainerRegistryProtectionRule result =
+                call(api -> api.createRegistryProtectionRepositoryRule(
+                        "group/sub/project",
+                        ProtectedContainerRegistryCatalogFixtures.containerRegistryRuleCreatePayload()));
 
         assertThat(result)
-                .isEqualTo(ProtectedcontainerregistryCatalogFixtures.projectContainerRegistryProtectionRule());
+                .isEqualTo(ProtectedContainerRegistryCatalogFixtures.projectContainerRegistryProtectionRule());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules",
+                GitLabApiStubSupport.json(
+                        ProtectedContainerRegistryCatalogFixtures.containerRegistryRuleCreatePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createRegistryProtectionRepositoryRule_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createRegistryProtectionRepositoryRule_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectProtectedContainerRegistryApi, Object> request =
+                api -> api.createRegistryProtectionRepositoryRule(
+                        "group/sub/project",
+                        ProtectedContainerRegistryCatalogFixtures.containerRegistryRuleCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectProtectedContainerRegistryApi api =
-                    new GitLabProjectProtectedContainerRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createRegistryProtectionRepositoryRule(
-                    "group/sub/project",
-                    ProtectedcontainerregistryCatalogFixtures.containerRegistryRuleCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules");
@@ -92,76 +110,116 @@ class GitLabProjectProtectedContainerRegistryApiIntegrationTest {
     void updateRegistryProtectionRepositoryRule_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PATCH,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabProjectContainerRegistryProtectionRule.class,
                         "project-container-registry-protection-rule.json")));
 
-        final GitLabProjectContainerRegistryProtectionRule result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectProtectedContainerRegistryApi(GitLabCaller.of(client))
-                    .updateRegistryProtectionRepositoryRule(
-                            "group/sub/project",
-                            1L,
-                            ProtectedcontainerregistryCatalogFixtures.containerRegistryRuleUpdatePayload());
-        }
+        final GitLabProjectContainerRegistryProtectionRule result =
+                call(api -> api.updateRegistryProtectionRepositoryRule(
+                        "group/sub/project",
+                        3_000_000_000L,
+                        ProtectedContainerRegistryCatalogFixtures.containerRegistryRuleUpdatePayload()));
 
         assertThat(result)
-                .isEqualTo(ProtectedcontainerregistryCatalogFixtures.projectContainerRegistryProtectionRule());
-        HTTP.verifyRequested(PATCH, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/1");
+                .isEqualTo(ProtectedContainerRegistryCatalogFixtures.projectContainerRegistryProtectionRule());
+        HTTP.verifyRequested(
+                PATCH, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000");
+        HTTP.verifyBody(
+                PATCH,
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000",
+                GitLabApiStubSupport.json(
+                        ProtectedContainerRegistryCatalogFixtures.containerRegistryRuleUpdatePayload()));
+        HTTP.verifyHeader(
+                PATCH,
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void updateRegistryProtectionRepositoryRule_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateRegistryProtectionRepositoryRule_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PATCH,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectProtectedContainerRegistryApi, Object> request =
+                api -> api.updateRegistryProtectionRepositoryRule(
+                        "group/sub/project",
+                        3_000_000_000L,
+                        ProtectedContainerRegistryCatalogFixtures.containerRegistryRuleUpdatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectProtectedContainerRegistryApi api =
-                    new GitLabProjectProtectedContainerRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateRegistryProtectionRepositoryRule(
-                    "group/sub/project",
-                    1L,
-                    ProtectedcontainerregistryCatalogFixtures.containerRegistryRuleUpdatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PATCH, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/1");
+        HTTP.verifyRequested(
+                PATCH, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000");
+    }
+
+    @Test
+    void updateRegistryProtectionRepositoryRuleWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PATCH,
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabProjectContainerRegistryProtectionRule.class,
+                        "project-container-registry-protection-rule.json")));
+
+        final GitLabProjectContainerRegistryProtectionRule result =
+                call(api -> api.updateRegistryProtectionRepositoryRule("group/sub/project", 3_000_000_000L));
+
+        assertThat(result)
+                .isEqualTo(ProtectedContainerRegistryCatalogFixtures.projectContainerRegistryProtectionRule());
+        HTTP.verifyRequested(
+                PATCH, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000");
+        HTTP.verifyAbsentBody(
+                PATCH, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000");
+    }
+
+    @Test
+    void updateRegistryProtectionRepositoryRuleWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PATCH,
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectProtectedContainerRegistryApi, Object> request =
+                api -> api.updateRegistryProtectionRepositoryRule("group/sub/project", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(
+                PATCH, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000");
     }
 
     @Test
     void deleteRegistryProtectionRepositoryRule_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectProtectedContainerRegistryApi(GitLabCaller.of(client))
-                    .deleteRegistryProtectionRepositoryRule("group/sub/project", 1L);
-        }
+        run(api -> api.deleteRegistryProtectionRepositoryRule("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000");
     }
 
     @Test
-    void deleteRegistryProtectionRepositoryRule_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteRegistryProtectionRepositoryRule_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectProtectedContainerRegistryApi> request =
+                api -> api.deleteRegistryProtectionRepositoryRule("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectProtectedContainerRegistryApi api =
-                    new GitLabProjectProtectedContainerRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteRegistryProtectionRepositoryRule("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/protection/repository/rules/3000000000");
     }
 }

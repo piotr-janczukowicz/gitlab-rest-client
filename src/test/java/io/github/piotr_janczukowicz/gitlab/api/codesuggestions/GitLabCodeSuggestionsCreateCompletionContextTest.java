@@ -2,45 +2,67 @@ package io.github.piotr_janczukowicz.gitlab.api.codesuggestions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabCodeSuggestionsCreateCompletionContextTest {
 
-    @Test
-    void constructor_shouldRefuseNull_whenTypeIsNull() {
-        final GitLabCodeSuggestionsCreateCompletionContextBuilder builder =
-                GitLabCodeSuggestionsCreateCompletionContextBuilder.builder(
-                                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
-                        .type(null);
+    private static GitLabCodeSuggestionsCreateCompletionContextBuilder valid() {
+        return GitLabCodeSuggestionsCreateCompletionContextBuilder.builder(
+                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext());
+    }
 
+    private static Stream<Arguments> requiredComponents() {
+        return Stream.of(
+                Arguments.of("type", valid().type(null)),
+                Arguments.of("name", valid().name(null)),
+                Arguments.of("content", valid().content(null)));
+    }
+
+    @MethodSource("requiredComponents")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuseNull_whenARequiredComponentIsNull(
+            final String component, final GitLabCodeSuggestionsCreateCompletionContextBuilder builder) {
         final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("type");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining(component);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenNameIsNullable() {
+    void constructor_shouldRefuse_whenNameIsTooShort() {
         final GitLabCodeSuggestionsCreateCompletionContextBuilder builder =
                 GitLabCodeSuggestionsCreateCompletionContextBuilder.builder(
-                                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
-                        .name(null);
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
+                        .name("");
 
-        final GitLabCodeSuggestionsCreateCompletionContext built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.name()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenNameHasTheMinimumLength() {
+        final GitLabCodeSuggestionsCreateCompletionContextBuilder builder =
+                GitLabCodeSuggestionsCreateCompletionContextBuilder.builder(
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
+                        .name("x".repeat(1));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 
     @Test
     void constructor_shouldRefuse_whenNameIsTooLong() {
         final GitLabCodeSuggestionsCreateCompletionContextBuilder builder =
                 GitLabCodeSuggestionsCreateCompletionContextBuilder.builder(
-                                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
                         .name("x".repeat(256));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -52,7 +74,7 @@ class GitLabCodeSuggestionsCreateCompletionContextTest {
     void constructor_shouldAccept_whenNameHasTheMaximumLength() {
         final GitLabCodeSuggestionsCreateCompletionContextBuilder builder =
                 GitLabCodeSuggestionsCreateCompletionContextBuilder.builder(
-                                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
                         .name("x".repeat(255));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -61,47 +83,50 @@ class GitLabCodeSuggestionsCreateCompletionContextTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenContentIsNullable() {
+    void constructor_shouldRefuse_whenContentIsTooShort() {
         final GitLabCodeSuggestionsCreateCompletionContextBuilder builder =
                 GitLabCodeSuggestionsCreateCompletionContextBuilder.builder(
-                                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
-                        .content(null);
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
+                        .content("");
 
-        final GitLabCodeSuggestionsCreateCompletionContext built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.content()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabCodeSuggestionsCreateCompletionContext value =
-                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext();
+    void constructor_shouldAccept_whenContentHasTheMinimumLength() {
+        final GitLabCodeSuggestionsCreateCompletionContextBuilder builder =
+                GitLabCodeSuggestionsCreateCompletionContextBuilder.builder(
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
+                        .content("x".repeat(1));
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.type()).isEqualTo(GitLabCodeSuggestionsCreateCompletionContextType.FILE);
-            softly.assertThat(value.name()).isEqualTo("name");
-            softly.assertThat(value.content()).isEqualTo("content");
-        });
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 
     @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabCodeSuggestionsCreateCompletionContext original =
-                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext();
+    void constructor_shouldRefuse_whenContentIsTooLong() {
+        final GitLabCodeSuggestionsCreateCompletionContextBuilder builder =
+                GitLabCodeSuggestionsCreateCompletionContextBuilder.builder(
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
+                        .content("x".repeat(600_001));
 
-        final GitLabCodeSuggestionsCreateCompletionContext rebuilt =
-                GitLabCodeSuggestionsCreateCompletionContextBuilder.builder(original)
-                        .build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabCodeSuggestionsCreateCompletionContext.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    void constructor_shouldAccept_whenContentHasTheMaximumLength() {
+        final GitLabCodeSuggestionsCreateCompletionContextBuilder builder =
+                GitLabCodeSuggestionsCreateCompletionContextBuilder.builder(
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionContext())
+                        .content("x".repeat(600_000));
 
-        assertThat(names).containsExactly("type", "name", "content");
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 }

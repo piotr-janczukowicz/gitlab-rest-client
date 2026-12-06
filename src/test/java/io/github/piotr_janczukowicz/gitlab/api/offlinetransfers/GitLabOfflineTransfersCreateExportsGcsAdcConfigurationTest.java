@@ -1,54 +1,23 @@
 package io.github.piotr_janczukowicz.gitlab.api.offlinetransfers;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabOfflineTransfersCreateExportsGcsAdcConfigurationTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenGoogleProjectIsNullable() {
+    void constructor_shouldRefuseNull_whenGoogleProjectIsNull() {
         final GitLabOfflineTransfersCreateExportsGcsAdcConfigurationBuilder builder =
                 GitLabOfflineTransfersCreateExportsGcsAdcConfigurationBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsAdcConfiguration())
+                                OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsGcsAdcConfiguration())
                         .googleProject(null);
 
-        final GitLabOfflineTransfersCreateExportsGcsAdcConfiguration built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.googleProject()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabOfflineTransfersCreateExportsGcsAdcConfiguration value =
-                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsAdcConfiguration();
-
-        assertThat(value.googleProject()).isEqualTo("google_project");
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabOfflineTransfersCreateExportsGcsAdcConfiguration original =
-                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsAdcConfiguration();
-
-        final GitLabOfflineTransfersCreateExportsGcsAdcConfiguration rebuilt =
-                GitLabOfflineTransfersCreateExportsGcsAdcConfigurationBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabOfflineTransfersCreateExportsGcsAdcConfiguration.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("googleProject");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("googleProject");
     }
 }

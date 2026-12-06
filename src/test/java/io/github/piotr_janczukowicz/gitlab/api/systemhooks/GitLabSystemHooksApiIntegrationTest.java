@@ -13,7 +13,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -25,113 +28,117 @@ class GitLabSystemHooksApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
-    @Test
-    void updateUrlVariable_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(PUT, "/api/v4/hooks/1/url_variables/key", GitLabApiStubSupport.noContent());
-
+    private static <R> R call(final IoFunction<GitLabSystemHooksApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabSystemHooksApi(GitLabCaller.of(client))
-                    .updateUrlVariable(1L, "key", SystemhooksCatalogFixtures.systemHooksUpdateUrlVariablePayload());
+            return request.apply(new GitLabSystemHooksApi(GitLabCaller.of(client)));
         }
+    }
 
-        HTTP.verifyRequested(PUT, "/api/v4/hooks/1/url_variables/key");
+    private static void run(final IoConsumer<GitLabSystemHooksApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabSystemHooksApi(GitLabCaller.of(client)));
+        }
     }
 
     @Test
-    void updateUrlVariable_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/hooks/1/url_variables/key", GitLabApiStubSupport.notFound());
+    void updateUrlVariable_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(PUT, "/api/v4/hooks/3000000000/url_variables/key", GitLabApiStubSupport.noContent());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSystemHooksApi api = new GitLabSystemHooksApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() ->
-                    api.updateUrlVariable(1L, "key", SystemhooksCatalogFixtures.systemHooksUpdateUrlVariablePayload()));
-        }
+        run(api -> api.updateUrlVariable(
+                3_000_000_000L, "key", SystemHooksCatalogFixtures.systemHooksUpdateUrlVariablePayload()));
+
+        HTTP.verifyRequested(PUT, "/api/v4/hooks/3000000000/url_variables/key");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/hooks/3000000000/url_variables/key",
+                GitLabApiStubSupport.json(SystemHooksCatalogFixtures.systemHooksUpdateUrlVariablePayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/hooks/3000000000/url_variables/key", "Content-Type", "application/json");
+    }
+
+    @Test
+    void updateUrlVariable_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/hooks/3000000000/url_variables/key", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabSystemHooksApi> request = api -> api.updateUrlVariable(
+                3_000_000_000L, "key", SystemHooksCatalogFixtures.systemHooksUpdateUrlVariablePayload());
+
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/hooks/1/url_variables/key");
+        HTTP.verifyRequested(PUT, "/api/v4/hooks/3000000000/url_variables/key");
     }
 
     @Test
     void deleteUrlVariable_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/hooks/1/url_variables/key", GitLabApiStubSupport.noContent());
+        HTTP.stub(DELETE, "/api/v4/hooks/3000000000/url_variables/key", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabSystemHooksApi(GitLabCaller.of(client)).deleteUrlVariable(1L, "key");
-        }
+        run(api -> api.deleteUrlVariable(3_000_000_000L, "key"));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/hooks/1/url_variables/key");
+        HTTP.verifyRequested(DELETE, "/api/v4/hooks/3000000000/url_variables/key");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/hooks/3000000000/url_variables/key");
     }
 
     @Test
-    void deleteUrlVariable_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/hooks/1/url_variables/key", GitLabApiStubSupport.notFound());
+    void deleteUrlVariable_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(DELETE, "/api/v4/hooks/3000000000/url_variables/key", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabSystemHooksApi> request = api -> api.deleteUrlVariable(3_000_000_000L, "key");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSystemHooksApi api = new GitLabSystemHooksApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteUrlVariable(1L, "key"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/hooks/1/url_variables/key");
+        HTTP.verifyRequested(DELETE, "/api/v4/hooks/3000000000/url_variables/key");
     }
 
     @Test
     void updateCustomHeader_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(PUT, "/api/v4/hooks/1/custom_headers/key", GitLabApiStubSupport.noContent());
+        HTTP.stub(PUT, "/api/v4/hooks/3000000000/custom_headers/key", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabSystemHooksApi(GitLabCaller.of(client))
-                    .updateCustomHeader(1L, "key", SystemhooksCatalogFixtures.systemHooksUpdateCustomHeaderPayload());
-        }
+        run(api -> api.updateCustomHeader(
+                3_000_000_000L, "key", SystemHooksCatalogFixtures.systemHooksUpdateCustomHeaderPayload()));
 
-        HTTP.verifyRequested(PUT, "/api/v4/hooks/1/custom_headers/key");
+        HTTP.verifyRequested(PUT, "/api/v4/hooks/3000000000/custom_headers/key");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/hooks/3000000000/custom_headers/key",
+                GitLabApiStubSupport.json(SystemHooksCatalogFixtures.systemHooksUpdateCustomHeaderPayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/hooks/3000000000/custom_headers/key", "Content-Type", "application/json");
     }
 
     @Test
-    void updateCustomHeader_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/hooks/1/custom_headers/key", GitLabApiStubSupport.notFound());
+    void updateCustomHeader_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/hooks/3000000000/custom_headers/key", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabSystemHooksApi> request = api -> api.updateCustomHeader(
+                3_000_000_000L, "key", SystemHooksCatalogFixtures.systemHooksUpdateCustomHeaderPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSystemHooksApi api = new GitLabSystemHooksApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateCustomHeader(
-                    1L, "key", SystemhooksCatalogFixtures.systemHooksUpdateCustomHeaderPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/hooks/1/custom_headers/key");
+        HTTP.verifyRequested(PUT, "/api/v4/hooks/3000000000/custom_headers/key");
     }
 
     @Test
     void deleteCustomHeader_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/hooks/1/custom_headers/key", GitLabApiStubSupport.noContent());
+        HTTP.stub(DELETE, "/api/v4/hooks/3000000000/custom_headers/key", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabSystemHooksApi(GitLabCaller.of(client)).deleteCustomHeader(1L, "key");
-        }
+        run(api -> api.deleteCustomHeader(3_000_000_000L, "key"));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/hooks/1/custom_headers/key");
+        HTTP.verifyRequested(DELETE, "/api/v4/hooks/3000000000/custom_headers/key");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/hooks/3000000000/custom_headers/key");
     }
 
     @Test
-    void deleteCustomHeader_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/hooks/1/custom_headers/key", GitLabApiStubSupport.notFound());
+    void deleteCustomHeader_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(DELETE, "/api/v4/hooks/3000000000/custom_headers/key", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabSystemHooksApi> request = api -> api.deleteCustomHeader(3_000_000_000L, "key");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSystemHooksApi api = new GitLabSystemHooksApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteCustomHeader(1L, "key"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/hooks/1/custom_headers/key");
+        HTTP.verifyRequested(DELETE, "/api/v4/hooks/3000000000/custom_headers/key");
     }
 
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/hooks",
@@ -139,12 +146,9 @@ class GitLabSystemHooksApiIntegrationTest {
                         .header("Link", "<" + base + "/api/v4/hooks?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabHook.class, "hook.json") + "]"));
 
-        final List<GitLabHook> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabSystemHooksApi(GitLabCaller.of(client)).list().all();
-        }
+        final List<GitLabHook> items = call(api -> api.list().all());
 
-        assertThat(items).containsExactly(SystemhooksCatalogFixtures.hook(), SystemhooksCatalogFixtures.hook());
+        assertThat(items).containsExactly(SystemHooksCatalogFixtures.hook(), SystemHooksCatalogFixtures.hook());
         HTTP.verifyRequested(GET, "/api/v4/hooks", 2);
     }
 
@@ -155,25 +159,24 @@ class GitLabSystemHooksApiIntegrationTest {
                 "/api/v4/hooks",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabHook.class, "hook.json")));
 
-        final GitLabHook result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabSystemHooksApi(GitLabCaller.of(client))
-                    .create(SystemhooksCatalogFixtures.systemHooksCreatePayload());
-        }
+        final GitLabHook result = call(api -> api.create(SystemHooksCatalogFixtures.systemHooksCreatePayload()));
 
-        assertThat(result).isEqualTo(SystemhooksCatalogFixtures.hook());
+        assertThat(result).isEqualTo(SystemHooksCatalogFixtures.hook());
         HTTP.verifyRequested(POST, "/api/v4/hooks");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/hooks",
+                GitLabApiStubSupport.json(SystemHooksCatalogFixtures.systemHooksCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/hooks", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/hooks", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabSystemHooksApi, Object> request =
+                api -> api.create(SystemHooksCatalogFixtures.systemHooksCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSystemHooksApi api = new GitLabSystemHooksApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.create(SystemhooksCatalogFixtures.systemHooksCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/hooks");
@@ -183,127 +186,136 @@ class GitLabSystemHooksApiIntegrationTest {
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/hooks/1",
+                "/api/v4/hooks/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabHook.class, "hook.json")));
 
-        final Optional<GitLabHook> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabSystemHooksApi(GitLabCaller.of(client)).get(1L);
-        }
+        final Optional<GitLabHook> result = call(api -> api.get(3_000_000_000L));
 
-        assertThat(result).contains(SystemhooksCatalogFixtures.hook());
-        HTTP.verifyRequested(GET, "/api/v4/hooks/1");
+        assertThat(result).contains(SystemHooksCatalogFixtures.hook());
+        HTTP.verifyRequested(GET, "/api/v4/hooks/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/hooks/3000000000");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/hooks/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(GET, "/api/v4/hooks/3000000000", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabSystemHooksApi(GitLabCaller.of(client)).get(1L).isEmpty();
-        }
+        final Optional<GitLabHook> result = call(api -> api.get(3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/hooks/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/hooks/3000000000");
     }
 
     @Test
     void createByHookId_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(POST, "/api/v4/hooks/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(POST, "/api/v4/hooks/3000000000", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabSystemHooksApi(GitLabCaller.of(client)).createByHookId(1L);
-        }
+        run(api -> api.createByHookId(3_000_000_000L));
 
-        HTTP.verifyRequested(POST, "/api/v4/hooks/1");
+        HTTP.verifyRequested(POST, "/api/v4/hooks/3000000000");
+        HTTP.verifyAbsentBody(POST, "/api/v4/hooks/3000000000");
     }
 
     @Test
-    void createByHookId_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/hooks/1", GitLabApiStubSupport.notFound());
+    void createByHookId_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/hooks/3000000000", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabSystemHooksApi> request = api -> api.createByHookId(3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSystemHooksApi api = new GitLabSystemHooksApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createByHookId(1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/hooks/1");
+        HTTP.verifyRequested(POST, "/api/v4/hooks/3000000000");
     }
 
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/hooks/1",
+                "/api/v4/hooks/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabHook.class, "hook.json")));
 
-        final GitLabHook result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabSystemHooksApi(GitLabCaller.of(client))
-                    .update(1L, SystemhooksCatalogFixtures.systemHooksUpdatePayload());
-        }
+        final GitLabHook result =
+                call(api -> api.update(3_000_000_000L, SystemHooksCatalogFixtures.systemHooksUpdatePayload()));
 
-        assertThat(result).isEqualTo(SystemhooksCatalogFixtures.hook());
-        HTTP.verifyRequested(PUT, "/api/v4/hooks/1");
+        assertThat(result).isEqualTo(SystemHooksCatalogFixtures.hook());
+        HTTP.verifyRequested(PUT, "/api/v4/hooks/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/hooks/3000000000",
+                GitLabApiStubSupport.json(SystemHooksCatalogFixtures.systemHooksUpdatePayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/hooks/3000000000", "Content-Type", "application/json");
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/hooks/1", GitLabApiStubSupport.notFound());
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/hooks/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabSystemHooksApi, Object> request =
+                api -> api.update(3_000_000_000L, SystemHooksCatalogFixtures.systemHooksUpdatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSystemHooksApi api = new GitLabSystemHooksApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.update(1L, SystemhooksCatalogFixtures.systemHooksUpdatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/hooks/1");
+        HTTP.verifyRequested(PUT, "/api/v4/hooks/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/hooks/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabHook.class, "hook.json")));
+
+        final GitLabHook result = call(api -> api.update(3_000_000_000L));
+
+        assertThat(result).isEqualTo(SystemHooksCatalogFixtures.hook());
+        HTTP.verifyRequested(PUT, "/api/v4/hooks/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/hooks/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/hooks/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabSystemHooksApi, Object> request = api -> api.update(3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/hooks/3000000000");
     }
 
     @Test
     void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/hooks/1",
+                "/api/v4/hooks/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabHook.class, "hook.json")));
 
-        final Optional<GitLabHook> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabSystemHooksApi(GitLabCaller.of(client)).delete(1L);
-        }
+        final Optional<GitLabHook> result = call(api -> api.delete(3_000_000_000L));
 
-        assertThat(result).contains(SystemhooksCatalogFixtures.hook());
-        HTTP.verifyRequested(DELETE, "/api/v4/hooks/1");
+        assertThat(result).contains(SystemHooksCatalogFixtures.hook());
+        HTTP.verifyRequested(DELETE, "/api/v4/hooks/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/hooks/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/hooks/1", GitLabApiStubSupport.notFound());
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(DELETE, "/api/v4/hooks/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabSystemHooksApi, Object> request = api -> api.delete(3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSystemHooksApi api = new GitLabSystemHooksApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete(1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/hooks/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/hooks/3000000000");
     }
 
     @Test
     void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/hooks/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(DELETE, "/api/v4/hooks/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabHook> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabSystemHooksApi(GitLabCaller.of(client)).delete(1L);
-        }
+        final Optional<GitLabHook> result = call(api -> api.delete(3_000_000_000L));
 
         assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/hooks/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/hooks/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/hooks/3000000000");
     }
 }

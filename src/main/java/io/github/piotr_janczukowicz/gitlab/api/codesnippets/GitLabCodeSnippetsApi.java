@@ -3,13 +3,13 @@ package io.github.piotr_janczukowicz.gitlab.api.codesnippets;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabSnippet;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabSnippetRepositoryStorageMove;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserAgentDetail;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of code snippets. */
 public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_ID = "id";
@@ -34,8 +33,8 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
     private static final PathTemplate LIST_PUBLIC = PathTemplate.of("/snippets/public");
     private static final PathTemplate LIST_ALL = PathTemplate.of("/snippets/all");
     private static final PathTemplate GET = PathTemplate.of("/snippets/{id}");
-    private static final PathTemplate CALL_RAW = PathTemplate.of("/snippets/{id}/raw");
-    private static final PathTemplate CALL_FILES_RAW = PathTemplate.of("/snippets/{id}/files/{ref}/{file_path}/raw");
+    private static final PathTemplate GET_RAW = PathTemplate.of("/snippets/{id}/raw");
+    private static final PathTemplate GET_FILES_RAW = PathTemplate.of("/snippets/{id}/files/{ref}/{file_path}/raw");
     private static final PathTemplate GET_USER_AGENT_DETAIL = PathTemplate.of("/snippets/{id}/user_agent_detail");
     private static final JsonType<List<GitLabSnippetRepositoryStorageMove>> SNIPPET_REPOSITORY_STORAGE_MOVE_LIST_TYPE =
             JsonTypes.listOf(GitLabSnippetRepositoryStorageMove.class);
@@ -43,17 +42,11 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabPersonalSnippet>> PERSONAL_SNIPPET_LIST_TYPE =
             JsonTypes.listOf(GitLabPersonalSnippet.class);
     private static final GitLabListSpec<GitLabSnippetRepositoryStorageMove> SNIPPET_REPOSITORY_STORAGE_MOVE_SPEC =
-            GitLabListSpec.offset(SNIPPET_REPOSITORY_STORAGE_MOVE_LIST_TYPE);
-    private static final GitLabListSpec<GitLabSnippet> SNIPPET_SPEC = GitLabListSpec.offset(SNIPPET_LIST_TYPE);
+            GitLabListSpec.pages(SNIPPET_REPOSITORY_STORAGE_MOVE_LIST_TYPE);
+    private static final GitLabListSpec<GitLabSnippet> SNIPPET_SPEC = GitLabListSpec.pages(SNIPPET_LIST_TYPE);
     private static final GitLabListSpec<GitLabPersonalSnippet> PERSONAL_SNIPPET_SPEC =
-            GitLabListSpec.offset(PERSONAL_SNIPPET_LIST_TYPE);
+            GitLabListSpec.pages(PERSONAL_SNIPPET_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabCodeSnippetsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -87,7 +80,7 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
             final String id, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_REPOSITORY_STORAGE_MOVES, Map.of(), request, SNIPPET_REPOSITORY_STORAGE_MOVE_SPEC, id);
+        return list(LIST_REPOSITORY_STORAGE_MOVES, Map.of(), request, SNIPPET_REPOSITORY_STORAGE_MOVE_SPEC, id);
     }
 
     /**
@@ -111,6 +104,20 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
     }
 
     /**
+     * Create repository storage move ({@code POST /snippets/{id}/repository_storage_moves}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabSnippetRepositoryStorageMove createRepositoryStorageMove(final String id) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(post(LIST_REPOSITORY_STORAGE_MOVES, id), GitLabSnippetRepositoryStorageMove.class);
+    }
+
+    /**
      * Get repository storage move ({@code GET /snippets/{id}/repository_storage_moves/{repository_storage_move_id}}).
      *
      * @param id the id
@@ -123,7 +130,7 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
     public Optional<GitLabSnippetRepositoryStorageMove> getRepositoryStorageMove(
             final String id, final long repositoryStorageMoveId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_REPOSITORY_STORAGE_MOVE, id, repositoryStorageMoveId),
                 GitLabSnippetRepositoryStorageMove.class);
     }
@@ -179,9 +186,7 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, SNIPPET_SPEC);
+        return list(LIST, filter.toQueryParameters(), request, SNIPPET_SPEC);
     }
 
     /**
@@ -250,9 +255,7 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
             final GitLabCodeSnippetsListPublicFilter filter, final GitLabPageRequest request) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_PUBLIC, queryParameters, request, PERSONAL_SNIPPET_SPEC);
+        return list(LIST_PUBLIC, filter.toQueryParameters(), request, PERSONAL_SNIPPET_SPEC);
     }
 
     /**
@@ -306,9 +309,7 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
             final GitLabCodeSnippetsListAllFilter filter, final GitLabPageRequest request) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_ALL, queryParameters, request, SNIPPET_SPEC);
+        return list(LIST_ALL, filter.toQueryParameters(), request, SNIPPET_SPEC);
     }
 
     /**
@@ -320,7 +321,7 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabPersonalSnippet> get(final long id) throws IOException {
-        return caller.fetchOrEmpty(get(GET, id), GitLabPersonalSnippet.class);
+        return caller.find(get(GET, id), GitLabPersonalSnippet.class);
     }
 
     /**
@@ -340,10 +341,22 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
     }
 
     /**
+     * Update ({@code PUT /snippets/{id}}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPersonalSnippet update(final long id) throws IOException {
+        return caller.fetch(put(GET, id), GitLabPersonalSnippet.class);
+    }
+
+    /**
      * Delete ({@code DELETE /snippets/{id}}).
      *
      * @param id the id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -352,31 +365,33 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
     }
 
     /**
-     * Call raw ({@code GET /snippets/{id}/raw}).
+     * Get raw ({@code GET /snippets/{id}/raw}).
      *
      * @param id the id
+     * @return the text of the body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callRaw(final long id) throws IOException {
-        caller.send(get(CALL_RAW, id));
+    public String getRaw(final long id) throws IOException {
+        return fetchText(get(GET_RAW, id));
     }
 
     /**
-     * Call files raw ({@code GET /snippets/{id}/files/{ref}/{file_path}/raw}).
+     * Get files raw ({@code GET /snippets/{id}/files/{ref}/{file_path}/raw}).
      *
      * @param id the id
      * @param ref the ref
      * @param filePath the file path
+     * @return the text of the body
      * @throws IllegalArgumentException if {@code id}, {@code ref} or {@code filePath} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callFilesRaw(final String id, final String ref, final String filePath) throws IOException {
+    public String getFilesRaw(final String id, final String ref, final String filePath) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(ref, "ref");
         requireNotBlank(filePath, "filePath");
-        caller.send(get(CALL_FILES_RAW, id, ref, filePath));
+        return fetchText(get(GET_FILES_RAW, id, ref, filePath));
     }
 
     /**
@@ -388,6 +403,6 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabUserAgentDetail> getUserAgentDetail(final long id) throws IOException {
-        return caller.fetchOrEmpty(get(GET_USER_AGENT_DETAIL, id), GitLabUserAgentDetail.class);
+        return caller.find(get(GET_USER_AGENT_DETAIL, id), GitLabUserAgentDetail.class);
     }
 }

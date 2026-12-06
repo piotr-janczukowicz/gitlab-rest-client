@@ -12,6 +12,8 @@ import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -21,6 +23,12 @@ class GitLabProjectModelRegistryApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static void run(final IoConsumer<GitLabProjectModelRegistryApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectModelRegistryApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void authorizeFile_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
@@ -28,36 +36,73 @@ class GitLabProjectModelRegistryApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name/authorize",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectModelRegistryApi(GitLabCaller.of(client))
-                    .authorizeFile(
-                            "group/sub/project",
-                            "model_version_id",
-                            "file_name",
-                            ModelregistryCatalogFixtures.projectModelRegistryAuthorizeFilePayload());
-        }
+        run(api -> api.authorizeFile(
+                "group/sub/project",
+                "model_version_id",
+                "file_name",
+                ModelRegistryCatalogFixtures.projectModelRegistryAuthorizeFilePayload()));
 
+        HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name/authorize");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name/authorize",
+                GitLabApiStubSupport.json(ModelRegistryCatalogFixtures.projectModelRegistryAuthorizeFilePayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name/authorize",
+                "Content-Type",
+                "application/json");
+    }
+
+    @Test
+    void authorizeFile_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name/authorize",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectModelRegistryApi> request = api -> api.authorizeFile(
+                "group/sub/project",
+                "model_version_id",
+                "file_name",
+                ModelRegistryCatalogFixtures.projectModelRegistryAuthorizeFilePayload());
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name/authorize");
     }
 
     @Test
-    void authorizeFile_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void authorizeFileWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name/authorize",
+                GitLabApiStubSupport.noContent());
+
+        run(api -> api.authorizeFile("group/sub/project", "model_version_id", "file_name"));
+
+        HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name/authorize");
+        HTTP.verifyAbsentBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name/authorize");
+    }
+
+    @Test
+    void authorizeFileWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name/authorize",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectModelRegistryApi> request =
+                api -> api.authorizeFile("group/sub/project", "model_version_id", "file_name");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectModelRegistryApi api = new GitLabProjectModelRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.authorizeFile(
-                    "group/sub/project",
-                    "model_version_id",
-                    "file_name",
-                    ModelregistryCatalogFixtures.projectModelRegistryAuthorizeFilePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -72,38 +117,76 @@ class GitLabProjectModelRegistryApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name/authorize",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectModelRegistryApi(GitLabCaller.of(client))
-                    .authorizeFileByPath(
-                            "group/sub/project",
-                            "model_version_id",
-                            "path",
-                            "file_name",
-                            ModelregistryCatalogFixtures.projectModelRegistryAuthorizeFileByPathPayload());
-        }
+        run(api -> api.authorizeFileByPath(
+                "group/sub/project",
+                "model_version_id",
+                "path",
+                "file_name",
+                ModelRegistryCatalogFixtures.projectModelRegistryAuthorizeFileByPathPayload()));
 
+        HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name/authorize");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name/authorize",
+                GitLabApiStubSupport.json(
+                        ModelRegistryCatalogFixtures.projectModelRegistryAuthorizeFileByPathPayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name/authorize",
+                "Content-Type",
+                "application/json");
+    }
+
+    @Test
+    void authorizeFileByPath_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name/authorize",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectModelRegistryApi> request = api -> api.authorizeFileByPath(
+                "group/sub/project",
+                "model_version_id",
+                "path",
+                "file_name",
+                ModelRegistryCatalogFixtures.projectModelRegistryAuthorizeFileByPathPayload());
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name/authorize");
     }
 
     @Test
-    void authorizeFileByPath_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void authorizeFileByPathWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name/authorize",
+                GitLabApiStubSupport.noContent());
+
+        run(api -> api.authorizeFileByPath("group/sub/project", "model_version_id", "path", "file_name"));
+
+        HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name/authorize");
+        HTTP.verifyAbsentBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name/authorize");
+    }
+
+    @Test
+    void authorizeFileByPathWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name/authorize",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectModelRegistryApi> request =
+                api -> api.authorizeFileByPath("group/sub/project", "model_version_id", "path", "file_name");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectModelRegistryApi api = new GitLabProjectModelRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.authorizeFileByPath(
-                    "group/sub/project",
-                    "model_version_id",
-                    "path",
-                    "file_name",
-                    ModelregistryCatalogFixtures.projectModelRegistryAuthorizeFileByPathPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -118,27 +201,28 @@ class GitLabProjectModelRegistryApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectModelRegistryApi(GitLabCaller.of(client))
-                    .callFile("group/sub/project", "model_version_id", "file_name");
-        }
+        run(api -> api.callFile("group/sub/project", "model_version_id", "file_name"));
 
         HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name");
+        HTTP.verifyNoQueryParam(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name",
+                "status");
+        HTTP.verifyAbsentBody(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name");
     }
 
     @Test
-    void callFile_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callFile_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectModelRegistryApi> request =
+                api -> api.callFile("group/sub/project", "model_version_id", "file_name");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectModelRegistryApi api = new GitLabProjectModelRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callFile("group/sub/project", "model_version_id", "file_name"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -152,35 +236,29 @@ class GitLabProjectModelRegistryApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectModelRegistryApi(GitLabCaller.of(client))
-                    .updateFile(
-                            "group/sub/project",
-                            "model_version_id",
-                            "file_name",
-                            MultipartFormData.builder().text("field", "value").build());
-        }
+        run(api -> api.updateFile(
+                "group/sub/project",
+                "model_version_id",
+                "file_name",
+                MultipartFormData.builder().text("field", "value").build()));
 
         HTTP.verifyRequested(
                 PUT, "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name");
     }
 
     @Test
-    void updateFile_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateFile_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectModelRegistryApi> request = api -> api.updateFile(
+                "group/sub/project",
+                "model_version_id",
+                "file_name",
+                MultipartFormData.builder().text("field", "value").build());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectModelRegistryApi api = new GitLabProjectModelRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateFile(
-                    "group/sub/project",
-                    "model_version_id",
-                    "file_name",
-                    MultipartFormData.builder().text("field", "value").build()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -194,28 +272,28 @@ class GitLabProjectModelRegistryApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectModelRegistryApi(GitLabCaller.of(client))
-                    .callFileByPath("group/sub/project", "model_version_id", "path", "file_name");
-        }
+        run(api -> api.callFileByPath("group/sub/project", "model_version_id", "path", "file_name"));
 
         HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name");
+        HTTP.verifyNoQueryParam(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name",
+                "status");
+        HTTP.verifyAbsentBody(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name");
     }
 
     @Test
-    void callFileByPath_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callFileByPath_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectModelRegistryApi> request =
+                api -> api.callFileByPath("group/sub/project", "model_version_id", "path", "file_name");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectModelRegistryApi api = new GitLabProjectModelRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.callFileByPath("group/sub/project", "model_version_id", "path", "file_name"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -229,37 +307,31 @@ class GitLabProjectModelRegistryApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectModelRegistryApi(GitLabCaller.of(client))
-                    .updateFileByPath(
-                            "group/sub/project",
-                            "model_version_id",
-                            "path",
-                            "file_name",
-                            MultipartFormData.builder().text("field", "value").build());
-        }
+        run(api -> api.updateFileByPath(
+                "group/sub/project",
+                "model_version_id",
+                "path",
+                "file_name",
+                MultipartFormData.builder().text("field", "value").build()));
 
         HTTP.verifyRequested(
                 PUT, "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name");
     }
 
     @Test
-    void updateFileByPath_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateFileByPath_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectModelRegistryApi> request = api -> api.updateFileByPath(
+                "group/sub/project",
+                "model_version_id",
+                "path",
+                "file_name",
+                MultipartFormData.builder().text("field", "value").build());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectModelRegistryApi api = new GitLabProjectModelRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateFileByPath(
-                    "group/sub/project",
-                    "model_version_id",
-                    "path",
-                    "file_name",
-                    MultipartFormData.builder().text("field", "value").build()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(

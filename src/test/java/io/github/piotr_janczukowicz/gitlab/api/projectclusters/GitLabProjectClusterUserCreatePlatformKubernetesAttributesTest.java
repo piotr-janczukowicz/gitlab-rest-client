@@ -1,122 +1,77 @@
 package io.github.piotr_janczukowicz.gitlab.api.projectclusters;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabProjectClusterUserCreatePlatformKubernetesAttributesTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenApiUrlIsNullable() {
+    void constructor_shouldRefuseNull_whenApiUrlIsNull() {
         final GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder builder =
                 GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder.builder(
-                                ProjectclustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes())
+                                ProjectClustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes())
                         .apiUrl(null);
 
-        final GitLabProjectClusterUserCreatePlatformKubernetesAttributes built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.apiUrl()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("apiUrl");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenTokenIsNullable() {
+    void constructor_shouldRefuse_whenApiUrlIsTooShort() {
         final GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder builder =
                 GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder.builder(
-                                ProjectclustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes())
+                                ProjectClustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes())
+                        .apiUrl("");
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenApiUrlHasTheMinimumLength() {
+        final GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder builder =
+                GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder.builder(
+                                ProjectClustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes())
+                        .apiUrl("x".repeat(1));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuseNull_whenTokenIsNull() {
+        final GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder builder =
+                GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder.builder(
+                                ProjectClustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes())
                         .token(null);
 
-        final GitLabProjectClusterUserCreatePlatformKubernetesAttributes built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.token()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenCaCertIsNullable() {
-        final GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder builder =
-                GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder.builder(
-                                ProjectclustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes())
-                        .caCert(null);
-
-        final GitLabProjectClusterUserCreatePlatformKubernetesAttributes built = builder.build();
-
-        assertThat(built.caCert()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNamespaceIsNullable() {
-        final GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder builder =
-                GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder.builder(
-                                ProjectclustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes())
-                        .namespace(null);
-
-        final GitLabProjectClusterUserCreatePlatformKubernetesAttributes built = builder.build();
-
-        assertThat(built.namespace()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAuthorizationTypeIsNullable() {
-        final GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder builder =
-                GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder.builder(
-                                ProjectclustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes())
-                        .authorizationType(null);
-
-        final GitLabProjectClusterUserCreatePlatformKubernetesAttributes built = builder.build();
-
-        assertThat(built.authorizationType()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectClusterUserCreatePlatformKubernetesAttributes value =
-                ProjectclustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.apiUrl()).isEqualTo("api_url");
-            softly.assertThat(value.token()).isEqualTo("token");
-            softly.assertThat(value.caCert()).isEqualTo("ca_cert");
-            softly.assertThat(value.namespace()).isEqualTo("namespace");
-            softly.assertThat(value.authorizationType())
-                    .isEqualTo(
-                            GitLabProjectClusterUserCreatePlatformKubernetesAttributesAuthorizationType
-                                    .UNKNOWN_AUTHORIZATION);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectClusterUserCreatePlatformKubernetesAttributes original =
-                ProjectclustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes();
-
-        final GitLabProjectClusterUserCreatePlatformKubernetesAttributes rebuilt =
-                GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("token");
     }
 
     @Test
     void toString_shouldMaskTheValue_whenTokenIsACredential() {
         final GitLabProjectClusterUserCreatePlatformKubernetesAttributes value =
-                ProjectclustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes();
+                GitLabProjectClusterUserCreatePlatformKubernetesAttributesBuilder.builder(
+                                ProjectClustersCatalogFixtures.projectClusterUserCreatePlatformKubernetesAttributes())
+                        .token("s3cr3t-pr0be")
+                        .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabProjectClusterUserCreatePlatformKubernetesAttributes.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("apiUrl", "token", "caCert", "namespace", "authorizationType");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("token=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.token()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

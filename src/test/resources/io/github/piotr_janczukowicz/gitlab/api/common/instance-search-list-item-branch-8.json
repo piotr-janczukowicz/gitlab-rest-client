@@ -1,0 +1,202 @@
+{
+  "id": 3000000000,
+  "project_id": 3000000000,
+  "created_at": "2026-01-01T00:00:00Z",
+  "title": "test",
+  "web_url": "https://gitlab.example.com/root",
+  "author": {
+    "id": 3000000000,
+    "username": "admin",
+    "public_email": "john@example.com",
+    "name": "Administrator",
+    "state": "active",
+    "locked": true,
+    "avatar_url": "https://gravatar.com/avatar/1",
+    "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+    "custom_attributes": [
+      {
+        "key": "foo",
+        "value": "bar"
+      }
+    ],
+    "web_url": "https://gitlab.example.com/root",
+    "bot": true
+  },
+  "updated_at": "2026-01-01T00:00:00Z",
+  "imported": true,
+  "imported_from": "none",
+  "description": "Ruby test snippet",
+  "iid": 3000000000,
+  "state": "state",
+  "closed_at": "2026-01-01T00:00:00Z",
+  "closed_by": {
+    "id": 3000000000,
+    "username": "admin",
+    "public_email": "john@example.com",
+    "name": "Administrator",
+    "state": "active",
+    "locked": true,
+    "avatar_url": "https://gravatar.com/avatar/1",
+    "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+    "custom_attributes": [
+      {
+        "key": "foo",
+        "value": "bar"
+      }
+    ],
+    "web_url": "https://gitlab.example.com/root"
+  },
+  "labels": [
+    "label"
+  ],
+  "milestone": {
+    "id": 3000000000,
+    "iid": 3000000000,
+    "project_id": 3000000000,
+    "group_id": 3000000000,
+    "title": "title",
+    "description": "description",
+    "state": "active",
+    "created_at": "2026-01-01T00:00:00Z",
+    "updated_at": "2026-01-01T00:00:00Z",
+    "due_date": "2026-01-01",
+    "start_date": "2026-01-01",
+    "expired": true,
+    "web_url": "web_url"
+  },
+  "assignees": [
+    {
+      "id": 3000000000,
+      "username": "admin",
+      "public_email": "john@example.com",
+      "name": "Administrator",
+      "state": "active",
+      "locked": true,
+      "avatar_url": "https://gravatar.com/avatar/1",
+      "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+      "custom_attributes": [
+        {
+          "key": "foo",
+          "value": "bar"
+        }
+      ],
+      "web_url": "https://gitlab.example.com/root"
+    }
+  ],
+  "assignee": {
+    "id": 3000000000,
+    "username": "admin",
+    "public_email": "john@example.com",
+    "name": "Administrator",
+    "state": "active",
+    "locked": true,
+    "avatar_url": "https://gravatar.com/avatar/1",
+    "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+    "custom_attributes": [
+      {
+        "key": "foo",
+        "value": "bar"
+      }
+    ],
+    "web_url": "https://gitlab.example.com/root"
+  },
+  "user_notes_count": 1,
+  "upvotes": 1,
+  "downvotes": 1,
+  "discussion_locked": true,
+  "time_stats": {
+    "time_estimate": 1,
+    "total_time_spent": 1,
+    "human_time_estimate": "3h 30m",
+    "human_total_time_spent": "1h"
+  },
+  "task_completion_status": {
+    "count": 1,
+    "completed_count": 1
+  },
+  "references": {
+    "short": "&6",
+    "relative": "&6",
+    "full": "test&6"
+  },
+  "merged_by": {
+    "id": 3000000000,
+    "username": "admin",
+    "public_email": "john@example.com",
+    "name": "Administrator",
+    "state": "active",
+    "locked": true,
+    "avatar_url": "https://gravatar.com/avatar/1",
+    "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+    "custom_attributes": [
+      {
+        "key": "foo",
+        "value": "bar"
+      }
+    ],
+    "web_url": "https://gitlab.example.com/root"
+  },
+  "merge_user": {
+    "id": 3000000000,
+    "username": "admin",
+    "public_email": "john@example.com",
+    "name": "Administrator",
+    "state": "active",
+    "locked": true,
+    "avatar_url": "https://gravatar.com/avatar/1",
+    "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+    "custom_attributes": [
+      {
+        "key": "foo",
+        "value": "bar"
+      }
+    ],
+    "web_url": "https://gitlab.example.com/root"
+  },
+  "merged_at": "2026-01-01T00:00:00Z",
+  "title_html": "title_html",
+  "description_html": "description_html",
+  "target_branch": "target_branch",
+  "source_branch": "source_branch",
+  "reviewers": [
+    {
+      "id": 3000000000,
+      "username": "admin",
+      "public_email": "john@example.com",
+      "name": "Administrator",
+      "state": "active",
+      "locked": true,
+      "avatar_url": "https://gravatar.com/avatar/1",
+      "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+      "custom_attributes": [
+        {
+          "key": "foo",
+          "value": "bar"
+        }
+      ],
+      "web_url": "https://gitlab.example.com/root"
+    }
+  ],
+  "source_project_id": 3000000000,
+  "target_project_id": 3000000000,
+  "draft": true,
+  "work_in_progress": true,
+  "merge_when_pipeline_succeeds": true,
+  "merge_status": "unchecked",
+  "detailed_merge_status": "mergeable",
+  "merge_after": "2026-01-01T00:00:00Z",
+  "sha": "1234abcd",
+  "merge_commit_sha": "1234abcd",
+  "squash_commit_sha": "1234abcd",
+  "should_remove_source_branch": true,
+  "force_remove_source_branch": true,
+  "prepared_at": "2026-01-01T00:00:00Z",
+  "allow_collaboration": true,
+  "allow_maintainer_to_push": true,
+  "reference": "!1",
+  "squash": true,
+  "squash_on_merge": true,
+  "has_conflicts": true,
+  "blocking_discussions_resolved": true,
+  "approvals_before_merge": 1
+}

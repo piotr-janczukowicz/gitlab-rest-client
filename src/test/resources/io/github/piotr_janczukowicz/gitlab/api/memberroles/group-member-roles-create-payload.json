@@ -1,5 +1,5 @@
 {
-  "base_access_level": 10,
+  "base_access_level": 5,
   "name": "name",
   "description": "description",
   "apply_security_scan_profiles": true,

@@ -15,7 +15,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -27,1195 +30,1492 @@ class GitLabProjectNotesApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectNotesApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectNotesApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectNotesApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectNotesApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void listIssuesNotes_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes",
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabNote.class, "note.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabNote.class, "note.json") + "]"));
 
-        final List<GitLabNote> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .listIssuesNotes("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabNote> items = call(
+                api -> api.listIssuesNotes("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items).containsExactly(CommonCatalogFixtures.note(), CommonCatalogFixtures.note());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes", 2);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes", 2);
     }
 
     @Test
     void createIssuesNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .createIssuesNotes(
-                            "group/sub/project", 1L, NotesCatalogFixtures.projectNotesCreateIssuesNotesPayload());
-        }
+        final GitLabNote result = call(api -> api.createIssuesNotes(
+                "group/sub/project", 3_000_000_000L, NotesCatalogFixtures.projectNotesCreateIssuesNotesPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesCreateIssuesNotesPayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createIssuesNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes", GitLabApiStubSupport.notFound());
+    void createIssuesNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.createIssuesNotes(
+                "group/sub/project", 3_000_000_000L, NotesCatalogFixtures.projectNotesCreateIssuesNotesPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createIssuesNotes(
-                    "group/sub/project", 1L, NotesCatalogFixtures.projectNotesCreateIssuesNotesPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes");
     }
 
     @Test
     void getIssuesNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client)).getIssuesNotes("group/sub/project", 1L, 1L);
-        }
+        final Optional<GitLabNote> result =
+                call(api -> api.getIssuesNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes/1");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000");
     }
 
     @Test
     void getIssuesNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .getIssuesNotes("group/sub/project", 1L, 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabNote> result =
+                call(api -> api.getIssuesNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000");
     }
 
     @Test
     void updateIssuesNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .updateIssuesNotes(
-                            "group/sub/project", 1L, 1L, NotesCatalogFixtures.projectNotesUpdateIssuesNotesPayload());
-        }
+        final GitLabNote result = call(api -> api.updateIssuesNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateIssuesNotesPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesUpdateIssuesNotesPayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void updateIssuesNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes/1", GitLabApiStubSupport.notFound());
+    void updateIssuesNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.updateIssuesNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateIssuesNotesPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateIssuesNotes(
-                    "group/sub/project", 1L, 1L, NotesCatalogFixtures.projectNotesUpdateIssuesNotesPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000");
+    }
+
+    @Test
+    void updateIssuesNotesWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+
+        final GitLabNote result =
+                call(api -> api.updateIssuesNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.note());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000");
+    }
+
+    @Test
+    void updateIssuesNotesWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request =
+                api -> api.updateIssuesNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000");
     }
 
     @Test
     void deleteIssuesNotes_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000",
+                GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectNotesApi(GitLabCaller.of(client)).deleteIssuesNotes("group/sub/project", 1L, 1L);
-        }
+        run(api -> api.deleteIssuesNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000");
     }
 
     @Test
-    void deleteIssuesNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes/1", GitLabApiStubSupport.notFound());
+    void deleteIssuesNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectNotesApi> request =
+                api -> api.deleteIssuesNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteIssuesNotes("group/sub/project", 1L, 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/notes/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes/3000000000");
     }
 
     @Test
     void listRequestsNotes_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes",
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabNote.class, "note.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabNote.class, "note.json") + "]"));
 
-        final List<GitLabNote> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .listRequestsNotes("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabNote> items = call(api ->
+                api.listRequestsNotes("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items).containsExactly(CommonCatalogFixtures.note(), CommonCatalogFixtures.note());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes", 2);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes", 2);
     }
 
     @Test
     void createRequestsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .createRequestsNotes(
-                            "group/sub/project", 1L, NotesCatalogFixtures.projectNotesCreateRequestsNotesPayload());
-        }
+        final GitLabNote result = call(api -> api.createRequestsNotes(
+                "group/sub/project", 3_000_000_000L, NotesCatalogFixtures.projectNotesCreateRequestsNotesPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesCreateRequestsNotesPayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createRequestsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createRequestsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
-                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes", GitLabApiStubSupport.notFound());
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.createRequestsNotes(
+                "group/sub/project", 3_000_000_000L, NotesCatalogFixtures.projectNotesCreateRequestsNotesPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createRequestsNotes(
-                    "group/sub/project", 1L, NotesCatalogFixtures.projectNotesCreateRequestsNotesPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes");
     }
 
     @Test
     void getRequestsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client)).getRequestsNotes("group/sub/project", 1L, 1L);
-        }
+        final Optional<GitLabNote> result =
+                call(api -> api.getRequestsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes/1");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000");
     }
 
     @Test
     void getRequestsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .getRequestsNotes("group/sub/project", 1L, 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabNote> result =
+                call(api -> api.getRequestsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000");
     }
 
     @Test
     void updateRequestsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .updateRequestsNotes(
-                            "group/sub/project", 1L, 1L, NotesCatalogFixtures.projectNotesUpdateRequestsNotesPayload());
-        }
+        final GitLabNote result = call(api -> api.updateRequestsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateRequestsNotesPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesUpdateRequestsNotesPayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void updateRequestsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateRequestsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.updateRequestsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateRequestsNotesPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateRequestsNotes(
-                    "group/sub/project", 1L, 1L, NotesCatalogFixtures.projectNotesUpdateRequestsNotesPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000");
+    }
+
+    @Test
+    void updateRequestsNotesWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+
+        final GitLabNote result =
+                call(api -> api.updateRequestsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.note());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000");
+    }
+
+    @Test
+    void updateRequestsNotesWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request =
+                api -> api.updateRequestsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000");
     }
 
     @Test
     void deleteRequestsNotes_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectNotesApi(GitLabCaller.of(client)).deleteRequestsNotes("group/sub/project", 1L, 1L);
-        }
+        run(api -> api.deleteRequestsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000");
     }
 
     @Test
-    void deleteRequestsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteRequestsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectNotesApi> request =
+                api -> api.deleteRequestsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteRequestsNotes("group/sub/project", 1L, 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/notes/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/notes/3000000000");
     }
 
     @Test
     void listSnippetsNotes_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes",
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabNote.class, "note.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabNote.class, "note.json") + "]"));
 
-        final List<GitLabNote> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .listSnippetsNotes("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabNote> items = call(api ->
+                api.listSnippetsNotes("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items).containsExactly(CommonCatalogFixtures.note(), CommonCatalogFixtures.note());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes", 2);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes", 2);
     }
 
     @Test
     void createSnippetsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .createSnippetsNotes(
-                            "group/sub/project", 1L, NotesCatalogFixtures.projectNotesCreateSnippetsNotesPayload());
-        }
+        final GitLabNote result = call(api -> api.createSnippetsNotes(
+                "group/sub/project", 3_000_000_000L, NotesCatalogFixtures.projectNotesCreateSnippetsNotesPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesCreateSnippetsNotesPayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createSnippetsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes", GitLabApiStubSupport.notFound());
+    void createSnippetsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.createSnippetsNotes(
+                "group/sub/project", 3_000_000_000L, NotesCatalogFixtures.projectNotesCreateSnippetsNotesPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createSnippetsNotes(
-                    "group/sub/project", 1L, NotesCatalogFixtures.projectNotesCreateSnippetsNotesPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes");
     }
 
     @Test
     void getSnippetsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client)).getSnippetsNotes("group/sub/project", 1L, 1L);
-        }
+        final Optional<GitLabNote> result =
+                call(api -> api.getSnippetsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes/1");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000");
     }
 
     @Test
     void getSnippetsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .getSnippetsNotes("group/sub/project", 1L, 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabNote> result =
+                call(api -> api.getSnippetsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000");
     }
 
     @Test
     void updateSnippetsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .updateSnippetsNotes(
-                            "group/sub/project", 1L, 1L, NotesCatalogFixtures.projectNotesUpdateSnippetsNotesPayload());
-        }
+        final GitLabNote result = call(api -> api.updateSnippetsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateSnippetsNotesPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesUpdateSnippetsNotesPayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void updateSnippetsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes/1", GitLabApiStubSupport.notFound());
+    void updateSnippetsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.updateSnippetsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateSnippetsNotesPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateSnippetsNotes(
-                    "group/sub/project", 1L, 1L, NotesCatalogFixtures.projectNotesUpdateSnippetsNotesPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000");
+    }
+
+    @Test
+    void updateSnippetsNotesWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+
+        final GitLabNote result =
+                call(api -> api.updateSnippetsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.note());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000");
+    }
+
+    @Test
+    void updateSnippetsNotesWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request =
+                api -> api.updateSnippetsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000");
     }
 
     @Test
     void deleteSnippetsNotes_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes/1", GitLabApiStubSupport.noContent());
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000",
+                GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectNotesApi(GitLabCaller.of(client)).deleteSnippetsNotes("group/sub/project", 1L, 1L);
-        }
+        run(api -> api.deleteSnippetsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000");
     }
 
     @Test
-    void deleteSnippetsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes/1", GitLabApiStubSupport.notFound());
+    void deleteSnippetsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectNotesApi> request =
+                api -> api.deleteSnippetsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteSnippetsNotes("group/sub/project", 1L, 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/notes/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/notes/3000000000");
     }
 
     @Test
     void listWikiPagesNotes_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes",
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabNote.class, "note.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabNote.class, "note.json") + "]"));
 
-        final List<GitLabNote> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .listWikiPagesNotes("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabNote> items = call(api ->
+                api.listWikiPagesNotes("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items).containsExactly(CommonCatalogFixtures.note(), CommonCatalogFixtures.note());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes", 2);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes", 2);
     }
 
     @Test
     void createWikiPagesNote_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .createWikiPagesNote(
-                            "group/sub/project", 1L, NotesCatalogFixtures.projectNotesCreateWikiPagesNotePayload());
-        }
+        final GitLabNote result = call(api -> api.createWikiPagesNote(
+                "group/sub/project", 3_000_000_000L, NotesCatalogFixtures.projectNotesCreateWikiPagesNotePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesCreateWikiPagesNotePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createWikiPagesNote_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes", GitLabApiStubSupport.notFound());
+    void createWikiPagesNote_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.createWikiPagesNote(
+                "group/sub/project", 3_000_000_000L, NotesCatalogFixtures.projectNotesCreateWikiPagesNotePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createWikiPagesNote(
-                    "group/sub/project", 1L, NotesCatalogFixtures.projectNotesCreateWikiPagesNotePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes");
     }
 
     @Test
     void getWikiPagesNote_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client)).getWikiPagesNote("group/sub/project", 1L, 1L);
-        }
+        final Optional<GitLabNote> result =
+                call(api -> api.getWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
     }
 
     @Test
     void getWikiPagesNote_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .getWikiPagesNote("group/sub/project", 1L, 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabNote> result =
+                call(api -> api.getWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
     }
 
     @Test
     void updateWikiPagesNote_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .updateWikiPagesNote(
-                            "group/sub/project", 1L, 1L, NotesCatalogFixtures.projectNotesUpdateWikiPagesNotePayload());
-        }
+        final GitLabNote result = call(api -> api.updateWikiPagesNote(
+                "group/sub/project",
+                3_000_000_000L,
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateWikiPagesNotePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesUpdateWikiPagesNotePayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void updateWikiPagesNote_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1", GitLabApiStubSupport.notFound());
+    void updateWikiPagesNote_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.updateWikiPagesNote(
+                "group/sub/project",
+                3_000_000_000L,
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateWikiPagesNotePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateWikiPagesNote(
-                    "group/sub/project", 1L, 1L, NotesCatalogFixtures.projectNotesUpdateWikiPagesNotePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
+    }
+
+    @Test
+    void updateWikiPagesNoteWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+
+        final GitLabNote result =
+                call(api -> api.updateWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.note());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
+    }
+
+    @Test
+    void updateWikiPagesNoteWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request =
+                api -> api.updateWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
     }
 
     @Test
     void deleteWikiPagesNote_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result =
-                    new GitLabProjectNotesApi(GitLabCaller.of(client)).deleteWikiPagesNote("group/sub/project", 1L, 1L);
-        }
+        final Optional<GitLabNote> result =
+                call(api -> api.deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
     }
 
     @Test
-    void deleteWikiPagesNote_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteWikiPagesNote_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1", GitLabApiStubSupport.notFound());
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request =
+                api -> api.deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteWikiPagesNote("group/sub/project", 1L, 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
     }
 
     @Test
     void deleteWikiPagesNote_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result =
-                    new GitLabProjectNotesApi(GitLabCaller.of(client)).deleteWikiPagesNote("group/sub/project", 1L, 1L);
-        }
+        final Optional<GitLabNote> result =
+                call(api -> api.deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/1/notes/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
     }
 
     @Test
     void listIssuesDiscussionsNotes_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes",
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabNote.class, "note.json") + "]"));
 
-        final List<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .listIssuesDiscussionsNotes("group/sub/project", 1L, "discussion_id");
-        }
+        final List<GitLabNote> result =
+                call(api -> api.listIssuesDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id"));
 
         assertThat(result).containsExactly(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes");
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes");
     }
 
     @Test
     void createIssuesDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .createIssuesDiscussionsNotes(
-                            "group/sub/project",
-                            1L,
-                            "discussion_id",
-                            NotesCatalogFixtures.projectNotesCreateIssuesDiscussionsNotesPayload());
-        }
+        final GitLabNote result = call(api -> api.createIssuesDiscussionsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                "discussion_id",
+                NotesCatalogFixtures.projectNotesCreateIssuesDiscussionsNotesPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes");
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesCreateIssuesDiscussionsNotesPayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createIssuesDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createIssuesDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.createIssuesDiscussionsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                "discussion_id",
+                NotesCatalogFixtures.projectNotesCreateIssuesDiscussionsNotesPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createIssuesDiscussionsNotes(
-                    "group/sub/project",
-                    1L,
-                    "discussion_id",
-                    NotesCatalogFixtures.projectNotesCreateIssuesDiscussionsNotesPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes");
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes");
     }
 
     @Test
     void getIssuesDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .getIssuesDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L);
-        }
+        final Optional<GitLabNote> result = call(api ->
+                api.getIssuesDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes/1");
+        HTTP.verifyRequested(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyAbsentBody(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void getIssuesDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .getIssuesDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabNote> result = call(api ->
+                api.getIssuesDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void updateIssuesDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .updateIssuesDiscussionsNotes(
-                            "group/sub/project",
-                            1L,
-                            "discussion_id",
-                            1L,
-                            NotesCatalogFixtures.projectNotesUpdateIssuesDiscussionsNotesPayload());
-        }
+        final GitLabNote result = call(api -> api.updateIssuesDiscussionsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                "discussion_id",
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateIssuesDiscussionsNotesPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes/1");
+        HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesUpdateIssuesDiscussionsNotesPayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void updateIssuesDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateIssuesDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.updateIssuesDiscussionsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                "discussion_id",
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateIssuesDiscussionsNotesPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateIssuesDiscussionsNotes(
-                    "group/sub/project",
-                    1L,
-                    "discussion_id",
-                    1L,
-                    NotesCatalogFixtures.projectNotesUpdateIssuesDiscussionsNotesPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes/1");
+        HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000");
+    }
+
+    @Test
+    void updateIssuesDiscussionsNotesWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+
+        final GitLabNote result = call(api ->
+                api.updateIssuesDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.note());
+        HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyAbsentBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000");
+    }
+
+    @Test
+    void updateIssuesDiscussionsNotesWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api ->
+                api.updateIssuesDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void deleteIssuesDiscussionsNotes_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .deleteIssuesDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L);
-        }
+        run(api ->
+                api.deleteIssuesDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
         HTTP.verifyRequested(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes/1");
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
-    void deleteIssuesDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteIssuesDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectNotesApi> request = api ->
+                api.deleteIssuesDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.deleteIssuesDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/discussions/discussion_id/notes/1");
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void listSnippetsDiscussionsNotes_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes",
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabNote.class, "note.json") + "]"));
 
-        final List<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .listSnippetsDiscussionsNotes("group/sub/project", 1L, "discussion_id");
-        }
+        final List<GitLabNote> result =
+                call(api -> api.listSnippetsDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id"));
 
         assertThat(result).containsExactly(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes");
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes");
     }
 
     @Test
     void createSnippetsDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .createSnippetsDiscussionsNotes(
-                            "group/sub/project",
-                            1L,
-                            "discussion_id",
-                            NotesCatalogFixtures.projectNotesCreateSnippetsDiscussionsNotesPayload());
-        }
+        final GitLabNote result = call(api -> api.createSnippetsDiscussionsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                "discussion_id",
+                NotesCatalogFixtures.projectNotesCreateSnippetsDiscussionsNotesPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes");
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesCreateSnippetsDiscussionsNotesPayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createSnippetsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createSnippetsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.createSnippetsDiscussionsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                "discussion_id",
+                NotesCatalogFixtures.projectNotesCreateSnippetsDiscussionsNotesPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createSnippetsDiscussionsNotes(
-                    "group/sub/project",
-                    1L,
-                    "discussion_id",
-                    NotesCatalogFixtures.projectNotesCreateSnippetsDiscussionsNotesPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes");
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes");
     }
 
     @Test
     void getSnippetsDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .getSnippetsDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L);
-        }
+        final Optional<GitLabNote> result = call(api ->
+                api.getSnippetsDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
-                GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1");
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyAbsentBody(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void getSnippetsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .getSnippetsDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabNote> result = call(api ->
+                api.getSnippetsDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(
-                GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1");
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void updateSnippetsDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .updateSnippetsDiscussionsNotes(
-                            "group/sub/project",
-                            1L,
-                            "discussion_id",
-                            1L,
-                            NotesCatalogFixtures.projectNotesUpdateSnippetsDiscussionsNotesPayload());
-        }
+        final GitLabNote result = call(api -> api.updateSnippetsDiscussionsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                "discussion_id",
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateSnippetsDiscussionsNotesPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
-                PUT, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1");
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesUpdateSnippetsDiscussionsNotesPayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void updateSnippetsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateSnippetsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.updateSnippetsDiscussionsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                "discussion_id",
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateSnippetsDiscussionsNotesPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateSnippetsDiscussionsNotes(
-                    "group/sub/project",
-                    1L,
-                    "discussion_id",
-                    1L,
-                    NotesCatalogFixtures.projectNotesUpdateSnippetsDiscussionsNotesPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                PUT, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1");
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
+    }
+
+    @Test
+    void updateSnippetsDiscussionsNotesWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+
+        final GitLabNote result = call(api -> api.updateSnippetsDiscussionsNotes(
+                "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.note());
+        HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyAbsentBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
+    }
+
+    @Test
+    void updateSnippetsDiscussionsNotesWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.updateSnippetsDiscussionsNotes(
+                "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void deleteSnippetsDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .deleteSnippetsDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L);
-        }
+        final Optional<GitLabNote> result = call(api -> api.deleteSnippetsDiscussionsNotes(
+                "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1");
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
-    void deleteSnippetsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteSnippetsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.deleteSnippetsDiscussionsNotes(
+                "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.deleteSnippetsDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1");
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void deleteSnippetsDiscussionsNotes_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .deleteSnippetsDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L);
-        }
+        final Optional<GitLabNote> result = call(api -> api.deleteSnippetsDiscussionsNotes(
+                "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
         assertThat(result).isEmpty();
         HTTP.verifyRequested(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/snippets/1/discussions/discussion_id/notes/1");
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void listRequestsDiscussionsNotes_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes",
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabNote.class, "note.json") + "]"));
 
-        final List<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .listRequestsDiscussionsNotes("group/sub/project", 1L, "discussion_id");
-        }
+        final List<GitLabNote> result =
+                call(api -> api.listRequestsDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id"));
 
         assertThat(result).containsExactly(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
-                GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes");
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes");
+        HTTP.verifyAbsentBody(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes");
     }
 
     @Test
     void createRequestsDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .createRequestsDiscussionsNotes(
-                            "group/sub/project",
-                            1L,
-                            "discussion_id",
-                            NotesCatalogFixtures.projectNotesCreateRequestsDiscussionsNotesPayload());
-        }
+        final GitLabNote result = call(api -> api.createRequestsDiscussionsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                "discussion_id",
+                NotesCatalogFixtures.projectNotesCreateRequestsDiscussionsNotesPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
-                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes");
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesCreateRequestsDiscussionsNotesPayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createRequestsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createRequestsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.createRequestsDiscussionsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                "discussion_id",
+                NotesCatalogFixtures.projectNotesCreateRequestsDiscussionsNotesPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createRequestsDiscussionsNotes(
-                    "group/sub/project",
-                    1L,
-                    "discussion_id",
-                    NotesCatalogFixtures.projectNotesCreateRequestsDiscussionsNotesPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes");
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes");
     }
 
     @Test
     void getRequestsDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .getRequestsDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L);
-        }
+        final Optional<GitLabNote> result = call(api ->
+                api.getRequestsDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
-                GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1");
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyAbsentBody(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void getRequestsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .getRequestsDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabNote> result = call(api ->
+                api.getRequestsDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(
-                GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1");
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void updateRequestsDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final GitLabNote result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .updateRequestsDiscussionsNotes(
-                            "group/sub/project",
-                            1L,
-                            "discussion_id",
-                            1L,
-                            NotesCatalogFixtures.projectNotesUpdateRequestsDiscussionsNotesPayload());
-        }
+        final GitLabNote result = call(api -> api.updateRequestsDiscussionsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                "discussion_id",
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateRequestsDiscussionsNotesPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
-                PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1");
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
+                GitLabApiStubSupport.json(NotesCatalogFixtures.projectNotesUpdateRequestsDiscussionsNotesPayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void updateRequestsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateRequestsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.updateRequestsDiscussionsNotes(
+                "group/sub/project",
+                3_000_000_000L,
+                "discussion_id",
+                3_000_000_000L,
+                NotesCatalogFixtures.projectNotesUpdateRequestsDiscussionsNotesPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateRequestsDiscussionsNotes(
-                    "group/sub/project",
-                    1L,
-                    "discussion_id",
-                    1L,
-                    NotesCatalogFixtures.projectNotesUpdateRequestsDiscussionsNotesPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1");
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
+    }
+
+    @Test
+    void updateRequestsDiscussionsNotesWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+
+        final GitLabNote result = call(api -> api.updateRequestsDiscussionsNotes(
+                "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.note());
+        HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyAbsentBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
+    }
+
+    @Test
+    void updateRequestsDiscussionsNotesWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.updateRequestsDiscussionsNotes(
+                "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void deleteRequestsDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .deleteRequestsDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L);
-        }
+        final Optional<GitLabNote> result = call(api -> api.deleteRequestsDiscussionsNotes(
+                "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1");
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
-    void deleteRequestsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteRequestsDiscussionsNotes_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.deleteRequestsDiscussionsNotes(
+                "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectNotesApi api = new GitLabProjectNotesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.deleteRequestsDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1");
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
     }
 
     @Test
     void deleteRequestsDiscussionsNotes_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabNote> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectNotesApi(GitLabCaller.of(client))
-                    .deleteRequestsDiscussionsNotes("group/sub/project", 1L, "discussion_id", 1L);
-        }
+        final Optional<GitLabNote> result = call(api -> api.deleteRequestsDiscussionsNotes(
+                "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
         assertThat(result).isEmpty();
         HTTP.verifyRequested(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/discussions/discussion_id/notes/1");
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
     }
 }

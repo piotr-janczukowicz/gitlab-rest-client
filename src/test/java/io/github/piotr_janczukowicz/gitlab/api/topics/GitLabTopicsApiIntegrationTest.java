@@ -14,7 +14,10 @@ import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -26,9 +29,21 @@ class GitLabTopicsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabTopicsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabTopicsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabTopicsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabTopicsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/topics",
@@ -38,10 +53,7 @@ class GitLabTopicsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabProjectTopic.class, "project-topic.json") + "]"));
 
-        final List<GitLabProjectTopic> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabTopicsApi(GitLabCaller.of(client)).list().all();
-        }
+        final List<GitLabProjectTopic> items = call(api -> api.list().all());
 
         assertThat(items).containsExactly(TopicsCatalogFixtures.projectTopic(), TopicsCatalogFixtures.projectTopic());
         HTTP.verifyRequested(GET, "/api/v4/topics", 2);
@@ -54,26 +66,20 @@ class GitLabTopicsApiIntegrationTest {
                 "/api/v4/topics",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
 
-        final GitLabProjectTopic result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabTopicsApi(GitLabCaller.of(client))
-                    .create(MultipartFormData.builder().text("field", "value").build());
-        }
+        final GitLabProjectTopic result = call(api ->
+                api.create(MultipartFormData.builder().text("field", "value").build()));
 
         assertThat(result).isEqualTo(TopicsCatalogFixtures.projectTopic());
         HTTP.verifyRequested(POST, "/api/v4/topics");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/topics", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabTopicsApi, Object> request = api ->
+                api.create(MultipartFormData.builder().text("field", "value").build());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabTopicsApi api = new GitLabTopicsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.create(
-                    MultipartFormData.builder().text("field", "value").build()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/topics");
@@ -83,88 +89,98 @@ class GitLabTopicsApiIntegrationTest {
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/topics/1",
+                "/api/v4/topics/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
 
-        final Optional<GitLabProjectTopic> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabTopicsApi(GitLabCaller.of(client)).get(1L);
-        }
+        final Optional<GitLabProjectTopic> result = call(api -> api.get(3_000_000_000L));
 
         assertThat(result).contains(TopicsCatalogFixtures.projectTopic());
-        HTTP.verifyRequested(GET, "/api/v4/topics/1");
+        HTTP.verifyRequested(GET, "/api/v4/topics/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/topics/3000000000");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/topics/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(GET, "/api/v4/topics/3000000000", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabTopicsApi(GitLabCaller.of(client)).get(1L).isEmpty();
-        }
+        final Optional<GitLabProjectTopic> result = call(api -> api.get(3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/topics/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/topics/3000000000");
     }
 
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/topics/1",
+                "/api/v4/topics/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
 
-        final GitLabProjectTopic result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabTopicsApi(GitLabCaller.of(client))
-                    .update(
-                            1L,
-                            MultipartFormData.builder().text("field", "value").build());
-        }
+        final GitLabProjectTopic result = call(api -> api.update(
+                3_000_000_000L,
+                MultipartFormData.builder().text("field", "value").build()));
 
         assertThat(result).isEqualTo(TopicsCatalogFixtures.projectTopic());
-        HTTP.verifyRequested(PUT, "/api/v4/topics/1");
+        HTTP.verifyRequested(PUT, "/api/v4/topics/3000000000");
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/topics/1", GitLabApiStubSupport.notFound());
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/topics/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabTopicsApi, Object> request = api -> api.update(
+                3_000_000_000L,
+                MultipartFormData.builder().text("field", "value").build());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabTopicsApi api = new GitLabTopicsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.update(
-                    1L, MultipartFormData.builder().text("field", "value").build()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/topics/1");
+        HTTP.verifyRequested(PUT, "/api/v4/topics/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/topics/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
+
+        final GitLabProjectTopic result = call(api -> api.update(3_000_000_000L));
+
+        assertThat(result).isEqualTo(TopicsCatalogFixtures.projectTopic());
+        HTTP.verifyRequested(PUT, "/api/v4/topics/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/topics/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/topics/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabTopicsApi, Object> request = api -> api.update(3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/topics/3000000000");
     }
 
     @Test
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/topics/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(DELETE, "/api/v4/topics/3000000000", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabTopicsApi(GitLabCaller.of(client)).delete(1L);
-        }
+        run(api -> api.delete(3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/topics/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/topics/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/topics/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/topics/1", GitLabApiStubSupport.notFound());
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(DELETE, "/api/v4/topics/3000000000", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabTopicsApi> request = api -> api.delete(3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabTopicsApi api = new GitLabTopicsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete(1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/topics/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/topics/3000000000");
     }
 
     @Test
@@ -174,24 +190,22 @@ class GitLabTopicsApiIntegrationTest {
                 "/api/v4/topics/merge",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
 
-        final GitLabProjectTopic result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabTopicsApi(GitLabCaller.of(client)).merge(TopicsCatalogFixtures.topicsMergePayload());
-        }
+        final GitLabProjectTopic result = call(api -> api.merge(TopicsCatalogFixtures.topicsMergePayload()));
 
         assertThat(result).isEqualTo(TopicsCatalogFixtures.projectTopic());
         HTTP.verifyRequested(POST, "/api/v4/topics/merge");
+        HTTP.verifyBody(
+                POST, "/api/v4/topics/merge", GitLabApiStubSupport.json(TopicsCatalogFixtures.topicsMergePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/topics/merge", "Content-Type", "application/json");
     }
 
     @Test
-    void merge_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void merge_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/topics/merge", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabTopicsApi, Object> request =
+                api -> api.merge(TopicsCatalogFixtures.topicsMergePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabTopicsApi api = new GitLabTopicsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.merge(TopicsCatalogFixtures.topicsMergePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/topics/merge");

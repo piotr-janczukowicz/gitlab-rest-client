@@ -2,12 +2,11 @@ package io.github.piotr_janczukowicz.gitlab.api.protectedbranches;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -16,234 +15,131 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectProtectedBranchesCreatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenNameIsNullable() {
+    void constructor_shouldRefuseNull_whenNameIsNull() {
         final GitLabProjectProtectedBranchesCreatePayloadBuilder builder =
                 GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
-                                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
+                                ProtectedBranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
                         .name(null);
 
-        final GitLabProjectProtectedBranchesCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.name()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("name");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenPushAccessLevelIsNullable() {
-        final GitLabProjectProtectedBranchesCreatePayloadBuilder builder =
-                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
-                                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
-                        .pushAccessLevel(null);
-
-        final GitLabProjectProtectedBranchesCreatePayload built = builder.build();
-
-        assertThat(built.pushAccessLevel()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMergeAccessLevelIsNullable() {
-        final GitLabProjectProtectedBranchesCreatePayloadBuilder builder =
-                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
-                                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
-                        .mergeAccessLevel(null);
-
-        final GitLabProjectProtectedBranchesCreatePayload built = builder.build();
-
-        assertThat(built.mergeAccessLevel()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAllowForcePushIsNullable() {
-        final GitLabProjectProtectedBranchesCreatePayloadBuilder builder =
-                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
-                                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
-                        .allowForcePush(null);
-
-        final GitLabProjectProtectedBranchesCreatePayload built = builder.build();
-
-        assertThat(built.allowForcePush()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAllowedToPushIsNullable() {
-        final GitLabProjectProtectedBranchesCreatePayloadBuilder builder =
-                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
-                                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
-                        .allowedToPush(null);
-
-        final GitLabProjectProtectedBranchesCreatePayload built = builder.build();
-
-        assertThat(built.allowedToPush()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenUnprotectAccessLevelIsNullable() {
-        final GitLabProjectProtectedBranchesCreatePayloadBuilder builder =
-                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
-                                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
-                        .unprotectAccessLevel(null);
-
-        final GitLabProjectProtectedBranchesCreatePayload built = builder.build();
-
-        assertThat(built.unprotectAccessLevel()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAllowedToMergeIsNullable() {
-        final GitLabProjectProtectedBranchesCreatePayloadBuilder builder =
-                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
-                                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
-                        .allowedToMerge(null);
-
-        final GitLabProjectProtectedBranchesCreatePayload built = builder.build();
-
-        assertThat(built.allowedToMerge()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAllowedToUnprotectIsNullable() {
-        final GitLabProjectProtectedBranchesCreatePayloadBuilder builder =
-                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
-                                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
-                        .allowedToUnprotect(null);
-
-        final GitLabProjectProtectedBranchesCreatePayload built = builder.build();
-
-        assertThat(built.allowedToUnprotect()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenCodeOwnerApprovalRequiredIsNullable() {
-        final GitLabProjectProtectedBranchesCreatePayloadBuilder builder =
-                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
-                                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
-                        .codeOwnerApprovalRequired(null);
-
-        final GitLabProjectProtectedBranchesCreatePayload built = builder.build();
-
-        assertThat(built.codeOwnerApprovalRequired()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void constructor_shouldLeaveAllowedToPushNull_whenAllowedToPushIsNull() {
         final GitLabProjectProtectedBranchesCreatePayload value =
-                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.name()).isEqualTo("main");
-            softly.assertThat(value.pushAccessLevel())
-                    .isEqualTo(GitLabProjectProtectedBranchesCreatePushAccessLevel.DEVELOPER);
-            softly.assertThat(value.mergeAccessLevel())
-                    .isEqualTo(GitLabProjectProtectedBranchesCreateMergeAccessLevel.DEVELOPER);
-            softly.assertThat(value.allowForcePush()).isEqualTo(true);
-            softly.assertThat(value.allowedToPush()).isEqualTo(List.of(Map.of("key", "value")));
-            softly.assertThat(value.unprotectAccessLevel())
-                    .isEqualTo(GitLabProjectProtectedBranchesCreateUnprotectAccessLevel.DEVELOPER);
-            softly.assertThat(value.allowedToMerge()).isEqualTo(List.of(Map.of("key", "value")));
-            softly.assertThat(value.allowedToUnprotect()).isEqualTo(List.of(Map.of("key", "value")));
-            softly.assertThat(value.codeOwnerApprovalRequired()).isEqualTo(true);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectProtectedBranchesCreatePayload original =
-                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload();
-
-        final GitLabProjectProtectedBranchesCreatePayload rebuilt =
-                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(original)
+                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
+                                ProtectedBranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
+                        .allowedToPush(null)
                         .build();
 
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(value.allowedToPush()).isNull();
     }
 
     @Test
-    void constructor_shouldCopyTheList_whenAllowedToPushSourceChangesLater() {
-        final List<Map<String, Object>> source = new ArrayList<>(List.of(Map.of("key", "value")));
-        final GitLabProjectProtectedBranchesCreatePayload built =
+    void constructor_shouldRefuse_whenAllowedToPushHasANullItem() {
+        final GitLabProjectProtectedBranchesCreatePayloadBuilder builder =
                 GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
-                                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
+                                ProtectedBranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
+                        .allowedToPush(Collections.singletonList(null));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("allowedToPush");
+    }
+
+    @Test
+    void constructor_shouldCopyAllowedToPush_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final List<Map<String, Object>> source = new ArrayList<>(List.of(nested));
+        final GitLabProjectProtectedBranchesCreatePayload value =
+                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
+                                ProtectedBranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
                         .allowedToPush(source)
                         .build();
+
         source.clear();
+        nested.clear();
 
-        assertThat(built.allowedToPush()).isNotEmpty();
+        assertThat(value.allowedToPush()).isEqualTo(List.of(Map.of("key", "value")));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenAllowedToPushIsRead() {
-        final GitLabProjectProtectedBranchesCreatePayload built =
-                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload();
-        final List<Map<String, Object>> values = built.allowedToPush();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenAllowedToMergeSourceChangesLater() {
-        final List<Map<String, Object>> source = new ArrayList<>(List.of(Map.of("key", "value")));
-        final GitLabProjectProtectedBranchesCreatePayload built =
+    void constructor_shouldLeaveAllowedToMergeNull_whenAllowedToMergeIsNull() {
+        final GitLabProjectProtectedBranchesCreatePayload value =
                 GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
-                                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
+                                ProtectedBranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
+                        .allowedToMerge(null)
+                        .build();
+
+        assertThat(value.allowedToMerge()).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenAllowedToMergeHasANullItem() {
+        final GitLabProjectProtectedBranchesCreatePayloadBuilder builder =
+                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
+                                ProtectedBranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
+                        .allowedToMerge(Collections.singletonList(null));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("allowedToMerge");
+    }
+
+    @Test
+    void constructor_shouldCopyAllowedToMerge_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final List<Map<String, Object>> source = new ArrayList<>(List.of(nested));
+        final GitLabProjectProtectedBranchesCreatePayload value =
+                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
+                                ProtectedBranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
                         .allowedToMerge(source)
                         .build();
+
         source.clear();
+        nested.clear();
 
-        assertThat(built.allowedToMerge()).isNotEmpty();
+        assertThat(value.allowedToMerge()).isEqualTo(List.of(Map.of("key", "value")));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenAllowedToMergeIsRead() {
-        final GitLabProjectProtectedBranchesCreatePayload built =
-                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload();
-        final List<Map<String, Object>> values = built.allowedToMerge();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenAllowedToUnprotectSourceChangesLater() {
-        final List<Map<String, Object>> source = new ArrayList<>(List.of(Map.of("key", "value")));
-        final GitLabProjectProtectedBranchesCreatePayload built =
+    void constructor_shouldLeaveAllowedToUnprotectNull_whenAllowedToUnprotectIsNull() {
+        final GitLabProjectProtectedBranchesCreatePayload value =
                 GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
-                                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
+                                ProtectedBranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
+                        .allowedToUnprotect(null)
+                        .build();
+
+        assertThat(value.allowedToUnprotect()).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenAllowedToUnprotectHasANullItem() {
+        final GitLabProjectProtectedBranchesCreatePayloadBuilder builder =
+                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
+                                ProtectedBranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
+                        .allowedToUnprotect(Collections.singletonList(null));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("allowedToUnprotect");
+    }
+
+    @Test
+    void constructor_shouldCopyAllowedToUnprotect_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final List<Map<String, Object>> source = new ArrayList<>(List.of(nested));
+        final GitLabProjectProtectedBranchesCreatePayload value =
+                GitLabProjectProtectedBranchesCreatePayloadBuilder.builder(
+                                ProtectedBranchesCatalogFixtures.projectProtectedBranchesCreatePayload())
                         .allowedToUnprotect(source)
                         .build();
+
         source.clear();
+        nested.clear();
 
-        assertThat(built.allowedToUnprotect()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenAllowedToUnprotectIsRead() {
-        final GitLabProjectProtectedBranchesCreatePayload built =
-                ProtectedbranchesCatalogFixtures.projectProtectedBranchesCreatePayload();
-        final List<Map<String, Object>> values = built.allowedToUnprotect();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectProtectedBranchesCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly(
-                        "name",
-                        "pushAccessLevel",
-                        "mergeAccessLevel",
-                        "allowForcePush",
-                        "allowedToPush",
-                        "unprotectAccessLevel",
-                        "allowedToMerge",
-                        "allowedToUnprotect",
-                        "codeOwnerApprovalRequired");
+        assertThat(value.allowedToUnprotect()).isEqualTo(List.of(Map.of("key", "value")));
     }
 }

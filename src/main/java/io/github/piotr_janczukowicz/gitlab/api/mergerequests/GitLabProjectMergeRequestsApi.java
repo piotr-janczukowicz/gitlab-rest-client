@@ -8,20 +8,20 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipelineBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCommit;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDiff;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIssuableTimeStats;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIssueBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequest;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestApprovals;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestBasic;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectMergeRequestsListClosesIssuesItem;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectMergeRequestsListRelatedIssuesItem;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserBasic;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project merge requests. */
 public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_ID = "id";
@@ -103,7 +102,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
             PathTemplate.of("/projects/{id}/merge_requests/{merge_request_iid}/rebase");
     private static final PathTemplate LIST_CLOSES_ISSUES =
             PathTemplate.of("/projects/{id}/merge_requests/{merge_request_iid}/closes_issues");
-    private static final PathTemplate CALL_RELATED_ISSUES =
+    private static final PathTemplate LIST_RELATED_ISSUES =
             PathTemplate.of("/projects/{id}/merge_requests/{merge_request_iid}/related_issues");
     private static final JsonType<List<GitLabMergeRequestDependency>> MERGE_REQUEST_DEPENDENCY_LIST_TYPE =
             JsonTypes.listOf(GitLabMergeRequestDependency.class);
@@ -120,25 +119,27 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabDiff>> DIFF_LIST_TYPE = JsonTypes.listOf(GitLabDiff.class);
     private static final JsonType<List<GitLabCiPipelineBasic>> CI_PIPELINE_BASIC_LIST_TYPE =
             JsonTypes.listOf(GitLabCiPipelineBasic.class);
-    private static final JsonType<List<GitLabIssueBasic>> ISSUE_BASIC_LIST_TYPE =
-            JsonTypes.listOf(GitLabIssueBasic.class);
+    private static final JsonType<List<GitLabProjectMergeRequestsListClosesIssuesItem>>
+            PROJECT_MERGE_REQUESTS_LIST_CLOSES_ISSUES_ITEM_LIST_TYPE =
+                    JsonTypes.listOf(GitLabProjectMergeRequestsListClosesIssuesItem.class);
+    private static final JsonType<List<GitLabProjectMergeRequestsListRelatedIssuesItem>>
+            PROJECT_MERGE_REQUESTS_LIST_RELATED_ISSUES_ITEM_LIST_TYPE =
+                    JsonTypes.listOf(GitLabProjectMergeRequestsListRelatedIssuesItem.class);
     private static final GitLabListSpec<GitLabMergeRequestDependency> MERGE_REQUEST_DEPENDENCY_SPEC =
-            GitLabListSpec.offset(MERGE_REQUEST_DEPENDENCY_LIST_TYPE);
+            GitLabListSpec.pages(MERGE_REQUEST_DEPENDENCY_LIST_TYPE);
     private static final GitLabListSpec<GitLabMergeRequestDiff> MERGE_REQUEST_DIFF_SPEC =
-            GitLabListSpec.offset(MERGE_REQUEST_DIFF_LIST_TYPE);
+            GitLabListSpec.pages(MERGE_REQUEST_DIFF_LIST_TYPE);
     private static final GitLabListSpec<GitLabMergeRequestBasic> MERGE_REQUEST_BASIC_SPEC =
-            GitLabListSpec.offset(MERGE_REQUEST_BASIC_LIST_TYPE);
-    private static final GitLabListSpec<GitLabCommit> COMMIT_SPEC = GitLabListSpec.offset(COMMIT_LIST_TYPE);
-    private static final GitLabListSpec<GitLabDiff> DIFF_SPEC = GitLabListSpec.offset(DIFF_LIST_TYPE);
-    private static final GitLabListSpec<GitLabIssueBasic> ISSUE_BASIC_SPEC =
-            GitLabListSpec.offset(ISSUE_BASIC_LIST_TYPE);
+            GitLabListSpec.pages(MERGE_REQUEST_BASIC_LIST_TYPE);
+    private static final GitLabListSpec<GitLabCommit> COMMIT_SPEC = GitLabListSpec.pages(COMMIT_LIST_TYPE);
+    private static final GitLabListSpec<GitLabDiff> DIFF_SPEC = GitLabListSpec.pages(DIFF_LIST_TYPE);
+    private static final GitLabListSpec<GitLabProjectMergeRequestsListClosesIssuesItem>
+            PROJECT_MERGE_REQUESTS_LIST_CLOSES_ISSUES_ITEM_SPEC =
+                    GitLabListSpec.pages(PROJECT_MERGE_REQUESTS_LIST_CLOSES_ISSUES_ITEM_LIST_TYPE);
+    private static final GitLabListSpec<GitLabProjectMergeRequestsListRelatedIssuesItem>
+            PROJECT_MERGE_REQUESTS_LIST_RELATED_ISSUES_ITEM_SPEC =
+                    GitLabListSpec.pages(PROJECT_MERGE_REQUESTS_LIST_RELATED_ISSUES_ITEM_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectMergeRequestsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -174,7 +175,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
             final String id, final long mergeRequestIid, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_BLOCKS, Map.of(), request, MERGE_REQUEST_DEPENDENCY_SPEC, id, mergeRequestIid);
+        return list(LIST_BLOCKS, Map.of(), request, MERGE_REQUEST_DEPENDENCY_SPEC, id, mergeRequestIid);
     }
 
     /**
@@ -194,6 +195,20 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         caller.send(caller.json(post(LIST_BLOCKS, id, mergeRequestIid), payload));
+    }
+
+    /**
+     * Create block ({@code POST /projects/{id}/merge_requests/{merge_request_iid}/blocks}).
+     *
+     * @param id the id
+     * @param mergeRequestIid the merge request iid
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void createBlock(final String id, final long mergeRequestIid) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        caller.send(post(LIST_BLOCKS, id, mergeRequestIid));
     }
 
     /**
@@ -257,7 +272,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
             final String id, final long mergeRequestIid, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_BLOCKEES, Map.of(), request, MERGE_REQUEST_DEPENDENCY_SPEC, id, mergeRequestIid);
+        return list(LIST_BLOCKEES, Map.of(), request, MERGE_REQUEST_DEPENDENCY_SPEC, id, mergeRequestIid);
     }
 
     /**
@@ -280,7 +295,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
             final long mergeRequestIid,
             final GitLabProjectMergeRequestsCreateStatusCheckResponsePayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4ProjectsIdMergeRequestsMergeRequestIidStatusCheckResponses");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4ProjectsIdMergeRequestsMergeRequestIidStatusCheckResponses");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
@@ -388,7 +403,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
             final String id, final long mergeRequestIid, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_VERSIONS, Map.of(), request, MERGE_REQUEST_DIFF_SPEC, id, mergeRequestIid);
+        return list(LIST_VERSIONS, Map.of(), request, MERGE_REQUEST_DIFF_SPEC, id, mergeRequestIid);
     }
 
     /**
@@ -428,10 +443,8 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(
-                get(GET_VERSION, id, mergeRequestIid, versionId).withQuery(queryParameters),
+        return caller.find(
+                get(GET_VERSION, id, mergeRequestIid, versionId).withQuery(filter.toQueryParameters()),
                 GitLabMergeRequestDiffFull.class);
     }
 
@@ -454,6 +467,21 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
                 caller.json(post(APPROVE, id, mergeRequestIid), payload), GitLabMergeRequestApprovals.class);
+    }
+
+    /**
+     * Approve ({@code POST /projects/{id}/merge_requests/{merge_request_iid}/approve}).
+     *
+     * @param id the id
+     * @param mergeRequestIid the merge request iid
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabMergeRequestApprovals approve(final String id, final long mergeRequestIid) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(post(APPROVE, id, mergeRequestIid), GitLabMergeRequestApprovals.class);
     }
 
     /**
@@ -499,9 +527,9 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabMergeRequestApprovalState> getApprovalState(final String id, final long mergeRequestIid)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalState");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMergeRequestsMergeRequestIidApprovalState");
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_APPROVAL_STATE, id, mergeRequestIid), GitLabMergeRequestApprovalState.class);
+        return caller.find(get(GET_APPROVAL_STATE, id, mergeRequestIid), GitLabMergeRequestApprovalState.class);
     }
 
     /**
@@ -589,7 +617,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
     public Optional<GitLabIssuableTimeStats> getTimeStats(final String id, final long mergeRequestIid)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_TIME_STATS, id, mergeRequestIid), GitLabIssuableTimeStats.class);
+        return caller.find(get(GET_TIME_STATS, id, mergeRequestIid), GitLabIssuableTimeStats.class);
     }
 
     /**
@@ -655,9 +683,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, MERGE_REQUEST_BASIC_SPEC, id);
+        return listValues(LIST, filter.toQueryValues(), request, MERGE_REQUEST_BASIC_SPEC, id);
     }
 
     /**
@@ -709,9 +735,8 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(get(GET, id, mergeRequestIid).withQuery(queryParameters), GitLabMergeRequest.class);
+        return caller.find(
+                get(GET, id, mergeRequestIid).withQuery(filter.toQueryParameters()), GitLabMergeRequest.class);
     }
 
     /**
@@ -732,6 +757,21 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(GET, id, mergeRequestIid), payload), GitLabMergeRequest.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/merge_requests/{merge_request_iid}}).
+     *
+     * @param id the id
+     * @param mergeRequestIid the merge request iid
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabMergeRequest update(final String id, final long mergeRequestIid) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET, id, mergeRequestIid), GitLabMergeRequest.class);
     }
 
     /**
@@ -809,7 +849,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
             final String id, final long mergeRequestIid, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_COMMITS, Map.of(), request, COMMIT_SPEC, id, mergeRequestIid);
+        return list(LIST_COMMITS, Map.of(), request, COMMIT_SPEC, id, mergeRequestIid);
     }
 
     /**
@@ -821,7 +861,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
-     * @deprecated GitLab marks this operation as deprecated
+     * @deprecated Deprecated in the API description.
      */
     @Deprecated
     public Optional<GitLabMergeRequestChanges> getChanges(final String id, final long mergeRequestIid)
@@ -840,7 +880,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
-     * @deprecated GitLab marks this operation as deprecated
+     * @deprecated Deprecated in the API description.
      */
     @Deprecated
     public Optional<GitLabMergeRequestChanges> getChanges(
@@ -848,10 +888,9 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(
-                get(GET_CHANGES, id, mergeRequestIid).withQuery(queryParameters), GitLabMergeRequestChanges.class);
+        return caller.find(
+                get(GET_CHANGES, id, mergeRequestIid).withQuery(filter.toQueryParameters()),
+                GitLabMergeRequestChanges.class);
     }
 
     /**
@@ -926,9 +965,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_DIFFS, queryParameters, request, DIFF_SPEC, id, mergeRequestIid);
+        return list(LIST_DIFFS, filter.toQueryParameters(), request, DIFF_SPEC, id, mergeRequestIid);
     }
 
     /**
@@ -981,6 +1018,21 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
     }
 
     /**
+     * Create pipeline ({@code POST /projects/{id}/merge_requests/{merge_request_iid}/pipelines}).
+     *
+     * @param id the id
+     * @param mergeRequestIid the merge request iid
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabCiPipeline createPipeline(final String id, final long mergeRequestIid) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(post(LIST_PIPELINES, id, mergeRequestIid), GitLabCiPipeline.class);
+    }
+
+    /**
      * Merge ({@code PUT /projects/{id}/merge_requests/{merge_request_iid}/merge}).
      *
      * @param id the id
@@ -998,6 +1050,21 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(MERGE, id, mergeRequestIid), payload), GitLabMergeRequest.class);
+    }
+
+    /**
+     * Merge ({@code PUT /projects/{id}/merge_requests/{merge_request_iid}/merge}).
+     *
+     * @param id the id
+     * @param mergeRequestIid the merge request iid
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabMergeRequest merge(final String id, final long mergeRequestIid) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(MERGE, id, mergeRequestIid), GitLabMergeRequest.class);
     }
 
     /**
@@ -1023,7 +1090,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
-     * @deprecated GitLab marks this operation as deprecated
+     * @deprecated Deprecated in the API description.
      */
     @Deprecated
     public void createCancelMergeWhenPipelineSucceed(final String id, final long mergeRequestIid) throws IOException {
@@ -1066,6 +1133,20 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
     }
 
     /**
+     * Rebase ({@code PUT /projects/{id}/merge_requests/{merge_request_iid}/rebase}).
+     *
+     * @param id the id
+     * @param mergeRequestIid the merge request iid
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void rebase(final String id, final long mergeRequestIid) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        caller.send(put(REBASE, id, mergeRequestIid));
+    }
+
+    /**
      * List closes issues ({@code GET /projects/{id}/merge_requests/{merge_request_iid}/closes_issues}).
      *
      * @param id the id
@@ -1075,8 +1156,8 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabIssueBasic> listClosesIssues(final String id, final long mergeRequestIid)
-            throws IOException {
+    public GitLabPage<GitLabProjectMergeRequestsListClosesIssuesItem> listClosesIssues(
+            final String id, final long mergeRequestIid) throws IOException {
         return listClosesIssues(id, mergeRequestIid, GitLabPageRequest.byPage());
     }
 
@@ -1092,24 +1173,56 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabIssueBasic> listClosesIssues(
+    public GitLabPage<GitLabProjectMergeRequestsListClosesIssuesItem> listClosesIssues(
             final String id, final long mergeRequestIid, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_CLOSES_ISSUES, Map.of(), request, ISSUE_BASIC_SPEC, id, mergeRequestIid);
+        return list(
+                LIST_CLOSES_ISSUES,
+                Map.of(),
+                request,
+                PROJECT_MERGE_REQUESTS_LIST_CLOSES_ISSUES_ITEM_SPEC,
+                id,
+                mergeRequestIid);
     }
 
     /**
-     * Call related issues ({@code GET /projects/{id}/merge_requests/{merge_request_iid}/related_issues}).
+     * List related issues ({@code GET /projects/{id}/merge_requests/{merge_request_iid}/related_issues}).
      *
      * @param id the id
      * @param mergeRequestIid the merge request iid
+     * @return the first page; the others are requested when they are asked for
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callRelatedIssues(final String id, final long mergeRequestIid) throws IOException {
+    public GitLabPage<GitLabProjectMergeRequestsListRelatedIssuesItem> listRelatedIssues(
+            final String id, final long mergeRequestIid) throws IOException {
+        return listRelatedIssues(id, mergeRequestIid, GitLabPageRequest.byPage());
+    }
+
+    /**
+     * List related issues ({@code GET /projects/{id}/merge_requests/{merge_request_iid}/related_issues}).
+     *
+     * @param id the id
+     * @param mergeRequestIid the merge request iid
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code request} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPage<GitLabProjectMergeRequestsListRelatedIssuesItem> listRelatedIssues(
+            final String id, final long mergeRequestIid, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        caller.send(get(CALL_RELATED_ISSUES, id, mergeRequestIid));
+        requireNonNull(request, PARAM_REQUEST);
+        return list(
+                LIST_RELATED_ISSUES,
+                Map.of(),
+                request,
+                PROJECT_MERGE_REQUESTS_LIST_RELATED_ISSUES_ITEM_SPEC,
+                id,
+                mergeRequestIid);
     }
 }

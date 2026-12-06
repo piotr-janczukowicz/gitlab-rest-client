@@ -9,7 +9,7 @@
   "jira_issue_transition_id": "jira_issue_transition_id",
   "issues_enabled": "issues_enabled",
   "project_keys": [
-    "project_keys"
+    "project_key"
   ],
   "vulnerabilities_enabled": true,
   "vulnerabilities_issuetype": "vulnerabilities_issuetype",

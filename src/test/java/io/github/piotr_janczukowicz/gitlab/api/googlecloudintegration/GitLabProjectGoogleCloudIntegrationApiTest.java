@@ -12,25 +12,21 @@ import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectGoogleCloudIntegrationApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectGoogleCloudIntegrationApi api() {
         return new GitLabProjectGoogleCloudIntegrationApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectGoogleCloudIntegrationApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -47,14 +43,38 @@ class GitLabProjectGoogleCloudIntegrationApiTest {
             softly.assertThat(text).isEqualTo("echo hi");
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/google_cloud/setup/integrations.sh");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
+    }
+
+    @Test
+    void getIntegrationsSh_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectGoogleCloudIntegrationApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getIntegrationsSh("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getIntegrationsSh_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectGoogleCloudIntegrationApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getIntegrationsSh(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void getRunnerDeploymentProjectSh_shouldReturnTheText_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, "echo hi"));
 
-        final String text = api().getRunnerDeploymentProjectSh("group/sub/project", "my-project-123");
+        final String text = api().getRunnerDeploymentProjectSh(
+                        "group/sub/project",
+                        GitLabProjectGoogleCloudIntegrationGetRunnerDeploymentProjectShFilter.of("my-project-123"));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
@@ -62,6 +82,30 @@ class GitLabProjectGoogleCloudIntegrationApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/google_cloud/setup/runner_deployment_project.sh");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
+    }
+
+    @Test
+    void getRunnerDeploymentProjectSh_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectGoogleCloudIntegrationApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getRunnerDeploymentProjectSh("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getRunnerDeploymentProjectSh_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectGoogleCloudIntegrationApi api = api();
+        final GitLabProjectGoogleCloudIntegrationGetRunnerDeploymentProjectShFilter filter =
+                GitLabProjectGoogleCloudIntegrationGetRunnerDeploymentProjectShFilter.of("my-project-123");
+
+        final Throwable thrown = catchThrowable(() -> api.getRunnerDeploymentProjectSh(value, filter));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

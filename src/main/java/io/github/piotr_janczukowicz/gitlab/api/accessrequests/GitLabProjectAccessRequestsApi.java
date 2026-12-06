@@ -5,9 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMember;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,7 +17,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
-/** The GitLab operations of project access requests. */
 public final class GitLabProjectAccessRequestsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/access_requests");
@@ -26,14 +25,8 @@ public final class GitLabProjectAccessRequestsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabAccessRequester>> ACCESS_REQUESTER_LIST_TYPE =
             JsonTypes.listOf(GitLabAccessRequester.class);
     private static final GitLabListSpec<GitLabAccessRequester> ACCESS_REQUESTER_SPEC =
-            GitLabListSpec.offset(ACCESS_REQUESTER_LIST_TYPE);
+            GitLabListSpec.pages(ACCESS_REQUESTER_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectAccessRequestsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -65,7 +58,7 @@ public final class GitLabProjectAccessRequestsApi extends GitLabResourceApi {
     public GitLabPage<GitLabAccessRequester> list(final String id, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, ACCESS_REQUESTER_SPEC, id);
+        return list(LIST, Map.of(), request, ACCESS_REQUESTER_SPEC, id);
     }
 
     /**
@@ -100,6 +93,21 @@ public final class GitLabProjectAccessRequestsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(APPROVE, id, userId), payload), GitLabMember.class);
+    }
+
+    /**
+     * Approve ({@code PUT /projects/{id}/access_requests/{user_id}/approve}).
+     *
+     * @param id the id
+     * @param userId the user id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabMember approve(final String id, final long userId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(APPROVE, id, userId), GitLabMember.class);
     }
 
     /**

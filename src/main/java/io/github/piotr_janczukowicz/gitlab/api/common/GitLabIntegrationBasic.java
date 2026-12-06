@@ -1,41 +1,10 @@
 package io.github.piotr_janczukowicz.gitlab.api.common;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A GitLab integration basic.
- *
- * @param id the id
- * @param title the title
- * @param slug the slug
- * @param createdAt the created at
- * @param updatedAt the updated at
- * @param active the active
- * @param commitEvents the commit events
- * @param pushEvents the push events
- * @param issuesEvents the issues events
- * @param incidentEvents the incident events
- * @param alertEvents the alert events
- * @param confidentialIssuesEvents the confidential issues events
- * @param mergeRequestsEvents the merge requests events
- * @param tagPushEvents the tag push events
- * @param deploymentEvents the deployment events
- * @param noteEvents the note events
- * @param confidentialNoteEvents the confidential note events
- * @param pipelineEvents the pipeline events
- * @param wikiPageEvents the wiki page events
- * @param jobEvents the job events
- * @param commentOnEventEnabled the comment on event enabled
- * @param inherited the inherited
- * @param vulnerabilityEvents the vulnerability events
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("components/schemas/APIEntitiesIntegrationBasic")
 public record GitLabIntegrationBasic(
         @Nullable Long id,
         @Nullable String title,

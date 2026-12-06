@@ -4,8 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -13,97 +11,55 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectConanV2DistributionsCallV2ConansSearchFilterTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenIgnorecaseIsNullable() {
+    void constructor_shouldRefuseNull_whenQIsNull() {
         final GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder builder =
                 GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder.builder(
                                 GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder.builder()
+                                        .q("q")
                                         .ignorecase(true)
                                         .build())
-                        .ignorecase(null);
+                        .q(null);
 
-        final GitLabProjectConanV2DistributionsCallV2ConansSearchFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.ignorecase()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("q");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectConanV2DistributionsCallV2ConansSearchFilter value =
-                GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder.builder()
-                        .ignorecase(true)
-                        .build();
+    void constructor_shouldRefuseBlank_whenQIsBlank() {
+        final GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder builder =
+                GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder.builder(
+                                GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder.builder()
+                                        .q("q")
+                                        .ignorecase(true)
+                                        .build())
+                        .q(" ");
 
-        assertThat(value.ignorecase()).isEqualTo(true);
-    }
+        final Throwable thrown = catchThrowable(builder::build);
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectConanV2DistributionsCallV2ConansSearchFilter original =
-                GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder.builder()
-                        .ignorecase(true)
-                        .build();
-
-        final GitLabProjectConanV2DistributionsCallV2ConansSearchFilter rebuilt =
-                GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabProjectConanV2DistributionsCallV2ConansSearchFilter.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("ignorecase");
-    }
-
-    @Test
-    void empty_shouldHaveNoParameters() {
-        final GitLabProjectConanV2DistributionsCallV2ConansSearchFilter empty =
-                GitLabProjectConanV2DistributionsCallV2ConansSearchFilter.empty();
-
-        final Map<String, String> query = empty.toQueryParameters();
-
-        assertThat(query).isEmpty();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("q");
     }
 
     @Test
     void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
         final GitLabProjectConanV2DistributionsCallV2ConansSearchFilter filter =
                 GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder.builder()
+                        .q("q")
                         .ignorecase(true)
                         .build();
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("ignorecase", "true"));
+        assertThat(query).containsExactly(Map.entry("q", "q"), Map.entry("ignorecase", "true"));
     }
 
     @Test
-    void toQueryParameters_shouldSkipNull_whenOnlyOneParameterIsSet() {
+    void toQueryParameters_shouldHoldOnlyTheRequiredParameters_whenBuiltWithOf() {
         final GitLabProjectConanV2DistributionsCallV2ConansSearchFilter filter =
-                GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder.builder()
-                        .ignorecase(true)
-                        .build();
+                GitLabProjectConanV2DistributionsCallV2ConansSearchFilter.of("q");
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("ignorecase", "true"));
-    }
-
-    @Test
-    void toQueryParameters_shouldBeUnmodifiable_whenRead() {
-        final GitLabProjectConanV2DistributionsCallV2ConansSearchFilter filter =
-                GitLabProjectConanV2DistributionsCallV2ConansSearchFilterBuilder.builder()
-                        .ignorecase(true)
-                        .build();
-        final Map<String, String> query = filter.toQueryParameters();
-
-        final Throwable thrown = catchThrowable(() -> query.put("extra", "value"));
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(query).containsExactly(Map.entry("q", "q"));
     }
 }

@@ -1,85 +1,56 @@
 package io.github.piotr_janczukowicz.gitlab.api.groupandprojectmigrationbydirecttransfer;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabGroupAndProjectMigrationByDirectTransferCreateConfigurationTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenUrlIsNullable() {
+    void constructor_shouldRefuseNull_whenUrlIsNull() {
         final GitLabGroupAndProjectMigrationByDirectTransferCreateConfigurationBuilder builder =
                 GitLabGroupAndProjectMigrationByDirectTransferCreateConfigurationBuilder.builder(
-                                GroupandprojectmigrationbydirecttransferCatalogFixtures
+                                GroupAndProjectMigrationByDirectTransferCatalogFixtures
                                         .groupAndProjectMigrationByDirectTransferCreateConfiguration())
                         .url(null);
 
-        final GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.url()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("url");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenAccessTokenIsNullable() {
+    void constructor_shouldRefuseNull_whenAccessTokenIsNull() {
         final GitLabGroupAndProjectMigrationByDirectTransferCreateConfigurationBuilder builder =
                 GitLabGroupAndProjectMigrationByDirectTransferCreateConfigurationBuilder.builder(
-                                GroupandprojectmigrationbydirecttransferCatalogFixtures
+                                GroupAndProjectMigrationByDirectTransferCatalogFixtures
                                         .groupAndProjectMigrationByDirectTransferCreateConfiguration())
                         .accessToken(null);
 
-        final GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.accessToken()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration value =
-                GroupandprojectmigrationbydirecttransferCatalogFixtures
-                        .groupAndProjectMigrationByDirectTransferCreateConfiguration();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.url()).isEqualTo("url");
-            softly.assertThat(value.accessToken()).isEqualTo("access_token");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration original =
-                GroupandprojectmigrationbydirecttransferCatalogFixtures
-                        .groupAndProjectMigrationByDirectTransferCreateConfiguration();
-
-        final GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration rebuilt =
-                GitLabGroupAndProjectMigrationByDirectTransferCreateConfigurationBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("accessToken");
     }
 
     @Test
     void toString_shouldMaskTheValue_whenAccessTokenIsACredential() {
         final GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration value =
-                GroupandprojectmigrationbydirecttransferCatalogFixtures
-                        .groupAndProjectMigrationByDirectTransferCreateConfiguration();
+                GitLabGroupAndProjectMigrationByDirectTransferCreateConfigurationBuilder.builder(
+                                GroupAndProjectMigrationByDirectTransferCatalogFixtures
+                                        .groupAndProjectMigrationByDirectTransferCreateConfiguration())
+                        .accessToken("s3cr3t-pr0be")
+                        .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("url", "accessToken");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("accessToken=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.accessToken()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

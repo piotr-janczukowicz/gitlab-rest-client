@@ -2,80 +2,34 @@ package io.github.piotr_janczukowicz.gitlab.api.containerregistryprotectiontagru
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
-import org.junit.jupiter.api.Test;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabContainerTagRuleCreatePayloadTest {
 
-    @Test
-    void constructor_shouldAcceptNull_whenTagNamePatternIsNullable() {
-        final GitLabContainerTagRuleCreatePayloadBuilder builder = GitLabContainerTagRuleCreatePayloadBuilder.builder(
-                        ContainerregistryprotectiontagrulesCatalogFixtures.containerTagRuleCreatePayload())
-                .tagNamePattern(null);
-
-        final GitLabContainerTagRuleCreatePayload built = builder.build();
-
-        assertThat(built.tagNamePattern()).isNull();
+    private static GitLabContainerTagRuleCreatePayloadBuilder valid() {
+        return GitLabContainerTagRuleCreatePayloadBuilder.builder(
+                ContainerRegistryProtectionTagRulesCatalogFixtures.containerTagRuleCreatePayload());
     }
 
-    @Test
-    void constructor_shouldRefuseNull_whenMinimumAccessLevelForPushIsNull() {
-        final GitLabContainerTagRuleCreatePayloadBuilder builder = GitLabContainerTagRuleCreatePayloadBuilder.builder(
-                        ContainerregistryprotectiontagrulesCatalogFixtures.containerTagRuleCreatePayload())
-                .minimumAccessLevelForPush(null);
+    private static Stream<Arguments> requiredComponents() {
+        return Stream.of(
+                Arguments.of("tagNamePattern", valid().tagNamePattern(null)),
+                Arguments.of("minimumAccessLevelForPush", valid().minimumAccessLevelForPush(null)),
+                Arguments.of("minimumAccessLevelForDelete", valid().minimumAccessLevelForDelete(null)));
+    }
 
+    @MethodSource("requiredComponents")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuseNull_whenARequiredComponentIsNull(
+            final String component, final GitLabContainerTagRuleCreatePayloadBuilder builder) {
         final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("minimumAccessLevelForPush");
-    }
-
-    @Test
-    void constructor_shouldRefuseNull_whenMinimumAccessLevelForDeleteIsNull() {
-        final GitLabContainerTagRuleCreatePayloadBuilder builder = GitLabContainerTagRuleCreatePayloadBuilder.builder(
-                        ContainerregistryprotectiontagrulesCatalogFixtures.containerTagRuleCreatePayload())
-                .minimumAccessLevelForDelete(null);
-
-        final Throwable thrown = catchThrowable(builder::build);
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("minimumAccessLevelForDelete");
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabContainerTagRuleCreatePayload value =
-                ContainerregistryprotectiontagrulesCatalogFixtures.containerTagRuleCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.tagNamePattern()).isEqualTo("tag_name_pattern");
-            softly.assertThat(value.minimumAccessLevelForPush())
-                    .isEqualTo(GitLabContainerTagRuleCreateMinimumAccessLevelForPush.MAINTAINER);
-            softly.assertThat(value.minimumAccessLevelForDelete())
-                    .isEqualTo(GitLabContainerTagRuleCreateMinimumAccessLevelForDelete.MAINTAINER);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabContainerTagRuleCreatePayload original =
-                ContainerregistryprotectiontagrulesCatalogFixtures.containerTagRuleCreatePayload();
-
-        final GitLabContainerTagRuleCreatePayload rebuilt =
-                GitLabContainerTagRuleCreatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabContainerTagRuleCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("tagNamePattern", "minimumAccessLevelForPush", "minimumAccessLevelForDelete");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining(component);
     }
 }

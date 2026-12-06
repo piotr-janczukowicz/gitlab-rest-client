@@ -4,22 +4,16 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
-import io.github.piotr_janczukowicz.json.JsonType;
-import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URI;
 import java.nio.file.Path;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project terraform modules. */
 public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_MODULENAME = "moduleName";
@@ -34,7 +28,7 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
             "/projects/{id}/packages/terraform/modules/{module_name}/{module_system}/{module_version}/file/authorize");
     private static final PathTemplate FILE = PathTemplate.of(
             "/projects/{id}/packages/terraform/modules/{module_name}/{module_system}/{module_version}/file");
-    private static final PathTemplate LIST_V1_VERSIONS =
+    private static final PathTemplate GET_V1_VERSIONS =
             PathTemplate.of("/packages/terraform/modules/v1/{module_namespace}/{module_name}/{module_system}/versions");
     private static final PathTemplate GET_V1_DOWNLOAD =
             PathTemplate.of("/packages/terraform/modules/v1/{module_namespace}/{module_name}/{module_system}/download");
@@ -46,15 +40,7 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
             "/packages/terraform/modules/v1/{module_namespace}/{module_name}/{module_system}/{module_version}/file");
     private static final PathTemplate GET_V1_BY_MODULE_VERSION = PathTemplate.of(
             "/packages/terraform/modules/v1/{module_namespace}/{module_name}/{module_system}/{module_version}");
-    private static final JsonType<List<GitLabTerraformModuleVersions>> TERRAFORM_MODULE_VERSIONS_LIST_TYPE =
-            JsonTypes.listOf(GitLabTerraformModuleVersions.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectTerraformModulesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -65,12 +51,13 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
      * @param id the id
      * @param moduleName the module name
      * @param moduleSystem the module system
+     * @return whether the resource exists
      * @throws IllegalArgumentException if {@code id}, {@code moduleName} or {@code moduleSystem} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void call(final String id, final String moduleName, final String moduleSystem) throws IOException {
-        call(id, moduleName, moduleSystem, GitLabProjectTerraformModulesCallFilter.empty());
+    public boolean call(final String id, final String moduleName, final String moduleSystem) throws IOException {
+        return call(id, moduleName, moduleSystem, GitLabProjectTerraformModulesCallFilter.empty());
     }
 
     /**
@@ -80,12 +67,13 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
      * @param moduleName the module name
      * @param moduleSystem the module system
      * @param filter the optional query parameters
+     * @return whether the resource exists
      * @throws IllegalArgumentException if {@code id}, {@code moduleName} or {@code moduleSystem} is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void call(
+    public boolean call(
             final String id,
             final String moduleName,
             final String moduleSystem,
@@ -95,9 +83,7 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
         requireNotBlank(moduleName, PARAM_MODULENAME);
         requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(get(CALL, id, moduleName, moduleSystem).withQuery(queryParameters));
+        return caller.exists(get(CALL, id, moduleName, moduleSystem).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -108,15 +94,16 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
      * @param moduleName the module name
      * @param moduleSystem the module system
      * @param moduleVersion the module version
+     * @return whether the resource exists
      * @throws IllegalArgumentException if {@code id}, {@code moduleName}, {@code moduleSystem} or {@code moduleVersion}
      *     is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callByModuleVersion(
+    public boolean callByModuleVersion(
             final String id, final String moduleName, final String moduleSystem, final String moduleVersion)
             throws IOException {
-        callByModuleVersion(
+        return callByModuleVersion(
                 id,
                 moduleName,
                 moduleSystem,
@@ -133,13 +120,14 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
      * @param moduleSystem the module system
      * @param moduleVersion the module version
      * @param filter the optional query parameters
+     * @return whether the resource exists
      * @throws IllegalArgumentException if {@code id}, {@code moduleName}, {@code moduleSystem} or {@code moduleVersion}
      *     is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callByModuleVersion(
+    public boolean callByModuleVersion(
             final String id,
             final String moduleName,
             final String moduleSystem,
@@ -151,10 +139,8 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
         requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
         requireNotBlank(moduleVersion, PARAM_MODULEVERSION);
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(get(CALL_BY_MODULE_VERSION, id, moduleName, moduleSystem, moduleVersion)
-                .withQuery(queryParameters));
+        return caller.exists(get(CALL_BY_MODULE_VERSION, id, moduleName, moduleSystem, moduleVersion)
+                .withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -210,24 +196,24 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
     }
 
     /**
-     * List v1 versions ({@code GET
+     * Get v1 versions ({@code GET
      * /packages/terraform/modules/v1/{module_namespace}/{module_name}/{module_system}/versions}).
      *
      * @param moduleNamespace the module namespace
      * @param moduleName the module name
      * @param moduleSystem the module system
-     * @return the items
+     * @return the resource, or empty when GitLab answers 404
      * @throws IllegalArgumentException if {@code moduleNamespace}, {@code moduleName} or {@code moduleSystem} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public List<GitLabTerraformModuleVersions> listV1Versions(
+    public Optional<GitLabTerraformModuleVersions> getV1Versions(
             final String moduleNamespace, final String moduleName, final String moduleSystem) throws IOException {
         requireNotBlank(moduleNamespace, PARAM_MODULENAMESPACE);
         requireNotBlank(moduleName, PARAM_MODULENAME);
         requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
-        return caller.fetch(
-                get(LIST_V1_VERSIONS, moduleNamespace, moduleName, moduleSystem), TERRAFORM_MODULE_VERSIONS_LIST_TYPE);
+        return caller.find(
+                get(GET_V1_VERSIONS, moduleNamespace, moduleName, moduleSystem), GitLabTerraformModuleVersions.class);
     }
 
     /**
@@ -247,7 +233,55 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
         requireNotBlank(moduleNamespace, PARAM_MODULENAMESPACE);
         requireNotBlank(moduleName, PARAM_MODULENAME);
         requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
-        return caller.redirectLocation(get(GET_V1_DOWNLOAD, moduleNamespace, moduleName, moduleSystem));
+        return caller.location(get(GET_V1_DOWNLOAD, moduleNamespace, moduleName, moduleSystem));
+    }
+
+    /**
+     * Get v1 download ({@code GET
+     * /packages/terraform/modules/v1/{module_namespace}/{module_name}/{module_system}/download}).
+     *
+     * @param moduleNamespace the module namespace
+     * @param moduleName the module name
+     * @param moduleSystem the module system
+     * @param out the stream to write the content to
+     * @return the number of bytes written
+     * @throws IllegalArgumentException if {@code moduleNamespace}, {@code moduleName} or {@code moduleSystem} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public long getV1Download(
+            final String moduleNamespace, final String moduleName, final String moduleSystem, final OutputStream out)
+            throws IOException {
+        requireNotBlank(moduleNamespace, PARAM_MODULENAMESPACE);
+        requireNotBlank(moduleName, PARAM_MODULENAME);
+        requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
+        requireNonNull(out, "out");
+        return caller.download(get(GET_V1_DOWNLOAD, moduleNamespace, moduleName, moduleSystem), out);
+    }
+
+    /**
+     * Get v1 download ({@code GET
+     * /packages/terraform/modules/v1/{module_namespace}/{module_name}/{module_system}/download}).
+     *
+     * @param moduleNamespace the module namespace
+     * @param moduleName the module name
+     * @param moduleSystem the module system
+     * @param target the file to write the content to
+     * @return the file that was written
+     * @throws IllegalArgumentException if {@code moduleNamespace}, {@code moduleName} or {@code moduleSystem} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public Path getV1Download(
+            final String moduleNamespace, final String moduleName, final String moduleSystem, final Path target)
+            throws IOException {
+        requireNotBlank(moduleNamespace, PARAM_MODULENAMESPACE);
+        requireNotBlank(moduleName, PARAM_MODULENAME);
+        requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
+        requireNonNull(target, "target");
+        return caller.download(get(GET_V1_DOWNLOAD, moduleNamespace, moduleName, moduleSystem), target);
     }
 
     /**
@@ -266,8 +300,7 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
         requireNotBlank(moduleNamespace, PARAM_MODULENAMESPACE);
         requireNotBlank(moduleName, PARAM_MODULENAME);
         requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
-        return caller.fetchOrEmpty(
-                get(GET_V1, moduleNamespace, moduleName, moduleSystem), GitLabTerraformModuleVersion.class);
+        return caller.find(get(GET_V1, moduleNamespace, moduleName, moduleSystem), GitLabTerraformModuleVersion.class);
     }
 
     /**
@@ -278,12 +311,13 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
      * @param moduleName the module name
      * @param moduleSystem the module system
      * @param moduleVersion the module version
+     * @return whether the resource exists
      * @throws IllegalArgumentException if {@code moduleNamespace}, {@code moduleName}, {@code moduleSystem} or
      *     {@code moduleVersion} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callV1Download(
+    public boolean callV1Download(
             final String moduleNamespace,
             final String moduleName,
             final String moduleSystem,
@@ -293,7 +327,7 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
         requireNotBlank(moduleName, PARAM_MODULENAME);
         requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
         requireNotBlank(moduleVersion, PARAM_MODULEVERSION);
-        caller.send(get(CALL_V1_DOWNLOAD, moduleNamespace, moduleName, moduleSystem, moduleVersion));
+        return caller.exists(get(CALL_V1_DOWNLOAD, moduleNamespace, moduleName, moduleSystem, moduleVersion));
     }
 
     /**
@@ -304,9 +338,11 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
      * @param moduleName the module name
      * @param moduleSystem the module system
      * @param moduleVersion the module version
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code moduleNamespace}, {@code moduleName}, {@code moduleSystem} or
      *     {@code moduleVersion} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -333,9 +369,11 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
      * @param moduleName the module name
      * @param moduleSystem the module system
      * @param moduleVersion the module version
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code moduleNamespace}, {@code moduleName}, {@code moduleSystem} or
      *     {@code moduleVersion} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -378,7 +416,7 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
         requireNotBlank(moduleName, PARAM_MODULENAME);
         requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
         requireNotBlank(moduleVersion, PARAM_MODULEVERSION);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_V1_BY_MODULE_VERSION, moduleNamespace, moduleName, moduleSystem, moduleVersion),
                 GitLabTerraformModuleVersion.class);
     }

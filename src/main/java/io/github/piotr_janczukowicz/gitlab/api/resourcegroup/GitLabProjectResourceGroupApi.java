@@ -5,9 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJobBasic;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project resource group. */
 public final class GitLabProjectResourceGroupApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_KEY = "key";
@@ -33,16 +32,10 @@ public final class GitLabProjectResourceGroupApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabCiJobBasic>> CI_JOB_BASIC_LIST_TYPE =
             JsonTypes.listOf(GitLabCiJobBasic.class);
     private static final GitLabListSpec<GitLabCiResourceGroup> CI_RESOURCE_GROUP_SPEC =
-            GitLabListSpec.offset(CI_RESOURCE_GROUP_LIST_TYPE);
+            GitLabListSpec.pages(CI_RESOURCE_GROUP_LIST_TYPE);
     private static final GitLabListSpec<GitLabCiJobBasic> CI_JOB_BASIC_SPEC =
-            GitLabListSpec.offset(CI_JOB_BASIC_LIST_TYPE);
+            GitLabListSpec.pages(CI_JOB_BASIC_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectResourceGroupApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -74,7 +67,7 @@ public final class GitLabProjectResourceGroupApi extends GitLabResourceApi {
     public GitLabPage<GitLabCiResourceGroup> list(final String id, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, CI_RESOURCE_GROUP_SPEC, id);
+        return list(LIST, Map.of(), request, CI_RESOURCE_GROUP_SPEC, id);
     }
 
     /**
@@ -90,7 +83,7 @@ public final class GitLabProjectResourceGroupApi extends GitLabResourceApi {
     public Optional<GitLabCiResourceGroup> get(final String id, final String key) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(key, PARAM_KEY);
-        return caller.fetchOrEmpty(get(GET, id, key), GitLabCiResourceGroup.class);
+        return caller.find(get(GET, id, key), GitLabCiResourceGroup.class);
     }
 
     /**
@@ -115,6 +108,22 @@ public final class GitLabProjectResourceGroupApi extends GitLabResourceApi {
     }
 
     /**
+     * Update ({@code PUT /projects/{id}/resource_groups/{key}}).
+     *
+     * @param id the id
+     * @param key the key
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code key} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabCiResourceGroup update(final String id, final String key) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(key, PARAM_KEY);
+        return caller.fetch(put(GET, id, key), GitLabCiResourceGroup.class);
+    }
+
+    /**
      * Get current job ({@code GET /projects/{id}/resource_groups/{key}/current_job}).
      *
      * @param id the id
@@ -127,7 +136,7 @@ public final class GitLabProjectResourceGroupApi extends GitLabResourceApi {
     public Optional<GitLabCiJobBasic> getCurrentJob(final String id, final String key) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(key, PARAM_KEY);
-        return caller.fetchOrEmpty(get(GET_CURRENT_JOB, id, key), GitLabCiJobBasic.class);
+        return caller.find(get(GET_CURRENT_JOB, id, key), GitLabCiJobBasic.class);
     }
 
     /**
@@ -161,6 +170,6 @@ public final class GitLabProjectResourceGroupApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(key, PARAM_KEY);
         requireNonNull(request, "request");
-        return pageList(LIST_UPCOMING_JOBS, Map.of(), request, CI_JOB_BASIC_SPEC, id, key);
+        return list(LIST_UPCOMING_JOBS, Map.of(), request, CI_JOB_BASIC_SPEC, id, key);
     }
 }

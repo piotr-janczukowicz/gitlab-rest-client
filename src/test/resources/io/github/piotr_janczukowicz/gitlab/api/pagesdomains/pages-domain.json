@@ -1,13 +1,13 @@
 {
   "domain": "domain",
   "url": "url",
-  "verified": "verified",
+  "verified": true,
   "verification_code": "verification_code",
-  "enabled_until": "enabled_until",
-  "auto_ssl_enabled": "auto_ssl_enabled",
+  "enabled_until": "2026-01-01T00:00:00Z",
+  "auto_ssl_enabled": true,
   "certificate": {
     "subject": "subject",
-    "expired": "expired",
+    "expired": true,
     "certificate": "certificate",
     "certificate_text": "certificate_text"
   }

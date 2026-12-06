@@ -20,7 +20,10 @@ import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -32,34 +35,42 @@ class GitLabProjectIssuesApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectIssuesApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectIssuesApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectIssuesApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectIssuesApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void todo_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/todo",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/todo",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabTodo.class, "todo.json")));
 
-        final GitLabTodo result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client)).todo("group/sub/project", 1L);
-        }
+        final GitLabTodo result = call(api -> api.todo("group/sub/project", 3_000_000_000L));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.todo());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/todo");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/todo");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/todo");
     }
 
     @Test
-    void todo_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/todo", GitLabApiStubSupport.notFound());
+    void todo_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/todo", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request = api -> api.todo("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.todo("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/todo");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/todo");
     }
 
     @Test
@@ -69,28 +80,23 @@ class GitLabProjectIssuesApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/subscribable_id/subscribe",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
 
-        final GitLabIssue result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .subscribe("group/sub/project", "subscribable_id");
-        }
+        final GitLabIssue result = call(api -> api.subscribe("group/sub/project", "subscribable_id"));
 
         assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/subscribable_id/subscribe");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/subscribable_id/subscribe");
     }
 
     @Test
-    void subscribe_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void subscribe_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/subscribable_id/subscribe",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request =
+                api -> api.subscribe("group/sub/project", "subscribable_id");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.subscribe("group/sub/project", "subscribable_id"));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/subscribable_id/subscribe");
@@ -103,28 +109,23 @@ class GitLabProjectIssuesApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/subscribable_id/unsubscribe",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
 
-        final GitLabIssue result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .unsubscribe("group/sub/project", "subscribable_id");
-        }
+        final GitLabIssue result = call(api -> api.unsubscribe("group/sub/project", "subscribable_id"));
 
         assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/subscribable_id/unsubscribe");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/subscribable_id/unsubscribe");
     }
 
     @Test
-    void unsubscribe_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void unsubscribe_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/subscribable_id/unsubscribe",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request =
+                api -> api.unsubscribe("group/sub/project", "subscribable_id");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.unsubscribe("group/sub/project", "subscribable_id"));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/subscribable_id/unsubscribe");
@@ -134,175 +135,173 @@ class GitLabProjectIssuesApiIntegrationTest {
     void timeEstimate_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/time_estimate",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/time_estimate",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableTimeStats.class, "issuable-time-stats.json")));
 
-        final GitLabIssuableTimeStats result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .timeEstimate("group/sub/project", 1L, IssuesCatalogFixtures.projectIssuesTimeEstimatePayload());
-        }
+        final GitLabIssuableTimeStats result = call(api -> api.timeEstimate(
+                "group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesTimeEstimatePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.issuableTimeStats());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/time_estimate");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/time_estimate");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/time_estimate",
+                GitLabApiStubSupport.json(IssuesCatalogFixtures.projectIssuesTimeEstimatePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/time_estimate",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void timeEstimate_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void timeEstimate_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
-                POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/time_estimate", GitLabApiStubSupport.notFound());
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/time_estimate",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request = api -> api.timeEstimate(
+                "group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesTimeEstimatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.timeEstimate(
-                    "group/sub/project", 1L, IssuesCatalogFixtures.projectIssuesTimeEstimatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/time_estimate");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/time_estimate");
     }
 
     @Test
     void resetTimeEstimate_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/reset_time_estimate",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reset_time_estimate",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableTimeStats.class, "issuable-time-stats.json")));
 
-        final GitLabIssuableTimeStats result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client)).resetTimeEstimate("group/sub/project", 1L);
-        }
+        final GitLabIssuableTimeStats result = call(api -> api.resetTimeEstimate("group/sub/project", 3_000_000_000L));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.issuableTimeStats());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/reset_time_estimate");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reset_time_estimate");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reset_time_estimate");
     }
 
     @Test
-    void resetTimeEstimate_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void resetTimeEstimate_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/reset_time_estimate",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reset_time_estimate",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request =
+                api -> api.resetTimeEstimate("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.resetTimeEstimate("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/reset_time_estimate");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reset_time_estimate");
     }
 
     @Test
     void addSpentTime_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/add_spent_time",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/add_spent_time",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableTimeStats.class, "issuable-time-stats.json")));
 
-        final GitLabIssuableTimeStats result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .addSpentTime("group/sub/project", 1L, IssuesCatalogFixtures.projectIssuesAddSpentTimePayload());
-        }
+        final GitLabIssuableTimeStats result = call(api -> api.addSpentTime(
+                "group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesAddSpentTimePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.issuableTimeStats());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/add_spent_time");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/add_spent_time");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/add_spent_time",
+                GitLabApiStubSupport.json(IssuesCatalogFixtures.projectIssuesAddSpentTimePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/add_spent_time",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void addSpentTime_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void addSpentTime_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/add_spent_time",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/add_spent_time",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request = api -> api.addSpentTime(
+                "group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesAddSpentTimePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.addSpentTime(
-                    "group/sub/project", 1L, IssuesCatalogFixtures.projectIssuesAddSpentTimePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/add_spent_time");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/add_spent_time");
     }
 
     @Test
     void resetSpentTime_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/reset_spent_time",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reset_spent_time",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableTimeStats.class, "issuable-time-stats.json")));
 
-        final GitLabIssuableTimeStats result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client)).resetSpentTime("group/sub/project", 1L);
-        }
+        final GitLabIssuableTimeStats result = call(api -> api.resetSpentTime("group/sub/project", 3_000_000_000L));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.issuableTimeStats());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/reset_spent_time");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reset_spent_time");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reset_spent_time");
     }
 
     @Test
-    void resetSpentTime_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void resetSpentTime_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/reset_spent_time",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reset_spent_time",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request =
+                api -> api.resetSpentTime("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.resetSpentTime("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/reset_spent_time");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reset_spent_time");
     }
 
     @Test
     void getTimeStats_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/time_stats",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/time_stats",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableTimeStats.class, "issuable-time-stats.json")));
 
-        final Optional<GitLabIssuableTimeStats> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client)).getTimeStats("group/sub/project", 1L);
-        }
+        final Optional<GitLabIssuableTimeStats> result =
+                call(api -> api.getTimeStats("group/sub/project", 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.issuableTimeStats());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/time_stats");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/time_stats");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/time_stats");
     }
 
     @Test
     void getTimeStats_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/time_stats", GitLabApiStubSupport.notFound());
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/time_stats",
+                GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .getTimeStats("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabIssuableTimeStats> result =
+                call(api -> api.getTimeStats("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/time_stats");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/time_stats");
     }
 
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/issues",
@@ -312,12 +311,8 @@ class GitLabProjectIssuesApiIntegrationTest {
                                 "<" + base + "/api/v4/projects/group%2Fsub%2Fproject/issues?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabIssue.class, "issue.json") + "]"));
 
-        final List<GitLabIssue> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .list("group/sub/project")
-                    .all();
-        }
+        final List<GitLabIssue> items =
+                call(api -> api.list("group/sub/project").all());
 
         assertThat(items).containsExactly(IssuesCatalogFixtures.issue(), IssuesCatalogFixtures.issue());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues", 2);
@@ -330,26 +325,25 @@ class GitLabProjectIssuesApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/issues",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
 
-        final GitLabIssue result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .create("group/sub/project", IssuesCatalogFixtures.projectIssuesCreatePayload());
-        }
+        final GitLabIssue result =
+                call(api -> api.create("group/sub/project", IssuesCatalogFixtures.projectIssuesCreatePayload()));
 
         assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues",
+                GitLabApiStubSupport.json(IssuesCatalogFixtures.projectIssuesCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request =
+                api -> api.create("group/sub/project", IssuesCatalogFixtures.projectIssuesCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.create("group/sub/project", IssuesCatalogFixtures.projectIssuesCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues");
@@ -359,460 +353,524 @@ class GitLabProjectIssuesApiIntegrationTest {
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
 
-        final Optional<GitLabIssue> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client)).get("group/sub/project", 1L);
-        }
+        final Optional<GitLabIssue> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
 
         assertThat(result).contains(IssuesCatalogFixtures.issue());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .get("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabIssue> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
     }
 
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
 
-        final GitLabIssue result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .update("group/sub/project", 1L, IssuesCatalogFixtures.projectIssuesUpdatePayload());
-        }
+        final GitLabIssue result = call(api ->
+                api.update("group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesUpdatePayload()));
 
         assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000",
+                GitLabApiStubSupport.json(IssuesCatalogFixtures.projectIssuesUpdatePayload()));
+        HTTP.verifyHeader(
+                PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000", "Content-Type", "application/json");
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1", GitLabApiStubSupport.notFound());
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request = api ->
+                api.update("group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesUpdatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.update("group/sub/project", 1L, IssuesCatalogFixtures.projectIssuesUpdatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
+
+        final GitLabIssue result = call(api -> api.update("group/sub/project", 3_000_000_000L));
+
+        assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request =
+                api -> api.update("group/sub/project", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
     }
 
     @Test
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectIssuesApi(GitLabCaller.of(client)).delete("group/sub/project", 1L);
-        }
+        run(api -> api.delete("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1", GitLabApiStubSupport.notFound());
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectIssuesApi> request = api -> api.delete("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
     }
 
     @Test
     void reorder_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/reorder",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reorder",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
 
-        final GitLabIssue result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .reorder("group/sub/project", 1L, IssuesCatalogFixtures.projectIssuesReorderPayload());
-        }
+        final GitLabIssue result = call(api ->
+                api.reorder("group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesReorderPayload()));
 
         assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/reorder");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reorder");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reorder",
+                GitLabApiStubSupport.json(IssuesCatalogFixtures.projectIssuesReorderPayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reorder",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void reorder_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/reorder", GitLabApiStubSupport.notFound());
+    void reorder_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reorder",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request = api ->
+                api.reorder("group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesReorderPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.reorder("group/sub/project", 1L, IssuesCatalogFixtures.projectIssuesReorderPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/reorder");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reorder");
+    }
+
+    @Test
+    void reorderWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reorder",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
+
+        final GitLabIssue result = call(api -> api.reorder("group/sub/project", 3_000_000_000L));
+
+        assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reorder");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reorder");
+    }
+
+    @Test
+    void reorderWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reorder",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request =
+                api -> api.reorder("group/sub/project", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/reorder");
     }
 
     @Test
     void move_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/move",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/move",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
 
-        final GitLabIssue result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .move("group/sub/project", 1L, IssuesCatalogFixtures.projectIssuesMovePayload());
-        }
+        final GitLabIssue result = call(
+                api -> api.move("group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesMovePayload()));
 
         assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/move");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/move");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/move",
+                GitLabApiStubSupport.json(IssuesCatalogFixtures.projectIssuesMovePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/move",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void move_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/move", GitLabApiStubSupport.notFound());
+    void move_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/move", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request =
+                api -> api.move("group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesMovePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.move("group/sub/project", 1L, IssuesCatalogFixtures.projectIssuesMovePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/move");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/move");
     }
 
     @Test
     void doClone_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/clone",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/clone",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
 
-        final GitLabIssue result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .doClone("group/sub/project", 1L, IssuesCatalogFixtures.projectIssuesDoClonePayload());
-        }
+        final GitLabIssue result = call(api ->
+                api.doClone("group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesDoClonePayload()));
 
         assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/clone");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/clone");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/clone",
+                GitLabApiStubSupport.json(IssuesCatalogFixtures.projectIssuesDoClonePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/clone",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void doClone_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/clone", GitLabApiStubSupport.notFound());
+    void doClone_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/clone",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request = api ->
+                api.doClone("group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesDoClonePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.doClone("group/sub/project", 1L, IssuesCatalogFixtures.projectIssuesDoClonePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/clone");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/clone");
     }
 
     @Test
     void listRelatedMergeRequests_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/related_merge_requests",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/related_merge_requests",
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabMergeRequestBasic.class, "merge-request-basic.json") + "]"));
 
-        final List<GitLabMergeRequestBasic> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .listRelatedMergeRequests("group/sub/project", 1L);
-        }
+        final List<GitLabMergeRequestBasic> result =
+                call(api -> api.listRelatedMergeRequests("group/sub/project", 3_000_000_000L));
 
         assertThat(result).containsExactly(CommonCatalogFixtures.mergeRequestBasic());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/related_merge_requests");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/related_merge_requests");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/related_merge_requests");
     }
 
     @Test
     void listClosedBy_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/closed_by",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/closed_by",
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabMergeRequestBasic.class, "merge-request-basic.json") + "]"));
 
-        final List<GitLabMergeRequestBasic> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client)).listClosedBy("group/sub/project", 1L);
-        }
+        final List<GitLabMergeRequestBasic> result = call(api -> api.listClosedBy("group/sub/project", 3_000_000_000L));
 
         assertThat(result).containsExactly(CommonCatalogFixtures.mergeRequestBasic());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/closed_by");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/closed_by");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/closed_by");
     }
 
     @Test
     void listParticipants_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/participants",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/participants",
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
 
-        final List<GitLabUserBasic> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client)).listParticipants("group/sub/project", 1L);
-        }
+        final List<GitLabUserBasic> result = call(api -> api.listParticipants("group/sub/project", 3_000_000_000L));
 
         assertThat(result).containsExactly(CommonCatalogFixtures.userBasic());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/participants");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/participants");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/participants");
     }
 
     @Test
     void getUserAgentDetail_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/user_agent_detail",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/user_agent_detail",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabUserAgentDetail.class, "user-agent-detail.json")));
 
-        final Optional<GitLabUserAgentDetail> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client)).getUserAgentDetail("group/sub/project", 1L);
-        }
+        final Optional<GitLabUserAgentDetail> result =
+                call(api -> api.getUserAgentDetail("group/sub/project", 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.userAgentDetail());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/user_agent_detail");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/user_agent_detail");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/user_agent_detail");
     }
 
     @Test
     void getUserAgentDetail_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/user_agent_detail",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/user_agent_detail",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .getUserAgentDetail("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabUserAgentDetail> result =
+                call(api -> api.getUserAgentDetail("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/user_agent_detail");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/user_agent_detail");
     }
 
     @Test
     void authorizeMetricImage_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/authorize",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/authorize",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectIssuesApi(GitLabCaller.of(client)).authorizeMetricImage("group/sub/project", 1L);
-        }
+        run(api -> api.authorizeMetricImage("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/authorize");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/authorize");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/authorize");
     }
 
     @Test
-    void authorizeMetricImage_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void authorizeMetricImage_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/authorize",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/authorize",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectIssuesApi> request =
+                api -> api.authorizeMetricImage("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.authorizeMetricImage("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/authorize");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/authorize");
     }
 
     @Test
-    void getMetricImages_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void listMetricImages_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIssuableMetricImage.class, "issuable-metric-image.json")));
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images",
+                GitLabApiStubSupport.okJson("["
+                        + FileUtils.readString(GitLabIssuableMetricImage.class, "issuable-metric-image.json") + "]"));
 
-        final Optional<GitLabIssuableMetricImage> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client)).getMetricImages("group/sub/project", 1L);
-        }
+        final List<GitLabIssuableMetricImage> result =
+                call(api -> api.listMetricImages("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).contains(IssuesCatalogFixtures.issuableMetricImage());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images");
-    }
-
-    @Test
-    void getMetricImages_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(
-                GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images", GitLabApiStubSupport.notFound());
-
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .getMetricImages("group/sub/project", 1L)
-                    .isEmpty();
-        }
-
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images");
+        assertThat(result).containsExactly(IssuesCatalogFixtures.issuableMetricImage());
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images");
     }
 
     @Test
     void createMetricImage_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableMetricImage.class, "issuable-metric-image.json")));
 
-        final GitLabIssuableMetricImage result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .createMetricImage(
-                            "group/sub/project",
-                            1L,
-                            MultipartFormData.builder().text("field", "value").build());
-        }
+        final GitLabIssuableMetricImage result = call(api -> api.createMetricImage(
+                "group/sub/project",
+                3_000_000_000L,
+                MultipartFormData.builder().text("field", "value").build()));
 
         assertThat(result).isEqualTo(IssuesCatalogFixtures.issuableMetricImage());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images");
     }
 
     @Test
-    void createMetricImage_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createMetricImage_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
-                POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images", GitLabApiStubSupport.notFound());
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request = api -> api.createMetricImage(
+                "group/sub/project",
+                3_000_000_000L,
+                MultipartFormData.builder().text("field", "value").build());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createMetricImage(
-                    "group/sub/project",
-                    1L,
-                    MultipartFormData.builder().text("field", "value").build()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images");
     }
 
     @Test
     void updateMetricImage_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableMetricImage.class, "issuable-metric-image.json")));
 
-        final GitLabIssuableMetricImage result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client))
-                    .updateMetricImage(
-                            "group/sub/project", 1L, 1L, IssuesCatalogFixtures.projectIssuesUpdateMetricImagePayload());
-        }
+        final GitLabIssuableMetricImage result = call(api -> api.updateMetricImage(
+                "group/sub/project",
+                3_000_000_000L,
+                3_000_000_000L,
+                IssuesCatalogFixtures.projectIssuesUpdateMetricImagePayload()));
 
         assertThat(result).isEqualTo(IssuesCatalogFixtures.issuableMetricImage());
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000",
+                GitLabApiStubSupport.json(IssuesCatalogFixtures.projectIssuesUpdateMetricImagePayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void updateMetricImage_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateMetricImage_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request = api -> api.updateMetricImage(
+                "group/sub/project",
+                3_000_000_000L,
+                3_000_000_000L,
+                IssuesCatalogFixtures.projectIssuesUpdateMetricImagePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateMetricImage(
-                    "group/sub/project", 1L, 1L, IssuesCatalogFixtures.projectIssuesUpdateMetricImagePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
+    }
+
+    @Test
+    void updateMetricImageWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabIssuableMetricImage.class, "issuable-metric-image.json")));
+
+        final GitLabIssuableMetricImage result =
+                call(api -> api.updateMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+
+        assertThat(result).isEqualTo(IssuesCatalogFixtures.issuableMetricImage());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
+    }
+
+    @Test
+    void updateMetricImageWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request =
+                api -> api.updateMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
     }
 
     @Test
     void deleteMetricImage_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableMetricImage.class, "issuable-metric-image.json")));
 
-        final Optional<GitLabIssuableMetricImage> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client)).deleteMetricImage("group/sub/project", 1L, 1L);
-        }
+        final Optional<GitLabIssuableMetricImage> result =
+                call(api -> api.deleteMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(result).contains(IssuesCatalogFixtures.issuableMetricImage());
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
     }
 
     @Test
-    void deleteMetricImage_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteMetricImage_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectIssuesApi, Object> request =
+                api -> api.deleteMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectIssuesApi api = new GitLabProjectIssuesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteMetricImage("group/sub/project", 1L, 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
     }
 
     @Test
     void deleteMetricImage_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabIssuableMetricImage> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectIssuesApi(GitLabCaller.of(client)).deleteMetricImage("group/sub/project", 1L, 1L);
-        }
+        final Optional<GitLabIssuableMetricImage> result =
+                call(api -> api.deleteMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/1/metric_images/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
     }
 }

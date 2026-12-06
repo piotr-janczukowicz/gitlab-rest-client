@@ -1,30 +1,20 @@
 package io.github.piotr_janczukowicz.gitlab.api.experiments;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMinLength;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.api.GitLabAnnotationValues;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import io.github.piotr_janczukowicz.openapi.model.SuppressSchemaTypeMismatch;
+import io.github.piotr_janczukowicz.util.MapUtils;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code postApiV4ExperimentsExperimentNameAssignments}.
- *
- * @param variant the variant
- * @param context the context
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ExperimentsExperimentNameAssignments/requestBody")
 public record GitLabExperimentsCreateAssignmentPayload(
-        @Nullable String variant,
+        String variant, @Nullable Map<String, Object> context) {
 
-        @Nullable @SuppressSchemaTypeMismatch(GitLabAnnotationValues.BARE_OBJECT)
-        Map<String, Object> context) {
     public GitLabExperimentsCreateAssignmentPayload {
-        if (context != null) {
-            context = Map.copyOf(context);
-        }
+        requireNonNull(variant, "variant");
+        requireMinLength(variant, 1, "variant");
+        context = MapUtils.deepCopy(context);
     }
 }

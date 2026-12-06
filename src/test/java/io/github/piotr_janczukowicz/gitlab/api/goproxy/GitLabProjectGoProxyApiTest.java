@@ -15,25 +15,21 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectGoProxyApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectGoProxyApi api() {
         return new GitLabProjectGoProxyApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectGoProxyApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -46,8 +42,11 @@ class GitLabProjectGoProxyApiTest {
         api().callVList("group/sub/project", "module_name");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/go/module_name/@v/list");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/go/module_name/@v/list");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -57,6 +56,17 @@ class GitLabProjectGoProxyApiTest {
         final Throwable thrown = catchThrowable(() -> api().callVList("group/sub/project", "module_name"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callVList_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectGoProxyApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callVList(value, "module_name"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -69,10 +79,11 @@ class GitLabProjectGoProxyApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(GoproxyCatalogFixtures.goModuleVersion());
+            softly.assertThat(result).contains(GoProxyCatalogFixtures.goModuleVersion());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/packages/go/module_name/@v/module_version.info");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -86,6 +97,18 @@ class GitLabProjectGoProxyApiTest {
         assertThat(result).isEmpty();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getVModuleVersionInfo_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectGoProxyApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.getVModuleVersionInfo(value, "module_name", "module_version"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callVModuleVersionMod_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -93,8 +116,12 @@ class GitLabProjectGoProxyApiTest {
         api().callVModuleVersionMod("group/sub/project", "module_name", "module_version");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/go/module_name/@v/module_version.mod");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/projects/group%2Fsub%2Fproject/packages/go/module_name/@v/module_version.mod");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -107,6 +134,18 @@ class GitLabProjectGoProxyApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callVModuleVersionMod_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectGoProxyApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.callVModuleVersionMod(value, "module_name", "module_version"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callVModuleVersionZip_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -114,8 +153,12 @@ class GitLabProjectGoProxyApiTest {
         api().callVModuleVersionZip("group/sub/project", "module_name", "module_version");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/go/module_name/@v/module_version.zip");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/projects/group%2Fsub%2Fproject/packages/go/module_name/@v/module_version.zip");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -126,5 +169,17 @@ class GitLabProjectGoProxyApiTest {
                 catchThrowable(() -> api().callVModuleVersionZip("group/sub/project", "module_name", "module_version"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callVModuleVersionZip_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectGoProxyApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.callVModuleVersionZip(value, "module_name", "module_version"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

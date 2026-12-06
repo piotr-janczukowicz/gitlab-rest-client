@@ -1,65 +1,49 @@
 package io.github.piotr_janczukowicz.gitlab.api.deploykeys;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectDeployKeysUpdatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenTitleIsNullable() {
+    void constructor_shouldRefuse_whenNoRequiredSetIsGiven() {
         final GitLabProjectDeployKeysUpdatePayloadBuilder builder = GitLabProjectDeployKeysUpdatePayloadBuilder.builder(
-                        DeploykeysCatalogFixtures.projectDeployKeysUpdatePayload())
-                .title(null);
-
-        final GitLabProjectDeployKeysUpdatePayload built = builder.build();
-
-        assertThat(built.title()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenCanPushIsNullable() {
-        final GitLabProjectDeployKeysUpdatePayloadBuilder builder = GitLabProjectDeployKeysUpdatePayloadBuilder.builder(
-                        DeploykeysCatalogFixtures.projectDeployKeysUpdatePayload())
+                        DeployKeysCatalogFixtures.projectDeployKeysUpdatePayload())
+                .title(null)
                 .canPush(null);
 
-        final GitLabProjectDeployKeysUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.canPush()).isNull();
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("at least one of title or canPush is required");
     }
 
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectDeployKeysUpdatePayload value = DeploykeysCatalogFixtures.projectDeployKeysUpdatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.title()).isEqualTo("title");
-            softly.assertThat(value.canPush()).isEqualTo(true);
-        });
+    private static GitLabProjectDeployKeysUpdatePayloadBuilder valid() {
+        return GitLabProjectDeployKeysUpdatePayloadBuilder.builder(
+                DeployKeysCatalogFixtures.projectDeployKeysUpdatePayload());
     }
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectDeployKeysUpdatePayload original =
-                DeploykeysCatalogFixtures.projectDeployKeysUpdatePayload();
-
-        final GitLabProjectDeployKeysUpdatePayload rebuilt =
-                GitLabProjectDeployKeysUpdatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of("only title is given", valid().title("item").canPush(null)),
+                Arguments.of("only can push is given", valid().title(null).canPush(true)));
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectDeployKeysUpdatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectDeployKeysUpdatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(names).containsExactly("title", "canPush");
+        assertThat(thrown).isNull();
     }
 }

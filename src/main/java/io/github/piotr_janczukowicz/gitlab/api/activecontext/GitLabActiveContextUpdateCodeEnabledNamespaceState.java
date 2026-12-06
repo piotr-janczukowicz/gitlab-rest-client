@@ -1,51 +1,39 @@
 package io.github.piotr_janczukowicz.gitlab.api.activecontext;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab active context update code enabled namespace state. */
-@CatalogSchema("operations/putApiV4AdminActiveContextCodeEnabledNamespaces/requestBody/properties/state")
 public enum GitLabActiveContextUpdateCodeEnabledNamespaceState {
     PENDING("pending"),
     READY("ready");
 
-    private static final EnumUtils.WireIndex<GitLabActiveContextUpdateCodeEnabledNamespaceState> WIRE_INDEX =
+    private static final EnumUtils.ValueIndex<GitLabActiveContextUpdateCodeEnabledNamespaceState> VALUE_INDEX =
             EnumUtils.index(
                     GitLabActiveContextUpdateCodeEnabledNamespaceState.class,
-                    GitLabActiveContextUpdateCodeEnabledNamespaceState::wireValue);
+                    GitLabActiveContextUpdateCodeEnabledNamespaceState::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabActiveContextUpdateCodeEnabledNamespaceState(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabActiveContextUpdateCodeEnabledNamespaceState(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabActiveContextUpdateCodeEnabledNamespaceState fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabActiveContextUpdateCodeEnabledNamespaceState of(final String value) {
+        return VALUE_INDEX.require(value, "active context update code enabled namespace state");
     }
 }

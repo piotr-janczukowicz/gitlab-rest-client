@@ -1,0 +1,48 @@
+{
+  "examples": [
+    {
+      "from": "pipeline-schedule-with-inputs",
+      "json": {
+        "id": 13,
+        "description": "Test schedule pipeline",
+        "ref": "refs/heads/main",
+        "cron": "* * * * *",
+        "cron_timezone": "Asia/Tokyo",
+        "next_run_at": "2026-11-13T10:01:00.000Z",
+        "active": true,
+        "created_at": "2026-11-13T10:00:00.000Z",
+        "updated_at": "2026-11-13T10:00:00.000Z",
+        "owner": {
+          "id": 1,
+          "username": "john_smith",
+          "name": "John Smith",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+          "web_url": "http://localhost:3000/john_smith"
+        },
+        "inputs": [
+          {
+            "name": "deploy_strategy",
+            "value": "blue-green"
+          },
+          {
+            "name": "dry_run",
+            "value": true
+          },
+          {
+            "name": "replicas",
+            "value": 3
+          },
+          {
+            "name": "regions",
+            "value": [
+              "eu",
+              "us"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,44 +1,40 @@
 package io.github.piotr_janczukowicz.gitlab.api.repositories;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireAtLeastIfPresent;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireAtLeast;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLength;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.http.uri.QueryParameters;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Optional query parameters of the operation {@code getApiV4ProjectsIdRepositoryDivergingCommits}, without paging.
- *
- * @param maxCount the max count
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/getApiV4ProjectsIdRepositoryDivergingCommits/parameters")
 public record GitLabProjectRepositoriesGetDivergingCommitsFilter(
-        @Nullable Integer maxCount) {
+        String from, String to, @Nullable Integer maxCount) {
+    private static final String PARAM_FROM = "from";
+    private static final String PARAM_TO = "to";
+
     public GitLabProjectRepositoriesGetDivergingCommitsFilter {
-        requireAtLeastIfPresent(maxCount, 0, "maxCount");
+        requireNotBlank(from, PARAM_FROM);
+        requireMaxLength(from, 255, PARAM_FROM);
+        requireNotBlank(to, PARAM_TO);
+        requireMaxLength(to, 255, PARAM_TO);
+        requireAtLeast(maxCount, 0, "maxCount");
     }
 
-    /**
-     * A filter with no parameter set.
-     *
-     * @return the empty filter
-     */
-    public static GitLabProjectRepositoriesGetDivergingCommitsFilter empty() {
+    public static GitLabProjectRepositoriesGetDivergingCommitsFilter of(final String from, final String to) {
         return GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                .from(from)
+                .to(to)
                 .build();
     }
 
-    /**
-     * The query parameters that are set, in declaration order.
-     *
-     * @return an unmodifiable map
-     */
     public Map<String, String> toQueryParameters() {
-        return GitLabQueryParameters.builder().value("max_count", maxCount).build();
+        return QueryParameters.builder()
+                .text(PARAM_FROM, from)
+                .text(PARAM_TO, to)
+                .value("max_count", maxCount)
+                .build();
     }
 }

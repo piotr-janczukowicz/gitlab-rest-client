@@ -1,14 +1,9 @@
 package io.github.piotr_janczukowicz.gitlab.api.issues;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab instance issues list scope. */
-@CatalogSchema("operations/getApiV4Issues/parameters/scope/schema")
 public enum GitLabInstanceIssuesListScope {
     CREATED_BY_ME_DASHED("created-by-me"),
     ASSIGNED_TO_ME_DASHED("assigned-to-me"),
@@ -16,37 +11,30 @@ public enum GitLabInstanceIssuesListScope {
     ASSIGNED_TO_ME("assigned_to_me"),
     ALL("all");
 
-    private static final EnumUtils.WireIndex<GitLabInstanceIssuesListScope> WIRE_INDEX =
-            EnumUtils.index(GitLabInstanceIssuesListScope.class, GitLabInstanceIssuesListScope::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabInstanceIssuesListScope> VALUE_INDEX =
+            EnumUtils.index(GitLabInstanceIssuesListScope.class, GitLabInstanceIssuesListScope::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabInstanceIssuesListScope(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabInstanceIssuesListScope(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabInstanceIssuesListScope fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabInstanceIssuesListScope of(final String value) {
+        return VALUE_INDEX.require(value, "instance issues list scope");
     }
 }

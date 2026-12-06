@@ -1,51 +1,11 @@
 package io.github.piotr_janczukowicz.gitlab.api.sidekiqqueuesadministration;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.http.uri.QueryParameters;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Optional query parameters of the operation {@code deleteApiV4AdminSidekiqQueuesQueueName}, without paging.
- *
- * @param organizationId the organization id
- * @param user the user
- * @param userId the user id
- * @param glUserId the gl user id
- * @param scopedUser the scoped user
- * @param scopedUserId the scoped user id
- * @param project the project
- * @param rootNamespace the root namespace
- * @param glRootNamespaceId the gl root namespace id
- * @param clientId the client id
- * @param callerId the caller id
- * @param remoteIp the remote ip
- * @param jobId the job id
- * @param pipelineId the pipeline id
- * @param relatedClass the related class
- * @param featureCategory the feature category
- * @param artifactSize the artifact size
- * @param artifactUsedCdn the artifact used cdn
- * @param artifactsDependenciesSize the artifacts dependencies size
- * @param artifactsDependenciesCount the artifacts dependencies count
- * @param rootCallerId the root caller id
- * @param mergeActionStatus the merge action status
- * @param bulkImportEntityId the bulk import entity id
- * @param sidekiqDestinationShardRedis the sidekiq destination shard redis
- * @param kubernetesAgentId the kubernetes agent id
- * @param mvccManifest the mvcc manifest
- * @param clientType the client type
- * @param clientName the client name
- * @param clientVersion the client version
- * @param subscriptionPlan the subscription plan
- * @param aiResource the ai resource
- * @param workerClass the worker class
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/deleteApiV4AdminSidekiqQueuesQueueName/parameters")
 public record GitLabSidekiqQueuesAdministrationDeleteFilter(
         @Nullable String organizationId,
         @Nullable String user,
@@ -79,22 +39,12 @@ public record GitLabSidekiqQueuesAdministrationDeleteFilter(
         @Nullable String subscriptionPlan,
         @Nullable String aiResource,
         @Nullable String workerClass) {
-    /**
-     * A filter with no parameter set.
-     *
-     * @return the empty filter
-     */
     public static GitLabSidekiqQueuesAdministrationDeleteFilter empty() {
         return GitLabSidekiqQueuesAdministrationDeleteFilterBuilder.builder().build();
     }
 
-    /**
-     * The query parameters that are set, in declaration order.
-     *
-     * @return an unmodifiable map
-     */
     public Map<String, String> toQueryParameters() {
-        return GitLabQueryParameters.builder()
+        return QueryParameters.builder()
                 .text("organization_id", organizationId)
                 .text("user", user)
                 .text("user_id", userId)

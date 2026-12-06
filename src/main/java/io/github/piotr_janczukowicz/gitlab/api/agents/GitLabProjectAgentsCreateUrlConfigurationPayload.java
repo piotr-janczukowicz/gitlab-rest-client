@@ -1,25 +1,32 @@
 package io.github.piotr_janczukowicz.gitlab.api.agents;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdClusterAgentsAgentIdUrlConfigurations}.
- *
- * @param url the url
- * @param clientCert the client cert
- * @param clientKey the client key
- * @param caCert the ca cert
- * @param tlsHost the tls host
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdClusterAgentsAgentIdUrlConfigurations/requestBody")
 public record GitLabProjectAgentsCreateUrlConfigurationPayload(
-        @Nullable String url,
+        String url,
         @Nullable String clientCert,
         @Nullable String clientKey,
         @Nullable String caCert,
-        @Nullable String tlsHost) {}
+        @Nullable String tlsHost) {
+    public GitLabProjectAgentsCreateUrlConfigurationPayload {
+        requireNonNull(url, "url");
+        if ((clientCert == null) != (clientKey == null)) {
+            throw new IllegalArgumentException("clientCert and clientKey must both be given or both be null");
+        }
+    }
+
+    /**
+     * Describes this record without its secret.
+     *
+     * @return text with {@code clientKey} redacted
+     */
+    @Override
+    public String toString() {
+        return "GitLabProjectAgentsCreateUrlConfigurationPayload[url=" + url + ", clientCert=" + clientCert
+                + ", clientKey=<redacted>, caCert=" + caCert + ", tlsHost=" + tlsHost + "]";
+    }
+}

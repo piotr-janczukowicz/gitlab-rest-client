@@ -1,14 +1,9 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab project integrations get service slug. */
-@CatalogSchema("operations/getApiV4ProjectsIdServicesSlug/parameters/slug/schema")
 public enum GitLabProjectIntegrationsGetServiceSlug {
     APPLE_APP_STORE("apple-app-store"),
     ASANA("asana"),
@@ -59,40 +54,34 @@ public enum GitLabProjectIntegrationsGetServiceSlug {
     GIT_GUARDIAN("git-guardian"),
     GOOGLE_CLOUD_PLATFORM_ARTIFACT_REGISTRY("google-cloud-platform-artifact-registry"),
     GOOGLE_CLOUD_PLATFORM_WORKLOAD_IDENTITY_FEDERATION("google-cloud-platform-workload-identity-federation"),
+    WORKDAY("workday"),
     MOCK_CI("mock-ci"),
     MOCK_MONITORING("mock-monitoring");
 
-    private static final EnumUtils.WireIndex<GitLabProjectIntegrationsGetServiceSlug> WIRE_INDEX = EnumUtils.index(
-            GitLabProjectIntegrationsGetServiceSlug.class, GitLabProjectIntegrationsGetServiceSlug::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabProjectIntegrationsGetServiceSlug> VALUE_INDEX = EnumUtils.index(
+            GitLabProjectIntegrationsGetServiceSlug.class, GitLabProjectIntegrationsGetServiceSlug::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabProjectIntegrationsGetServiceSlug(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabProjectIntegrationsGetServiceSlug(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabProjectIntegrationsGetServiceSlug fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabProjectIntegrationsGetServiceSlug of(final String value) {
+        return VALUE_INDEX.require(value, "project integrations get service slug");
     }
 }

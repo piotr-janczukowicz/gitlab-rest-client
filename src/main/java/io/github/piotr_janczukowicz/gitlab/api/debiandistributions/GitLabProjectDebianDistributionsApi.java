@@ -5,10 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabPackageDebianDistribution;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -16,10 +15,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project debian distributions. */
 public final class GitLabProjectDebianDistributionsApi extends GitLabResourceApi {
     private static final String PARAM_CODENAME = "codename";
     private static final String PARAM_ID = "id";
@@ -30,14 +27,8 @@ public final class GitLabProjectDebianDistributionsApi extends GitLabResourceApi
     private static final JsonType<List<GitLabPackageDebianDistribution>> PACKAGE_DEBIAN_DISTRIBUTION_LIST_TYPE =
             JsonTypes.listOf(GitLabPackageDebianDistribution.class);
     private static final GitLabListSpec<GitLabPackageDebianDistribution> PACKAGE_DEBIAN_DISTRIBUTION_SPEC =
-            GitLabListSpec.offset(PACKAGE_DEBIAN_DISTRIBUTION_LIST_TYPE);
+            GitLabListSpec.pages(PACKAGE_DEBIAN_DISTRIBUTION_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectDebianDistributionsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -105,9 +96,7 @@ public final class GitLabProjectDebianDistributionsApi extends GitLabResourceApi
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, PACKAGE_DEBIAN_DISTRIBUTION_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, PACKAGE_DEBIAN_DISTRIBUTION_SPEC, id);
     }
 
     /**
@@ -141,7 +130,7 @@ public final class GitLabProjectDebianDistributionsApi extends GitLabResourceApi
     public Optional<GitLabPackageDebianDistribution> get(final String id, final String codename) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(codename, PARAM_CODENAME);
-        return caller.fetchOrEmpty(get(GET, id, codename), GitLabPackageDebianDistribution.class);
+        return caller.find(get(GET, id, codename), GitLabPackageDebianDistribution.class);
     }
 
     /**
@@ -163,6 +152,22 @@ public final class GitLabProjectDebianDistributionsApi extends GitLabResourceApi
         requireNotBlank(codename, PARAM_CODENAME);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(GET, id, codename), payload), GitLabPackageDebianDistribution.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/debian_distributions/{codename}}).
+     *
+     * @param id the id
+     * @param codename the codename
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code codename} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPackageDebianDistribution update(final String id, final String codename) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(codename, PARAM_CODENAME);
+        return caller.fetch(put(GET, id, codename), GitLabPackageDebianDistribution.class);
     }
 
     /**
@@ -195,9 +200,7 @@ public final class GitLabProjectDebianDistributionsApi extends GitLabResourceApi
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(codename, PARAM_CODENAME);
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(delete(GET, id, codename).withQuery(queryParameters));
+        caller.send(delete(GET, id, codename).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -214,6 +217,6 @@ public final class GitLabProjectDebianDistributionsApi extends GitLabResourceApi
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(codename, PARAM_CODENAME);
-        return caller.fetchOrEmpty(get(GET_KEY_ASC, id, codename), GitLabPackageDebianDistribution.class);
+        return caller.find(get(GET_KEY_ASC, id, codename), GitLabPackageDebianDistribution.class);
     }
 }

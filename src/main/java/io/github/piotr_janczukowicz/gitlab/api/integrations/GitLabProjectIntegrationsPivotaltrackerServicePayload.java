@@ -1,26 +1,20 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4ProjectsIdServicesPivotaltracker}.
- *
- * @param token the token
- * @param restrictToBranch the restrict to branch
- * @param pushEvents the push events
- * @param useInheritedSettings the use inherited settings
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4ProjectsIdServicesPivotaltracker/requestBody")
 public record GitLabProjectIntegrationsPivotaltrackerServicePayload(
-        @Nullable String token,
+        String token,
         @Nullable String restrictToBranch,
         @Nullable Boolean pushEvents,
         @Nullable Boolean useInheritedSettings) {
+    public GitLabProjectIntegrationsPivotaltrackerServicePayload {
+        requireNonNull(token, "token");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -28,7 +22,7 @@ public record GitLabProjectIntegrationsPivotaltrackerServicePayload(
      */
     @Override
     public String toString() {
-        return "GitLabProjectIntegrationsPivotaltrackerServicePayload[" + "token=<redacted>" + ", restrictToBranch="
+        return "GitLabProjectIntegrationsPivotaltrackerServicePayload[token=<redacted>, restrictToBranch="
                 + restrictToBranch + ", pushEvents=" + pushEvents + ", useInheritedSettings=" + useInheritedSettings
                 + "]";
     }

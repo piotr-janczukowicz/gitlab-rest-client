@@ -1,65 +1,33 @@
 package io.github.piotr_janczukowicz.gitlab.api.draftnotes;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabProjectDraftNotesUpdatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenNoteIsNullable() {
+    void constructor_shouldRefuse_whenNoteIsTooShort() {
         final GitLabProjectDraftNotesUpdatePayloadBuilder builder = GitLabProjectDraftNotesUpdatePayloadBuilder.builder(
-                        DraftnotesCatalogFixtures.projectDraftNotesUpdatePayload())
-                .note(null);
+                        DraftNotesCatalogFixtures.projectDraftNotesUpdatePayload())
+                .note("");
 
-        final GitLabProjectDraftNotesUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.note()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenPositionIsNullable() {
+    void constructor_shouldAccept_whenNoteHasTheMinimumLength() {
         final GitLabProjectDraftNotesUpdatePayloadBuilder builder = GitLabProjectDraftNotesUpdatePayloadBuilder.builder(
-                        DraftnotesCatalogFixtures.projectDraftNotesUpdatePayload())
-                .position(null);
+                        DraftNotesCatalogFixtures.projectDraftNotesUpdatePayload())
+                .note("x".repeat(1));
 
-        final GitLabProjectDraftNotesUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.position()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectDraftNotesUpdatePayload value = DraftnotesCatalogFixtures.projectDraftNotesUpdatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.note()).isEqualTo("note");
-            softly.assertThat(value.position()).isEqualTo(DraftnotesCatalogFixtures.projectDraftNotesUpdatePosition());
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectDraftNotesUpdatePayload original =
-                DraftnotesCatalogFixtures.projectDraftNotesUpdatePayload();
-
-        final GitLabProjectDraftNotesUpdatePayload rebuilt =
-                GitLabProjectDraftNotesUpdatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectDraftNotesUpdatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("note", "position");
+        assertThat(thrown).isNull();
     }
 }

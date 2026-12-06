@@ -1,12 +1,9 @@
 package io.github.piotr_janczukowicz.gitlab.api.settings;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -14,84 +11,43 @@ import org.junit.jupiter.api.Test;
 class GitLabSettingsUpdateVscodeExtensionMarketplaceTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenEnabledIsNullable() {
-        final GitLabSettingsUpdateVscodeExtensionMarketplaceBuilder builder =
-                GitLabSettingsUpdateVscodeExtensionMarketplaceBuilder.builder(
-                                SettingsCatalogFixtures.settingsUpdateVscodeExtensionMarketplace())
-                        .enabled(null);
-
-        final GitLabSettingsUpdateVscodeExtensionMarketplace built = builder.build();
-
-        assertThat(built.enabled()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenPresetIsNullable() {
-        final GitLabSettingsUpdateVscodeExtensionMarketplaceBuilder builder =
-                GitLabSettingsUpdateVscodeExtensionMarketplaceBuilder.builder(
-                                SettingsCatalogFixtures.settingsUpdateVscodeExtensionMarketplace())
-                        .preset(null);
-
-        final GitLabSettingsUpdateVscodeExtensionMarketplace built = builder.build();
-
-        assertThat(built.preset()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenCustomValuesIsNullable() {
-        final GitLabSettingsUpdateVscodeExtensionMarketplaceBuilder builder =
-                GitLabSettingsUpdateVscodeExtensionMarketplaceBuilder.builder(
-                                SettingsCatalogFixtures.settingsUpdateVscodeExtensionMarketplace())
-                        .customValues(null);
-
-        final GitLabSettingsUpdateVscodeExtensionMarketplace built = builder.build();
-
-        assertThat(built.customValues()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void constructor_shouldLeaveCustomValuesNull_whenCustomValuesIsNull() {
         final GitLabSettingsUpdateVscodeExtensionMarketplace value =
-                SettingsCatalogFixtures.settingsUpdateVscodeExtensionMarketplace();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.enabled()).isEqualTo(true);
-            softly.assertThat(value.preset()).isEqualTo("preset");
-            softly.assertThat(value.customValues()).isEqualTo(Map.of("key", "value"));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabSettingsUpdateVscodeExtensionMarketplace original =
-                SettingsCatalogFixtures.settingsUpdateVscodeExtensionMarketplace();
-
-        final GitLabSettingsUpdateVscodeExtensionMarketplace rebuilt =
-                GitLabSettingsUpdateVscodeExtensionMarketplaceBuilder.builder(original)
+                GitLabSettingsUpdateVscodeExtensionMarketplaceBuilder.builder(
+                                SettingsCatalogFixtures.settingsUpdateVscodeExtensionMarketplace())
+                        .customValues(null)
                         .build();
 
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(value.customValues()).isNull();
     }
 
     @Test
-    void constructor_shouldCopyTheMap_whenCustomValuesSourceChangesLater() {
-        final Map<String, Object> source = new LinkedHashMap<>(Map.of("key", "value"));
-        final GitLabSettingsUpdateVscodeExtensionMarketplace built =
+    void constructor_shouldKeepANullValue_whenCustomValuesHasOne() {
+        final Map<String, Object> values = new HashMap<>();
+        values.put("k", null);
+
+        final GitLabSettingsUpdateVscodeExtensionMarketplace value =
+                GitLabSettingsUpdateVscodeExtensionMarketplaceBuilder.builder(
+                                SettingsCatalogFixtures.settingsUpdateVscodeExtensionMarketplace())
+                        .customValues(values)
+                        .build();
+
+        assertThat(value.customValues()).containsEntry("k", null);
+    }
+
+    @Test
+    void constructor_shouldCopyCustomValues_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final Map<String, Object> source = new HashMap<>(Map.of("key", nested));
+        final GitLabSettingsUpdateVscodeExtensionMarketplace value =
                 GitLabSettingsUpdateVscodeExtensionMarketplaceBuilder.builder(
                                 SettingsCatalogFixtures.settingsUpdateVscodeExtensionMarketplace())
                         .customValues(source)
                         .build();
+
         source.clear();
+        nested.clear();
 
-        assertThat(built.customValues()).isNotEmpty();
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabSettingsUpdateVscodeExtensionMarketplace.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("enabled", "preset", "customValues");
+        assertThat(value.customValues()).isEqualTo(Map.of("key", Map.of("key", "value")));
     }
 }

@@ -1,10 +1,10 @@
 {
-  "id": 1,
-  "size": 1,
+  "id": 3000000000,
+  "size": 3000000000,
   "filename": "image.png",
   "created_at": "2026-01-01T00:00:00Z",
   "uploaded_by": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator"

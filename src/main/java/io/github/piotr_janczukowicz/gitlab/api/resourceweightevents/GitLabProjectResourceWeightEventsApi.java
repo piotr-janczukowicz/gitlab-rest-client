@@ -4,12 +4,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project resource weight events. */
 public final class GitLabProjectResourceWeightEventsApi extends GitLabResourceApi {
     private static final PathTemplate LIST =
             PathTemplate.of("/projects/{id}/issues/{eventable_id}/resource_weight_events");
@@ -29,14 +28,8 @@ public final class GitLabProjectResourceWeightEventsApi extends GitLabResourceAp
     private static final JsonType<List<GitLabResourceWeightEvent>> RESOURCE_WEIGHT_EVENT_LIST_TYPE =
             JsonTypes.listOf(GitLabResourceWeightEvent.class);
     private static final GitLabListSpec<GitLabResourceWeightEvent> RESOURCE_WEIGHT_EVENT_SPEC =
-            GitLabListSpec.offset(RESOURCE_WEIGHT_EVENT_LIST_TYPE);
+            GitLabListSpec.pages(RESOURCE_WEIGHT_EVENT_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectResourceWeightEventsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -73,11 +66,11 @@ public final class GitLabProjectResourceWeightEventsApi extends GitLabResourceAp
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabPage<GitLabResourceWeightEvent> list(
             final String id, final String eventableId, final GitLabPageRequest request) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdIssuesEventableIdResourceWeightEvents");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdIssuesEventableIdResourceWeightEvents");
         requireNotBlank(id, "id");
         requireNotBlank(eventableId, "eventableId");
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, RESOURCE_WEIGHT_EVENT_SPEC, id, eventableId);
+        return list(LIST, Map.of(), request, RESOURCE_WEIGHT_EVENT_SPEC, id, eventableId);
     }
 
     /**
@@ -95,10 +88,10 @@ public final class GitLabProjectResourceWeightEventsApi extends GitLabResourceAp
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabResourceWeightEvent> get(final String id, final String eventableId, final String eventId)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdIssuesEventableIdResourceWeightEventsEventId");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdIssuesEventableIdResourceWeightEventsEventId");
         requireNotBlank(id, "id");
         requireNotBlank(eventableId, "eventableId");
         requireNotBlank(eventId, "eventId");
-        return caller.fetchOrEmpty(get(GET, id, eventableId, eventId), GitLabResourceWeightEvent.class);
+        return caller.find(get(GET, id, eventableId, eventId), GitLabResourceWeightEvent.class);
     }
 }

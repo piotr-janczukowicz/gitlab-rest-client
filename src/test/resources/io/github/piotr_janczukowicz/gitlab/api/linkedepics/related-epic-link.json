@@ -1,21 +1,21 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "source_epic": {
-    "id": 1,
-    "work_item_id": 1,
-    "iid": 1,
+    "id": 3000000000,
+    "work_item_id": 3000000000,
+    "iid": 3000000000,
     "color": "#1068bf",
     "text_color": "#1068bf",
-    "group_id": 1,
-    "parent_id": 1,
-    "parent_iid": 1,
+    "group_id": 3000000000,
+    "parent_id": 3000000000,
+    "parent_iid": 3000000000,
     "imported": true,
     "imported_from": "github",
     "title": "My Epic",
     "description": "Epic description",
     "confidential": true,
     "author": {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",
@@ -55,7 +55,7 @@
     "updated_at": "2026-01-01T00:00:00Z",
     "closed_at": "2026-01-01T00:00:00Z",
     "labels": [
-      "labels"
+      "label"
     ],
     "upvotes": 1,
     "downvotes": 1,
@@ -68,21 +68,21 @@
     }
   },
   "target_epic": {
-    "id": 1,
-    "work_item_id": 1,
-    "iid": 1,
+    "id": 3000000000,
+    "work_item_id": 3000000000,
+    "iid": 3000000000,
     "color": "#1068bf",
     "text_color": "#1068bf",
-    "group_id": 1,
-    "parent_id": 1,
-    "parent_iid": 1,
+    "group_id": 3000000000,
+    "parent_id": 3000000000,
+    "parent_iid": 3000000000,
     "imported": true,
     "imported_from": "github",
     "title": "My Epic",
     "description": "Epic description",
     "confidential": true,
     "author": {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",
@@ -122,7 +122,7 @@
     "updated_at": "2026-01-01T00:00:00Z",
     "closed_at": "2026-01-01T00:00:00Z",
     "labels": [
-      "labels"
+      "label"
     ],
     "upvotes": 1,
     "downvotes": 1,

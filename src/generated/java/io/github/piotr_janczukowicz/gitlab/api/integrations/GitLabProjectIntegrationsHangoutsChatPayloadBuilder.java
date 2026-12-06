@@ -1,0 +1,134 @@
+package io.github.piotr_janczukowicz.gitlab.api.integrations;
+
+import io.github.piotr_janczukowicz.annotation.Generated;
+
+@Generated
+public final class GitLabProjectIntegrationsHangoutsChatPayloadBuilder {
+
+    private String webhook;
+    private Boolean notifyOnlyBrokenPipelines;
+    private Boolean notifyOnlyWhenPipelineStatusChanges;
+    private String branchesToBeNotified;
+    private Boolean pushEvents;
+    private Boolean issuesEvents;
+    private Boolean confidentialIssuesEvents;
+    private Boolean workItemEvents;
+    private Boolean confidentialWorkItemEvents;
+    private Boolean mergeRequestsEvents;
+    private Boolean noteEvents;
+    private Boolean confidentialNoteEvents;
+    private Boolean tagPushEvents;
+    private Boolean pipelineEvents;
+    private Boolean wikiPageEvents;
+    private Boolean useInheritedSettings;
+
+    private GitLabProjectIntegrationsHangoutsChatPayloadBuilder() {}
+
+    public static GitLabProjectIntegrationsHangoutsChatPayloadBuilder builder() {
+        return new GitLabProjectIntegrationsHangoutsChatPayloadBuilder();
+    }
+
+    public static GitLabProjectIntegrationsHangoutsChatPayloadBuilder builder(final GitLabProjectIntegrationsHangoutsChatPayload from) {
+        return new GitLabProjectIntegrationsHangoutsChatPayloadBuilder()
+                .webhook(from.webhook())
+                .notifyOnlyBrokenPipelines(from.notifyOnlyBrokenPipelines())
+                .notifyOnlyWhenPipelineStatusChanges(from.notifyOnlyWhenPipelineStatusChanges())
+                .branchesToBeNotified(from.branchesToBeNotified())
+                .pushEvents(from.pushEvents())
+                .issuesEvents(from.issuesEvents())
+                .confidentialIssuesEvents(from.confidentialIssuesEvents())
+                .workItemEvents(from.workItemEvents())
+                .confidentialWorkItemEvents(from.confidentialWorkItemEvents())
+                .mergeRequestsEvents(from.mergeRequestsEvents())
+                .noteEvents(from.noteEvents())
+                .confidentialNoteEvents(from.confidentialNoteEvents())
+                .tagPushEvents(from.tagPushEvents())
+                .pipelineEvents(from.pipelineEvents())
+                .wikiPageEvents(from.wikiPageEvents())
+                .useInheritedSettings(from.useInheritedSettings());
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder webhook(final String webhook) {
+        this.webhook = webhook;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder notifyOnlyBrokenPipelines(final Boolean notifyOnlyBrokenPipelines) {
+        this.notifyOnlyBrokenPipelines = notifyOnlyBrokenPipelines;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder notifyOnlyWhenPipelineStatusChanges(final Boolean notifyOnlyWhenPipelineStatusChanges) {
+        this.notifyOnlyWhenPipelineStatusChanges = notifyOnlyWhenPipelineStatusChanges;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder branchesToBeNotified(final String branchesToBeNotified) {
+        this.branchesToBeNotified = branchesToBeNotified;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder pushEvents(final Boolean pushEvents) {
+        this.pushEvents = pushEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder issuesEvents(final Boolean issuesEvents) {
+        this.issuesEvents = issuesEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder confidentialIssuesEvents(final Boolean confidentialIssuesEvents) {
+        this.confidentialIssuesEvents = confidentialIssuesEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder workItemEvents(final Boolean workItemEvents) {
+        this.workItemEvents = workItemEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder confidentialWorkItemEvents(final Boolean confidentialWorkItemEvents) {
+        this.confidentialWorkItemEvents = confidentialWorkItemEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder mergeRequestsEvents(final Boolean mergeRequestsEvents) {
+        this.mergeRequestsEvents = mergeRequestsEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder noteEvents(final Boolean noteEvents) {
+        this.noteEvents = noteEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder confidentialNoteEvents(final Boolean confidentialNoteEvents) {
+        this.confidentialNoteEvents = confidentialNoteEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder tagPushEvents(final Boolean tagPushEvents) {
+        this.tagPushEvents = tagPushEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder pipelineEvents(final Boolean pipelineEvents) {
+        this.pipelineEvents = pipelineEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder wikiPageEvents(final Boolean wikiPageEvents) {
+        this.wikiPageEvents = wikiPageEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayloadBuilder useInheritedSettings(final Boolean useInheritedSettings) {
+        this.useInheritedSettings = useInheritedSettings;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsHangoutsChatPayload build() {
+        return new GitLabProjectIntegrationsHangoutsChatPayload(webhook, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, pushEvents, issuesEvents, confidentialIssuesEvents, workItemEvents, confidentialWorkItemEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, useInheritedSettings);
+    }
+}

@@ -4,14 +4,16 @@ import java.util.List;
 
 public final class ApplicationsCatalogFixtures {
 
-    private ApplicationsCatalogFixtures() {}
+    private ApplicationsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabApplicationsCreateGranularScope applicationsCreateGranularScope() {
         return GitLabApplicationsCreateGranularScopeBuilder.builder()
                 .access(GitLabApplicationsCreateGranularScopeAccess.PERSONAL_PROJECTS)
-                .permissions(List.of("permissions"))
-                .projectIds(List.of(1L))
-                .groupIds(List.of(1L))
+                .permissions(List.of("permission"))
+                .projectIds(List.of(3_000_000_000L))
+                .groupIds(List.of(3_000_000_000L))
                 .build();
     }
 
@@ -21,7 +23,7 @@ public final class ApplicationsCatalogFixtures {
                 .redirectUri("https://redirect.uri")
                 .scopes("scopes")
                 .confidential(true)
-                .granularScopes(List.of(ApplicationsCatalogFixtures.applicationsCreateGranularScope()))
+                .granularScopes(List.of(applicationsCreateGranularScope()))
                 .build();
     }
 }

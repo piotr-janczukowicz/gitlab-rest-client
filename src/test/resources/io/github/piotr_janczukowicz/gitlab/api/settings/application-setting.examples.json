@@ -1,0 +1,16 @@
+{
+  "examples": [
+    {
+      "from": "settings-elasticsearch-indexing-ids",
+      "json": {
+        "elasticsearch_namespace_ids": [
+          1,
+          2
+        ],
+        "elasticsearch_project_ids": [
+          3
+        ]
+      }
+    }
+  ]
+}

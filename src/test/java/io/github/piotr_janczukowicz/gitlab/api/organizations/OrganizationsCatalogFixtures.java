@@ -5,11 +5,13 @@ import java.util.List;
 
 public final class OrganizationsCatalogFixtures {
 
-    private OrganizationsCatalogFixtures() {}
+    private OrganizationsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabOrganization organization() {
         return GitLabOrganizationBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .uuid("0192f8c2-1a2b-7cde-89ab-0123456789ab")
                 .name("GitLab")
                 .path("gitlab")
@@ -24,7 +26,7 @@ public final class OrganizationsCatalogFixtures {
 
     public static GitLabOrganizationUser organizationUser() {
         return GitLabOrganizationUserBuilder.builder()
-                .id(1L)
+                .userId(3_000_000_000L)
                 .username("jane_doe")
                 .bot(true)
                 .accessLevel("owner")
@@ -33,14 +35,22 @@ public final class OrganizationsCatalogFixtures {
 
     public static GitLabOrganizationsCreateTransferUserPayload organizationsCreateTransferUserPayload() {
         return GitLabOrganizationsCreateTransferUserPayloadBuilder.builder()
-                .userIds(List.of(1L))
+                .userIds(List.of(3_000_000_000L))
                 .build();
     }
 
     public static GitLabOrganizationsCreateUserPayload organizationsCreateUserPayload() {
         return GitLabOrganizationsCreateUserPayloadBuilder.builder()
-                .username("username")
+                .userId(3_000_000_000L)
                 .accessLevel(GitLabOrganizationsCreateUserAccessLevel.DEFAULT)
+                .build();
+    }
+
+    public static GitLabOrganizationsListUsersFilter organizationsListUsersFilter() {
+        return GitLabOrganizationsListUsersFilterBuilder.builder()
+                .cursor("cursor")
+                .orderBy(GitLabOrganizationsListUsersOrderBy.USER_ID)
+                .sort(GitLabOrganizationsListUsersSort.ASC)
                 .build();
     }
 

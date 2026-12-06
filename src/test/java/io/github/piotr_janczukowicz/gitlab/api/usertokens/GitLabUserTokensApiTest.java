@@ -16,25 +16,19 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabUserTokensApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabUserTokensApi api() {
         return new GitLabUserTokensApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabUserTokensApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -49,14 +43,15 @@ class GitLabUserTokensApiTest {
                                 GitLabPersonalAccessTokenWithToken.class, "personal-access-token-with-token.json")));
 
         final GitLabPersonalAccessTokenWithToken result =
-                api().create(1L, UsertokensCatalogFixtures.userTokensCreatePayload());
+                api().create(3_000_000_000L, UserTokensCatalogFixtures.userTokensCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.personalAccessTokenWithToken());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("POST /api/v4/users/1/personal_access_tokens");
+                    .isEqualTo("POST /api/v4/users/3000000000/personal_access_tokens");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -65,8 +60,18 @@ class GitLabUserTokensApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown =
-                catchThrowable(() -> api().create(1L, UsertokensCatalogFixtures.userTokensCreatePayload()));
+                catchThrowable(() -> api().create(3_000_000_000L, UserTokensCatalogFixtures.userTokensCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabUserTokensApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

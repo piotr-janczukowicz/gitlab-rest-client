@@ -14,7 +14,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -25,6 +28,18 @@ class GitLabInstanceFeatureFlagsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabInstanceFeatureFlagsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabInstanceFeatureFlagsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabInstanceFeatureFlagsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabInstanceFeatureFlagsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
@@ -32,13 +47,11 @@ class GitLabInstanceFeatureFlagsApiIntegrationTest {
                 "/api/v4/features",
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabFeature.class, "feature.json") + "]"));
 
-        final List<GitLabFeature> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabInstanceFeatureFlagsApi(GitLabCaller.of(client)).list();
-        }
+        final List<GitLabFeature> result = call(GitLabInstanceFeatureFlagsApi::list);
 
-        assertThat(result).containsExactly(FeatureflagsCatalogFixtures.feature());
+        assertThat(result).containsExactly(FeatureFlagsCatalogFixtures.feature());
         HTTP.verifyRequested(GET, "/api/v4/features");
+        HTTP.verifyAbsentBody(GET, "/api/v4/features");
     }
 
     @Test
@@ -49,13 +62,11 @@ class GitLabInstanceFeatureFlagsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabFeatureDefinition.class, "feature-definition.json") + "]"));
 
-        final List<GitLabFeatureDefinition> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabInstanceFeatureFlagsApi(GitLabCaller.of(client)).listDefinitions();
-        }
+        final List<GitLabFeatureDefinition> result = call(GitLabInstanceFeatureFlagsApi::listDefinitions);
 
         assertThat(result).containsExactly(CommonCatalogFixtures.featureDefinition());
         HTTP.verifyRequested(GET, "/api/v4/features/definitions");
+        HTTP.verifyAbsentBody(GET, "/api/v4/features/definitions");
     }
 
     @Test
@@ -65,26 +76,25 @@ class GitLabInstanceFeatureFlagsApiIntegrationTest {
                 "/api/v4/features/name",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabFeature.class, "feature.json")));
 
-        final GitLabFeature result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabInstanceFeatureFlagsApi(GitLabCaller.of(client))
-                    .create("name", FeatureflagsCatalogFixtures.instanceFeatureFlagsCreatePayload());
-        }
+        final GitLabFeature result =
+                call(api -> api.create("name", FeatureFlagsCatalogFixtures.instanceFeatureFlagsCreatePayload()));
 
-        assertThat(result).isEqualTo(FeatureflagsCatalogFixtures.feature());
+        assertThat(result).isEqualTo(FeatureFlagsCatalogFixtures.feature());
         HTTP.verifyRequested(POST, "/api/v4/features/name");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/features/name",
+                GitLabApiStubSupport.json(FeatureFlagsCatalogFixtures.instanceFeatureFlagsCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/features/name", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/features/name", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabInstanceFeatureFlagsApi, Object> request =
+                api -> api.create("name", FeatureFlagsCatalogFixtures.instanceFeatureFlagsCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabInstanceFeatureFlagsApi api = new GitLabInstanceFeatureFlagsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.create("name", FeatureflagsCatalogFixtures.instanceFeatureFlagsCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/features/name");
@@ -94,22 +104,18 @@ class GitLabInstanceFeatureFlagsApiIntegrationTest {
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(DELETE, "/api/v4/features/name", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabInstanceFeatureFlagsApi(GitLabCaller.of(client)).delete("name");
-        }
+        run(api -> api.delete("name"));
 
         HTTP.verifyRequested(DELETE, "/api/v4/features/name");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/features/name");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/features/name", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabInstanceFeatureFlagsApi> request = api -> api.delete("name");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabInstanceFeatureFlagsApi api = new GitLabInstanceFeatureFlagsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete("name"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/features/name");

@@ -1,52 +1,39 @@
 package io.github.piotr_janczukowicz.gitlab.api.mergerequests;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab project suggested reviewer create suggestion approval rule type. */
-@CatalogSchema(
-        "operations/postApiV4ProjectsIdMergeRequestsMergeRequestIidSuggestedReviewers/requestBody/properties/suggestions/items/properties/approval_rule_type")
 public enum GitLabProjectSuggestedReviewerCreateSuggestionApprovalRuleType {
     MERGE_REQUEST_RULE("merge_request_rule"),
     PROJECT_RULE("project_rule");
 
-    private static final EnumUtils.WireIndex<GitLabProjectSuggestedReviewerCreateSuggestionApprovalRuleType>
-            WIRE_INDEX = EnumUtils.index(
+    private static final EnumUtils.ValueIndex<GitLabProjectSuggestedReviewerCreateSuggestionApprovalRuleType>
+            VALUE_INDEX = EnumUtils.index(
                     GitLabProjectSuggestedReviewerCreateSuggestionApprovalRuleType.class,
-                    GitLabProjectSuggestedReviewerCreateSuggestionApprovalRuleType::wireValue);
+                    GitLabProjectSuggestedReviewerCreateSuggestionApprovalRuleType::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabProjectSuggestedReviewerCreateSuggestionApprovalRuleType(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabProjectSuggestedReviewerCreateSuggestionApprovalRuleType(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabProjectSuggestedReviewerCreateSuggestionApprovalRuleType fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabProjectSuggestedReviewerCreateSuggestionApprovalRuleType of(final String value) {
+        return VALUE_INDEX.require(value, "project suggested reviewer create suggestion approval rule type");
     }
 }

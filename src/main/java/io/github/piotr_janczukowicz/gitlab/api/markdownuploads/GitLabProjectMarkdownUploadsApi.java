@@ -5,9 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMarkdownUploadAdmin;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
@@ -20,7 +20,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
-/** The GitLab operations of project markdown uploads. */
 public final class GitLabProjectMarkdownUploadsApi extends GitLabResourceApi {
     private static final String PARAM_FILENAME = "filename";
     private static final String PARAM_ID = "id";
@@ -33,14 +32,8 @@ public final class GitLabProjectMarkdownUploadsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabMarkdownUploadAdmin>> MARKDOWN_UPLOAD_ADMIN_LIST_TYPE =
             JsonTypes.listOf(GitLabMarkdownUploadAdmin.class);
     private static final GitLabListSpec<GitLabMarkdownUploadAdmin> MARKDOWN_UPLOAD_ADMIN_SPEC =
-            GitLabListSpec.offset(MARKDOWN_UPLOAD_ADMIN_LIST_TYPE);
+            GitLabListSpec.pages(MARKDOWN_UPLOAD_ADMIN_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectMarkdownUploadsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -86,7 +79,7 @@ public final class GitLabProjectMarkdownUploadsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, MARKDOWN_UPLOAD_ADMIN_SPEC, id);
+        return list(LIST, Map.of(), request, MARKDOWN_UPLOAD_ADMIN_SPEC, id);
     }
 
     /**
@@ -111,8 +104,10 @@ public final class GitLabProjectMarkdownUploadsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param uploadId the upload id
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -127,8 +122,10 @@ public final class GitLabProjectMarkdownUploadsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param uploadId the upload id
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -158,8 +155,10 @@ public final class GitLabProjectMarkdownUploadsApi extends GitLabResourceApi {
      * @param id the id
      * @param secret the secret
      * @param filename the filename
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id}, {@code secret} or {@code filename} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -178,8 +177,10 @@ public final class GitLabProjectMarkdownUploadsApi extends GitLabResourceApi {
      * @param id the id
      * @param secret the secret
      * @param filename the filename
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id}, {@code secret} or {@code filename} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */

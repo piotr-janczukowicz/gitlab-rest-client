@@ -3,10 +3,11 @@ package io.github.piotr_janczukowicz.gitlab.api.releaselinks;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabReleaseLink;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project release links. */
 public final class GitLabProjectReleaseLinksApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_TAGNAME = "tagName";
@@ -27,14 +27,8 @@ public final class GitLabProjectReleaseLinksApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabReleaseLink>> RELEASE_LINK_LIST_TYPE =
             JsonTypes.listOf(GitLabReleaseLink.class);
     private static final GitLabListSpec<GitLabReleaseLink> RELEASE_LINK_SPEC =
-            GitLabListSpec.offset(RELEASE_LINK_LIST_TYPE);
+            GitLabListSpec.pages(RELEASE_LINK_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectReleaseLinksApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -70,7 +64,7 @@ public final class GitLabProjectReleaseLinksApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(tagName, PARAM_TAGNAME);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, RELEASE_LINK_SPEC, id, tagName);
+        return list(LIST, Map.of(), request, RELEASE_LINK_SPEC, id, tagName);
     }
 
     /**
@@ -109,7 +103,7 @@ public final class GitLabProjectReleaseLinksApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(tagName, PARAM_TAGNAME);
-        return caller.fetchOrEmpty(get(GET, id, tagName, linkId), GitLabReleaseLink.class);
+        return caller.find(get(GET, id, tagName, linkId), GitLabReleaseLink.class);
     }
 
     /**
@@ -138,12 +132,29 @@ public final class GitLabProjectReleaseLinksApi extends GitLabResourceApi {
     }
 
     /**
+     * Update ({@code PUT /projects/{id}/releases/{tag_name}/assets/links/{link_id}}).
+     *
+     * @param id the id
+     * @param tagName the tag name
+     * @param linkId the link id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code tagName} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabReleaseLink update(final String id, final String tagName, final long linkId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(tagName, PARAM_TAGNAME);
+        return caller.fetch(put(GET, id, tagName, linkId), GitLabReleaseLink.class);
+    }
+
+    /**
      * Delete ({@code DELETE /projects/{id}/releases/{tag_name}/assets/links/{link_id}}).
      *
      * @param id the id
      * @param tagName the tag name
      * @param linkId the link id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code tagName} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

@@ -16,19 +16,35 @@ import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.io.TempDir;
 
+@SuppressWarnings("PMD.GuardLogStatement")
 @IntegrationTest
 class GitLabInstanceJobsApiIntegrationTest {
 
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
+
+    private static <R> R call(final IoFunction<GitLabInstanceJobsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabInstanceJobsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabInstanceJobsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabInstanceJobsApi(GitLabCaller.of(client)));
+        }
+    }
 
     @Test
     void request_shouldReturnTheResource_whenResponseIsOk() throws Exception {
@@ -38,153 +54,203 @@ class GitLabInstanceJobsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabCiJobRequestResponse.class, "ci-job-request-response.json")));
 
-        final GitLabCiJobRequestResponse result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabInstanceJobsApi(GitLabCaller.of(client))
-                    .request(JobsCatalogFixtures.instanceJobsRequestPayload());
-        }
+        final Optional<GitLabCiJobRequestResponse> result =
+                call(api -> api.request(JobsCatalogFixtures.instanceJobsRequestPayload()));
 
-        assertThat(result).isEqualTo(JobsCatalogFixtures.ciJobRequestResponse());
+        assertThat(result).contains(JobsCatalogFixtures.ciJobRequestResponse());
+        HTTP.verifyRequested(POST, "/api/v4/jobs/request");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/jobs/request",
+                GitLabApiStubSupport.json(JobsCatalogFixtures.instanceJobsRequestPayload()));
+        HTTP.verifyHeader(POST, "/api/v4/jobs/request", "Content-Type", "application/json");
+    }
+
+    @Test
+    void request_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/jobs/request", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabInstanceJobsApi, Object> request =
+                api -> api.request(JobsCatalogFixtures.instanceJobsRequestPayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/jobs/request");
     }
 
     @Test
-    void request_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/jobs/request", GitLabApiStubSupport.notFound());
+    void request_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(POST, "/api/v4/jobs/request", GitLabApiStubSupport.noContent());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabInstanceJobsApi api = new GitLabInstanceJobsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.request(JobsCatalogFixtures.instanceJobsRequestPayload()));
-        }
+        final Optional<GitLabCiJobRequestResponse> result =
+                call(api -> api.request(JobsCatalogFixtures.instanceJobsRequestPayload()));
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(POST, "/api/v4/jobs/request");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/jobs/request",
+                GitLabApiStubSupport.json(JobsCatalogFixtures.instanceJobsRequestPayload()));
+        HTTP.verifyHeader(POST, "/api/v4/jobs/request", "Content-Type", "application/json");
     }
 
     @Test
     void update_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(PUT, "/api/v4/jobs/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(PUT, "/api/v4/jobs/3000000000", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabInstanceJobsApi(GitLabCaller.of(client))
-                    .update(1L, JobsCatalogFixtures.instanceJobsUpdatePayload());
-        }
+        run(api -> api.update(3_000_000_000L, JobsCatalogFixtures.instanceJobsUpdatePayload()));
 
-        HTTP.verifyRequested(PUT, "/api/v4/jobs/1");
+        HTTP.verifyRequested(PUT, "/api/v4/jobs/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/jobs/3000000000",
+                GitLabApiStubSupport.json(JobsCatalogFixtures.instanceJobsUpdatePayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/jobs/3000000000", "Content-Type", "application/json");
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/jobs/1", GitLabApiStubSupport.notFound());
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/jobs/3000000000", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabInstanceJobsApi> request =
+                api -> api.update(3_000_000_000L, JobsCatalogFixtures.instanceJobsUpdatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabInstanceJobsApi api = new GitLabInstanceJobsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.update(1L, JobsCatalogFixtures.instanceJobsUpdatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/jobs/1");
+        HTTP.verifyRequested(PUT, "/api/v4/jobs/3000000000");
     }
 
     @Test
     void getRuntimeEnvironmentKey_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/jobs/1/runtime_environment_key",
+                "/api/v4/jobs/3000000000/runtime_environment_key",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabCiRuntimeEnvironmentKey.class, "ci-runtime-environment-key.json")));
 
-        final Optional<GitLabCiRuntimeEnvironmentKey> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabInstanceJobsApi(GitLabCaller.of(client)).getRuntimeEnvironmentKey(1L);
-        }
+        final Optional<GitLabCiRuntimeEnvironmentKey> result =
+                call(api -> api.getRuntimeEnvironmentKey(3_000_000_000L));
 
         assertThat(result).contains(JobsCatalogFixtures.ciRuntimeEnvironmentKey());
-        HTTP.verifyRequested(GET, "/api/v4/jobs/1/runtime_environment_key");
+        HTTP.verifyRequested(GET, "/api/v4/jobs/3000000000/runtime_environment_key");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/jobs/3000000000/runtime_environment_key", "token");
+        HTTP.verifyAbsentBody(GET, "/api/v4/jobs/3000000000/runtime_environment_key");
     }
 
     @Test
     void getRuntimeEnvironmentKey_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/jobs/1/runtime_environment_key", GitLabApiStubSupport.notFound());
+        HTTP.stub(GET, "/api/v4/jobs/3000000000/runtime_environment_key", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabInstanceJobsApi(GitLabCaller.of(client))
-                    .getRuntimeEnvironmentKey(1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabCiRuntimeEnvironmentKey> result =
+                call(api -> api.getRuntimeEnvironmentKey(3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/jobs/1/runtime_environment_key");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/jobs/3000000000/runtime_environment_key");
     }
 
     @Test
     void trace_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(PATCH, "/api/v4/jobs/1/trace", GitLabApiStubSupport.noContent());
+        HTTP.stub(PATCH, "/api/v4/jobs/3000000000/trace", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabInstanceJobsApi(GitLabCaller.of(client))
-                    .trace(1L, JobsCatalogFixtures.instanceJobsTracePayload());
-        }
+        run(api -> api.trace(3_000_000_000L, JobsCatalogFixtures.instanceJobsTracePayload()));
 
-        HTTP.verifyRequested(PATCH, "/api/v4/jobs/1/trace");
+        HTTP.verifyRequested(PATCH, "/api/v4/jobs/3000000000/trace");
+        HTTP.verifyBody(
+                PATCH,
+                "/api/v4/jobs/3000000000/trace",
+                GitLabApiStubSupport.json(JobsCatalogFixtures.instanceJobsTracePayload()));
+        HTTP.verifyHeader(PATCH, "/api/v4/jobs/3000000000/trace", "Content-Type", "application/json");
     }
 
     @Test
-    void trace_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PATCH, "/api/v4/jobs/1/trace", GitLabApiStubSupport.notFound());
+    void trace_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PATCH, "/api/v4/jobs/3000000000/trace", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabInstanceJobsApi> request =
+                api -> api.trace(3_000_000_000L, JobsCatalogFixtures.instanceJobsTracePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabInstanceJobsApi api = new GitLabInstanceJobsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.trace(1L, JobsCatalogFixtures.instanceJobsTracePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PATCH, "/api/v4/jobs/1/trace");
+        HTTP.verifyRequested(PATCH, "/api/v4/jobs/3000000000/trace");
+    }
+
+    @Test
+    void traceWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(PATCH, "/api/v4/jobs/3000000000/trace", GitLabApiStubSupport.noContent());
+
+        run(api -> api.trace(3_000_000_000L));
+
+        HTTP.verifyRequested(PATCH, "/api/v4/jobs/3000000000/trace");
+        HTTP.verifyAbsentBody(PATCH, "/api/v4/jobs/3000000000/trace");
+    }
+
+    @Test
+    void traceWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PATCH, "/api/v4/jobs/3000000000/trace", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabInstanceJobsApi> request = api -> api.trace(3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PATCH, "/api/v4/jobs/3000000000/trace");
     }
 
     @Test
     void authorizeArtifact_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(POST, "/api/v4/jobs/1/artifacts/authorize", GitLabApiStubSupport.noContent());
+        HTTP.stub(POST, "/api/v4/jobs/3000000000/artifacts/authorize", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabInstanceJobsApi(GitLabCaller.of(client))
-                    .authorizeArtifact(1L, JobsCatalogFixtures.instanceJobsAuthorizeArtifactPayload());
-        }
+        run(api -> api.authorizeArtifact(3_000_000_000L, JobsCatalogFixtures.instanceJobsAuthorizeArtifactPayload()));
 
-        HTTP.verifyRequested(POST, "/api/v4/jobs/1/artifacts/authorize");
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/artifacts/authorize");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/jobs/3000000000/artifacts/authorize",
+                GitLabApiStubSupport.json(JobsCatalogFixtures.instanceJobsAuthorizeArtifactPayload()));
+        HTTP.verifyHeader(POST, "/api/v4/jobs/3000000000/artifacts/authorize", "Content-Type", "application/json");
     }
 
     @Test
-    void authorizeArtifact_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/jobs/1/artifacts/authorize", GitLabApiStubSupport.notFound());
+    void authorizeArtifact_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/jobs/3000000000/artifacts/authorize", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabInstanceJobsApi> request = api ->
+                api.authorizeArtifact(3_000_000_000L, JobsCatalogFixtures.instanceJobsAuthorizeArtifactPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabInstanceJobsApi api = new GitLabInstanceJobsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.authorizeArtifact(1L, JobsCatalogFixtures.instanceJobsAuthorizeArtifactPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/jobs/1/artifacts/authorize");
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/artifacts/authorize");
+    }
+
+    @Test
+    void authorizeArtifactWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(POST, "/api/v4/jobs/3000000000/artifacts/authorize", GitLabApiStubSupport.noContent());
+
+        run(api -> api.authorizeArtifact(3_000_000_000L));
+
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/artifacts/authorize");
+        HTTP.verifyAbsentBody(POST, "/api/v4/jobs/3000000000/artifacts/authorize");
+    }
+
+    @Test
+    void authorizeArtifactWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/jobs/3000000000/artifacts/authorize", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabInstanceJobsApi> request = api -> api.authorizeArtifact(3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/artifacts/authorize");
     }
 
     @Test
     void getArtifacts_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/jobs/1/artifacts",
-                io.github.piotr_janczukowicz.test.http.StubHttpServer.status(200)
-                        .body(new byte[] {1, 2, 3}));
-
+                "/api/v4/jobs/3000000000/artifacts",
+                StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabInstanceJobsApi(GitLabCaller.of(client)).getArtifacts(1L, out);
-        }
+
+        run(api -> api.getArtifacts(3_000_000_000L, out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
     }
@@ -193,46 +259,37 @@ class GitLabInstanceJobsApiIntegrationTest {
     void getArtifacts_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory) throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/jobs/1/artifacts",
-                io.github.piotr_janczukowicz.test.http.StubHttpServer.status(200)
-                        .body(new byte[] {1, 2, 3}));
+                "/api/v4/jobs/3000000000/artifacts",
+                StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
         final Path target = directory.resolve("download.bin");
 
-        final Path written;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            written = new GitLabInstanceJobsApi(GitLabCaller.of(client)).getArtifacts(1L, target);
-        }
+        final Path written = call(api -> api.getArtifacts(3_000_000_000L, target));
 
         assertThat(written).hasBinaryContent(new byte[] {1, 2, 3});
     }
 
     @Test
     void createArtifact_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(POST, "/api/v4/jobs/1/artifacts", GitLabApiStubSupport.noContent());
+        HTTP.stub(POST, "/api/v4/jobs/3000000000/artifacts", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabInstanceJobsApi(GitLabCaller.of(client))
-                    .createArtifact(
-                            1L,
-                            MultipartFormData.builder().text("field", "value").build());
-        }
+        run(api -> api.createArtifact(
+                3_000_000_000L,
+                MultipartFormData.builder().text("field", "value").build()));
 
-        HTTP.verifyRequested(POST, "/api/v4/jobs/1/artifacts");
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/artifacts");
     }
 
     @Test
-    void createArtifact_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/jobs/1/artifacts", GitLabApiStubSupport.notFound());
+    void createArtifact_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/jobs/3000000000/artifacts", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabInstanceJobsApi> request = api -> api.createArtifact(
+                3_000_000_000L,
+                MultipartFormData.builder().text("field", "value").build());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabInstanceJobsApi api = new GitLabInstanceJobsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createArtifact(
-                    1L, MultipartFormData.builder().text("field", "value").build()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/jobs/1/artifacts");
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/artifacts");
     }
 
     @Test
@@ -242,24 +299,19 @@ class GitLabInstanceJobsApiIntegrationTest {
                 "/api/v4/job",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiJob.class, "ci-job.json")));
 
-        final GitLabCiJob result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabInstanceJobsApi(GitLabCaller.of(client)).get();
-        }
+        final GitLabCiJob result = call(GitLabInstanceJobsApi::get);
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.ciJob());
         HTTP.verifyRequested(GET, "/api/v4/job");
+        HTTP.verifyAbsentBody(GET, "/api/v4/job");
     }
 
     @Test
-    void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void get_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/job", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabInstanceJobsApi, Object> request = GitLabInstanceJobsApi::get;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabInstanceJobsApi api = new GitLabInstanceJobsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.get());
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/job");
@@ -270,26 +322,22 @@ class GitLabInstanceJobsApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/job/allowed_agents",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiJob.class, "ci-job.json")));
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabCiAllowedAgents.class, "ci-allowed-agents.json")));
 
-        final GitLabCiJob result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabInstanceJobsApi(GitLabCaller.of(client)).getAllowedAgents();
-        }
+        final GitLabCiAllowedAgents result = call(GitLabInstanceJobsApi::getAllowedAgents);
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.ciJob());
+        assertThat(result).isEqualTo(JobsCatalogFixtures.ciAllowedAgents());
         HTTP.verifyRequested(GET, "/api/v4/job/allowed_agents");
+        HTTP.verifyAbsentBody(GET, "/api/v4/job/allowed_agents");
     }
 
     @Test
-    void getAllowedAgents_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void getAllowedAgents_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/job/allowed_agents", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabInstanceJobsApi, Object> request = GitLabInstanceJobsApi::getAllowedAgents;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabInstanceJobsApi api = new GitLabInstanceJobsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.getAllowedAgents());
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/job/allowed_agents");

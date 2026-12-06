@@ -9,16 +9,9 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of jira connect subscriptions. */
 public final class GitLabJiraConnectSubscriptionsApi extends GitLabResourceApi {
     private static final PathTemplate CREATE_SUBSCRIPTION = PathTemplate.of("/integrations/jira_connect/subscriptions");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabJiraConnectSubscriptionsApi(final GitLabCaller caller) {
         super(caller);
     }

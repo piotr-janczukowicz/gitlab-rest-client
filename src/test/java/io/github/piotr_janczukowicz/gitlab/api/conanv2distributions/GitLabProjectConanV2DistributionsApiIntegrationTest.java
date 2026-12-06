@@ -13,7 +13,10 @@ import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -24,6 +27,18 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectConanV2DistributionsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectConanV2DistributionsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void callV2UsersAuthenticate_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
@@ -31,27 +46,22 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/authenticate",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .callV2UsersAuthenticate("group/sub/project");
-        }
+        run(api -> api.callV2UsersAuthenticate("group/sub/project"));
 
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/authenticate");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/authenticate");
     }
 
     @Test
-    void callV2UsersAuthenticate_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callV2UsersAuthenticate_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/authenticate",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request =
+                api -> api.callV2UsersAuthenticate("group/sub/project");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callV2UsersAuthenticate("group/sub/project"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/authenticate");
@@ -64,27 +74,22 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/check_credentials",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .callV2UsersCheckCredentials("group/sub/project");
-        }
+        run(api -> api.callV2UsersCheckCredentials("group/sub/project"));
 
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/check_credentials");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/check_credentials");
     }
 
     @Test
-    void callV2UsersCheckCredentials_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callV2UsersCheckCredentials_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/check_credentials",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request =
+                api -> api.callV2UsersCheckCredentials("group/sub/project");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callV2UsersCheckCredentials("group/sub/project"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/users/check_credentials");
@@ -97,27 +102,26 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/search",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .callV2ConansSearch("group/sub/project", "q");
-        }
+        run(api -> api.callV2ConansSearch(
+                "group/sub/project", GitLabProjectConanV2DistributionsCallV2ConansSearchFilter.of("q")));
 
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/search");
+        HTTP.verifyQueryParam(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/search", "q", "q");
+        HTTP.verifyNoQueryParam(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/search", "ignorecase");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/search");
     }
 
     @Test
-    void callV2ConansSearch_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callV2ConansSearch_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/search",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request = api -> api.callV2ConansSearch(
+                "group/sub/project", GitLabProjectConanV2DistributionsCallV2ConansSearchFilter.of("q"));
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callV2ConansSearch("group/sub/project", "q"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/search");
@@ -132,42 +136,29 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/search",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .callV2ConansSearchByPackageNameAndPackageVersionAndPackageUsernameAndPackageChannel(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel");
-        }
+        run(api -> api.callV2ConansSearchByPackageNameAndPackageVersionAndPackageUsernameAndPackageChannel(
+                "group/sub/project", "package_name", "package_version", "package_username", "package_channel"));
 
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/search");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/search");
     }
 
     @Test
     void
-            callV2ConansSearchByPackageNameAndPackageVersionAndPackageUsernameAndPackageChannel_shouldAnswerNotFound_whenResponseIsNotFound()
-                    throws Exception {
+            callV2ConansSearchByPackageNameAndPackageVersionAndPackageUsernameAndPackageChannel_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/search",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request =
+                api -> api.callV2ConansSearchByPackageNameAndPackageVersionAndPackageUsernameAndPackageChannel(
+                        "group/sub/project", "package_name", "package_version", "package_username", "package_channel");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.callV2ConansSearchByPackageNameAndPackageVersionAndPackageUsernameAndPackageChannel(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -183,19 +174,14 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabPackageConanRevision.class, "package-conan-revision.json")));
 
-        final Optional<GitLabPackageConanRevision> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .getV2ConansLatest(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel");
-        }
+        final Optional<GitLabPackageConanRevision> result = call(api -> api.getV2ConansLatest(
+                "group/sub/project", "package_name", "package_version", "package_username", "package_channel"));
 
-        assertThat(result).contains(Conanv2distributionsCatalogFixtures.packageConanRevision());
+        assertThat(result).contains(ConanV2DistributionsCatalogFixtures.packageConanRevision());
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/latest");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/latest");
     }
@@ -207,19 +193,10 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/latest",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .getV2ConansLatest(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel")
-                    .isEmpty();
-        }
+        final Optional<GitLabPackageConanRevision> result = call(api -> api.getV2ConansLatest(
+                "group/sub/project", "package_name", "package_version", "package_username", "package_channel"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/latest");
@@ -233,19 +210,14 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabPackageConanRecipeRevisions.class, "package-conan-recipe-revisions.json")));
 
-        final Optional<GitLabPackageConanRecipeRevisions> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .getV2ConansRevisions(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel");
-        }
+        final Optional<GitLabPackageConanRecipeRevisions> result = call(api -> api.getV2ConansRevisions(
+                "group/sub/project", "package_name", "package_version", "package_username", "package_channel"));
 
-        assertThat(result).contains(Conanv2distributionsCatalogFixtures.packageConanRecipeRevisions());
+        assertThat(result).contains(ConanV2DistributionsCatalogFixtures.packageConanRecipeRevisions());
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions");
     }
@@ -257,19 +229,10 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .getV2ConansRevisions(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel")
-                    .isEmpty();
-        }
+        final Optional<GitLabPackageConanRecipeRevisions> result = call(api -> api.getV2ConansRevisions(
+                "group/sub/project", "package_name", "package_version", "package_username", "package_channel"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions");
@@ -282,41 +245,37 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .deleteV2ConansRevision(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision");
-        }
+        run(api -> api.deleteV2ConansRevision(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision"));
 
         HTTP.verifyRequested(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision");
+        HTTP.verifyAbsentBody(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision");
     }
 
     @Test
-    void deleteV2ConansRevision_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteV2ConansRevision_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request = api -> api.deleteV2ConansRevision(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteV2ConansRevision(
-                    "group/sub/project",
-                    "package_name",
-                    "package_version",
-                    "package_username",
-                    "package_channel",
-                    "recipe_revision"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -332,20 +291,19 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabPackageConanFilesList.class, "package-conan-files-list.json")));
 
-        final Optional<GitLabPackageConanFilesList> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .getV2ConansRevisionsFiles(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision");
-        }
+        final Optional<GitLabPackageConanFilesList> result = call(api -> api.getV2ConansRevisionsFiles(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision"));
 
-        assertThat(result).contains(Conanv2distributionsCatalogFixtures.packageConanFilesList());
+        assertThat(result).contains(ConanV2DistributionsCatalogFixtures.packageConanFilesList());
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files");
     }
@@ -357,20 +315,15 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .getV2ConansRevisionsFiles(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision")
-                    .isEmpty();
-        }
+        final Optional<GitLabPackageConanFilesList> result = call(api -> api.getV2ConansRevisionsFiles(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files");
@@ -383,43 +336,39 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .callV2ConansRevisionsFile(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            GitLabProjectConanV2DistributionsCallV2ConansRevisionsFileName.CONANFILE_PY);
-        }
+        run(api -> api.callV2ConansRevisionsFile(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                GitLabProjectConanV2DistributionsCallV2ConansRevisionsFileName.CONANFILE_PY));
 
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py");
     }
 
     @Test
-    void callV2ConansRevisionsFile_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callV2ConansRevisionsFile_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request = api -> api.callV2ConansRevisionsFile(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                GitLabProjectConanV2DistributionsCallV2ConansRevisionsFileName.CONANFILE_PY);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callV2ConansRevisionsFile(
-                    "group/sub/project",
-                    "package_name",
-                    "package_version",
-                    "package_username",
-                    "package_channel",
-                    "recipe_revision",
-                    GitLabProjectConanV2DistributionsCallV2ConansRevisionsFileName.CONANFILE_PY));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -434,18 +383,15 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .updateV2ConansRevisionsFile(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName.CONANFILE_PY,
-                            MultipartFormData.builder().text("field", "value").build());
-        }
+        run(api -> api.updateV2ConansRevisionsFile(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName.CONANFILE_PY,
+                MultipartFormData.builder().text("field", "value").build()));
 
         HTTP.verifyRequested(
                 PUT,
@@ -453,26 +399,22 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
     }
 
     @Test
-    void updateV2ConansRevisionsFile_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateV2ConansRevisionsFile_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request = api -> api.updateV2ConansRevisionsFile(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName.CONANFILE_PY,
+                MultipartFormData.builder().text("field", "value").build());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateV2ConansRevisionsFile(
-                    "group/sub/project",
-                    "package_name",
-                    "package_version",
-                    "package_username",
-                    "package_channel",
-                    "recipe_revision",
-                    GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName.CONANFILE_PY,
-                    MultipartFormData.builder().text("field", "value").build()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -487,43 +429,39 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py/authorize",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .authorizeV2ConansRevisionsFile(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            GitLabProjectConanV2DistributionsAuthorizeV2ConansRevisionsFileName.CONANFILE_PY);
-        }
+        run(api -> api.authorizeV2ConansRevisionsFile(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                GitLabProjectConanV2DistributionsAuthorizeV2ConansRevisionsFileName.CONANFILE_PY));
 
         HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py/authorize");
+        HTTP.verifyAbsentBody(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py/authorize");
     }
 
     @Test
-    void authorizeV2ConansRevisionsFile_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void authorizeV2ConansRevisionsFile_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/files/conanfile.py/authorize",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request = api -> api.authorizeV2ConansRevisionsFile(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                GitLabProjectConanV2DistributionsAuthorizeV2ConansRevisionsFileName.CONANFILE_PY);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.authorizeV2ConansRevisionsFile(
-                    "group/sub/project",
-                    "package_name",
-                    "package_version",
-                    "package_username",
-                    "package_channel",
-                    "recipe_revision",
-                    GitLabProjectConanV2DistributionsAuthorizeV2ConansRevisionsFileName.CONANFILE_PY));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -538,41 +476,37 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/search",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .callV2ConansRevisionsSearch(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision");
-        }
+        run(api -> api.callV2ConansRevisionsSearch(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision"));
 
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/search");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/search");
     }
 
     @Test
-    void callV2ConansRevisionsSearch_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callV2ConansRevisionsSearch_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/search",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request = api -> api.callV2ConansRevisionsSearch(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callV2ConansRevisionsSearch(
-                    "group/sub/project",
-                    "package_name",
-                    "package_version",
-                    "package_username",
-                    "package_channel",
-                    "recipe_revision"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -588,21 +522,20 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabPackageConanRevision.class, "package-conan-revision.json")));
 
-        final Optional<GitLabPackageConanRevision> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .getV2ConansRevisionsPackagesLatest(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            "conan_package_reference");
-        }
+        final Optional<GitLabPackageConanRevision> result = call(api -> api.getV2ConansRevisionsPackagesLatest(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference"));
 
-        assertThat(result).contains(Conanv2distributionsCatalogFixtures.packageConanRevision());
+        assertThat(result).contains(ConanV2DistributionsCatalogFixtures.packageConanRevision());
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/latest");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/latest");
     }
@@ -614,21 +547,16 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/latest",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .getV2ConansRevisionsPackagesLatest(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            "conan_package_reference")
-                    .isEmpty();
-        }
+        final Optional<GitLabPackageConanRevision> result = call(api -> api.getV2ConansRevisionsPackagesLatest(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/latest");
@@ -642,21 +570,21 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabPackageConanPackageRevisions.class, "package-conan-package-revisions.json")));
 
-        final Optional<GitLabPackageConanPackageRevisions> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .getV2ConansRevisionsPackagesRevisions(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            "conan_package_reference");
-        }
+        final Optional<GitLabPackageConanPackageRevisions> result =
+                call(api -> api.getV2ConansRevisionsPackagesRevisions(
+                        "group/sub/project",
+                        "package_name",
+                        "package_version",
+                        "package_username",
+                        "package_channel",
+                        "recipe_revision",
+                        "conan_package_reference"));
 
-        assertThat(result).contains(Conanv2distributionsCatalogFixtures.packageConanPackageRevisions());
+        assertThat(result).contains(ConanV2DistributionsCatalogFixtures.packageConanPackageRevisions());
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions");
     }
@@ -668,21 +596,17 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .getV2ConansRevisionsPackagesRevisions(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            "conan_package_reference")
-                    .isEmpty();
-        }
+        final Optional<GitLabPackageConanPackageRevisions> result =
+                call(api -> api.getV2ConansRevisionsPackagesRevisions(
+                        "group/sub/project",
+                        "package_name",
+                        "package_version",
+                        "package_username",
+                        "package_channel",
+                        "recipe_revision",
+                        "conan_package_reference"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions");
@@ -695,45 +619,42 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .deleteV2ConansRevisionsPackagesRevision(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            "conan_package_reference",
-                            "package_revision");
-        }
+        run(api -> api.deleteV2ConansRevisionsPackagesRevision(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference",
+                "package_revision"));
 
         HTTP.verifyRequested(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision");
+        HTTP.verifyAbsentBody(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision");
     }
 
     @Test
-    void deleteV2ConansRevisionsPackagesRevision_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteV2ConansRevisionsPackagesRevision_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request =
+                api -> api.deleteV2ConansRevisionsPackagesRevision(
+                        "group/sub/project",
+                        "package_name",
+                        "package_version",
+                        "package_username",
+                        "package_channel",
+                        "recipe_revision",
+                        "conan_package_reference",
+                        "package_revision");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteV2ConansRevisionsPackagesRevision(
-                    "group/sub/project",
-                    "package_name",
-                    "package_version",
-                    "package_username",
-                    "package_channel",
-                    "recipe_revision",
-                    "conan_package_reference",
-                    "package_revision"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -749,22 +670,21 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabPackageConanFilesList.class, "package-conan-files-list.json")));
 
-        final Optional<GitLabPackageConanFilesList> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .getV2ConansRevisionsPackagesRevisionsFiles(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            "conan_package_reference",
-                            "package_revision");
-        }
+        final Optional<GitLabPackageConanFilesList> result = call(api -> api.getV2ConansRevisionsPackagesRevisionsFiles(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference",
+                "package_revision"));
 
-        assertThat(result).contains(Conanv2distributionsCatalogFixtures.packageConanFilesList());
+        assertThat(result).contains(ConanV2DistributionsCatalogFixtures.packageConanFilesList());
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files");
     }
@@ -776,22 +696,17 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .getV2ConansRevisionsPackagesRevisionsFiles(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            "conan_package_reference",
-                            "package_revision")
-                    .isEmpty();
-        }
+        final Optional<GitLabPackageConanFilesList> result = call(api -> api.getV2ConansRevisionsPackagesRevisionsFiles(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference",
+                "package_revision"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files");
@@ -804,47 +719,44 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .callV2ConansRevisionsPackagesRevisionsFile(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            "conan_package_reference",
-                            "package_revision",
-                            GitLabConanV2PackageFileCallFileName.CONANFILE_PY);
-        }
+        run(api -> api.callV2ConansRevisionsPackagesRevisionsFile(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference",
+                "package_revision",
+                GitLabConanV2PackageFileCallFileName.CONANFILE_PY));
 
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py");
     }
 
     @Test
-    void callV2ConansRevisionsPackagesRevisionsFile_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callV2ConansRevisionsPackagesRevisionsFile_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request =
+                api -> api.callV2ConansRevisionsPackagesRevisionsFile(
+                        "group/sub/project",
+                        "package_name",
+                        "package_version",
+                        "package_username",
+                        "package_channel",
+                        "recipe_revision",
+                        "conan_package_reference",
+                        "package_revision",
+                        GitLabConanV2PackageFileCallFileName.CONANFILE_PY);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callV2ConansRevisionsPackagesRevisionsFile(
-                    "group/sub/project",
-                    "package_name",
-                    "package_version",
-                    "package_username",
-                    "package_channel",
-                    "recipe_revision",
-                    "conan_package_reference",
-                    "package_revision",
-                    GitLabConanV2PackageFileCallFileName.CONANFILE_PY));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -859,20 +771,17 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .updateV2ConansRevisionsPackagesRevisionsFile(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            "conan_package_reference",
-                            "package_revision",
-                            GitLabConanV2PackageFileUpdateFileName.CONANFILE_PY,
-                            MultipartFormData.builder().text("field", "value").build());
-        }
+        run(api -> api.updateV2ConansRevisionsPackagesRevisionsFile(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference",
+                "package_revision",
+                GitLabConanV2PackageFileUpdateFileName.CONANFILE_PY,
+                MultipartFormData.builder().text("field", "value").build()));
 
         HTTP.verifyRequested(
                 PUT,
@@ -880,28 +789,25 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
     }
 
     @Test
-    void updateV2ConansRevisionsPackagesRevisionsFile_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateV2ConansRevisionsPackagesRevisionsFile_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request =
+                api -> api.updateV2ConansRevisionsPackagesRevisionsFile(
+                        "group/sub/project",
+                        "package_name",
+                        "package_version",
+                        "package_username",
+                        "package_channel",
+                        "recipe_revision",
+                        "conan_package_reference",
+                        "package_revision",
+                        GitLabConanV2PackageFileUpdateFileName.CONANFILE_PY,
+                        MultipartFormData.builder().text("field", "value").build());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateV2ConansRevisionsPackagesRevisionsFile(
-                    "group/sub/project",
-                    "package_name",
-                    "package_version",
-                    "package_username",
-                    "package_channel",
-                    "recipe_revision",
-                    "conan_package_reference",
-                    "package_revision",
-                    GitLabConanV2PackageFileUpdateFileName.CONANFILE_PY,
-                    MultipartFormData.builder().text("field", "value").build()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -917,48 +823,44 @@ class GitLabProjectConanV2DistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py/authorize",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client))
-                    .authorizeV2ConansRevisionsPackagesRevisionsFile(
-                            "group/sub/project",
-                            "package_name",
-                            "package_version",
-                            "package_username",
-                            "package_channel",
-                            "recipe_revision",
-                            "conan_package_reference",
-                            "package_revision",
-                            GitLabConanV2PackageFileAuthorizeFileName.CONANFILE_PY);
-        }
+        run(api -> api.authorizeV2ConansRevisionsPackagesRevisionsFile(
+                "group/sub/project",
+                "package_name",
+                "package_version",
+                "package_username",
+                "package_channel",
+                "recipe_revision",
+                "conan_package_reference",
+                "package_revision",
+                GitLabConanV2PackageFileAuthorizeFileName.CONANFILE_PY));
 
         HTTP.verifyRequested(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py/authorize");
+        HTTP.verifyAbsentBody(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py/authorize");
     }
 
     @Test
-    void authorizeV2ConansRevisionsPackagesRevisionsFile_shouldAnswerNotFound_whenResponseIsNotFound()
-            throws Exception {
+    void authorizeV2ConansRevisionsPackagesRevisionsFile_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/conan/v2/conans/package_name/package_version/package_username/package_channel/revisions/recipe_revision/packages/conan_package_reference/revisions/package_revision/files/conanfile.py/authorize",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectConanV2DistributionsApi> request =
+                api -> api.authorizeV2ConansRevisionsPackagesRevisionsFile(
+                        "group/sub/project",
+                        "package_name",
+                        "package_version",
+                        "package_username",
+                        "package_channel",
+                        "recipe_revision",
+                        "conan_package_reference",
+                        "package_revision",
+                        GitLabConanV2PackageFileAuthorizeFileName.CONANFILE_PY);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectConanV2DistributionsApi api =
-                    new GitLabProjectConanV2DistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.authorizeV2ConansRevisionsPackagesRevisionsFile(
-                    "group/sub/project",
-                    "package_name",
-                    "package_version",
-                    "package_username",
-                    "package_channel",
-                    "recipe_revision",
-                    "conan_package_reference",
-                    "package_revision",
-                    GitLabConanV2PackageFileAuthorizeFileName.CONANFILE_PY));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(

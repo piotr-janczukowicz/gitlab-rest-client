@@ -1,18 +1,13 @@
 package io.github.piotr_janczukowicz.gitlab.api.geo;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * The git lab geo receive pack data of a GitLab resource.
- *
- * @param glId the gl id
- * @param primaryRepo the primary repo
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4GeoProxyGitSshReceivePack/requestBody/properties/data")
-public record GitLabGeoReceivePackData(
-        @Nullable String glId, @Nullable String primaryRepo) {}
+public record GitLabGeoReceivePackData(String glId, String primaryRepo) {
+    public GitLabGeoReceivePackData {
+        requireNonNull(glId, "glId");
+        requireNonNull(primaryRepo, "primaryRepo");
+    }
+}

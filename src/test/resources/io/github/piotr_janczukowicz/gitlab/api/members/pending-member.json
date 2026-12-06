@@ -1,0 +1,10 @@
+{
+  "id": 3000000000,
+  "name": "name",
+  "username": "username",
+  "email": "email",
+  "web_url": "web_url",
+  "invited": true,
+  "avatar_url": "avatar_url",
+  "approved": true
+}

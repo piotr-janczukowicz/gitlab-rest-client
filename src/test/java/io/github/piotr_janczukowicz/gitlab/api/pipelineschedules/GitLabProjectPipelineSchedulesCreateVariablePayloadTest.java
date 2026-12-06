@@ -1,83 +1,53 @@
 package io.github.piotr_janczukowicz.gitlab.api.pipelineschedules;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabProjectPipelineSchedulesCreateVariablePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenKeyIsNullable() {
+    void constructor_shouldRefuseNull_whenKeyIsNull() {
         final GitLabProjectPipelineSchedulesCreateVariablePayloadBuilder builder =
                 GitLabProjectPipelineSchedulesCreateVariablePayloadBuilder.builder(
-                                PipelineschedulesCatalogFixtures.projectPipelineSchedulesCreateVariablePayload())
+                                PipelineSchedulesCatalogFixtures.projectPipelineSchedulesCreateVariablePayload())
                         .key(null);
 
-        final GitLabProjectPipelineSchedulesCreateVariablePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.key()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("key");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenValueIsNullable() {
+    void constructor_shouldRefuseNull_whenValueIsNull() {
         final GitLabProjectPipelineSchedulesCreateVariablePayloadBuilder builder =
                 GitLabProjectPipelineSchedulesCreateVariablePayloadBuilder.builder(
-                                PipelineschedulesCatalogFixtures.projectPipelineSchedulesCreateVariablePayload())
+                                PipelineSchedulesCatalogFixtures.projectPipelineSchedulesCreateVariablePayload())
                         .value(null);
 
-        final GitLabProjectPipelineSchedulesCreateVariablePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.value()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenVariableTypeIsNullable() {
-        final GitLabProjectPipelineSchedulesCreateVariablePayloadBuilder builder =
-                GitLabProjectPipelineSchedulesCreateVariablePayloadBuilder.builder(
-                                PipelineschedulesCatalogFixtures.projectPipelineSchedulesCreateVariablePayload())
-                        .variableType(null);
-
-        final GitLabProjectPipelineSchedulesCreateVariablePayload built = builder.build();
-
-        assertThat(built.variableType()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void toString_shouldMaskTheValue_whenValueIsACredential() {
         final GitLabProjectPipelineSchedulesCreateVariablePayload value =
-                PipelineschedulesCatalogFixtures.projectPipelineSchedulesCreateVariablePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.key()).isEqualTo("NEW_VARIABLE");
-            softly.assertThat(value.value()).isEqualTo("new value");
-            softly.assertThat(value.variableType()).isEqualTo(GitLabProjectPipelineSchedulesCreateVariableType.ENV_VAR);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectPipelineSchedulesCreateVariablePayload original =
-                PipelineschedulesCatalogFixtures.projectPipelineSchedulesCreateVariablePayload();
-
-        final GitLabProjectPipelineSchedulesCreateVariablePayload rebuilt =
-                GitLabProjectPipelineSchedulesCreateVariablePayloadBuilder.builder(original)
+                GitLabProjectPipelineSchedulesCreateVariablePayloadBuilder.builder(
+                                PipelineSchedulesCatalogFixtures.projectPipelineSchedulesCreateVariablePayload())
+                        .value("s3cr3t-pr0be")
                         .build();
 
-        assertThat(rebuilt).isEqualTo(original);
-    }
+        final String text = value.toString();
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabProjectPipelineSchedulesCreateVariablePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("key", "value", "variableType");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("value=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.value()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

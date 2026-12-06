@@ -10,18 +10,11 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.Optional;
 
-/** The GitLab operations of sidekiq. */
 public final class GitLabSidekiqApi extends GitLabResourceApi {
     private static final String PARAM_WORKERCLASS = "workerClass";
     private static final PathTemplate GET_CONCURRENCY_LIMIT =
             PathTemplate.of("/admin/sidekiq/concurrency_limits/{worker_class}");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabSidekiqApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -37,7 +30,7 @@ public final class GitLabSidekiqApi extends GitLabResourceApi {
      */
     public Optional<GitLabSidekiqConcurrencyLimit> getConcurrencyLimit(final String workerClass) throws IOException {
         requireNotBlank(workerClass, PARAM_WORKERCLASS);
-        return caller.fetchOrEmpty(get(GET_CONCURRENCY_LIMIT, workerClass), GitLabSidekiqConcurrencyLimit.class);
+        return caller.find(get(GET_CONCURRENCY_LIMIT, workerClass), GitLabSidekiqConcurrencyLimit.class);
     }
 
     /**
@@ -63,7 +56,7 @@ public final class GitLabSidekiqApi extends GitLabResourceApi {
      * Delete concurrency limit ({@code DELETE /admin/sidekiq/concurrency_limits/{worker_class}}).
      *
      * @param workerClass the worker class
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code workerClass} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

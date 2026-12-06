@@ -18,25 +18,21 @@ import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectCustomAttributesApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectCustomAttributesApi api() {
         return new GitLabProjectCustomAttributesApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectCustomAttributesApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -58,6 +54,17 @@ class GitLabProjectCustomAttributesApiTest {
         });
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void list_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCustomAttributesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
@@ -70,6 +77,7 @@ class GitLabProjectCustomAttributesApiTest {
             softly.assertThat(result).contains(CommonCatalogFixtures.customAttribute());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/custom_attributes/key");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -82,6 +90,17 @@ class GitLabProjectCustomAttributesApiTest {
         assertThat(result).isEmpty();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCustomAttributesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(value, "key"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
@@ -90,7 +109,7 @@ class GitLabProjectCustomAttributesApiTest {
         final GitLabCustomAttribute result = api().update(
                         "group/sub/project",
                         "key",
-                        CustomattributesCatalogFixtures.projectCustomAttributesUpdatePayload());
+                        CustomAttributesCatalogFixtures.projectCustomAttributesUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
@@ -98,6 +117,7 @@ class GitLabProjectCustomAttributesApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/custom_attributes/key");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"value\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -108,9 +128,32 @@ class GitLabProjectCustomAttributesApiTest {
         final Throwable thrown = catchThrowable(() -> api().update(
                         "group/sub/project",
                         "key",
-                        CustomattributesCatalogFixtures.projectCustomAttributesUpdatePayload()));
+                        CustomAttributesCatalogFixtures.projectCustomAttributesUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectCustomAttributesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update("group/sub/project", "key", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCustomAttributesApi api = api();
+        final GitLabProjectCustomAttributesUpdatePayload payload =
+                CustomAttributesCatalogFixtures.projectCustomAttributesUpdatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, "key", payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -120,8 +163,11 @@ class GitLabProjectCustomAttributesApiTest {
         api().delete("group/sub/project", "key");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/custom_attributes/key");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/custom_attributes/key");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -131,5 +177,16 @@ class GitLabProjectCustomAttributesApiTest {
         final Throwable thrown = catchThrowable(() -> api().delete("group/sub/project", "key"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void delete_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectCustomAttributesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.delete(value, "key"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

@@ -10,6 +10,8 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -19,28 +21,34 @@ class GitLabAdvancedSearchRolloutApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static void run(final IoConsumer<GitLabAdvancedSearchRolloutApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabAdvancedSearchRolloutApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void updateRollout_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(PUT, "/api/v4/elasticsearch_indexed_namespaces/rollout", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabAdvancedSearchRolloutApi(GitLabCaller.of(client))
-                    .updateRollout(AdvancedsearchrolloutCatalogFixtures.advancedSearchRolloutUpdateRolloutPayload());
-        }
+        run(api -> api.updateRollout(AdvancedSearchRolloutCatalogFixtures.advancedSearchRolloutUpdateRolloutPayload()));
 
         HTTP.verifyRequested(PUT, "/api/v4/elasticsearch_indexed_namespaces/rollout");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/elasticsearch_indexed_namespaces/rollout",
+                GitLabApiStubSupport.json(
+                        AdvancedSearchRolloutCatalogFixtures.advancedSearchRolloutUpdateRolloutPayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/elasticsearch_indexed_namespaces/rollout", "Content-Type", "application/json");
     }
 
     @Test
-    void updateRollout_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateRollout_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(PUT, "/api/v4/elasticsearch_indexed_namespaces/rollout", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabAdvancedSearchRolloutApi> request = api ->
+                api.updateRollout(AdvancedSearchRolloutCatalogFixtures.advancedSearchRolloutUpdateRolloutPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabAdvancedSearchRolloutApi api = new GitLabAdvancedSearchRolloutApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateRollout(
-                    AdvancedsearchrolloutCatalogFixtures.advancedSearchRolloutUpdateRolloutPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/elasticsearch_indexed_namespaces/rollout");
@@ -50,24 +58,25 @@ class GitLabAdvancedSearchRolloutApiIntegrationTest {
     void updateRollback_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(PUT, "/api/v4/elasticsearch_indexed_namespaces/rollback", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabAdvancedSearchRolloutApi(GitLabCaller.of(client))
-                    .updateRollback(AdvancedsearchrolloutCatalogFixtures.advancedSearchRolloutUpdateRollbackPayload());
-        }
+        run(api ->
+                api.updateRollback(AdvancedSearchRolloutCatalogFixtures.advancedSearchRolloutUpdateRollbackPayload()));
 
         HTTP.verifyRequested(PUT, "/api/v4/elasticsearch_indexed_namespaces/rollback");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/elasticsearch_indexed_namespaces/rollback",
+                GitLabApiStubSupport.json(
+                        AdvancedSearchRolloutCatalogFixtures.advancedSearchRolloutUpdateRollbackPayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/elasticsearch_indexed_namespaces/rollback", "Content-Type", "application/json");
     }
 
     @Test
-    void updateRollback_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateRollback_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(PUT, "/api/v4/elasticsearch_indexed_namespaces/rollback", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabAdvancedSearchRolloutApi> request = api ->
+                api.updateRollback(AdvancedSearchRolloutCatalogFixtures.advancedSearchRolloutUpdateRollbackPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabAdvancedSearchRolloutApi api = new GitLabAdvancedSearchRolloutApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateRollback(
-                    AdvancedsearchrolloutCatalogFixtures.advancedSearchRolloutUpdateRollbackPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/elasticsearch_indexed_namespaces/rollback");

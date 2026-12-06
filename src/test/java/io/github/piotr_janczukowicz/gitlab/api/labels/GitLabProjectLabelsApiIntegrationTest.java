@@ -15,7 +15,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -27,6 +30,18 @@ class GitLabProjectLabelsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectLabelsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectLabelsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectLabelsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectLabelsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void subscribe_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
@@ -34,28 +49,23 @@ class GitLabProjectLabelsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/labels/subscribable_id/subscribe",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectLabel.class, "project-label.json")));
 
-        final GitLabProjectLabel result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectLabelsApi(GitLabCaller.of(client))
-                    .subscribe("group/sub/project", "subscribable_id");
-        }
+        final GitLabProjectLabel result = call(api -> api.subscribe("group/sub/project", "subscribable_id"));
 
         assertThat(result).isEqualTo(LabelsCatalogFixtures.projectLabel());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/labels/subscribable_id/subscribe");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/labels/subscribable_id/subscribe");
     }
 
     @Test
-    void subscribe_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void subscribe_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/labels/subscribable_id/subscribe",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectLabelsApi, Object> request =
+                api -> api.subscribe("group/sub/project", "subscribable_id");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectLabelsApi api = new GitLabProjectLabelsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.subscribe("group/sub/project", "subscribable_id"));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/labels/subscribable_id/subscribe");
@@ -68,28 +78,23 @@ class GitLabProjectLabelsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/labels/subscribable_id/unsubscribe",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectLabel.class, "project-label.json")));
 
-        final GitLabProjectLabel result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectLabelsApi(GitLabCaller.of(client))
-                    .unsubscribe("group/sub/project", "subscribable_id");
-        }
+        final GitLabProjectLabel result = call(api -> api.unsubscribe("group/sub/project", "subscribable_id"));
 
         assertThat(result).isEqualTo(LabelsCatalogFixtures.projectLabel());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/labels/subscribable_id/unsubscribe");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/labels/subscribable_id/unsubscribe");
     }
 
     @Test
-    void unsubscribe_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void unsubscribe_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/labels/subscribable_id/unsubscribe",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectLabelsApi, Object> request =
+                api -> api.unsubscribe("group/sub/project", "subscribable_id");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectLabelsApi api = new GitLabProjectLabelsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.unsubscribe("group/sub/project", "subscribable_id"));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/labels/subscribable_id/unsubscribe");
@@ -97,7 +102,7 @@ class GitLabProjectLabelsApiIntegrationTest {
 
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/labels",
@@ -109,12 +114,8 @@ class GitLabProjectLabelsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabProjectLabel.class, "project-label.json") + "]"));
 
-        final List<GitLabProjectLabel> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectLabelsApi(GitLabCaller.of(client))
-                    .list("group/sub/project")
-                    .all();
-        }
+        final List<GitLabProjectLabel> items =
+                call(api -> api.list("group/sub/project").all());
 
         assertThat(items).containsExactly(LabelsCatalogFixtures.projectLabel(), LabelsCatalogFixtures.projectLabel());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/labels", 2);
@@ -127,26 +128,25 @@ class GitLabProjectLabelsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/labels",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectLabel.class, "project-label.json")));
 
-        final GitLabProjectLabel result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectLabelsApi(GitLabCaller.of(client))
-                    .create("group/sub/project", LabelsCatalogFixtures.projectLabelsCreatePayload());
-        }
+        final GitLabProjectLabel result =
+                call(api -> api.create("group/sub/project", LabelsCatalogFixtures.projectLabelsCreatePayload()));
 
         assertThat(result).isEqualTo(LabelsCatalogFixtures.projectLabel());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/labels");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/labels",
+                GitLabApiStubSupport.json(LabelsCatalogFixtures.projectLabelsCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/projects/group%2Fsub%2Fproject/labels", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/labels", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectLabelsApi, Object> request =
+                api -> api.create("group/sub/project", LabelsCatalogFixtures.projectLabelsCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectLabelsApi api = new GitLabProjectLabelsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.create("group/sub/project", LabelsCatalogFixtures.projectLabelsCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/labels");
@@ -159,26 +159,50 @@ class GitLabProjectLabelsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/labels",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectLabel.class, "project-label.json")));
 
-        final GitLabProjectLabel result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectLabelsApi(GitLabCaller.of(client))
-                    .update("group/sub/project", LabelsCatalogFixtures.projectLabelsUpdatePayload());
-        }
+        final GitLabProjectLabel result =
+                call(api -> api.update("group/sub/project", LabelsCatalogFixtures.projectLabelsUpdatePayload()));
 
         assertThat(result).isEqualTo(LabelsCatalogFixtures.projectLabel());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/labels",
+                GitLabApiStubSupport.json(LabelsCatalogFixtures.projectLabelsUpdatePayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels", "Content-Type", "application/json");
+    }
+
+    @Test
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectLabelsApi, Object> request =
+                api -> api.update("group/sub/project", LabelsCatalogFixtures.projectLabelsUpdatePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels");
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels", GitLabApiStubSupport.notFound());
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/labels",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectLabel.class, "project-label.json")));
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectLabelsApi api = new GitLabProjectLabelsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.update("group/sub/project", LabelsCatalogFixtures.projectLabelsUpdatePayload()));
-        }
+        final GitLabProjectLabel result = call(api -> api.update("group/sub/project"));
+
+        assertThat(result).isEqualTo(LabelsCatalogFixtures.projectLabel());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels");
+    }
+
+    @Test
+    void updateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectLabelsApi, Object> request = api -> api.update("group/sub/project");
+
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels");
@@ -188,22 +212,20 @@ class GitLabProjectLabelsApiIntegrationTest {
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/labels", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectLabelsApi(GitLabCaller.of(client)).delete("group/sub/project");
-        }
+        run(api -> api.delete("group/sub/project"));
 
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/labels");
+        HTTP.verifyNoQueryParam(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/labels", "label_id");
+        HTTP.verifyNoQueryParam(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/labels", "name");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/labels");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/labels", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectLabelsApi> request = api -> api.delete("group/sub/project");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectLabelsApi api = new GitLabProjectLabelsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete("group/sub/project"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/labels");
@@ -216,27 +238,21 @@ class GitLabProjectLabelsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/labels/name",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectLabel.class, "project-label.json")));
 
-        final Optional<GitLabProjectLabel> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectLabelsApi(GitLabCaller.of(client)).get("group/sub/project", "name");
-        }
+        final Optional<GitLabProjectLabel> result = call(api -> api.get("group/sub/project", "name"));
 
         assertThat(result).contains(LabelsCatalogFixtures.projectLabel());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/labels/name");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/projects/group%2Fsub%2Fproject/labels/name", "include_ancestor_groups");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/labels/name");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/labels/name", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectLabelsApi(GitLabCaller.of(client))
-                    .get("group/sub/project", "name")
-                    .isEmpty();
-        }
+        final Optional<GitLabProjectLabel> result = call(api -> api.get("group/sub/project", "name"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/labels/name");
     }
 
@@ -247,27 +263,51 @@ class GitLabProjectLabelsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/labels/name",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectLabel.class, "project-label.json")));
 
-        final GitLabProjectLabel result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectLabelsApi(GitLabCaller.of(client))
-                    .updateByName(
-                            "group/sub/project", "name", LabelsCatalogFixtures.projectLabelsUpdateByNamePayload());
-        }
+        final GitLabProjectLabel result = call(api -> api.updateByName(
+                "group/sub/project", "name", LabelsCatalogFixtures.projectLabelsUpdateByNamePayload()));
 
         assertThat(result).isEqualTo(LabelsCatalogFixtures.projectLabel());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/labels/name",
+                GitLabApiStubSupport.json(LabelsCatalogFixtures.projectLabelsUpdateByNamePayload()));
+        HTTP.verifyHeader(
+                PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name", "Content-Type", "application/json");
+    }
+
+    @Test
+    void updateByName_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectLabelsApi, Object> request = api ->
+                api.updateByName("group/sub/project", "name", LabelsCatalogFixtures.projectLabelsUpdateByNamePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name");
     }
 
     @Test
-    void updateByName_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name", GitLabApiStubSupport.notFound());
+    void updateByNameWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/labels/name",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectLabel.class, "project-label.json")));
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectLabelsApi api = new GitLabProjectLabelsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateByName(
-                    "group/sub/project", "name", LabelsCatalogFixtures.projectLabelsUpdateByNamePayload()));
-        }
+        final GitLabProjectLabel result = call(api -> api.updateByName("group/sub/project", "name"));
+
+        assertThat(result).isEqualTo(LabelsCatalogFixtures.projectLabel());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name");
+    }
+
+    @Test
+    void updateByNameWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectLabelsApi, Object> request = api -> api.updateByName("group/sub/project", "name");
+
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name");
@@ -277,22 +317,18 @@ class GitLabProjectLabelsApiIntegrationTest {
     void deleteByName_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/labels/name", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectLabelsApi(GitLabCaller.of(client)).deleteByName("group/sub/project", "name");
-        }
+        run(api -> api.deleteByName("group/sub/project", "name"));
 
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/labels/name");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/labels/name");
     }
 
     @Test
-    void deleteByName_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteByName_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/labels/name", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectLabelsApi> request = api -> api.deleteByName("group/sub/project", "name");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectLabelsApi api = new GitLabProjectLabelsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteByName("group/sub/project", "name"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/labels/name");
@@ -305,26 +341,26 @@ class GitLabProjectLabelsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/labels/promote",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabGroupLabel.class, "group-label.json")));
 
-        final GitLabGroupLabel result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectLabelsApi(GitLabCaller.of(client))
-                    .promote("group/sub/project", LabelsCatalogFixtures.projectLabelsPromotePayload());
-        }
+        final GitLabGroupLabel result =
+                call(api -> api.promote("group/sub/project", LabelsCatalogFixtures.projectLabelsPromotePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.groupLabel());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/promote");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/labels/promote",
+                GitLabApiStubSupport.json(LabelsCatalogFixtures.projectLabelsPromotePayload()));
+        HTTP.verifyHeader(
+                PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/promote", "Content-Type", "application/json");
     }
 
     @Test
-    void promote_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void promote_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/promote", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectLabelsApi, Object> request =
+                api -> api.promote("group/sub/project", LabelsCatalogFixtures.projectLabelsPromotePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectLabelsApi api = new GitLabProjectLabelsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.promote("group/sub/project", LabelsCatalogFixtures.projectLabelsPromotePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/promote");
@@ -337,24 +373,20 @@ class GitLabProjectLabelsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/labels/name/promote",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabGroupLabel.class, "group-label.json")));
 
-        final GitLabGroupLabel result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectLabelsApi(GitLabCaller.of(client)).promoteByName("group/sub/project", "name");
-        }
+        final GitLabGroupLabel result = call(api -> api.promoteByName("group/sub/project", "name"));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.groupLabel());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name/promote");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name/promote");
     }
 
     @Test
-    void promoteByName_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void promoteByName_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name/promote", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectLabelsApi, Object> request =
+                api -> api.promoteByName("group/sub/project", "name");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectLabelsApi api = new GitLabProjectLabelsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.promoteByName("group/sub/project", "name"));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/labels/name/promote");

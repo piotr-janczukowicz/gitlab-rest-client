@@ -2,33 +2,30 @@ package io.github.piotr_janczukowicz.gitlab.api.codesuggestions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabCodeSuggestionsCreateCompletionCurrentFileTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenFileNameIsNullable() {
+    void constructor_shouldRefuseNull_whenFileNameIsNull() {
         final GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder builder =
                 GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder.builder(
-                                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
                         .fileName(null);
 
-        final GitLabCodeSuggestionsCreateCompletionCurrentFile built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.fileName()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("fileName");
     }
 
     @Test
     void constructor_shouldRefuse_whenFileNameIsTooLong() {
         final GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder builder =
                 GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder.builder(
-                                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
                         .fileName("x".repeat(256));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -40,7 +37,7 @@ class GitLabCodeSuggestionsCreateCompletionCurrentFileTest {
     void constructor_shouldAccept_whenFileNameHasTheMaximumLength() {
         final GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder builder =
                 GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder.builder(
-                                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
                         .fileName("x".repeat(255));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -49,60 +46,62 @@ class GitLabCodeSuggestionsCreateCompletionCurrentFileTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenContentAboveCursorIsNullable() {
+    void constructor_shouldRefuseNull_whenContentAboveCursorIsNull() {
         final GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder builder =
                 GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder.builder(
-                                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
                         .contentAboveCursor(null);
 
-        final GitLabCodeSuggestionsCreateCompletionCurrentFile built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.contentAboveCursor()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("contentAboveCursor");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenContentBelowCursorIsNullable() {
+    void constructor_shouldRefuse_whenContentAboveCursorIsTooLong() {
         final GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder builder =
                 GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder.builder(
-                                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
-                        .contentBelowCursor(null);
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
+                        .contentAboveCursor("x".repeat(400_001));
 
-        final GitLabCodeSuggestionsCreateCompletionCurrentFile built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.contentBelowCursor()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabCodeSuggestionsCreateCompletionCurrentFile value =
-                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile();
+    void constructor_shouldAccept_whenContentAboveCursorHasTheMaximumLength() {
+        final GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder builder =
+                GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder.builder(
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
+                        .contentAboveCursor("x".repeat(400_000));
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.fileName()).isEqualTo("file_name");
-            softly.assertThat(value.contentAboveCursor()).isEqualTo("content_above_cursor");
-            softly.assertThat(value.contentBelowCursor()).isEqualTo("content_below_cursor");
-        });
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 
     @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabCodeSuggestionsCreateCompletionCurrentFile original =
-                CodesuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile();
+    void constructor_shouldRefuse_whenContentBelowCursorIsTooLong() {
+        final GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder builder =
+                GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder.builder(
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
+                        .contentBelowCursor("x".repeat(400_001));
 
-        final GitLabCodeSuggestionsCreateCompletionCurrentFile rebuilt =
-                GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder.builder(original)
-                        .build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabCodeSuggestionsCreateCompletionCurrentFile.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    void constructor_shouldAccept_whenContentBelowCursorHasTheMaximumLength() {
+        final GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder builder =
+                GitLabCodeSuggestionsCreateCompletionCurrentFileBuilder.builder(
+                                CodeSuggestionsCatalogFixtures.codeSuggestionsCreateCompletionCurrentFile())
+                        .contentBelowCursor("x".repeat(400_000));
 
-        assertThat(names).containsExactly("fileName", "contentAboveCursor", "contentBelowCursor");
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 }

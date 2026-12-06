@@ -12,7 +12,11 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -22,36 +26,35 @@ class GitLabKnowledgeGraphApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
-    @Test
-    void getNamespaces_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                GET,
-                "/api/v4/admin/knowledge_graph/namespaces",
-                GitLabApiStubSupport.okJson(FileUtils.readString(
-                        GitLabAnalyticsKnowledgeGraphEnabledNamespace.class,
-                        "analytics-knowledge-graph-enabled-namespace.json")));
-
-        final GitLabAnalyticsKnowledgeGraphEnabledNamespace result;
+    private static <R> R call(final IoFunction<GitLabKnowledgeGraphApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabKnowledgeGraphApi(GitLabCaller.of(client)).getNamespaces();
+            return request.apply(new GitLabKnowledgeGraphApi(GitLabCaller.of(client)));
         }
+    }
 
-        assertThat(result).isEqualTo(KnowledgegraphCatalogFixtures.analyticsKnowledgeGraphEnabledNamespace());
-        HTTP.verifyRequested(GET, "/api/v4/admin/knowledge_graph/namespaces");
+    private static void run(final IoConsumer<GitLabKnowledgeGraphApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabKnowledgeGraphApi(GitLabCaller.of(client)));
+        }
     }
 
     @Test
-    void getNamespaces_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/admin/knowledge_graph/namespaces", GitLabApiStubSupport.notFound());
+    void listNamespaces_shouldReturnTheItems_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                GET,
+                "/api/v4/admin/knowledge_graph/namespaces",
+                GitLabApiStubSupport.okJson("["
+                        + FileUtils.readString(
+                                GitLabAnalyticsKnowledgeGraphEnabledNamespace.class,
+                                "analytics-knowledge-graph-enabled-namespace.json")
+                        + "]"));
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabKnowledgeGraphApi api = new GitLabKnowledgeGraphApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.getNamespaces());
-        }
+        final List<GitLabAnalyticsKnowledgeGraphEnabledNamespace> result =
+                call(GitLabKnowledgeGraphApi::listNamespaces);
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(result).containsExactly(KnowledgeGraphCatalogFixtures.analyticsKnowledgeGraphEnabledNamespace());
         HTTP.verifyRequested(GET, "/api/v4/admin/knowledge_graph/namespaces");
+        HTTP.verifyAbsentBody(GET, "/api/v4/admin/knowledge_graph/namespaces");
     }
 
     @Test
@@ -63,25 +66,21 @@ class GitLabKnowledgeGraphApiIntegrationTest {
                         GitLabAnalyticsKnowledgeGraphEnabledNamespace.class,
                         "analytics-knowledge-graph-enabled-namespace.json")));
 
-        final GitLabAnalyticsKnowledgeGraphEnabledNamespace result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabKnowledgeGraphApi(GitLabCaller.of(client)).updateNamespace("group/sub/project");
-        }
+        final GitLabAnalyticsKnowledgeGraphEnabledNamespace result =
+                call(api -> api.updateNamespace("group/sub/project"));
 
-        assertThat(result).isEqualTo(KnowledgegraphCatalogFixtures.analyticsKnowledgeGraphEnabledNamespace());
+        assertThat(result).isEqualTo(KnowledgeGraphCatalogFixtures.analyticsKnowledgeGraphEnabledNamespace());
         HTTP.verifyRequested(PUT, "/api/v4/admin/knowledge_graph/namespaces/group%2Fsub%2Fproject");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/admin/knowledge_graph/namespaces/group%2Fsub%2Fproject");
     }
 
     @Test
-    void updateNamespace_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateNamespace_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT, "/api/v4/admin/knowledge_graph/namespaces/group%2Fsub%2Fproject", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabKnowledgeGraphApi, Object> request = api -> api.updateNamespace("group/sub/project");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabKnowledgeGraphApi api = new GitLabKnowledgeGraphApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateNamespace("group/sub/project"));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/admin/knowledge_graph/namespaces/group%2Fsub%2Fproject");
@@ -94,25 +93,21 @@ class GitLabKnowledgeGraphApiIntegrationTest {
                 "/api/v4/admin/knowledge_graph/namespaces/group%2Fsub%2Fproject",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabKnowledgeGraphApi(GitLabCaller.of(client)).deleteNamespace("group/sub/project");
-        }
+        run(api -> api.deleteNamespace("group/sub/project"));
 
         HTTP.verifyRequested(DELETE, "/api/v4/admin/knowledge_graph/namespaces/group%2Fsub%2Fproject");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/admin/knowledge_graph/namespaces/group%2Fsub%2Fproject");
     }
 
     @Test
-    void deleteNamespace_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteNamespace_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
                 "/api/v4/admin/knowledge_graph/namespaces/group%2Fsub%2Fproject",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabKnowledgeGraphApi> request = api -> api.deleteNamespace("group/sub/project");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabKnowledgeGraphApi api = new GitLabKnowledgeGraphApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteNamespace("group/sub/project"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/admin/knowledge_graph/namespaces/group%2Fsub%2Fproject");

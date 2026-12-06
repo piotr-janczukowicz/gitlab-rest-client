@@ -1,0 +1,78 @@
+{
+  "examples": [
+    {
+      "from": "deployment-needing-approval",
+      "json": {
+        "id": 41,
+        "iid": 1,
+        "ref": "main",
+        "sha": "99d03678",
+        "created_at": "2026-11-13T10:00:00.000Z",
+        "updated_at": "2026-11-13T10:00:00.000Z",
+        "user": {
+          "id": 1,
+          "username": "john_smith",
+          "name": "John Smith",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+          "web_url": "http://localhost:3000/john_smith"
+        },
+        "environment": {
+          "id": 9,
+          "name": "production",
+          "slug": "production",
+          "external_url": null,
+          "created_at": "2026-11-13T10:00:00.000Z",
+          "updated_at": "2026-11-13T10:00:00.000Z"
+        },
+        "deployable": null,
+        "status": "created",
+        "pending_approval_count": 1,
+        "approvals": [
+          {
+            "user": {
+              "id": 1,
+              "username": "john_smith",
+              "name": "John Smith",
+              "state": "active",
+              "locked": false,
+              "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+              "web_url": "http://localhost:3000/john_smith"
+            },
+            "status": "approved",
+            "created_at": "2026-11-13T10:05:00.000Z",
+            "comment": "LGTM"
+          }
+        ],
+        "approval_summary": {
+          "rules": [
+            {
+              "user_id": null,
+              "group_id": 134,
+              "access_level": null,
+              "access_level_description": "qa-group",
+              "required_approvals": 1,
+              "deployment_approvals": [
+                {
+                  "user": {
+                    "id": 1,
+                    "username": "john_smith",
+                    "name": "John Smith",
+                    "state": "active",
+                    "locked": false,
+                    "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+                    "web_url": "http://localhost:3000/john_smith"
+                  },
+                  "status": "approved",
+                  "created_at": "2026-11-13T10:05:00.000Z",
+                  "comment": "LGTM"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

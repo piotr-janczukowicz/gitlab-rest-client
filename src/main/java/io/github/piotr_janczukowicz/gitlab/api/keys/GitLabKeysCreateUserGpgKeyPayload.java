@@ -1,16 +1,12 @@
 package io.github.piotr_janczukowicz.gitlab.api.keys;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4UserGpgKeys}.
- *
- * @param key the key
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4UserGpgKeys/requestBody")
-public record GitLabKeysCreateUserGpgKeyPayload(@Nullable String key) {}
+public record GitLabKeysCreateUserGpgKeyPayload(String key) {
+    public GitLabKeysCreateUserGpgKeyPayload {
+        requireNonNull(key, "key");
+    }
+}

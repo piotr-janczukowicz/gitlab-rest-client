@@ -1,85 +1,70 @@
 package io.github.piotr_janczukowicz.gitlab.api.protectedcontainerregistry;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabContainerRegistryRuleCreatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenRepositoryPathPatternIsNullable() {
+    void constructor_shouldRefuseNull_whenRepositoryPathPatternIsNull() {
         final GitLabContainerRegistryRuleCreatePayloadBuilder builder =
                 GitLabContainerRegistryRuleCreatePayloadBuilder.builder(
-                                ProtectedcontainerregistryCatalogFixtures.containerRegistryRuleCreatePayload())
+                                ProtectedContainerRegistryCatalogFixtures.containerRegistryRuleCreatePayload())
                         .repositoryPathPattern(null);
 
-        final GitLabContainerRegistryRuleCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.repositoryPathPattern()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("repositoryPathPattern");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenMinimumAccessLevelForPushIsNullable() {
+    void constructor_shouldRefuse_whenNoRequiredSetIsGiven() {
         final GitLabContainerRegistryRuleCreatePayloadBuilder builder =
                 GitLabContainerRegistryRuleCreatePayloadBuilder.builder(
-                                ProtectedcontainerregistryCatalogFixtures.containerRegistryRuleCreatePayload())
-                        .minimumAccessLevelForPush(null);
-
-        final GitLabContainerRegistryRuleCreatePayload built = builder.build();
-
-        assertThat(built.minimumAccessLevelForPush()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMinimumAccessLevelForDeleteIsNullable() {
-        final GitLabContainerRegistryRuleCreatePayloadBuilder builder =
-                GitLabContainerRegistryRuleCreatePayloadBuilder.builder(
-                                ProtectedcontainerregistryCatalogFixtures.containerRegistryRuleCreatePayload())
+                                ProtectedContainerRegistryCatalogFixtures.containerRegistryRuleCreatePayload())
+                        .minimumAccessLevelForPush(null)
                         .minimumAccessLevelForDelete(null);
 
-        final GitLabContainerRegistryRuleCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.minimumAccessLevelForDelete()).isNull();
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("at least one of minimumAccessLevelForPush or minimumAccessLevelForDelete is required");
     }
 
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabContainerRegistryRuleCreatePayload value =
-                ProtectedcontainerregistryCatalogFixtures.containerRegistryRuleCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.repositoryPathPattern()).isEqualTo("repository_path_pattern");
-            softly.assertThat(value.minimumAccessLevelForPush())
-                    .isEqualTo(GitLabContainerRegistryRuleCreateMinimumAccessLevelForPush.MAINTAINER);
-            softly.assertThat(value.minimumAccessLevelForDelete())
-                    .isEqualTo(GitLabContainerRegistryRuleCreateMinimumAccessLevelForDelete.MAINTAINER);
-        });
+    private static GitLabContainerRegistryRuleCreatePayloadBuilder valid() {
+        return GitLabContainerRegistryRuleCreatePayloadBuilder.builder(
+                ProtectedContainerRegistryCatalogFixtures.containerRegistryRuleCreatePayload());
     }
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabContainerRegistryRuleCreatePayload original =
-                ProtectedcontainerregistryCatalogFixtures.containerRegistryRuleCreatePayload();
-
-        final GitLabContainerRegistryRuleCreatePayload rebuilt =
-                GitLabContainerRegistryRuleCreatePayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only minimum access level for push is given",
+                        valid().minimumAccessLevelForPush(
+                                        GitLabContainerRegistryRuleCreateMinimumAccessLevelForPush.MAINTAINER)
+                                .minimumAccessLevelForDelete(null)),
+                Arguments.of(
+                        "only minimum access level for delete is given",
+                        valid().minimumAccessLevelForPush(null)
+                                .minimumAccessLevelForDelete(
+                                        GitLabContainerRegistryRuleCreateMinimumAccessLevelForDelete.MAINTAINER)));
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabContainerRegistryRuleCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabContainerRegistryRuleCreatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(names)
-                .containsExactly("repositoryPathPattern", "minimumAccessLevelForPush", "minimumAccessLevelForDelete");
+        assertThat(thrown).isNull();
     }
 }

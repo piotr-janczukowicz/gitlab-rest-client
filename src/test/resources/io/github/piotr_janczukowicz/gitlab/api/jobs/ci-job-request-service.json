@@ -12,5 +12,9 @@
   "pull_policy": "pull_policy",
   "alias": "alias",
   "command": "command",
-  "variables": "variables"
+  "variables": [
+    {
+      "key": "value"
+    }
+  ]
 }

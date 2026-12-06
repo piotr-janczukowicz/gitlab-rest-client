@@ -5,9 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAwardEmoji;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project emoji reactions. */
 public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_PAYLOAD = "payload";
@@ -50,14 +49,8 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabAwardEmoji>> AWARD_EMOJI_LIST_TYPE =
             JsonTypes.listOf(GitLabAwardEmoji.class);
     private static final GitLabListSpec<GitLabAwardEmoji> AWARD_EMOJI_SPEC =
-            GitLabListSpec.offset(AWARD_EMOJI_LIST_TYPE);
+            GitLabListSpec.pages(AWARD_EMOJI_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectEmojiReactionsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -92,7 +85,7 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
             final String id, final long issueIid, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_ISSUES_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, issueIid);
+        return list(LIST_ISSUES_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, issueIid);
     }
 
     /**
@@ -131,7 +124,7 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
     public Optional<GitLabAwardEmoji> getIssuesAwardEmoji(final String id, final long issueIid, final long awardId)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_ISSUES_AWARD_EMOJI, id, issueIid, awardId), GitLabAwardEmoji.class);
+        return caller.find(get(GET_ISSUES_AWARD_EMOJI, id, issueIid, awardId), GitLabAwardEmoji.class);
     }
 
     /**
@@ -183,7 +176,7 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_ISSUES_NOTES_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, issueIid, noteId);
+        return list(LIST_ISSUES_NOTES_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, issueIid, noteId);
     }
 
     /**
@@ -228,8 +221,7 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
     public Optional<GitLabAwardEmoji> getIssuesNotesAwardEmoji(
             final String id, final long issueIid, final long noteId, final long awardId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(
-                get(GET_ISSUES_NOTES_AWARD_EMOJI, id, issueIid, noteId, awardId), GitLabAwardEmoji.class);
+        return caller.find(get(GET_ISSUES_NOTES_AWARD_EMOJI, id, issueIid, noteId, awardId), GitLabAwardEmoji.class);
     }
 
     /**
@@ -281,7 +273,7 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
             final String id, final long mergeRequestIid, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_REQUESTS_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, mergeRequestIid);
+        return list(LIST_REQUESTS_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, mergeRequestIid);
     }
 
     /**
@@ -321,7 +313,7 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
     public Optional<GitLabAwardEmoji> getRequestsAwardEmoji(
             final String id, final long mergeRequestIid, final long awardId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_REQUESTS_AWARD_EMOJI, id, mergeRequestIid, awardId), GitLabAwardEmoji.class);
+        return caller.find(get(GET_REQUESTS_AWARD_EMOJI, id, mergeRequestIid, awardId), GitLabAwardEmoji.class);
     }
 
     /**
@@ -377,8 +369,7 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(
-                LIST_REQUESTS_NOTES_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, mergeRequestIid, noteId);
+        return list(LIST_REQUESTS_NOTES_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, mergeRequestIid, noteId);
     }
 
     /**
@@ -424,7 +415,7 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
     public Optional<GitLabAwardEmoji> getRequestsNotesAwardEmoji(
             final String id, final long mergeRequestIid, final long noteId, final long awardId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_REQUESTS_NOTES_AWARD_EMOJI, id, mergeRequestIid, noteId, awardId), GitLabAwardEmoji.class);
     }
 
@@ -477,7 +468,7 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
             final String id, final long snippetId, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_SNIPPETS_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, snippetId);
+        return list(LIST_SNIPPETS_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, snippetId);
     }
 
     /**
@@ -517,7 +508,7 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
     public Optional<GitLabAwardEmoji> getSnippetsAwardEmoji(final String id, final long snippetId, final long awardId)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_SNIPPETS_AWARD_EMOJI, id, snippetId, awardId), GitLabAwardEmoji.class);
+        return caller.find(get(GET_SNIPPETS_AWARD_EMOJI, id, snippetId, awardId), GitLabAwardEmoji.class);
     }
 
     /**
@@ -569,7 +560,7 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_SNIPPETS_NOTES_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, snippetId, noteId);
+        return list(LIST_SNIPPETS_NOTES_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, snippetId, noteId);
     }
 
     /**
@@ -615,8 +606,7 @@ public final class GitLabProjectEmojiReactionsApi extends GitLabResourceApi {
     public Optional<GitLabAwardEmoji> getSnippetsNotesAwardEmoji(
             final String id, final long snippetId, final long noteId, final long awardId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(
-                get(GET_SNIPPETS_NOTES_AWARD_EMOJI, id, snippetId, noteId, awardId), GitLabAwardEmoji.class);
+        return caller.find(get(GET_SNIPPETS_NOTES_AWARD_EMOJI, id, snippetId, noteId, awardId), GitLabAwardEmoji.class);
     }
 
     /**

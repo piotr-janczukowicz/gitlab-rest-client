@@ -6,26 +6,25 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
+import io.github.piotr_janczukowicz.json.JsonType;
+import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
-import java.util.Optional;
+import java.util.List;
 
-/** The GitLab operations of code search. */
 public final class GitLabCodeSearchApi extends GitLabResourceApi {
     private static final PathTemplate INDEX_PROJECT = PathTemplate.of("/admin/zoekt/projects/{project_id}/index");
     private static final PathTemplate UPDATE_NAMESPACE = PathTemplate.of("/admin/zoekt/namespaces/{id}");
-    private static final PathTemplate GET_SHARDS = PathTemplate.of("/admin/zoekt/shards");
-    private static final PathTemplate GET_SHARDS_INDEXED_NAMESPACES =
+    private static final PathTemplate LIST_SHARDS = PathTemplate.of("/admin/zoekt/shards");
+    private static final PathTemplate LIST_SHARDS_INDEXED_NAMESPACES =
             PathTemplate.of("/admin/zoekt/shards/{node_id}/indexed_namespaces");
     private static final PathTemplate UPDATE_SHARDS_INDEXED_NAMESPACE =
             PathTemplate.of("/admin/zoekt/shards/{node_id}/indexed_namespaces/{namespace_id}");
+    private static final JsonType<List<GitLabSearchZoektNode>> SEARCH_ZOEKT_NODE_LIST_TYPE =
+            JsonTypes.listOf(GitLabSearchZoektNode.class);
+    private static final JsonType<List<GitLabSearchZoektIndexedNamespace>> SEARCH_ZOEKT_INDEXED_NAMESPACE_LIST_TYPE =
+            JsonTypes.listOf(GitLabSearchZoektIndexedNamespace.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabCodeSearchApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -61,27 +60,40 @@ public final class GitLabCodeSearchApi extends GitLabResourceApi {
     }
 
     /**
-     * Get shards ({@code GET /admin/zoekt/shards}).
+     * Update namespace ({@code PATCH /admin/zoekt/namespaces/{id}}).
      *
+     * @param id the id
      * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabSearchZoektNode getShards() throws IOException {
-        return caller.fetch(get(GET_SHARDS), GitLabSearchZoektNode.class);
+    public GitLabSearchZoektIndexedNamespace updateNamespace(final String id) throws IOException {
+        requireNotBlank(id, "id");
+        return caller.fetch(patch(UPDATE_NAMESPACE, id), GitLabSearchZoektIndexedNamespace.class);
     }
 
     /**
-     * Get shards indexed namespaces ({@code GET /admin/zoekt/shards/{node_id}/indexed_namespaces}).
+     * List shards ({@code GET /admin/zoekt/shards}).
      *
-     * @param nodeId the node id
-     * @return the resource, or empty when GitLab answers 404
+     * @return the items
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabSearchZoektIndexedNamespace> getShardsIndexedNamespaces(final long nodeId)
-            throws IOException {
-        return caller.fetchOrEmpty(get(GET_SHARDS_INDEXED_NAMESPACES, nodeId), GitLabSearchZoektIndexedNamespace.class);
+    public List<GitLabSearchZoektNode> listShards() throws IOException {
+        return caller.fetch(get(LIST_SHARDS), SEARCH_ZOEKT_NODE_LIST_TYPE);
+    }
+
+    /**
+     * List shards indexed namespaces ({@code GET /admin/zoekt/shards/{node_id}/indexed_namespaces}).
+     *
+     * @param nodeId the node id
+     * @return the items
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public List<GitLabSearchZoektIndexedNamespace> listShardsIndexedNamespaces(final long nodeId) throws IOException {
+        return caller.fetch(get(LIST_SHARDS_INDEXED_NAMESPACES, nodeId), SEARCH_ZOEKT_INDEXED_NAMESPACE_LIST_TYPE);
     }
 
     /**
@@ -104,6 +116,21 @@ public final class GitLabCodeSearchApi extends GitLabResourceApi {
         return caller.fetch(
                 caller.json(put(UPDATE_SHARDS_INDEXED_NAMESPACE, nodeId, namespaceId), payload),
                 GitLabSearchZoektIndexedNamespace.class);
+    }
+
+    /**
+     * Update shards indexed namespace ({@code PUT /admin/zoekt/shards/{node_id}/indexed_namespaces/{namespace_id}}).
+     *
+     * @param nodeId the node id
+     * @param namespaceId the namespace id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabSearchZoektIndexedNamespace updateShardsIndexedNamespace(final long nodeId, final long namespaceId)
+            throws IOException {
+        return caller.fetch(
+                put(UPDATE_SHARDS_INDEXED_NAMESPACE, nodeId, namespaceId), GitLabSearchZoektIndexedNamespace.class);
     }
 
     /**

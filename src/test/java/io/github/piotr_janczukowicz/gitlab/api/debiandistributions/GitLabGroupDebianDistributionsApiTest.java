@@ -15,27 +15,24 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
 import java.nio.file.Path;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabGroupDebianDistributionsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabGroupDebianDistributionsApi api() {
         return new GitLabGroupDebianDistributionsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabGroupDebianDistributionsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -48,8 +45,12 @@ class GitLabGroupDebianDistributionsApiTest {
         api().callPackagesDebianDistsReleaseGpg("group/sub/project", "distribution");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release.gpg");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release.gpg");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -62,6 +63,17 @@ class GitLabGroupDebianDistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callPackagesDebianDistsReleaseGpg_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupDebianDistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callPackagesDebianDistsReleaseGpg(value, "distribution"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callPackagesDebianDistsRelease_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -69,8 +81,11 @@ class GitLabGroupDebianDistributionsApiTest {
         api().callPackagesDebianDistsRelease("group/sub/project", "distribution");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -83,6 +98,17 @@ class GitLabGroupDebianDistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callPackagesDebianDistsRelease_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupDebianDistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callPackagesDebianDistsRelease(value, "distribution"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callPackagesDebianDistsInrelease_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -90,8 +116,12 @@ class GitLabGroupDebianDistributionsApiTest {
         api().callPackagesDebianDistsInrelease("group/sub/project", "distribution");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/InRelease");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/InRelease");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -104,6 +134,17 @@ class GitLabGroupDebianDistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callPackagesDebianDistsInrelease_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupDebianDistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callPackagesDebianDistsInrelease(value, "distribution"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callPackagesDebianDistsDebianInstallerBinaryArchitecturePackages_shouldSendTheRequest_whenResponseIsNoContent()
             throws Exception {
@@ -113,9 +154,12 @@ class GitLabGroupDebianDistributionsApiTest {
                         "group/sub/project", "distribution", "component", "architecture");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/debian-installer/binary-architecture/Packages");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/debian-installer/binary-architecture/Packages");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -130,6 +174,20 @@ class GitLabGroupDebianDistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callPackagesDebianDistsDebianInstallerBinaryArchitecturePackages_shouldRefuse_whenAPathVariableIsBlank(
+            final String value) throws Exception {
+        final GitLabGroupDebianDistributionsApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.callPackagesDebianDistsDebianInstallerBinaryArchitecturePackages(
+                        value, "distribution", "component", "architecture"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void
             callPackagesDebianDistsDebianInstallerBinaryArchitectureByHashSha256_shouldSendTheRequest_whenResponseIsNoContent()
@@ -140,9 +198,12 @@ class GitLabGroupDebianDistributionsApiTest {
                         "group/sub/project", "distribution", "component", "architecture", "file_sha256");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/debian-installer/binary-architecture/by-hash/SHA256/file_sha256");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/debian-installer/binary-architecture/by-hash/SHA256/file_sha256");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -158,6 +219,20 @@ class GitLabGroupDebianDistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callPackagesDebianDistsDebianInstallerBinaryArchitectureByHashSha256_shouldRefuse_whenAPathVariableIsBlank(
+            final String value) throws Exception {
+        final GitLabGroupDebianDistributionsApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.callPackagesDebianDistsDebianInstallerBinaryArchitectureByHashSha256(
+                        value, "distribution", "component", "architecture", "file_sha256"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callPackagesDebianDistsSourceSources_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -165,9 +240,12 @@ class GitLabGroupDebianDistributionsApiTest {
         api().callPackagesDebianDistsSourceSources("group/sub/project", "distribution", "component");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/source/Sources");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/source/Sources");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -180,6 +258,19 @@ class GitLabGroupDebianDistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callPackagesDebianDistsSourceSources_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabGroupDebianDistributionsApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.callPackagesDebianDistsSourceSources(value, "distribution", "component"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callPackagesDebianDistsSourceByHashSha256_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -188,9 +279,12 @@ class GitLabGroupDebianDistributionsApiTest {
                         "group/sub/project", "distribution", "component", "file_sha256");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/source/by-hash/SHA256/file_sha256");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/source/by-hash/SHA256/file_sha256");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -203,6 +297,19 @@ class GitLabGroupDebianDistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callPackagesDebianDistsSourceByHashSha256_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabGroupDebianDistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(
+                () -> api.callPackagesDebianDistsSourceByHashSha256(value, "distribution", "component", "file_sha256"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callPackagesDebianDistsBinaryArchitecturePackages_shouldSendTheRequest_whenResponseIsNoContent()
             throws Exception {
@@ -212,9 +319,12 @@ class GitLabGroupDebianDistributionsApiTest {
                         "group/sub/project", "distribution", "component", "architecture");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/binary-architecture/Packages");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/binary-architecture/Packages");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -228,6 +338,19 @@ class GitLabGroupDebianDistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callPackagesDebianDistsBinaryArchitecturePackages_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabGroupDebianDistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callPackagesDebianDistsBinaryArchitecturePackages(
+                value, "distribution", "component", "architecture"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callPackagesDebianDistsBinaryArchitectureByHashSha256_shouldSendTheRequest_whenResponseIsNoContent()
             throws Exception {
@@ -237,9 +360,12 @@ class GitLabGroupDebianDistributionsApiTest {
                         "group/sub/project", "distribution", "component", "architecture", "file_sha256");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/binary-architecture/by-hash/SHA256/file_sha256");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/binary-architecture/by-hash/SHA256/file_sha256");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -253,6 +379,19 @@ class GitLabGroupDebianDistributionsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callPackagesDebianDistsBinaryArchitectureByHashSha256_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabGroupDebianDistributionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callPackagesDebianDistsBinaryArchitectureByHashSha256(
+                value, "distribution", "component", "architecture", "file_sha256"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void getPackagesDebianPool_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
         when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
@@ -261,7 +400,7 @@ class GitLabGroupDebianDistributionsApiTest {
         final long written = api().getPackagesDebianPool(
                         "group/sub/project",
                         "distribution",
-                        1L,
+                        3_000_000_000L,
                         "letter",
                         "package_name",
                         "package_version",
@@ -282,7 +421,7 @@ class GitLabGroupDebianDistributionsApiTest {
         final Path written = api().getPackagesDebianPool(
                         "group/sub/project",
                         "distribution",
-                        1L,
+                        3_000_000_000L,
                         "letter",
                         "package_name",
                         "package_version",
@@ -290,5 +429,18 @@ class GitLabGroupDebianDistributionsApiTest {
                         target);
 
         assertThat(written).hasContent("abc");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getPackagesDebianPool_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupDebianDistributionsApi api = api();
+        final OutputStream out = OutputStream.nullOutputStream();
+
+        final Throwable thrown = catchThrowable(() -> api.getPackagesDebianPool(
+                value, "distribution", 3_000_000_000L, "letter", "package_name", "package_version", "file_name", out));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

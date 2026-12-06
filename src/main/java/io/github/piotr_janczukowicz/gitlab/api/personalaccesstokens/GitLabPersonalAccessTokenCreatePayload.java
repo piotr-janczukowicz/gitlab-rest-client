@@ -1,36 +1,26 @@
 package io.github.piotr_janczukowicz.gitlab.api.personalaccesstokens;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.time.LocalDate;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code postApiV4UserPersonalAccessTokens}.
- *
- * @param name the name
- * @param description the description
- * @param expiresAt the expires at
- * @param granularScopes the granular scopes
- * @param scopes the scopes
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4UserPersonalAccessTokens/requestBody")
 public record GitLabPersonalAccessTokenCreatePayload(
-        @Nullable String name,
+        String name,
         @Nullable String description,
         @Nullable LocalDate expiresAt,
         @Nullable List<GitLabPersonalAccessTokenCreateGranularScope> granularScopes,
-        @Nullable List<GitLabPersonalAccessTokenCreateScopes> scopes) {
+        @Nullable List<GitLabPersonalAccessTokenCreateScope> scopes) {
     public GitLabPersonalAccessTokenCreatePayload {
-        if (granularScopes != null) {
-            granularScopes = List.copyOf(granularScopes);
-        }
-        if (scopes != null) {
-            scopes = List.copyOf(scopes);
+        requireNonNull(name, "name");
+        granularScopes = ListUtils.copy(granularScopes);
+        scopes = ListUtils.copy(scopes);
+        if ((granularScopes == null && scopes == null) || (granularScopes != null && scopes != null)) {
+            throw new IllegalArgumentException("exactly one of granularScopes or scopes is required");
         }
     }
 }

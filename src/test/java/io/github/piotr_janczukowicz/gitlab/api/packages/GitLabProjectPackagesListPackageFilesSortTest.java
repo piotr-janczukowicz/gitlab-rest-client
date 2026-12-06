@@ -1,48 +1,17 @@
 package io.github.piotr_janczukowicz.gitlab.api.packages;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.util.Arrays;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import io.github.piotr_janczukowicz.testsupport.enums.AbstractClosedStringEnumTest;
 
 @UnitTest
-class GitLabProjectPackagesListPackageFilesSortTest {
+class GitLabProjectPackagesListPackageFilesSortTest
+        extends AbstractClosedStringEnumTest<GitLabProjectPackagesListPackageFilesSort> {
 
-    @Test
-    void values_shouldMatchTheSpecEnum() {
-        final String[] wires = Arrays.stream(GitLabProjectPackagesListPackageFilesSort.values())
-                .map(GitLabProjectPackagesListPackageFilesSort::wireValue)
-                .toArray(String[]::new);
-
-        assertThat(wires).containsExactly("asc", "desc");
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = GitLabProjectPackagesListPackageFilesSort.class)
-    void fromWire_shouldReturnTheConstant_whenTheWireValueIsGiven(
-            final GitLabProjectPackagesListPackageFilesSort constant) {
-        final GitLabProjectPackagesListPackageFilesSort decoded =
-                GitLabProjectPackagesListPackageFilesSort.fromWire(constant.wireValue());
-
-        assertThat(decoded).isEqualTo(constant);
-    }
-
-    @Test
-    void fromWire_shouldRefuseNull_whenTheValueIsNull() {
-        final Throwable thrown = catchThrowable(() -> GitLabProjectPackagesListPackageFilesSort.fromWire(null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
-    }
-
-    @Test
-    void fromWire_shouldRefuse_whenTheValueIsUnknown() {
-        final Throwable thrown =
-                catchThrowable(() -> GitLabProjectPackagesListPackageFilesSort.fromWire("unknown-value"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    GitLabProjectPackagesListPackageFilesSortTest() {
+        super(
+                GitLabProjectPackagesListPackageFilesSort.class,
+                GitLabProjectPackagesListPackageFilesSort::of,
+                GitLabProjectPackagesListPackageFilesSort::value,
+                "unknown-value");
     }
 }

@@ -1,0 +1,35 @@
+{
+  "name": "name",
+  "approvals_required": 1,
+  "users": [
+    3000000000
+  ],
+  "user_ids": [
+    3000000000
+  ],
+  "groups": [
+    3000000000
+  ],
+  "group_ids": [
+    3000000000
+  ],
+  "usernames": [
+    "username"
+  ],
+  "protected_branch_ids": [
+    3000000000
+  ],
+  "applies_to_all_protected_branches": true,
+  "remove_hidden_groups": true,
+  "coverage_minimum_threshold": 1.5,
+  "vulnerabilities_allowed": 1,
+  "scanners": [
+    "scanner"
+  ],
+  "severity_levels": [
+    "severity_level"
+  ],
+  "vulnerability_states": [
+    "vulnerability_state"
+  ]
+}

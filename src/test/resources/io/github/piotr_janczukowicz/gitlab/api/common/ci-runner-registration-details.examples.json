@@ -1,0 +1,12 @@
+{
+  "examples": [
+    {
+      "from": "runner-registration",
+      "json": {
+        "id": 12345,
+        "token": "glrt-x",
+        "token_expires_at": null
+      }
+    }
+  ]
+}

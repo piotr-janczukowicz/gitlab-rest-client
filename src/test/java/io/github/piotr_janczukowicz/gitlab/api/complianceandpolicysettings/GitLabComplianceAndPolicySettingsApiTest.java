@@ -16,36 +16,30 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabComplianceAndPolicySettingsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabComplianceAndPolicySettingsApi api() {
         return new GitLabComplianceAndPolicySettingsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabComplianceAndPolicySettingsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
     }
 
     @Test
-    void get_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void get_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabComplianceAndPolicySettingsApi lowTier =
                 new GitLabComplianceAndPolicySettingsApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.get());
+        final Throwable thrown = catchThrowable(lowTier::get);
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -55,7 +49,7 @@ class GitLabComplianceAndPolicySettingsApiTest {
         final GitLabComplianceAndPolicySettingsApi lowTier =
                 new GitLabComplianceAndPolicySettingsApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.get());
+        final Throwable thrown = catchThrowable(lowTier::get);
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -74,9 +68,10 @@ class GitLabComplianceAndPolicySettingsApiTest {
 
         assertSoftly(softly -> {
             softly.assertThat(result)
-                    .isEqualTo(ComplianceandpolicysettingsCatalogFixtures.adminSecurityPolicySetting());
+                    .isEqualTo(ComplianceAndPolicySettingsCatalogFixtures.adminSecurityPolicySetting());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/admin/security/compliance_policy_settings");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -90,12 +85,12 @@ class GitLabComplianceAndPolicySettingsApiTest {
     }
 
     @Test
-    void update_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void update_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabComplianceAndPolicySettingsApi lowTier =
                 new GitLabComplianceAndPolicySettingsApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown = catchThrowable(() ->
-                lowTier.update(ComplianceandpolicysettingsCatalogFixtures.complianceAndPolicySettingsUpdatePayload()));
+                lowTier.update(ComplianceAndPolicySettingsCatalogFixtures.complianceAndPolicySettingsUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -106,7 +101,7 @@ class GitLabComplianceAndPolicySettingsApiTest {
                 new GitLabComplianceAndPolicySettingsApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown = catchThrowable(() ->
-                lowTier.update(ComplianceandpolicysettingsCatalogFixtures.complianceAndPolicySettingsUpdatePayload()));
+                lowTier.update(ComplianceAndPolicySettingsCatalogFixtures.complianceAndPolicySettingsUpdatePayload()));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -121,15 +116,16 @@ class GitLabComplianceAndPolicySettingsApiTest {
                                 GitLabAdminSecurityPolicySetting.class, "admin-security-policy-setting.json")));
 
         final GitLabAdminSecurityPolicySetting result =
-                api().update(ComplianceandpolicysettingsCatalogFixtures.complianceAndPolicySettingsUpdatePayload());
+                api().update(ComplianceAndPolicySettingsCatalogFixtures.complianceAndPolicySettingsUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result)
-                    .isEqualTo(ComplianceandpolicysettingsCatalogFixtures.adminSecurityPolicySetting());
+                    .isEqualTo(ComplianceAndPolicySettingsCatalogFixtures.adminSecurityPolicySetting());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/admin/security/compliance_policy_settings");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"csp_namespace_id\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -138,8 +134,18 @@ class GitLabComplianceAndPolicySettingsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->
-                api().update(ComplianceandpolicysettingsCatalogFixtures.complianceAndPolicySettingsUpdatePayload()));
+                api().update(ComplianceAndPolicySettingsCatalogFixtures.complianceAndPolicySettingsUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabComplianceAndPolicySettingsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

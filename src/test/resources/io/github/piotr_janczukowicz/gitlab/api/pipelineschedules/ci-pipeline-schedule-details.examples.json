@@ -1,0 +1,68 @@
+{
+  "examples": [
+    {
+      "from": "pipeline-schedule-details",
+      "json": {
+        "id": 13,
+        "description": "Test schedule pipeline",
+        "ref": "main",
+        "cron": "0 1 * * *",
+        "cron_timezone": "UTC",
+        "next_run_at": "2026-11-14T01:00:00.000Z",
+        "active": false,
+        "created_at": "2026-11-13T10:00:00.000Z",
+        "updated_at": "2026-11-13T10:00:00.000Z",
+        "owner": {
+          "id": 1,
+          "username": "john_smith",
+          "name": "John Smith",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+          "web_url": "http://localhost:3000/john_smith"
+        },
+        "inputs": [
+          {
+            "name": "deploy_strategy",
+            "value": "blue-green"
+          },
+          {
+            "name": "dry_run",
+            "value": true
+          },
+          {
+            "name": "replicas",
+            "value": 3
+          },
+          {
+            "name": "regions",
+            "value": [
+              "eu",
+              "us"
+            ]
+          }
+        ],
+        "last_pipeline": {
+          "id": 332,
+          "iid": 12,
+          "project_id": 3,
+          "sha": "0e788619",
+          "ref": "main",
+          "status": "pending",
+          "source": "schedule",
+          "created_at": "2026-11-13T10:00:00.000Z",
+          "updated_at": "2026-11-13T10:00:00.000Z",
+          "web_url": "http://localhost/p/-/pipelines/332"
+        },
+        "variables": [
+          {
+            "variable_type": "env_var",
+            "key": "TEST_VARIABLE_1",
+            "value": "TEST_1",
+            "raw": false
+          }
+        ]
+      }
+    }
+  ]
+}

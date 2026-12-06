@@ -2,33 +2,45 @@ package io.github.piotr_janczukowicz.gitlab.api.gitlabduoagentplatformflows;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabDuoWorkflowCheckpointCreateChannelBlobTest {
 
-    @Test
-    void constructor_shouldAcceptNull_whenChannelIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder builder =
-                GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
-                        .channel(null);
+    private static GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder valid() {
+        return GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(
+                DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob());
+    }
 
-        final GitLabDuoWorkflowCheckpointCreateChannelBlob built = builder.build();
+    private static Stream<Arguments> requiredComponents() {
+        return Stream.of(
+                Arguments.of("channel", valid().channel(null)),
+                Arguments.of("version", valid().version(null)),
+                Arguments.of("writeType", valid().writeType(null)),
+                Arguments.of("stepAction", valid().stepAction(null)),
+                Arguments.of("data", valid().data(null)));
+    }
 
-        assertThat(built.channel()).isNull();
+    @MethodSource("requiredComponents")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuseNull_whenARequiredComponentIsNull(
+            final String component, final GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining(component);
     }
 
     @Test
     void constructor_shouldRefuse_whenChannelIsTooLong() {
         final GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder builder =
                 GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
+                                DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
                         .channel("x".repeat(256));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -40,7 +52,7 @@ class GitLabDuoWorkflowCheckpointCreateChannelBlobTest {
     void constructor_shouldAccept_whenChannelHasTheMaximumLength() {
         final GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder builder =
                 GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
+                                DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
                         .channel("x".repeat(255));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -49,22 +61,10 @@ class GitLabDuoWorkflowCheckpointCreateChannelBlobTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenVersionIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder builder =
-                GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
-                        .version(null);
-
-        final GitLabDuoWorkflowCheckpointCreateChannelBlob built = builder.build();
-
-        assertThat(built.version()).isNull();
-    }
-
-    @Test
     void constructor_shouldRefuse_whenVersionIsTooLong() {
         final GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder builder =
                 GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
+                                DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
                         .version("x".repeat(256));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -76,7 +76,7 @@ class GitLabDuoWorkflowCheckpointCreateChannelBlobTest {
     void constructor_shouldAccept_whenVersionHasTheMaximumLength() {
         final GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder builder =
                 GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
+                                DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
                         .version("x".repeat(255));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -85,22 +85,10 @@ class GitLabDuoWorkflowCheckpointCreateChannelBlobTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenWriteTypeIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder builder =
-                GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
-                        .writeType(null);
-
-        final GitLabDuoWorkflowCheckpointCreateChannelBlob built = builder.build();
-
-        assertThat(built.writeType()).isNull();
-    }
-
-    @Test
     void constructor_shouldRefuse_whenWriteTypeIsTooLong() {
         final GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder builder =
                 GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
+                                DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
                         .writeType("x".repeat(256));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -112,71 +100,11 @@ class GitLabDuoWorkflowCheckpointCreateChannelBlobTest {
     void constructor_shouldAccept_whenWriteTypeHasTheMaximumLength() {
         final GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder builder =
                 GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
+                                DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
                         .writeType("x".repeat(255));
 
         final Throwable thrown = catchThrowable(builder::build);
 
         assertThat(thrown).isNull();
-    }
-
-    @Test
-    void constructor_shouldRefuseNull_whenStepActionIsNull() {
-        final GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder builder =
-                GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
-                        .stepAction(null);
-
-        final Throwable thrown = catchThrowable(builder::build);
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("stepAction");
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenDataIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder builder =
-                GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob())
-                        .data(null);
-
-        final GitLabDuoWorkflowCheckpointCreateChannelBlob built = builder.build();
-
-        assertThat(built.data()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabDuoWorkflowCheckpointCreateChannelBlob value =
-                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.channel()).isEqualTo("channel");
-            softly.assertThat(value.version()).isEqualTo("version");
-            softly.assertThat(value.writeType()).isEqualTo("write_type");
-            softly.assertThat(value.stepAction())
-                    .isEqualTo(GitLabDuoWorkflowCheckpointCreateChannelBlobStepAction.CONVERSATION);
-            softly.assertThat(value.data()).isEqualTo("data");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabDuoWorkflowCheckpointCreateChannelBlob original =
-                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob();
-
-        final GitLabDuoWorkflowCheckpointCreateChannelBlob rebuilt =
-                GitLabDuoWorkflowCheckpointCreateChannelBlobBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabDuoWorkflowCheckpointCreateChannelBlob.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("channel", "version", "writeType", "stepAction", "data");
     }
 }

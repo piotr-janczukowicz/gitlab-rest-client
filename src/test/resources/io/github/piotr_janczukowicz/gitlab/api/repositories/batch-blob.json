@@ -1,7 +1,7 @@
 {
   "path": "app/models/user.rb",
   "ref": "main",
-  "size": 1,
+  "size": 3000000000,
   "truncated": true,
   "encoding": "base64",
   "content": "VGhpcyBpcyBhIGZpbGU="

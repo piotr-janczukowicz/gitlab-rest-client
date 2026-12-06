@@ -8,7 +8,9 @@ import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -20,68 +22,68 @@ class GitLabGroupResourceStateEventsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabGroupResourceStateEventsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabGroupResourceStateEventsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/groups/group%2Fsub%2Fproject/epics/1/resource_state_events",
+                "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/resource_state_events",
                 GitLabApiStubSupport.okJson(
                                 "[" + FileUtils.readString(GitLabResourceStateEvent.class, "resource-state-event.json")
                                         + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/groups/group%2Fsub%2Fproject/epics/1/resource_state_events?page=2>; rel=\"next\""),
+                                        + "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/resource_state_events?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabResourceStateEvent.class, "resource-state-event.json") + "]"));
 
-        final List<GitLabResourceStateEvent> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabGroupResourceStateEventsApi(GitLabCaller.of(client))
-                    .list("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabResourceStateEvent> items =
+                call(api -> api.list("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items)
                 .containsExactly(
-                        ResourcestateeventsCatalogFixtures.resourceStateEvent(),
-                        ResourcestateeventsCatalogFixtures.resourceStateEvent());
-        HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/epics/1/resource_state_events", 2);
+                        ResourceStateEventsCatalogFixtures.resourceStateEvent(),
+                        ResourceStateEventsCatalogFixtures.resourceStateEvent());
+        HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/resource_state_events", 2);
     }
 
     @Test
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/groups/group%2Fsub%2Fproject/epics/1/resource_state_events/1",
+                "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/resource_state_events/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabResourceStateEvent.class, "resource-state-event.json")));
 
-        final Optional<GitLabResourceStateEvent> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupResourceStateEventsApi(GitLabCaller.of(client)).get("group/sub/project", 1L, 1L);
-        }
+        final Optional<GitLabResourceStateEvent> result =
+                call(api -> api.get("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(ResourcestateeventsCatalogFixtures.resourceStateEvent());
-        HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/epics/1/resource_state_events/1");
+        assertThat(result).contains(ResourceStateEventsCatalogFixtures.resourceStateEvent());
+        HTTP.verifyRequested(
+                GET, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/resource_state_events/3000000000");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/resource_state_events/3000000000");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/groups/group%2Fsub%2Fproject/epics/1/resource_state_events/1",
+                "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/resource_state_events/3000000000",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabGroupResourceStateEventsApi(GitLabCaller.of(client))
-                    .get("group/sub/project", 1L, 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabResourceStateEvent> result =
+                call(api -> api.get("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/epics/1/resource_state_events/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(
+                GET, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/resource_state_events/3000000000");
     }
 }

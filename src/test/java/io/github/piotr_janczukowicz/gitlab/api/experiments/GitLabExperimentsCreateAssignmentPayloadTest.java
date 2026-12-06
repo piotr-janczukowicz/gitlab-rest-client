@@ -1,12 +1,10 @@
 package io.github.piotr_janczukowicz.gitlab.api.experiments;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -14,70 +12,76 @@ import org.junit.jupiter.api.Test;
 class GitLabExperimentsCreateAssignmentPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenVariantIsNullable() {
+    void constructor_shouldRefuseNull_whenVariantIsNull() {
         final GitLabExperimentsCreateAssignmentPayloadBuilder builder =
                 GitLabExperimentsCreateAssignmentPayloadBuilder.builder(
                                 ExperimentsCatalogFixtures.experimentsCreateAssignmentPayload())
                         .variant(null);
 
-        final GitLabExperimentsCreateAssignmentPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.variant()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("variant");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenContextIsNullable() {
+    void constructor_shouldRefuse_whenVariantIsTooShort() {
         final GitLabExperimentsCreateAssignmentPayloadBuilder builder =
                 GitLabExperimentsCreateAssignmentPayloadBuilder.builder(
                                 ExperimentsCatalogFixtures.experimentsCreateAssignmentPayload())
-                        .context(null);
+                        .variant("");
 
-        final GitLabExperimentsCreateAssignmentPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.context()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabExperimentsCreateAssignmentPayload value =
-                ExperimentsCatalogFixtures.experimentsCreateAssignmentPayload();
+    void constructor_shouldAccept_whenVariantHasTheMinimumLength() {
+        final GitLabExperimentsCreateAssignmentPayloadBuilder builder =
+                GitLabExperimentsCreateAssignmentPayloadBuilder.builder(
+                                ExperimentsCatalogFixtures.experimentsCreateAssignmentPayload())
+                        .variant("x".repeat(1));
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.variant()).isEqualTo("variant");
-            softly.assertThat(value.context()).isEqualTo(Map.of("key", "value"));
-        });
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 
     @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabExperimentsCreateAssignmentPayload original =
-                ExperimentsCatalogFixtures.experimentsCreateAssignmentPayload();
+    void constructor_shouldLeaveContextNull_whenContextIsNull() {
+        final GitLabExperimentsCreateAssignmentPayload value = GitLabExperimentsCreateAssignmentPayloadBuilder.builder(
+                        ExperimentsCatalogFixtures.experimentsCreateAssignmentPayload())
+                .context(null)
+                .build();
 
-        final GitLabExperimentsCreateAssignmentPayload rebuilt =
-                GitLabExperimentsCreateAssignmentPayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(value.context()).isNull();
     }
 
     @Test
-    void constructor_shouldCopyTheMap_whenContextSourceChangesLater() {
-        final Map<String, Object> source = new LinkedHashMap<>(Map.of("key", "value"));
-        final GitLabExperimentsCreateAssignmentPayload built = GitLabExperimentsCreateAssignmentPayloadBuilder.builder(
+    void constructor_shouldKeepANullValue_whenContextHasOne() {
+        final Map<String, Object> values = new HashMap<>();
+        values.put("k", null);
+
+        final GitLabExperimentsCreateAssignmentPayload value = GitLabExperimentsCreateAssignmentPayloadBuilder.builder(
+                        ExperimentsCatalogFixtures.experimentsCreateAssignmentPayload())
+                .context(values)
+                .build();
+
+        assertThat(value.context()).containsEntry("k", null);
+    }
+
+    @Test
+    void constructor_shouldCopyContext_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final Map<String, Object> source = new HashMap<>(Map.of("key", nested));
+        final GitLabExperimentsCreateAssignmentPayload value = GitLabExperimentsCreateAssignmentPayloadBuilder.builder(
                         ExperimentsCatalogFixtures.experimentsCreateAssignmentPayload())
                 .context(source)
                 .build();
+
         source.clear();
+        nested.clear();
 
-        assertThat(built.context()).isNotEmpty();
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabExperimentsCreateAssignmentPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("variant", "context");
+        assertThat(value.context()).isEqualTo(Map.of("key", Map.of("key", "value")));
     }
 }

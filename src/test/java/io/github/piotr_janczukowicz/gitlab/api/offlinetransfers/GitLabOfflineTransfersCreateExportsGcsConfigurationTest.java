@@ -1,70 +1,53 @@
 package io.github.piotr_janczukowicz.gitlab.api.offlinetransfers;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabOfflineTransfersCreateExportsGcsConfigurationTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenGoogleProjectIsNullable() {
+    void constructor_shouldRefuseNull_whenGoogleProjectIsNull() {
         final GitLabOfflineTransfersCreateExportsGcsConfigurationBuilder builder =
                 GitLabOfflineTransfersCreateExportsGcsConfigurationBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration())
+                                OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration())
                         .googleProject(null);
 
-        final GitLabOfflineTransfersCreateExportsGcsConfiguration built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.googleProject()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("googleProject");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenGoogleJsonKeyStringIsNullable() {
+    void constructor_shouldRefuseNull_whenGoogleJsonKeyStringIsNull() {
         final GitLabOfflineTransfersCreateExportsGcsConfigurationBuilder builder =
                 GitLabOfflineTransfersCreateExportsGcsConfigurationBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration())
+                                OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration())
                         .googleJsonKeyString(null);
 
-        final GitLabOfflineTransfersCreateExportsGcsConfiguration built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.googleJsonKeyString()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("googleJsonKeyString");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void toString_shouldMaskTheValue_whenGoogleJsonKeyStringIsACredential() {
         final GitLabOfflineTransfersCreateExportsGcsConfiguration value =
-                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.googleProject()).isEqualTo("google_project");
-            softly.assertThat(value.googleJsonKeyString()).isEqualTo("google_json_key_string");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabOfflineTransfersCreateExportsGcsConfiguration original =
-                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration();
-
-        final GitLabOfflineTransfersCreateExportsGcsConfiguration rebuilt =
-                GitLabOfflineTransfersCreateExportsGcsConfigurationBuilder.builder(original)
+                GitLabOfflineTransfersCreateExportsGcsConfigurationBuilder.builder(
+                                OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration())
+                        .googleJsonKeyString("s3cr3t-pr0be")
                         .build();
 
-        assertThat(rebuilt).isEqualTo(original);
-    }
+        final String text = value.toString();
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabOfflineTransfersCreateExportsGcsConfiguration.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("googleProject", "googleJsonKeyString");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("googleJsonKeyString=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.googleJsonKeyString()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

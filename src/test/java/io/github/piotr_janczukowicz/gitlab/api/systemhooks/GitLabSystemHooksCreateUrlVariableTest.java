@@ -1,64 +1,50 @@
 package io.github.piotr_janczukowicz.gitlab.api.systemhooks;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabSystemHooksCreateUrlVariableTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenKeyIsNullable() {
+    void constructor_shouldRefuseNull_whenKeyIsNull() {
         final GitLabSystemHooksCreateUrlVariableBuilder builder = GitLabSystemHooksCreateUrlVariableBuilder.builder(
-                        SystemhooksCatalogFixtures.systemHooksCreateUrlVariable())
+                        SystemHooksCatalogFixtures.systemHooksCreateUrlVariable())
                 .key(null);
 
-        final GitLabSystemHooksCreateUrlVariable built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.key()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("key");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenValueIsNullable() {
+    void constructor_shouldRefuseNull_whenValueIsNull() {
         final GitLabSystemHooksCreateUrlVariableBuilder builder = GitLabSystemHooksCreateUrlVariableBuilder.builder(
-                        SystemhooksCatalogFixtures.systemHooksCreateUrlVariable())
+                        SystemHooksCatalogFixtures.systemHooksCreateUrlVariable())
                 .value(null);
 
-        final GitLabSystemHooksCreateUrlVariable built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.value()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabSystemHooksCreateUrlVariable value = SystemhooksCatalogFixtures.systemHooksCreateUrlVariable();
+    void toString_shouldMaskTheValue_whenValueIsACredential() {
+        final GitLabSystemHooksCreateUrlVariable value = GitLabSystemHooksCreateUrlVariableBuilder.builder(
+                        SystemHooksCatalogFixtures.systemHooksCreateUrlVariable())
+                .value("s3cr3t-pr0be")
+                .build();
+
+        final String text = value.toString();
 
         assertSoftly(softly -> {
-            softly.assertThat(value.key()).isEqualTo("token");
-            softly.assertThat(value.value()).isEqualTo("123");
+            softly.assertThat(text).contains("value=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.value()).isEqualTo("s3cr3t-pr0be");
         });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabSystemHooksCreateUrlVariable original = SystemhooksCatalogFixtures.systemHooksCreateUrlVariable();
-
-        final GitLabSystemHooksCreateUrlVariable rebuilt =
-                GitLabSystemHooksCreateUrlVariableBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabSystemHooksCreateUrlVariable.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("key", "value");
     }
 }

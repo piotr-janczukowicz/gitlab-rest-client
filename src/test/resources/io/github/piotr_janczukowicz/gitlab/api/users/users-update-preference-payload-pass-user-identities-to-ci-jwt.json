@@ -1,0 +1,3 @@
+{
+  "pass_user_identities_to_ci_jwt": true
+}

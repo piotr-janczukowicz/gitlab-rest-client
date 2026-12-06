@@ -1,109 +1,35 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
-import org.junit.jupiter.api.Test;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectIntegrationsBugzillaPayloadTest {
 
-    @Test
-    void constructor_shouldAcceptNull_whenProjectUrlIsNullable() {
-        final GitLabProjectIntegrationsBugzillaPayloadBuilder builder =
-                GitLabProjectIntegrationsBugzillaPayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsBugzillaPayload())
-                        .projectUrl(null);
-
-        final GitLabProjectIntegrationsBugzillaPayload built = builder.build();
-
-        assertThat(built.projectUrl()).isNull();
+    private static GitLabProjectIntegrationsBugzillaPayloadBuilder valid() {
+        return GitLabProjectIntegrationsBugzillaPayloadBuilder.builder(
+                IntegrationsCatalogFixtures.projectIntegrationsBugzillaPayload());
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenIssuesUrlIsNullable() {
-        final GitLabProjectIntegrationsBugzillaPayloadBuilder builder =
-                GitLabProjectIntegrationsBugzillaPayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsBugzillaPayload())
-                        .issuesUrl(null);
-
-        final GitLabProjectIntegrationsBugzillaPayload built = builder.build();
-
-        assertThat(built.issuesUrl()).isNull();
+    private static Stream<Arguments> requiredComponents() {
+        return Stream.of(
+                Arguments.of("projectUrl", valid().projectUrl(null)),
+                Arguments.of("issuesUrl", valid().issuesUrl(null)),
+                Arguments.of("newIssueUrl", valid().newIssueUrl(null)));
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenNewIssueUrlIsNullable() {
-        final GitLabProjectIntegrationsBugzillaPayloadBuilder builder =
-                GitLabProjectIntegrationsBugzillaPayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsBugzillaPayload())
-                        .newIssueUrl(null);
+    @MethodSource("requiredComponents")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuseNull_whenARequiredComponentIsNull(
+            final String component, final GitLabProjectIntegrationsBugzillaPayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        final GitLabProjectIntegrationsBugzillaPayload built = builder.build();
-
-        assertThat(built.newIssueUrl()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenPushEventsIsNullable() {
-        final GitLabProjectIntegrationsBugzillaPayloadBuilder builder =
-                GitLabProjectIntegrationsBugzillaPayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsBugzillaPayload())
-                        .pushEvents(null);
-
-        final GitLabProjectIntegrationsBugzillaPayload built = builder.build();
-
-        assertThat(built.pushEvents()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenUseInheritedSettingsIsNullable() {
-        final GitLabProjectIntegrationsBugzillaPayloadBuilder builder =
-                GitLabProjectIntegrationsBugzillaPayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsBugzillaPayload())
-                        .useInheritedSettings(null);
-
-        final GitLabProjectIntegrationsBugzillaPayload built = builder.build();
-
-        assertThat(built.useInheritedSettings()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectIntegrationsBugzillaPayload value =
-                IntegrationsCatalogFixtures.projectIntegrationsBugzillaPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.projectUrl()).isEqualTo("project_url");
-            softly.assertThat(value.issuesUrl()).isEqualTo("issues_url");
-            softly.assertThat(value.newIssueUrl()).isEqualTo("new_issue_url");
-            softly.assertThat(value.pushEvents()).isEqualTo(true);
-            softly.assertThat(value.useInheritedSettings()).isEqualTo(true);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectIntegrationsBugzillaPayload original =
-                IntegrationsCatalogFixtures.projectIntegrationsBugzillaPayload();
-
-        final GitLabProjectIntegrationsBugzillaPayload rebuilt =
-                GitLabProjectIntegrationsBugzillaPayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectIntegrationsBugzillaPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly("projectUrl", "issuesUrl", "newIssueUrl", "pushEvents", "useInheritedSettings");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining(component);
     }
 }

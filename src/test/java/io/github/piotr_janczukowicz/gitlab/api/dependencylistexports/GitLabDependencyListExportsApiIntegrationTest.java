@@ -10,6 +10,8 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -19,6 +21,12 @@ class GitLabDependencyListExportsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static void run(final IoConsumer<GitLabDependencyListExportsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabDependencyListExportsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void create_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
@@ -26,29 +34,58 @@ class GitLabDependencyListExportsApiIntegrationTest {
                 "/api/v4/pipelines/group%2Fsub%2Fproject/dependency_list_exports",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabDependencyListExportsApi(GitLabCaller.of(client))
-                    .create(
-                            "group/sub/project",
-                            DependencylistexportsCatalogFixtures.dependencyListExportsCreatePayload());
-        }
+        run(api -> api.create(
+                "group/sub/project", DependencyListExportsCatalogFixtures.dependencyListExportsCreatePayload()));
 
         HTTP.verifyRequested(POST, "/api/v4/pipelines/group%2Fsub%2Fproject/dependency_list_exports");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/pipelines/group%2Fsub%2Fproject/dependency_list_exports",
+                GitLabApiStubSupport.json(DependencyListExportsCatalogFixtures.dependencyListExportsCreatePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/pipelines/group%2Fsub%2Fproject/dependency_list_exports",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/pipelines/group%2Fsub%2Fproject/dependency_list_exports",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabDependencyListExportsApi> request = api -> api.create(
+                "group/sub/project", DependencyListExportsCatalogFixtures.dependencyListExportsCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabDependencyListExportsApi api = new GitLabDependencyListExportsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.create(
-                    "group/sub/project", DependencylistexportsCatalogFixtures.dependencyListExportsCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/pipelines/group%2Fsub%2Fproject/dependency_list_exports");
+    }
+
+    @Test
+    void createWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/pipelines/group%2Fsub%2Fproject/dependency_list_exports",
+                GitLabApiStubSupport.noContent());
+
+        run(api -> api.create("group/sub/project"));
+
+        HTTP.verifyRequested(POST, "/api/v4/pipelines/group%2Fsub%2Fproject/dependency_list_exports");
+        HTTP.verifyAbsentBody(POST, "/api/v4/pipelines/group%2Fsub%2Fproject/dependency_list_exports");
+    }
+
+    @Test
+    void createWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/pipelines/group%2Fsub%2Fproject/dependency_list_exports",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabDependencyListExportsApi> request = api -> api.create("group/sub/project");
+
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/pipelines/group%2Fsub%2Fproject/dependency_list_exports");

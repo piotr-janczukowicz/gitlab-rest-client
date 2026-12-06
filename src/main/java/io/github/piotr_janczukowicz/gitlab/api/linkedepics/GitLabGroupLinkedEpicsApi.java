@@ -17,7 +17,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-/** The GitLab operations of group linked epics. */
 public final class GitLabGroupLinkedEpicsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/groups/{id}/epics/{epic_iid}/related_epics");
@@ -26,12 +25,6 @@ public final class GitLabGroupLinkedEpicsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabRelatedEpic>> RELATED_EPIC_LIST_TYPE =
             JsonTypes.listOf(GitLabRelatedEpic.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupLinkedEpicsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -49,7 +42,7 @@ public final class GitLabGroupLinkedEpicsApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public List<GitLabRelatedEpic> list(final String id, final long epicIid) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicsEpicIidRelatedEpics");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicsEpicIidRelatedEpics");
         requireNotBlank(id, PARAM_ID);
         return caller.fetch(get(LIST, id, epicIid), RELATED_EPIC_LIST_TYPE);
     }
@@ -70,7 +63,7 @@ public final class GitLabGroupLinkedEpicsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabRelatedEpicLink create(
             final String id, final long epicIid, final GitLabGroupLinkedEpicsCreatePayload payload) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4GroupsIdEpicsEpicIidRelatedEpics");
+        requireTier(GitLabTier.PREMIUM, "postApiV4GroupsIdEpicsEpicIidRelatedEpics");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(post(LIST, id, epicIid), payload), GitLabRelatedEpicLink.class);
@@ -82,7 +75,7 @@ public final class GitLabGroupLinkedEpicsApi extends GitLabResourceApi {
      * @param id the id
      * @param epicIid the epic iid
      * @param relatedEpicLinkId the related epic link id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
@@ -91,7 +84,7 @@ public final class GitLabGroupLinkedEpicsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabRelatedEpicLink> delete(final String id, final long epicIid, final long relatedEpicLinkId)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "deleteApiV4GroupsIdEpicsEpicIidRelatedEpicsRelatedEpicLinkId");
+        requireTier(GitLabTier.PREMIUM, "deleteApiV4GroupsIdEpicsEpicIidRelatedEpicsRelatedEpicLinkId");
         requireNotBlank(id, PARAM_ID);
         return caller.fetchOptional(delete(DELETE, id, epicIid, relatedEpicLinkId), GitLabRelatedEpicLink.class);
     }

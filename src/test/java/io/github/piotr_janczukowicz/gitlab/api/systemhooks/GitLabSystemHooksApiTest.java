@@ -8,8 +8,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
-import io.github.piotr_janczukowicz.gitlab.pagination.GitLabOffsetRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
@@ -17,25 +19,21 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabSystemHooksApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabSystemHooksApi api() {
         return new GitLabSystemHooksApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabSystemHooksApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -45,12 +43,15 @@ class GitLabSystemHooksApiTest {
     void updateUrlVariable_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().updateUrlVariable(1L, "key", SystemhooksCatalogFixtures.systemHooksUpdateUrlVariablePayload());
+        api().updateUrlVariable(
+                        3_000_000_000L, "key", SystemHooksCatalogFixtures.systemHooksUpdateUrlVariablePayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/hooks/1/url_variables/key");
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("PUT /api/v4/hooks/3000000000/url_variables/key");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"value\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -58,41 +59,82 @@ class GitLabSystemHooksApiTest {
     void updateUrlVariable_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() ->
-                api().updateUrlVariable(1L, "key", SystemhooksCatalogFixtures.systemHooksUpdateUrlVariablePayload()));
+        final Throwable thrown = catchThrowable(() -> api().updateUrlVariable(
+                        3_000_000_000L, "key", SystemHooksCatalogFixtures.systemHooksUpdateUrlVariablePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void updateUrlVariable_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabSystemHooksApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.updateUrlVariable(3_000_000_000L, "key", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateUrlVariable_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabSystemHooksApi api = api();
+        final GitLabSystemHooksUpdateUrlVariablePayload payload =
+                SystemHooksCatalogFixtures.systemHooksUpdateUrlVariablePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.updateUrlVariable(3_000_000_000L, value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("key");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void deleteUrlVariable_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().deleteUrlVariable(1L, "key");
+        api().deleteUrlVariable(3_000_000_000L, "key");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/hooks/1/url_variables/key");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("DELETE /api/v4/hooks/3000000000/url_variables/key");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void deleteUrlVariable_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().deleteUrlVariable(1L, "key"));
+        final Throwable thrown = catchThrowable(() -> api().deleteUrlVariable(3_000_000_000L, "key"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void deleteUrlVariable_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabSystemHooksApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteUrlVariable(3_000_000_000L, value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("key");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void updateCustomHeader_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().updateCustomHeader(1L, "key", SystemhooksCatalogFixtures.systemHooksUpdateCustomHeaderPayload());
+        api().updateCustomHeader(
+                        3_000_000_000L, "key", SystemHooksCatalogFixtures.systemHooksUpdateCustomHeaderPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/hooks/1/custom_headers/key");
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("PUT /api/v4/hooks/3000000000/custom_headers/key");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"value\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -100,29 +142,67 @@ class GitLabSystemHooksApiTest {
     void updateCustomHeader_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() ->
-                api().updateCustomHeader(1L, "key", SystemhooksCatalogFixtures.systemHooksUpdateCustomHeaderPayload()));
+        final Throwable thrown = catchThrowable(() -> api().updateCustomHeader(
+                        3_000_000_000L, "key", SystemHooksCatalogFixtures.systemHooksUpdateCustomHeaderPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void updateCustomHeader_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabSystemHooksApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.updateCustomHeader(3_000_000_000L, "key", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateCustomHeader_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabSystemHooksApi api = api();
+        final GitLabSystemHooksUpdateCustomHeaderPayload payload =
+                SystemHooksCatalogFixtures.systemHooksUpdateCustomHeaderPayload();
+
+        final Throwable thrown = catchThrowable(() -> api.updateCustomHeader(3_000_000_000L, value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("key");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void deleteCustomHeader_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().deleteCustomHeader(1L, "key");
+        api().deleteCustomHeader(3_000_000_000L, "key");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/hooks/1/custom_headers/key");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("DELETE /api/v4/hooks/3000000000/custom_headers/key");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void deleteCustomHeader_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().deleteCustomHeader(1L, "key"));
+        final Throwable thrown = catchThrowable(() -> api().deleteCustomHeader(3_000_000_000L, "key"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void deleteCustomHeader_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabSystemHooksApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteCustomHeader(3_000_000_000L, value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("key");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -134,8 +214,10 @@ class GitLabSystemHooksApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(SystemhooksCatalogFixtures.hook());
+            softly.assertThat(page.items()).containsExactly(SystemHooksCatalogFixtures.hook());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/hooks");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -144,27 +226,52 @@ class GitLabSystemHooksApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabHook.class, "hook.json") + "]"));
 
-        final GitLabPage<GitLabHook> page = api().list(GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabHook> page = api().list(GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(SystemhooksCatalogFixtures.hook());
+            softly.assertThat(page.items()).containsExactly(SystemHooksCatalogFixtures.hook());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/hooks");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabSystemHooksApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabSystemHooksApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.list(request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void create_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabHook.class, "hook.json")));
 
-        final GitLabHook result = api().create(SystemhooksCatalogFixtures.systemHooksCreatePayload());
+        final GitLabHook result = api().create(SystemHooksCatalogFixtures.systemHooksCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(SystemhooksCatalogFixtures.hook());
+            softly.assertThat(result).isEqualTo(SystemHooksCatalogFixtures.hook());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/hooks");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"url\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -173,21 +280,32 @@ class GitLabSystemHooksApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown =
-                catchThrowable(() -> api().create(SystemhooksCatalogFixtures.systemHooksCreatePayload()));
+                catchThrowable(() -> api().create(SystemHooksCatalogFixtures.systemHooksCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabSystemHooksApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabHook.class, "hook.json")));
 
-        final Optional<GitLabHook> result = api().get(1L);
+        final Optional<GitLabHook> result = api().get(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(SystemhooksCatalogFixtures.hook());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/hooks/1");
+            softly.assertThat(result).contains(SystemHooksCatalogFixtures.hook());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/hooks/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -195,7 +313,7 @@ class GitLabSystemHooksApiTest {
     void get_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabHook> result = api().get(1L);
+        final Optional<GitLabHook> result = api().get(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -204,17 +322,20 @@ class GitLabSystemHooksApiTest {
     void createByHookId_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().createByHookId(1L);
+        api().createByHookId(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/hooks/1");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/hooks/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void createByHookId_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().createByHookId(1L));
+        final Throwable thrown = catchThrowable(() -> api().createByHookId(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -223,13 +344,14 @@ class GitLabSystemHooksApiTest {
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabHook.class, "hook.json")));
 
-        final GitLabHook result = api().update(1L, SystemhooksCatalogFixtures.systemHooksUpdatePayload());
+        final GitLabHook result = api().update(3_000_000_000L, SystemHooksCatalogFixtures.systemHooksUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(SystemhooksCatalogFixtures.hook());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/hooks/1");
+            softly.assertThat(result).isEqualTo(SystemHooksCatalogFixtures.hook());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/hooks/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"url\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -237,8 +359,41 @@ class GitLabSystemHooksApiTest {
     void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown =
-                catchThrowable(() -> api().update(1L, SystemhooksCatalogFixtures.systemHooksUpdatePayload()));
+        final Throwable thrown = catchThrowable(
+                () -> api().update(3_000_000_000L, SystemHooksCatalogFixtures.systemHooksUpdatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabSystemHooksApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabHook.class, "hook.json")));
+
+        final GitLabHook result = api().update(3_000_000_000L);
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(SystemHooksCatalogFixtures.hook());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/hooks/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updateWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().update(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -247,12 +402,13 @@ class GitLabSystemHooksApiTest {
     void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabHook.class, "hook.json")));
 
-        final Optional<GitLabHook> result = api().delete(1L);
+        final Optional<GitLabHook> result = api().delete(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(SystemhooksCatalogFixtures.hook());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/hooks/1");
+            softly.assertThat(result).contains(SystemHooksCatalogFixtures.hook());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/hooks/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -260,7 +416,7 @@ class GitLabSystemHooksApiTest {
     void delete_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().delete(1L));
+        final Throwable thrown = catchThrowable(() -> api().delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -269,7 +425,7 @@ class GitLabSystemHooksApiTest {
     void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabHook> result = api().delete(1L);
+        final Optional<GitLabHook> result = api().delete(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }

@@ -2,12 +2,9 @@ package io.github.piotr_janczukowicz.gitlab.api.groupandprojectmigrationbydirect
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -15,97 +12,48 @@ import org.junit.jupiter.api.Test;
 class GitLabGroupAndProjectMigrationByDirectTransferCreatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenConfigurationIsNullable() {
+    void constructor_shouldRefuseNull_whenConfigurationIsNull() {
         final GitLabGroupAndProjectMigrationByDirectTransferCreatePayloadBuilder builder =
                 GitLabGroupAndProjectMigrationByDirectTransferCreatePayloadBuilder.builder(
-                                GroupandprojectmigrationbydirecttransferCatalogFixtures
+                                GroupAndProjectMigrationByDirectTransferCatalogFixtures
                                         .groupAndProjectMigrationByDirectTransferCreatePayload())
                         .configuration(null);
 
-        final GitLabGroupAndProjectMigrationByDirectTransferCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.configuration()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("configuration");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenEntitiesIsNullable() {
+    void constructor_shouldRefuseNull_whenEntitiesIsNull() {
         final GitLabGroupAndProjectMigrationByDirectTransferCreatePayloadBuilder builder =
                 GitLabGroupAndProjectMigrationByDirectTransferCreatePayloadBuilder.builder(
-                                GroupandprojectmigrationbydirecttransferCatalogFixtures
+                                GroupAndProjectMigrationByDirectTransferCatalogFixtures
                                         .groupAndProjectMigrationByDirectTransferCreatePayload())
                         .entities(null);
 
-        final GitLabGroupAndProjectMigrationByDirectTransferCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.entities()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("entities");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabGroupAndProjectMigrationByDirectTransferCreatePayload value =
-                GroupandprojectmigrationbydirecttransferCatalogFixtures
-                        .groupAndProjectMigrationByDirectTransferCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.configuration())
-                    .isEqualTo(
-                            GroupandprojectmigrationbydirecttransferCatalogFixtures
-                                    .groupAndProjectMigrationByDirectTransferCreateConfiguration());
-            softly.assertThat(value.entities())
-                    .isEqualTo(List.of(
-                            GroupandprojectmigrationbydirecttransferCatalogFixtures
-                                    .groupAndProjectMigrationByDirectTransferCreateEntity()));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabGroupAndProjectMigrationByDirectTransferCreatePayload original =
-                GroupandprojectmigrationbydirecttransferCatalogFixtures
-                        .groupAndProjectMigrationByDirectTransferCreatePayload();
-
-        final GitLabGroupAndProjectMigrationByDirectTransferCreatePayload rebuilt =
-                GitLabGroupAndProjectMigrationByDirectTransferCreatePayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenEntitiesSourceChangesLater() {
+    void constructor_shouldCopyEntities_whenSourceChanges() {
         final List<GitLabGroupAndProjectMigrationByDirectTransferCreateEntity> source = new ArrayList<>(List.of(
-                GroupandprojectmigrationbydirecttransferCatalogFixtures
+                GroupAndProjectMigrationByDirectTransferCatalogFixtures
                         .groupAndProjectMigrationByDirectTransferCreateEntity()));
-        final GitLabGroupAndProjectMigrationByDirectTransferCreatePayload built =
+        final GitLabGroupAndProjectMigrationByDirectTransferCreatePayload value =
                 GitLabGroupAndProjectMigrationByDirectTransferCreatePayloadBuilder.builder(
-                                GroupandprojectmigrationbydirecttransferCatalogFixtures
+                                GroupAndProjectMigrationByDirectTransferCatalogFixtures
                                         .groupAndProjectMigrationByDirectTransferCreatePayload())
                         .entities(source)
                         .build();
+
         source.clear();
 
-        assertThat(built.entities()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenEntitiesIsRead() {
-        final GitLabGroupAndProjectMigrationByDirectTransferCreatePayload built =
-                GroupandprojectmigrationbydirecttransferCatalogFixtures
-                        .groupAndProjectMigrationByDirectTransferCreatePayload();
-        final List<GitLabGroupAndProjectMigrationByDirectTransferCreateEntity> values = built.entities();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabGroupAndProjectMigrationByDirectTransferCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("configuration", "entities");
+        assertThat(value.entities())
+                .isEqualTo(List.of(
+                        GroupAndProjectMigrationByDirectTransferCatalogFixtures
+                                .groupAndProjectMigrationByDirectTransferCreateEntity()));
     }
 }

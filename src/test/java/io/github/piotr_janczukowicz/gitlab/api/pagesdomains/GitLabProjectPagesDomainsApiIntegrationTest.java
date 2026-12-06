@@ -13,7 +13,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -25,9 +28,21 @@ class GitLabProjectPagesDomainsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectPagesDomainsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectPagesDomainsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectPagesDomainsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectPagesDomainsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/pages/domains",
@@ -40,15 +55,11 @@ class GitLabProjectPagesDomainsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabPagesDomain.class, "pages-domain.json") + "]"));
 
-        final List<GitLabPagesDomain> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectPagesDomainsApi(GitLabCaller.of(client))
-                    .list("group/sub/project")
-                    .all();
-        }
+        final List<GitLabPagesDomain> items =
+                call(api -> api.list("group/sub/project").all());
 
         assertThat(items)
-                .containsExactly(PagesdomainsCatalogFixtures.pagesDomain(), PagesdomainsCatalogFixtures.pagesDomain());
+                .containsExactly(PagesDomainsCatalogFixtures.pagesDomain(), PagesDomainsCatalogFixtures.pagesDomain());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains", 2);
     }
 
@@ -59,26 +70,26 @@ class GitLabProjectPagesDomainsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/pages/domains",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabPagesDomain.class, "pages-domain.json")));
 
-        final GitLabPagesDomain result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectPagesDomainsApi(GitLabCaller.of(client))
-                    .create("group/sub/project", PagesdomainsCatalogFixtures.projectPagesDomainsCreatePayload());
-        }
+        final GitLabPagesDomain result = call(
+                api -> api.create("group/sub/project", PagesDomainsCatalogFixtures.projectPagesDomainsCreatePayload()));
 
-        assertThat(result).isEqualTo(PagesdomainsCatalogFixtures.pagesDomain());
+        assertThat(result).isEqualTo(PagesDomainsCatalogFixtures.pagesDomain());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/pages/domains",
+                GitLabApiStubSupport.json(PagesDomainsCatalogFixtures.projectPagesDomainsCreatePayload()));
+        HTTP.verifyHeader(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectPagesDomainsApi, Object> request =
+                api -> api.create("group/sub/project", PagesDomainsCatalogFixtures.projectPagesDomainsCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectPagesDomainsApi api = new GitLabProjectPagesDomainsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() ->
-                    api.create("group/sub/project", PagesdomainsCatalogFixtures.projectPagesDomainsCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains");
@@ -91,55 +102,76 @@ class GitLabProjectPagesDomainsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabPagesDomain.class, "pages-domain.json")));
 
-        final Optional<GitLabPagesDomain> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectPagesDomainsApi(GitLabCaller.of(client)).get("group/sub/project", "domain");
-        }
+        final Optional<GitLabPagesDomain> result = call(api -> api.get("group/sub/project", "domain"));
 
-        assertThat(result).contains(PagesdomainsCatalogFixtures.pagesDomain());
+        assertThat(result).contains(PagesDomainsCatalogFixtures.pagesDomain());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectPagesDomainsApi(GitLabCaller.of(client))
-                    .get("group/sub/project", "domain")
-                    .isEmpty();
-        }
+        final Optional<GitLabPagesDomain> result = call(api -> api.get("group/sub/project", "domain"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain");
     }
 
     @Test
-    void update_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain", GitLabApiStubSupport.noContent());
+    void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabPagesDomain.class, "pages-domain.json")));
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectPagesDomainsApi(GitLabCaller.of(client))
-                    .update(
-                            "group/sub/project",
-                            "domain",
-                            PagesdomainsCatalogFixtures.projectPagesDomainsUpdatePayload());
-        }
+        final GitLabPagesDomain result = call(api -> api.update(
+                "group/sub/project", "domain", PagesDomainsCatalogFixtures.projectPagesDomainsUpdatePayload()));
 
+        assertThat(result).isEqualTo(PagesDomainsCatalogFixtures.pagesDomain());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain",
+                GitLabApiStubSupport.json(PagesDomainsCatalogFixtures.projectPagesDomainsUpdatePayload()));
+        HTTP.verifyHeader(
+                PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain", "Content-Type", "application/json");
+    }
+
+    @Test
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectPagesDomainsApi, Object> request = api -> api.update(
+                "group/sub/project", "domain", PagesDomainsCatalogFixtures.projectPagesDomainsUpdatePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain");
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain", GitLabApiStubSupport.notFound());
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabPagesDomain.class, "pages-domain.json")));
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectPagesDomainsApi api = new GitLabProjectPagesDomainsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.update(
-                    "group/sub/project", "domain", PagesdomainsCatalogFixtures.projectPagesDomainsUpdatePayload()));
-        }
+        final GitLabPagesDomain result = call(api -> api.update("group/sub/project", "domain"));
+
+        assertThat(result).isEqualTo(PagesDomainsCatalogFixtures.pagesDomain());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain");
+    }
+
+    @Test
+    void updateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectPagesDomainsApi, Object> request =
+                api -> api.update("group/sub/project", "domain");
+
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain");
@@ -152,23 +184,19 @@ class GitLabProjectPagesDomainsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectPagesDomainsApi(GitLabCaller.of(client)).delete("group/sub/project", "domain");
-        }
+        run(api -> api.delete("group/sub/project", "domain"));
 
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectPagesDomainsApi> request = api -> api.delete("group/sub/project", "domain");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectPagesDomainsApi api = new GitLabProjectPagesDomainsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete("group/sub/project", "domain"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain");
@@ -181,27 +209,23 @@ class GitLabProjectPagesDomainsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain/verify",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabPagesDomain.class, "pages-domain.json")));
 
-        final GitLabPagesDomain result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectPagesDomainsApi(GitLabCaller.of(client)).verify("group/sub/project", "domain");
-        }
+        final GitLabPagesDomain result = call(api -> api.verify("group/sub/project", "domain"));
 
-        assertThat(result).isEqualTo(PagesdomainsCatalogFixtures.pagesDomain());
+        assertThat(result).isEqualTo(PagesDomainsCatalogFixtures.pagesDomain());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain/verify");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain/verify");
     }
 
     @Test
-    void verify_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void verify_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain/verify",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectPagesDomainsApi, Object> request =
+                api -> api.verify("group/sub/project", "domain");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectPagesDomainsApi api = new GitLabProjectPagesDomainsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.verify("group/sub/project", "domain"));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pages/domains/domain/verify");

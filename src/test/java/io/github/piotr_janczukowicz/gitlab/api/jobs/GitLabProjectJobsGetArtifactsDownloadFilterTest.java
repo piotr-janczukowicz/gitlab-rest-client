@@ -5,8 +5,6 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -14,121 +12,66 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectJobsGetArtifactsDownloadFilterTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenJobTokenIsNullable() {
+    void constructor_shouldRefuseNull_whenJobIsNull() {
         final GitLabProjectJobsGetArtifactsDownloadFilterBuilder builder =
                 GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder(
                                 GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder()
+                                        .job("job")
                                         .jobToken("job_token")
                                         .searchRecentSuccessfulPipelines(true)
                                         .downloadMode(GitLabProjectJobsGetArtifactsDownloadMode.PROXY)
                                         .build())
-                        .jobToken(null);
+                        .job(null);
 
-        final GitLabProjectJobsGetArtifactsDownloadFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.jobToken()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("job");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenSearchRecentSuccessfulPipelinesIsNullable() {
+    void constructor_shouldRefuseBlank_whenJobIsBlank() {
         final GitLabProjectJobsGetArtifactsDownloadFilterBuilder builder =
                 GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder(
                                 GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder()
+                                        .job("job")
                                         .jobToken("job_token")
                                         .searchRecentSuccessfulPipelines(true)
                                         .downloadMode(GitLabProjectJobsGetArtifactsDownloadMode.PROXY)
                                         .build())
-                        .searchRecentSuccessfulPipelines(null);
+                        .job(" ");
 
-        final GitLabProjectJobsGetArtifactsDownloadFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.searchRecentSuccessfulPipelines()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenDownloadModeIsNullable() {
-        final GitLabProjectJobsGetArtifactsDownloadFilterBuilder builder =
-                GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder(
-                                GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder()
-                                        .jobToken("job_token")
-                                        .searchRecentSuccessfulPipelines(true)
-                                        .downloadMode(GitLabProjectJobsGetArtifactsDownloadMode.PROXY)
-                                        .build())
-                        .downloadMode(null);
-
-        final GitLabProjectJobsGetArtifactsDownloadFilter built = builder.build();
-
-        assertThat(built.downloadMode()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectJobsGetArtifactsDownloadFilter value =
-                GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder()
-                        .jobToken("job_token")
-                        .searchRecentSuccessfulPipelines(true)
-                        .downloadMode(GitLabProjectJobsGetArtifactsDownloadMode.PROXY)
-                        .build();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.jobToken()).isEqualTo("job_token");
-            softly.assertThat(value.searchRecentSuccessfulPipelines()).isEqualTo(true);
-            softly.assertThat(value.downloadMode()).isEqualTo(GitLabProjectJobsGetArtifactsDownloadMode.PROXY);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectJobsGetArtifactsDownloadFilter original =
-                GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder()
-                        .jobToken("job_token")
-                        .searchRecentSuccessfulPipelines(true)
-                        .downloadMode(GitLabProjectJobsGetArtifactsDownloadMode.PROXY)
-                        .build();
-
-        final GitLabProjectJobsGetArtifactsDownloadFilter rebuilt =
-                GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("job");
     }
 
     @Test
     void toString_shouldMaskTheValue_whenJobTokenIsACredential() {
         final GitLabProjectJobsGetArtifactsDownloadFilter value =
-                GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder()
-                        .jobToken("job_token")
-                        .searchRecentSuccessfulPipelines(true)
-                        .downloadMode(GitLabProjectJobsGetArtifactsDownloadMode.PROXY)
+                GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder(
+                                GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder()
+                                        .job("job")
+                                        .jobToken("job_token")
+                                        .searchRecentSuccessfulPipelines(true)
+                                        .downloadMode(GitLabProjectJobsGetArtifactsDownloadMode.PROXY)
+                                        .build())
+                        .jobToken("s3cr3t-pr0be")
                         .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectJobsGetArtifactsDownloadFilter.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("jobToken", "searchRecentSuccessfulPipelines", "downloadMode");
-    }
-
-    @Test
-    void empty_shouldHaveNoParameters() {
-        final GitLabProjectJobsGetArtifactsDownloadFilter empty = GitLabProjectJobsGetArtifactsDownloadFilter.empty();
-
-        final Map<String, String> query = empty.toQueryParameters();
-
-        assertThat(query).isEmpty();
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("jobToken=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.jobToken()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 
     @Test
     void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
         final GitLabProjectJobsGetArtifactsDownloadFilter filter =
                 GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder()
+                        .job("job")
                         .jobToken("job_token")
                         .searchRecentSuccessfulPipelines(true)
                         .downloadMode(GitLabProjectJobsGetArtifactsDownloadMode.PROXY)
@@ -138,35 +81,19 @@ class GitLabProjectJobsGetArtifactsDownloadFilterTest {
 
         assertThat(query)
                 .containsExactly(
+                        Map.entry("job", "job"),
                         Map.entry("job_token", "job_token"),
                         Map.entry("search_recent_successful_pipelines", "true"),
                         Map.entry("download_mode", "proxy"));
     }
 
     @Test
-    void toQueryParameters_shouldSkipNull_whenOnlyOneParameterIsSet() {
+    void toQueryParameters_shouldHoldOnlyTheRequiredParameters_whenBuiltWithOf() {
         final GitLabProjectJobsGetArtifactsDownloadFilter filter =
-                GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder()
-                        .jobToken("job_token")
-                        .build();
+                GitLabProjectJobsGetArtifactsDownloadFilter.of("job");
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("job_token", "job_token"));
-    }
-
-    @Test
-    void toQueryParameters_shouldBeUnmodifiable_whenRead() {
-        final GitLabProjectJobsGetArtifactsDownloadFilter filter =
-                GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder()
-                        .jobToken("job_token")
-                        .searchRecentSuccessfulPipelines(true)
-                        .downloadMode(GitLabProjectJobsGetArtifactsDownloadMode.PROXY)
-                        .build();
-        final Map<String, String> query = filter.toQueryParameters();
-
-        final Throwable thrown = catchThrowable(() -> query.put("extra", "value"));
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(query).containsExactly(Map.entry("job", "job"));
     }
 }

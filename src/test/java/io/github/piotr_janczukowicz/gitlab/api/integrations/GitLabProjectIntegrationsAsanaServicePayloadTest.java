@@ -1,95 +1,41 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabProjectIntegrationsAsanaServicePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenApiKeyIsNullable() {
+    void constructor_shouldRefuseNull_whenApiKeyIsNull() {
         final GitLabProjectIntegrationsAsanaServicePayloadBuilder builder =
                 GitLabProjectIntegrationsAsanaServicePayloadBuilder.builder(
                                 IntegrationsCatalogFixtures.projectIntegrationsAsanaServicePayload())
                         .apiKey(null);
 
-        final GitLabProjectIntegrationsAsanaServicePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.apiKey()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("apiKey");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenRestrictToBranchIsNullable() {
-        final GitLabProjectIntegrationsAsanaServicePayloadBuilder builder =
-                GitLabProjectIntegrationsAsanaServicePayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsAsanaServicePayload())
-                        .restrictToBranch(null);
-
-        final GitLabProjectIntegrationsAsanaServicePayload built = builder.build();
-
-        assertThat(built.restrictToBranch()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenPushEventsIsNullable() {
-        final GitLabProjectIntegrationsAsanaServicePayloadBuilder builder =
-                GitLabProjectIntegrationsAsanaServicePayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsAsanaServicePayload())
-                        .pushEvents(null);
-
-        final GitLabProjectIntegrationsAsanaServicePayload built = builder.build();
-
-        assertThat(built.pushEvents()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenUseInheritedSettingsIsNullable() {
-        final GitLabProjectIntegrationsAsanaServicePayloadBuilder builder =
-                GitLabProjectIntegrationsAsanaServicePayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsAsanaServicePayload())
-                        .useInheritedSettings(null);
-
-        final GitLabProjectIntegrationsAsanaServicePayload built = builder.build();
-
-        assertThat(built.useInheritedSettings()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void toString_shouldMaskTheValue_whenApiKeyIsACredential() {
         final GitLabProjectIntegrationsAsanaServicePayload value =
-                IntegrationsCatalogFixtures.projectIntegrationsAsanaServicePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.apiKey()).isEqualTo("api_key");
-            softly.assertThat(value.restrictToBranch()).isEqualTo("restrict_to_branch");
-            softly.assertThat(value.pushEvents()).isEqualTo(true);
-            softly.assertThat(value.useInheritedSettings()).isEqualTo(true);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectIntegrationsAsanaServicePayload original =
-                IntegrationsCatalogFixtures.projectIntegrationsAsanaServicePayload();
-
-        final GitLabProjectIntegrationsAsanaServicePayload rebuilt =
-                GitLabProjectIntegrationsAsanaServicePayloadBuilder.builder(original)
+                GitLabProjectIntegrationsAsanaServicePayloadBuilder.builder(
+                                IntegrationsCatalogFixtures.projectIntegrationsAsanaServicePayload())
+                        .apiKey("s3cr3t-pr0be")
                         .build();
 
-        assertThat(rebuilt).isEqualTo(original);
-    }
+        final String text = value.toString();
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectIntegrationsAsanaServicePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("apiKey", "restrictToBranch", "pushEvents", "useInheritedSettings");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("apiKey=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.apiKey()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

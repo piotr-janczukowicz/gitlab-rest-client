@@ -5,10 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNote;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -16,10 +15,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project notes. */
 public final class GitLabProjectNotesApi extends GitLabResourceApi {
     private static final String PARAM_DISCUSSIONID = "discussionId";
     private static final String PARAM_FILTER = "filter";
@@ -54,14 +51,8 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
     private static final PathTemplate GET_REQUESTS_DISCUSSIONS_NOTES =
             PathTemplate.of("/projects/{id}/merge_requests/{noteable_id}/discussions/{discussion_id}/notes/{note_id}");
     private static final JsonType<List<GitLabNote>> NOTE_LIST_TYPE = JsonTypes.listOf(GitLabNote.class);
-    private static final GitLabListSpec<GitLabNote> NOTE_SPEC = GitLabListSpec.offset(NOTE_LIST_TYPE);
+    private static final GitLabListSpec<GitLabNote> NOTE_SPEC = GitLabListSpec.pages(NOTE_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectNotesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -138,9 +129,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_ISSUES_NOTES, queryParameters, request, NOTE_SPEC, id, noteableId);
+        return list(LIST_ISSUES_NOTES, filter.toQueryParameters(), request, NOTE_SPEC, id, noteableId);
     }
 
     /**
@@ -177,7 +166,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
     public Optional<GitLabNote> getIssuesNotes(final String id, final long noteableId, final long noteId)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_ISSUES_NOTES, id, noteableId, noteId), GitLabNote.class);
+        return caller.find(get(GET_ISSUES_NOTES, id, noteableId, noteId), GitLabNote.class);
     }
 
     /**
@@ -202,6 +191,22 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(GET_ISSUES_NOTES, id, noteableId, noteId), payload), GitLabNote.class);
+    }
+
+    /**
+     * Update issues notes ({@code PUT /projects/{id}/issues/{noteable_id}/notes/{note_id}}).
+     *
+     * @param id the id
+     * @param noteableId the noteable id
+     * @param noteId the note id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabNote updateIssuesNotes(final String id, final long noteableId, final long noteId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET_ISSUES_NOTES, id, noteableId, noteId), GitLabNote.class);
     }
 
     /**
@@ -291,9 +296,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_REQUESTS_NOTES, queryParameters, request, NOTE_SPEC, id, noteableId);
+        return list(LIST_REQUESTS_NOTES, filter.toQueryParameters(), request, NOTE_SPEC, id, noteableId);
     }
 
     /**
@@ -330,7 +333,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
     public Optional<GitLabNote> getRequestsNotes(final String id, final long noteableId, final long noteId)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_REQUESTS_NOTES, id, noteableId, noteId), GitLabNote.class);
+        return caller.find(get(GET_REQUESTS_NOTES, id, noteableId, noteId), GitLabNote.class);
     }
 
     /**
@@ -355,6 +358,23 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(GET_REQUESTS_NOTES, id, noteableId, noteId), payload), GitLabNote.class);
+    }
+
+    /**
+     * Update requests notes ({@code PUT /projects/{id}/merge_requests/{noteable_id}/notes/{note_id}}).
+     *
+     * @param id the id
+     * @param noteableId the noteable id
+     * @param noteId the note id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabNote updateRequestsNotes(final String id, final long noteableId, final long noteId)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET_REQUESTS_NOTES, id, noteableId, noteId), GitLabNote.class);
     }
 
     /**
@@ -444,9 +464,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_SNIPPETS_NOTES, queryParameters, request, NOTE_SPEC, id, noteableId);
+        return list(LIST_SNIPPETS_NOTES, filter.toQueryParameters(), request, NOTE_SPEC, id, noteableId);
     }
 
     /**
@@ -483,7 +501,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
     public Optional<GitLabNote> getSnippetsNotes(final String id, final long noteableId, final long noteId)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_SNIPPETS_NOTES, id, noteableId, noteId), GitLabNote.class);
+        return caller.find(get(GET_SNIPPETS_NOTES, id, noteableId, noteId), GitLabNote.class);
     }
 
     /**
@@ -508,6 +526,23 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(GET_SNIPPETS_NOTES, id, noteableId, noteId), payload), GitLabNote.class);
+    }
+
+    /**
+     * Update snippets notes ({@code PUT /projects/{id}/snippets/{noteable_id}/notes/{note_id}}).
+     *
+     * @param id the id
+     * @param noteableId the noteable id
+     * @param noteId the note id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabNote updateSnippetsNotes(final String id, final long noteableId, final long noteId)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET_SNIPPETS_NOTES, id, noteableId, noteId), GitLabNote.class);
     }
 
     /**
@@ -597,9 +632,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_WIKI_PAGES_NOTES, queryParameters, request, NOTE_SPEC, id, noteableId);
+        return list(LIST_WIKI_PAGES_NOTES, filter.toQueryParameters(), request, NOTE_SPEC, id, noteableId);
     }
 
     /**
@@ -636,7 +669,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
     public Optional<GitLabNote> getWikiPagesNote(final String id, final long noteableId, final long noteId)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_WIKI_PAGES_NOTE, id, noteableId, noteId), GitLabNote.class);
+        return caller.find(get(GET_WIKI_PAGES_NOTE, id, noteableId, noteId), GitLabNote.class);
     }
 
     /**
@@ -664,12 +697,29 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
     }
 
     /**
+     * Update wiki pages note ({@code PUT /projects/{id}/wiki_pages/{noteable_id}/notes/{note_id}}).
+     *
+     * @param id the id
+     * @param noteableId the noteable id
+     * @param noteId the note id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabNote updateWikiPagesNote(final String id, final long noteableId, final long noteId)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET_WIKI_PAGES_NOTE, id, noteableId, noteId), GitLabNote.class);
+    }
+
+    /**
      * Delete wiki pages note ({@code DELETE /projects/{id}/wiki_pages/{noteable_id}/notes/{note_id}}).
      *
      * @param id the id
      * @param noteableId the noteable id
      * @param noteId the note id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
@@ -744,8 +794,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
             final String id, final long noteableId, final String discussionId, final long noteId) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(discussionId, PARAM_DISCUSSIONID);
-        return caller.fetchOrEmpty(
-                get(GET_ISSUES_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), GitLabNote.class);
+        return caller.find(get(GET_ISSUES_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), GitLabNote.class);
     }
 
     /**
@@ -776,6 +825,26 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
         return caller.fetch(
                 caller.json(put(GET_ISSUES_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), payload),
                 GitLabNote.class);
+    }
+
+    /**
+     * Update issues discussions notes ({@code PUT
+     * /projects/{id}/issues/{noteable_id}/discussions/{discussion_id}/notes/{note_id}}).
+     *
+     * @param id the id
+     * @param noteableId the noteable id
+     * @param discussionId the discussion id
+     * @param noteId the note id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code discussionId} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabNote updateIssuesDiscussionsNotes(
+            final String id, final long noteableId, final String discussionId, final long noteId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(discussionId, PARAM_DISCUSSIONID);
+        return caller.fetch(put(GET_ISSUES_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), GitLabNote.class);
     }
 
     /**
@@ -861,8 +930,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
             final String id, final long noteableId, final String discussionId, final long noteId) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(discussionId, PARAM_DISCUSSIONID);
-        return caller.fetchOrEmpty(
-                get(GET_SNIPPETS_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), GitLabNote.class);
+        return caller.find(get(GET_SNIPPETS_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), GitLabNote.class);
     }
 
     /**
@@ -896,6 +964,27 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
     }
 
     /**
+     * Update snippets discussions notes ({@code PUT
+     * /projects/{id}/snippets/{noteable_id}/discussions/{discussion_id}/notes/{note_id}}).
+     *
+     * @param id the id
+     * @param noteableId the noteable id
+     * @param discussionId the discussion id
+     * @param noteId the note id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code discussionId} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabNote updateSnippetsDiscussionsNotes(
+            final String id, final long noteableId, final String discussionId, final long noteId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(discussionId, PARAM_DISCUSSIONID);
+        return caller.fetch(
+                put(GET_SNIPPETS_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), GitLabNote.class);
+    }
+
+    /**
      * Delete snippets discussions notes ({@code DELETE
      * /projects/{id}/snippets/{noteable_id}/discussions/{discussion_id}/notes/{note_id}}).
      *
@@ -903,7 +992,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
      * @param noteableId the noteable id
      * @param discussionId the discussion id
      * @param noteId the note id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code discussionId} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
@@ -980,8 +1069,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
             final String id, final long noteableId, final String discussionId, final long noteId) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(discussionId, PARAM_DISCUSSIONID);
-        return caller.fetchOrEmpty(
-                get(GET_REQUESTS_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), GitLabNote.class);
+        return caller.find(get(GET_REQUESTS_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), GitLabNote.class);
     }
 
     /**
@@ -1015,6 +1103,27 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
     }
 
     /**
+     * Update requests discussions notes ({@code PUT
+     * /projects/{id}/merge_requests/{noteable_id}/discussions/{discussion_id}/notes/{note_id}}).
+     *
+     * @param id the id
+     * @param noteableId the noteable id
+     * @param discussionId the discussion id
+     * @param noteId the note id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code discussionId} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabNote updateRequestsDiscussionsNotes(
+            final String id, final long noteableId, final String discussionId, final long noteId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(discussionId, PARAM_DISCUSSIONID);
+        return caller.fetch(
+                put(GET_REQUESTS_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), GitLabNote.class);
+    }
+
+    /**
      * Delete requests discussions notes ({@code DELETE
      * /projects/{id}/merge_requests/{noteable_id}/discussions/{discussion_id}/notes/{note_id}}).
      *
@@ -1022,7 +1131,7 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
      * @param noteableId the noteable id
      * @param discussionId the discussion id
      * @param noteId the note id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code discussionId} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

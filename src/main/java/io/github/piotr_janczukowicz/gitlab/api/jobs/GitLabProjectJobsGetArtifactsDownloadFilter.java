@@ -1,26 +1,22 @@
 package io.github.piotr_janczukowicz.gitlab.api.jobs;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.http.uri.QueryParameters;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Optional query parameters of the operation {@code getApiV4ProjectsIdJobsArtifactsRefNameDownload}, without paging.
- *
- * @param jobToken the job token
- * @param searchRecentSuccessfulPipelines the search recent successful pipelines
- * @param downloadMode the download mode
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/getApiV4ProjectsIdJobsArtifactsRefNameDownload/parameters")
 public record GitLabProjectJobsGetArtifactsDownloadFilter(
+        String job,
         @Nullable String jobToken,
         @Nullable Boolean searchRecentSuccessfulPipelines,
         @Nullable GitLabProjectJobsGetArtifactsDownloadMode downloadMode) {
+    public GitLabProjectJobsGetArtifactsDownloadFilter {
+        requireNotBlank(job, "job");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -28,30 +24,23 @@ public record GitLabProjectJobsGetArtifactsDownloadFilter(
      */
     @Override
     public String toString() {
-        return "GitLabProjectJobsGetArtifactsDownloadFilter[" + "jobToken=<redacted>"
-                + ", searchRecentSuccessfulPipelines=" + searchRecentSuccessfulPipelines + ", downloadMode="
-                + downloadMode + "]";
+        return "GitLabProjectJobsGetArtifactsDownloadFilter[job=" + job
+                + ", jobToken=<redacted>, searchRecentSuccessfulPipelines=" + searchRecentSuccessfulPipelines
+                + ", downloadMode=" + downloadMode + "]";
     }
 
-    /**
-     * A filter with no parameter set.
-     *
-     * @return the empty filter
-     */
-    public static GitLabProjectJobsGetArtifactsDownloadFilter empty() {
-        return GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder().build();
+    public static GitLabProjectJobsGetArtifactsDownloadFilter of(final String job) {
+        return GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder()
+                .job(job)
+                .build();
     }
 
-    /**
-     * The query parameters that are set, in declaration order.
-     *
-     * @return an unmodifiable map
-     */
     public Map<String, String> toQueryParameters() {
-        return GitLabQueryParameters.builder()
+        return QueryParameters.builder()
+                .text("job", job)
                 .text("job_token", jobToken)
                 .value("search_recent_successful_pipelines", searchRecentSuccessfulPipelines)
-                .wire("download_mode", downloadMode, GitLabProjectJobsGetArtifactsDownloadMode::wireValue)
+                .value("download_mode", downloadMode, GitLabProjectJobsGetArtifactsDownloadMode::value)
                 .build();
     }
 }

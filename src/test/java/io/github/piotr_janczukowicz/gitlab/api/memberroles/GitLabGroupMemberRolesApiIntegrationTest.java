@@ -14,7 +14,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -25,6 +28,18 @@ class GitLabGroupMemberRolesApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabGroupMemberRolesApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabGroupMemberRolesApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabGroupMemberRolesApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabGroupMemberRolesApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void listGroup_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
@@ -33,13 +48,11 @@ class GitLabGroupMemberRolesApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabMemberRole.class, "member-role.json") + "]"));
 
-        final List<GitLabMemberRole> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupMemberRolesApi(GitLabCaller.of(client)).listGroup("group/sub/project");
-        }
+        final List<GitLabMemberRole> result = call(api -> api.listGroup("group/sub/project"));
 
         assertThat(result).containsExactly(CommonCatalogFixtures.memberRole());
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/member_roles");
+        HTTP.verifyAbsentBody(GET, "/api/v4/groups/group%2Fsub%2Fproject/member_roles");
     }
 
     @Test
@@ -49,26 +62,26 @@ class GitLabGroupMemberRolesApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject/member_roles",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMemberRole.class, "member-role.json")));
 
-        final GitLabMemberRole result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupMemberRolesApi(GitLabCaller.of(client))
-                    .createGroup("group/sub/project", MemberrolesCatalogFixtures.groupMemberRolesCreateGroupPayload());
-        }
+        final GitLabMemberRole result = call(api ->
+                api.createGroup("group/sub/project", MemberRolesCatalogFixtures.groupMemberRolesCreateGroupPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.memberRole());
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/member_roles");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/member_roles",
+                GitLabApiStubSupport.json(MemberRolesCatalogFixtures.groupMemberRolesCreateGroupPayload()));
+        HTTP.verifyHeader(
+                POST, "/api/v4/groups/group%2Fsub%2Fproject/member_roles", "Content-Type", "application/json");
     }
 
     @Test
-    void createGroup_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createGroup_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/groups/group%2Fsub%2Fproject/member_roles", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabGroupMemberRolesApi, Object> request = api ->
+                api.createGroup("group/sub/project", MemberRolesCatalogFixtures.groupMemberRolesCreateGroupPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupMemberRolesApi api = new GitLabGroupMemberRolesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createGroup(
-                    "group/sub/project", MemberrolesCatalogFixtures.groupMemberRolesCreateGroupPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/member_roles");
@@ -76,27 +89,30 @@ class GitLabGroupMemberRolesApiIntegrationTest {
 
     @Test
     void deleteGroup_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/member_roles/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(
+                DELETE,
+                "/api/v4/groups/group%2Fsub%2Fproject/member_roles/3000000000",
+                GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupMemberRolesApi(GitLabCaller.of(client)).deleteGroup("group/sub/project", 1L);
-        }
+        run(api -> api.deleteGroup("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/member_roles/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/member_roles/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/member_roles/3000000000");
     }
 
     @Test
-    void deleteGroup_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/member_roles/1", GitLabApiStubSupport.notFound());
+    void deleteGroup_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                DELETE,
+                "/api/v4/groups/group%2Fsub%2Fproject/member_roles/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupMemberRolesApi> request =
+                api -> api.deleteGroup("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupMemberRolesApi api = new GitLabGroupMemberRolesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteGroup("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/member_roles/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/member_roles/3000000000");
     }
 
     @Test
@@ -107,13 +123,11 @@ class GitLabGroupMemberRolesApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabMemberRole.class, "member-role.json") + "]"));
 
-        final List<GitLabMemberRole> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupMemberRolesApi(GitLabCaller.of(client)).list();
-        }
+        final List<GitLabMemberRole> result = call(GitLabGroupMemberRolesApi::list);
 
         assertThat(result).containsExactly(CommonCatalogFixtures.memberRole());
         HTTP.verifyRequested(GET, "/api/v4/member_roles");
+        HTTP.verifyAbsentBody(GET, "/api/v4/member_roles");
     }
 
     @Test
@@ -123,25 +137,25 @@ class GitLabGroupMemberRolesApiIntegrationTest {
                 "/api/v4/member_roles",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMemberRole.class, "member-role.json")));
 
-        final GitLabMemberRole result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupMemberRolesApi(GitLabCaller.of(client))
-                    .create(MemberrolesCatalogFixtures.groupMemberRolesCreatePayload());
-        }
+        final GitLabMemberRole result =
+                call(api -> api.create(MemberRolesCatalogFixtures.groupMemberRolesCreatePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.memberRole());
         HTTP.verifyRequested(POST, "/api/v4/member_roles");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/member_roles",
+                GitLabApiStubSupport.json(MemberRolesCatalogFixtures.groupMemberRolesCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/member_roles", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/member_roles", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabGroupMemberRolesApi, Object> request =
+                api -> api.create(MemberRolesCatalogFixtures.groupMemberRolesCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupMemberRolesApi api = new GitLabGroupMemberRolesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.create(MemberrolesCatalogFixtures.groupMemberRolesCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/member_roles");
@@ -149,27 +163,23 @@ class GitLabGroupMemberRolesApiIntegrationTest {
 
     @Test
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/member_roles/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(DELETE, "/api/v4/member_roles/3000000000", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupMemberRolesApi(GitLabCaller.of(client)).delete(1L);
-        }
+        run(api -> api.delete(3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/member_roles/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/member_roles/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/member_roles/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/member_roles/1", GitLabApiStubSupport.notFound());
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(DELETE, "/api/v4/member_roles/3000000000", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupMemberRolesApi> request = api -> api.delete(3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupMemberRolesApi api = new GitLabGroupMemberRolesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete(1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/member_roles/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/member_roles/3000000000");
     }
 
     @Test
@@ -180,13 +190,11 @@ class GitLabGroupMemberRolesApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabMemberRole.class, "member-role.json") + "]"));
 
-        final List<GitLabMemberRole> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupMemberRolesApi(GitLabCaller.of(client)).listAdminMemberRoles();
-        }
+        final List<GitLabMemberRole> result = call(GitLabGroupMemberRolesApi::listAdminMemberRoles);
 
         assertThat(result).containsExactly(CommonCatalogFixtures.memberRole());
         HTTP.verifyRequested(GET, "/api/v4/admin_member_roles");
+        HTTP.verifyAbsentBody(GET, "/api/v4/admin_member_roles");
     }
 
     @Test
@@ -196,26 +204,50 @@ class GitLabGroupMemberRolesApiIntegrationTest {
                 "/api/v4/admin_member_roles",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMemberRole.class, "member-role.json")));
 
-        final GitLabMemberRole result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupMemberRolesApi(GitLabCaller.of(client))
-                    .createAdminMemberRole(MemberrolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload());
-        }
+        final GitLabMemberRole result = call(api ->
+                api.createAdminMemberRole(MemberRolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.memberRole());
+        HTTP.verifyRequested(POST, "/api/v4/admin_member_roles");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/admin_member_roles",
+                GitLabApiStubSupport.json(MemberRolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/admin_member_roles", "Content-Type", "application/json");
+    }
+
+    @Test
+    void createAdminMemberRole_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/admin_member_roles", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabGroupMemberRolesApi, Object> request = api ->
+                api.createAdminMemberRole(MemberRolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/admin_member_roles");
     }
 
     @Test
-    void createAdminMemberRole_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/admin_member_roles", GitLabApiStubSupport.notFound());
+    void createAdminMemberRoleWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/admin_member_roles",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMemberRole.class, "member-role.json")));
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupMemberRolesApi api = new GitLabGroupMemberRolesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createAdminMemberRole(
-                    MemberrolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload()));
-        }
+        final GitLabMemberRole result = call(GitLabGroupMemberRolesApi::createAdminMemberRole);
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.memberRole());
+        HTTP.verifyRequested(POST, "/api/v4/admin_member_roles");
+        HTTP.verifyAbsentBody(POST, "/api/v4/admin_member_roles");
+    }
+
+    @Test
+    void createAdminMemberRoleWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/admin_member_roles", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabGroupMemberRolesApi, Object> request = GitLabGroupMemberRolesApi::createAdminMemberRole;
+
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/admin_member_roles");
@@ -223,26 +255,22 @@ class GitLabGroupMemberRolesApiIntegrationTest {
 
     @Test
     void deleteAdminMemberRole_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/admin_member_roles/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(DELETE, "/api/v4/admin_member_roles/3000000000", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupMemberRolesApi(GitLabCaller.of(client)).deleteAdminMemberRole(1L);
-        }
+        run(api -> api.deleteAdminMemberRole(3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/admin_member_roles/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/admin_member_roles/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/admin_member_roles/3000000000");
     }
 
     @Test
-    void deleteAdminMemberRole_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/admin_member_roles/1", GitLabApiStubSupport.notFound());
+    void deleteAdminMemberRole_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(DELETE, "/api/v4/admin_member_roles/3000000000", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupMemberRolesApi> request = api -> api.deleteAdminMemberRole(3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupMemberRolesApi api = new GitLabGroupMemberRolesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteAdminMemberRole(1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/admin_member_roles/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/admin_member_roles/3000000000");
     }
 }

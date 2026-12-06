@@ -5,22 +5,20 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabRolloutsCreateChannelTokenTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenChannelNameIsNullable() {
+    void constructor_shouldRefuseNull_whenChannelNameIsNull() {
         final GitLabRolloutsCreateChannelTokenBuilder builder = GitLabRolloutsCreateChannelTokenBuilder.builder(
                         RolloutsCatalogFixtures.rolloutsCreateChannelToken())
                 .channelName(null);
 
-        final GitLabRolloutsCreateChannelToken built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.channelName()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("channelName");
     }
 
     @Test
@@ -46,14 +44,14 @@ class GitLabRolloutsCreateChannelTokenTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenTokenIsNullable() {
+    void constructor_shouldRefuseNull_whenTokenIsNull() {
         final GitLabRolloutsCreateChannelTokenBuilder builder = GitLabRolloutsCreateChannelTokenBuilder.builder(
                         RolloutsCatalogFixtures.rolloutsCreateChannelToken())
                 .token(null);
 
-        final GitLabRolloutsCreateChannelToken built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.token()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("token");
     }
 
     @Test
@@ -79,40 +77,18 @@ class GitLabRolloutsCreateChannelTokenTest {
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabRolloutsCreateChannelToken value = RolloutsCatalogFixtures.rolloutsCreateChannelToken();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.channelName()).isEqualTo("channel_name");
-            softly.assertThat(value.token()).isEqualTo("token");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabRolloutsCreateChannelToken original = RolloutsCatalogFixtures.rolloutsCreateChannelToken();
-
-        final GitLabRolloutsCreateChannelToken rebuilt =
-                GitLabRolloutsCreateChannelTokenBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
     void toString_shouldMaskTheValue_whenTokenIsACredential() {
-        final GitLabRolloutsCreateChannelToken value = RolloutsCatalogFixtures.rolloutsCreateChannelToken();
+        final GitLabRolloutsCreateChannelToken value = GitLabRolloutsCreateChannelTokenBuilder.builder(
+                        RolloutsCatalogFixtures.rolloutsCreateChannelToken())
+                .token("s3cr3t-pr0be")
+                .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabRolloutsCreateChannelToken.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("channelName", "token");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("token=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.token()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

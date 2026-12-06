@@ -1,0 +1,8 @@
+{
+  "name": "deploy_strategy",
+  "destroy": true,
+  "value": [
+    "a",
+    "b"
+  ]
+}

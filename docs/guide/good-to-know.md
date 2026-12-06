@@ -1,11 +1,12 @@
 # Good to know
 
-Previous: [Immutability](immutability.md) · Next: [Live smoke tests](smoke-tests.md) · [Guide index](README.md)
+Previous: [Immutability](immutability.md) · [Guide index](README.md)
 
 ## Names
 
-Names follow GitLab's documentation: one `GitLab*Api` class per documentation page and scope, and method names from the
-operation. Where a page serves projects, groups and the instance, the facade accessor is an aggregator with `project()`,
+Names follow GitLab's documentation: one `GitLab<Scope><Page>Api` class per documentation page and scope, such as
+`GitLabProjectIssuesApi`, and method names from the operation, with `list`, `get`, `create`, `update` and `delete` for
+the usual ones. Where a page serves projects, groups and the instance, the facade accessor is an aggregator with `project()`,
 `group()` and `instance()`. The Javadoc of a method names the HTTP request it sends, for example
 `GET /projects/{id}/repository/branches`.
 
@@ -16,12 +17,20 @@ GitLab does not break an older library. Update the library to see the new data i
 
 ## Deprecated operations
 
-An operation that GitLab marks deprecated carries `@Deprecated`. Use the replacement that GitLab's documentation names.
+An operation that GitLab marks deprecated carries `@Deprecated`, and so does a deprecated request field or query
+parameter. Use the replacement that GitLab's documentation names.
 
 ## Tiers
 
 An operation that needs a Premium or Ultimate subscription carries `@RequiresTier`. Set the tier on the client of a
-self-managed or Dedicated instance to fail fast; see the README.
+self-managed or Dedicated instance and a call it lacks throws `GitLabTierException` before any request is sent; see the
+README.
+
+## Array query parameters
+
+A filter field that holds a list is sent as GitLab documents that parameter. Most are one comma-joined value, such as
+`labels=a,b` or `iids=1,2`. A parameter that GitLab documents with brackets is sent once per item, such as
+`assignee_username[]=a&assignee_username[]=b` and `not[labels][]=a&not[labels][]=b`. An empty list is left out.
 
 ## Schema caveats
 

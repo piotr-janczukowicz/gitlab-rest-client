@@ -1,17 +1,21 @@
 package io.github.piotr_janczukowicz.gitlab.api.runners;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabJobStatus;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRunnerType;
 import java.time.Instant;
 import java.util.List;
 
 public final class RunnersCatalogFixtures {
 
-    private RunnersCatalogFixtures() {}
+    private RunnersCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabCiJobBasicWithProject ciJobBasicWithProject() {
         return GitLabCiJobBasicWithProjectBuilder.builder()
-                .id(1L)
-                .status("waiting_for_resource")
+                .id(3_000_000_000L)
+                .status(GitLabJobStatus.CREATED)
                 .stage("deploy")
                 .name("deploy_to_production")
                 .ref("main")
@@ -41,13 +45,13 @@ public final class RunnersCatalogFixtures {
 
     public static GitLabCiRunnerDetails ciRunnerDetails() {
         return GitLabCiRunnerDetailsBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .description("test-1-20150125")
                 .ipAddress("127.0.0.1")
                 .active(true)
                 .paused(true)
                 .isShared(true)
-                .runnerType(GitLabCiRunnerDetailsRunnerType.INSTANCE_TYPE)
+                .runnerType(GitLabRunnerType.INSTANCE_TYPE)
                 .name("test")
                 .online(true)
                 .createdBy(CommonCatalogFixtures.userBasic())
@@ -55,10 +59,10 @@ public final class RunnersCatalogFixtures {
                 .status("online")
                 .jobExecutionStatus(GitLabCiRunnerDetailsJobExecutionStatus.ACTIVE)
                 .uuid("01966aa0-f383-7a6b-b694-cd4f2f96cca1")
-                .tagList("tag_list")
-                .runUntagged("run_untagged")
-                .locked("locked")
-                .maximumTimeout("maximum_timeout")
+                .tagList(List.of("tag_list"))
+                .runUntagged(true)
+                .locked(true)
+                .maximumTimeout(1)
                 .accessLevel("access_level")
                 .tokenExpiresAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .version("version")
@@ -87,15 +91,60 @@ public final class RunnersCatalogFixtures {
                 .token("token")
                 .description("description")
                 .maintainerNote("maintainer_note")
-                .maintenanceNote("maintenance_note")
-                .info(RunnersCatalogFixtures.instanceRunnersCreateInfo())
+                .info(instanceRunnersCreateInfo())
                 .active(true)
-                .paused(true)
                 .locked(true)
                 .accessLevel(GitLabInstanceRunnersCreateAccessLevel.NOT_PROTECTED)
                 .runUntagged(true)
                 .tagList(List.of("tag_list"))
                 .maximumTimeout(1)
+                .build();
+    }
+
+    public static GitLabInstanceRunnersDeleteFilter instanceRunnersDeleteFilter() {
+        return GitLabInstanceRunnersDeleteFilterBuilder.builder().token("token").build();
+    }
+
+    public static GitLabInstanceRunnersDeleteManagerFilter instanceRunnersDeleteManagerFilter() {
+        return GitLabInstanceRunnersDeleteManagerFilterBuilder.builder()
+                .token("token")
+                .systemId("system_id")
+                .build();
+    }
+
+    public static GitLabInstanceRunnersGetFilter instanceRunnersGetFilter() {
+        return GitLabInstanceRunnersGetFilterBuilder.builder()
+                .includeProjects(true)
+                .build();
+    }
+
+    public static GitLabInstanceRunnersListAllFilter instanceRunnersListAllFilter() {
+        return GitLabInstanceRunnersListAllFilterBuilder.builder()
+                .scope(GitLabInstanceRunnersListAllScope.SPECIFIC)
+                .type(GitLabInstanceRunnersListAllType.INSTANCE_TYPE)
+                .paused(true)
+                .status(GitLabInstanceRunnersListAllStatus.ACTIVE)
+                .tagList(List.of("tag_list"))
+                .versionPrefix("1.2")
+                .build();
+    }
+
+    public static GitLabInstanceRunnersListFilter instanceRunnersListFilter() {
+        return GitLabInstanceRunnersListFilterBuilder.builder()
+                .scope(GitLabInstanceRunnersListScope.SPECIFIC)
+                .type(GitLabInstanceRunnersListType.INSTANCE_TYPE)
+                .paused(true)
+                .status(GitLabInstanceRunnersListStatus.ACTIVE)
+                .tagList(List.of("tag_list"))
+                .versionPrefix("1.2")
+                .build();
+    }
+
+    public static GitLabInstanceRunnersListJobsFilter instanceRunnersListJobsFilter() {
+        return GitLabInstanceRunnersListJobsFilterBuilder.builder()
+                .systemId("system_id")
+                .status(GitLabJobStatus.CREATED)
+                .cursor("cursor")
                 .build();
     }
 
@@ -109,14 +158,6 @@ public final class RunnersCatalogFixtures {
     public static GitLabInstanceRunnersUpdatePayload instanceRunnersUpdatePayload() {
         return GitLabInstanceRunnersUpdatePayloadBuilder.builder()
                 .description("description")
-                .active(true)
-                .paused(true)
-                .tagList(List.of("tag_list"))
-                .runUntagged(true)
-                .locked(true)
-                .accessLevel(GitLabInstanceRunnersUpdateAccessLevel.NOT_PROTECTED)
-                .maximumTimeout(1)
-                .maintenanceNote("maintenance_note")
                 .build();
     }
 
@@ -128,6 +169,19 @@ public final class RunnersCatalogFixtures {
     }
 
     public static GitLabProjectRunnersCreatePayload projectRunnersCreatePayload() {
-        return GitLabProjectRunnersCreatePayloadBuilder.builder().runnerId(1L).build();
+        return GitLabProjectRunnersCreatePayloadBuilder.builder()
+                .runnerId(3_000_000_000L)
+                .build();
+    }
+
+    public static GitLabProjectRunnersListFilter projectRunnersListFilter() {
+        return GitLabProjectRunnersListFilterBuilder.builder()
+                .scope(GitLabProjectRunnersListScope.SPECIFIC)
+                .type(GitLabProjectRunnersListType.INSTANCE_TYPE)
+                .paused(true)
+                .status(GitLabProjectRunnersListStatus.ACTIVE)
+                .tagList(List.of("tag_list"))
+                .versionPrefix("1.2")
+                .build();
     }
 }

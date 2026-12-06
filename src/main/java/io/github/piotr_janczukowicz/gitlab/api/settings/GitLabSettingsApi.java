@@ -8,16 +8,9 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of settings. */
 public final class GitLabSettingsApi extends GitLabResourceApi {
     private static final PathTemplate GET = PathTemplate.of("/application/settings");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabSettingsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -45,5 +38,16 @@ public final class GitLabSettingsApi extends GitLabResourceApi {
     public GitLabApplicationSetting update(final GitLabSettingsUpdatePayload payload) throws IOException {
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(GET), payload), GitLabApplicationSetting.class);
+    }
+
+    /**
+     * Update ({@code PUT /application/settings}).
+     *
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabApplicationSetting update() throws IOException {
+        return caller.fetch(put(GET), GitLabApplicationSetting.class);
     }
 }

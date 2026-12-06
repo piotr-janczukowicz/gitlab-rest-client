@@ -1,122 +1,56 @@
 package io.github.piotr_janczukowicz.gitlab.api.pagesdomains;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabProjectPagesDomainsCreatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenDomainIsNullable() {
+    void constructor_shouldRefuseNull_whenDomainIsNull() {
         final GitLabProjectPagesDomainsCreatePayloadBuilder builder =
                 GitLabProjectPagesDomainsCreatePayloadBuilder.builder(
-                                PagesdomainsCatalogFixtures.projectPagesDomainsCreatePayload())
+                                PagesDomainsCatalogFixtures.projectPagesDomainsCreatePayload())
                         .domain(null);
 
-        final GitLabProjectPagesDomainsCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.domain()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("domain");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenCertificateIsNullable() {
-        final GitLabProjectPagesDomainsCreatePayloadBuilder builder =
-                GitLabProjectPagesDomainsCreatePayloadBuilder.builder(
-                                PagesdomainsCatalogFixtures.projectPagesDomainsCreatePayload())
-                        .certificate(null);
+    void toString_shouldMaskTheValue_whenKeyIsACredential() {
+        final GitLabProjectPagesDomainsCreatePayload value = GitLabProjectPagesDomainsCreatePayloadBuilder.builder(
+                        PagesDomainsCatalogFixtures.projectPagesDomainsCreatePayload())
+                .key("s3cr3t-pr0be")
+                .build();
 
-        final GitLabProjectPagesDomainsCreatePayload built = builder.build();
-
-        assertThat(built.certificate()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenKeyIsNullable() {
-        final GitLabProjectPagesDomainsCreatePayloadBuilder builder =
-                GitLabProjectPagesDomainsCreatePayloadBuilder.builder(
-                                PagesdomainsCatalogFixtures.projectPagesDomainsCreatePayload())
-                        .key(null);
-
-        final GitLabProjectPagesDomainsCreatePayload built = builder.build();
-
-        assertThat(built.key()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAutoSslEnabledIsNullable() {
-        final GitLabProjectPagesDomainsCreatePayloadBuilder builder =
-                GitLabProjectPagesDomainsCreatePayloadBuilder.builder(
-                                PagesdomainsCatalogFixtures.projectPagesDomainsCreatePayload())
-                        .autoSslEnabled(null);
-
-        final GitLabProjectPagesDomainsCreatePayload built = builder.build();
-
-        assertThat(built.autoSslEnabled()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenUserProvidedCertificateIsNullable() {
-        final GitLabProjectPagesDomainsCreatePayloadBuilder builder =
-                GitLabProjectPagesDomainsCreatePayloadBuilder.builder(
-                                PagesdomainsCatalogFixtures.projectPagesDomainsCreatePayload())
-                        .userProvidedCertificate(null);
-
-        final GitLabProjectPagesDomainsCreatePayload built = builder.build();
-
-        assertThat(built.userProvidedCertificate()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenUserProvidedKeyIsNullable() {
-        final GitLabProjectPagesDomainsCreatePayloadBuilder builder =
-                GitLabProjectPagesDomainsCreatePayloadBuilder.builder(
-                                PagesdomainsCatalogFixtures.projectPagesDomainsCreatePayload())
-                        .userProvidedKey(null);
-
-        final GitLabProjectPagesDomainsCreatePayload built = builder.build();
-
-        assertThat(built.userProvidedKey()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectPagesDomainsCreatePayload value =
-                PagesdomainsCatalogFixtures.projectPagesDomainsCreatePayload();
+        final String text = value.toString();
 
         assertSoftly(softly -> {
-            softly.assertThat(value.domain()).isEqualTo("domain");
-            softly.assertThat(value.certificate()).isEqualTo("text");
-            softly.assertThat(value.key()).isEqualTo("text");
-            softly.assertThat(value.autoSslEnabled()).isEqualTo(true);
-            softly.assertThat(value.userProvidedCertificate()).isEqualTo("user_provided_certificate");
-            softly.assertThat(value.userProvidedKey()).isEqualTo("user_provided_key");
+            softly.assertThat(text).contains("key=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.key()).isEqualTo("s3cr3t-pr0be");
         });
     }
 
     @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectPagesDomainsCreatePayload original =
-                PagesdomainsCatalogFixtures.projectPagesDomainsCreatePayload();
+    void toString_shouldMaskTheValue_whenUserProvidedKeyIsACredential() {
+        final GitLabProjectPagesDomainsCreatePayload value = GitLabProjectPagesDomainsCreatePayloadBuilder.builder(
+                        PagesDomainsCatalogFixtures.projectPagesDomainsCreatePayload())
+                .userProvidedKey("s3cr3t-pr0be")
+                .build();
 
-        final GitLabProjectPagesDomainsCreatePayload rebuilt =
-                GitLabProjectPagesDomainsCreatePayloadBuilder.builder(original).build();
+        final String text = value.toString();
 
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectPagesDomainsCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly(
-                        "domain", "certificate", "key", "autoSslEnabled", "userProvidedCertificate", "userProvidedKey");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("userProvidedKey=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.userProvidedKey()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

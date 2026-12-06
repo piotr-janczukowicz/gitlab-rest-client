@@ -1,20 +1,15 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdIntegrationsMattermostSlashCommandsTrigger}.
- *
- * @param token the token
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdIntegrationsMattermostSlashCommandsTrigger/requestBody")
-public record GitLabProjectIntegrationsTriggerMattermostSlashCommandPayload(
-        @Nullable String token) {
+public record GitLabProjectIntegrationsTriggerMattermostSlashCommandPayload(String token) {
+    public GitLabProjectIntegrationsTriggerMattermostSlashCommandPayload {
+        requireNonNull(token, "token");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -22,6 +17,6 @@ public record GitLabProjectIntegrationsTriggerMattermostSlashCommandPayload(
      */
     @Override
     public String toString() {
-        return "GitLabProjectIntegrationsTriggerMattermostSlashCommandPayload[" + "token=<redacted>" + "]";
+        return "GitLabProjectIntegrationsTriggerMattermostSlashCommandPayload[token=<redacted>]";
     }
 }

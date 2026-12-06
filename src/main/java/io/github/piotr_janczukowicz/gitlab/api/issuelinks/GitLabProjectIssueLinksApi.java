@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-/** The GitLab operations of project issue links. */
 public final class GitLabProjectIssueLinksApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/issues/{issue_iid}/links");
@@ -21,12 +20,6 @@ public final class GitLabProjectIssueLinksApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabRelatedIssue>> RELATED_ISSUE_LIST_TYPE =
             JsonTypes.listOf(GitLabRelatedIssue.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectIssueLinksApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -81,7 +74,7 @@ public final class GitLabProjectIssueLinksApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(issueLinkId, "issueLinkId");
-        return caller.fetchOrEmpty(get(GET, id, issueIid, issueLinkId), GitLabIssueLink.class);
+        return caller.find(get(GET, id, issueIid, issueLinkId), GitLabIssueLink.class);
     }
 
     /**
@@ -90,7 +83,7 @@ public final class GitLabProjectIssueLinksApi extends GitLabResourceApi {
      * @param id the id
      * @param issueIid the issue iid
      * @param issueLinkId the issue link id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code issueLinkId} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

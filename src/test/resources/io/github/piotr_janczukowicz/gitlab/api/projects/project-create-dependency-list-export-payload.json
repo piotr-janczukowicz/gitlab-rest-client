@@ -1,0 +1,5 @@
+{
+  "send_email": true,
+  "export_type": "dependency_list",
+  "separate_component_group_and_name": true
+}

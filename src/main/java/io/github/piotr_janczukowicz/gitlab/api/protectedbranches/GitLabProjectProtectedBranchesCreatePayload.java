@@ -1,57 +1,38 @@
 package io.github.piotr_janczukowicz.gitlab.api.protectedbranches;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNoNullElements;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.api.GitLabAnnotationValues;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import io.github.piotr_janczukowicz.openapi.model.SuppressSchemaTypeMismatch;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProtectedRefAccessLevel;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdProtectedBranches}.
- *
- * @param name the name
- * @param pushAccessLevel the push access level
- * @param mergeAccessLevel the merge access level
- * @param allowForcePush the allow force push
- * @param allowedToPush the allowed to push
- * @param unprotectAccessLevel the unprotect access level
- * @param allowedToMerge the allowed to merge
- * @param allowedToUnprotect the allowed to unprotect
- * @param codeOwnerApprovalRequired the code owner approval required
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdProtectedBranches/requestBody")
 public record GitLabProjectProtectedBranchesCreatePayload(
-        @Nullable String name,
-        @Nullable GitLabProjectProtectedBranchesCreatePushAccessLevel pushAccessLevel,
-        @Nullable GitLabProjectProtectedBranchesCreateMergeAccessLevel mergeAccessLevel,
+        String name,
+        @Nullable GitLabProtectedRefAccessLevel pushAccessLevel,
+        @Nullable GitLabProtectedRefAccessLevel mergeAccessLevel,
         @Nullable Boolean allowForcePush,
 
-        @Nullable @SuppressSchemaTypeMismatch(GitLabAnnotationValues.BARE_OBJECT)
-        List<Map<String, Object>> allowedToPush,
-
+        @Nullable List<Map<String, Object>> allowedToPush,
         @Nullable GitLabProjectProtectedBranchesCreateUnprotectAccessLevel unprotectAccessLevel,
 
-        @Nullable @SuppressSchemaTypeMismatch(GitLabAnnotationValues.BARE_OBJECT)
-        List<Map<String, Object>> allowedToMerge,
-
-        @Nullable @SuppressSchemaTypeMismatch(GitLabAnnotationValues.BARE_OBJECT)
-        List<Map<String, Object>> allowedToUnprotect,
-
+        @Nullable List<Map<String, Object>> allowedToMerge,
+        @Nullable List<Map<String, Object>> allowedToUnprotect,
         @Nullable Boolean codeOwnerApprovalRequired) {
     public GitLabProjectProtectedBranchesCreatePayload {
+        requireNonNull(name, "name");
         if (allowedToPush != null) {
-            allowedToPush = List.copyOf(allowedToPush);
+            allowedToPush = ListUtils.deepCopy(requireNoNullElements(allowedToPush, "allowedToPush"));
         }
         if (allowedToMerge != null) {
-            allowedToMerge = List.copyOf(allowedToMerge);
+            allowedToMerge = ListUtils.deepCopy(requireNoNullElements(allowedToMerge, "allowedToMerge"));
         }
         if (allowedToUnprotect != null) {
-            allowedToUnprotect = List.copyOf(allowedToUnprotect);
+            allowedToUnprotect = ListUtils.deepCopy(requireNoNullElements(allowedToUnprotect, "allowedToUnprotect"));
         }
     }
 }

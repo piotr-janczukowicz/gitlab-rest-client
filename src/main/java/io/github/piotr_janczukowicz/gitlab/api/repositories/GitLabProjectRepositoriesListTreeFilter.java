@@ -1,26 +1,13 @@
 package io.github.piotr_janczukowicz.gitlab.api.repositories;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLengthIfPresent;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLength;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.http.uri.QueryParameters;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Optional query parameters of the operation {@code getApiV4ProjectsIdRepositoryTree}, without paging.
- *
- * @param ref the ref
- * @param path the path
- * @param recursive the recursive
- * @param withLastCommit the with last commit
- * @param pageToken the page token
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/getApiV4ProjectsIdRepositoryTree/parameters")
 public record GitLabProjectRepositoriesListTreeFilter(
         @Nullable String ref,
         @Nullable String path,
@@ -28,8 +15,8 @@ public record GitLabProjectRepositoriesListTreeFilter(
         @Nullable Boolean withLastCommit,
         @Nullable String pageToken) {
     public GitLabProjectRepositoriesListTreeFilter {
-        requireMaxLengthIfPresent(ref, 1024, "ref");
-        requireMaxLengthIfPresent(path, 1024, "path");
+        requireMaxLength(ref, 1024, "ref");
+        requireMaxLength(path, 1024, "path");
     }
 
     /**
@@ -39,26 +26,16 @@ public record GitLabProjectRepositoriesListTreeFilter(
      */
     @Override
     public String toString() {
-        return "GitLabProjectRepositoriesListTreeFilter[" + "ref=" + ref + ", path=" + path + ", recursive=" + recursive
-                + ", withLastCommit=" + withLastCommit + ", pageToken=<redacted>" + "]";
+        return "GitLabProjectRepositoriesListTreeFilter[ref=" + ref + ", path=" + path + ", recursive=" + recursive
+                + ", withLastCommit=" + withLastCommit + ", pageToken=<redacted>]";
     }
 
-    /**
-     * A filter with no parameter set.
-     *
-     * @return the empty filter
-     */
     public static GitLabProjectRepositoriesListTreeFilter empty() {
         return GitLabProjectRepositoriesListTreeFilterBuilder.builder().build();
     }
 
-    /**
-     * The query parameters that are set, in declaration order.
-     *
-     * @return an unmodifiable map
-     */
     public Map<String, String> toQueryParameters() {
-        return GitLabQueryParameters.builder()
+        return QueryParameters.builder()
                 .text("ref", ref)
                 .text("path", path)
                 .value("recursive", recursive)

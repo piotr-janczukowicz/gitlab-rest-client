@@ -1,10 +1,10 @@
 {
-  "id": 1,
-  "iid": 1,
-  "project_id": 1,
+  "id": 3000000000,
+  "iid": 3000000000,
+  "project_id": 3000000000,
   "sha": "0ec9e58fdfca6cdd6652c083c9edb53abc0bad52",
   "ref": "feature-branch",
-  "status": "success",
+  "status": "created",
   "source": "push",
   "created_at": "2026-01-01T00:00:00Z",
   "updated_at": "2026-01-01T00:00:00Z",
@@ -13,7 +13,7 @@
   "tag": true,
   "yaml_errors": "widgets:build: needs 'widgets:test'",
   "user": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",

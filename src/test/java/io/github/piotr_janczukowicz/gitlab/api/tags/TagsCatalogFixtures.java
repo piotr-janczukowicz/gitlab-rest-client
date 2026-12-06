@@ -6,7 +6,9 @@ import java.util.Map;
 
 public final class TagsCatalogFixtures {
 
-    private TagsCatalogFixtures() {}
+    private TagsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabProjectTagsCreatePayload projectTagsCreatePayload() {
         return GitLabProjectTagsCreatePayloadBuilder.builder()
@@ -16,14 +18,23 @@ public final class TagsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabProjectTagsListFilter projectTagsListFilter() {
+        return GitLabProjectTagsListFilterBuilder.builder()
+                .sort(GitLabProjectTagsListSort.ASC)
+                .orderBy(GitLabProjectTagsListOrderBy.NAME)
+                .search("search")
+                .pageToken("page_token")
+                .build();
+    }
+
     public static GitLabTag tag() {
         return GitLabTagBuilder.builder()
                 .name("v1.0.0")
                 .message("Release v1.0.0")
                 .target("2695effb5807a22ff3d138d593fd856244e155e7")
                 .commit(CommonCatalogFixtures.commit())
-                .release(TagsCatalogFixtures.tagRelease())
-                .protectedValue(true)
+                .release(tagRelease())
+                .isProtected(true)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
@@ -37,7 +48,7 @@ public final class TagsCatalogFixtures {
 
     public static GitLabTagSignature tagSignature() {
         return GitLabTagSignatureBuilder.builder()
-                .signatureType("PGP")
+                .signatureType(GitLabTagSignatureType.PGP)
                 .signature(Map.of("key", "value"))
                 .build();
     }

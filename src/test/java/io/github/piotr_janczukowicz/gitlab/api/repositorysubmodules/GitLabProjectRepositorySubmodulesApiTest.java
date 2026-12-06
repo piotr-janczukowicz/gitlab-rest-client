@@ -16,25 +16,21 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectRepositorySubmodulesApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectRepositorySubmodulesApi api() {
         return new GitLabProjectRepositorySubmodulesApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectRepositorySubmodulesApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -48,7 +44,7 @@ class GitLabProjectRepositorySubmodulesApiTest {
         final GitLabCommitDetail result = api().update(
                         "group/sub/project",
                         "submodule",
-                        RepositorysubmodulesCatalogFixtures.projectRepositorySubmodulesUpdatePayload());
+                        RepositorySubmodulesCatalogFixtures.projectRepositorySubmodulesUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
@@ -56,6 +52,7 @@ class GitLabProjectRepositorySubmodulesApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/repository/submodules/submodule");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"commit_sha\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -66,8 +63,31 @@ class GitLabProjectRepositorySubmodulesApiTest {
         final Throwable thrown = catchThrowable(() -> api().update(
                         "group/sub/project",
                         "submodule",
-                        RepositorysubmodulesCatalogFixtures.projectRepositorySubmodulesUpdatePayload()));
+                        RepositorySubmodulesCatalogFixtures.projectRepositorySubmodulesUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectRepositorySubmodulesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update("group/sub/project", "submodule", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectRepositorySubmodulesApi api = api();
+        final GitLabProjectRepositorySubmodulesUpdatePayload payload =
+                RepositorySubmodulesCatalogFixtures.projectRepositorySubmodulesUpdatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, "submodule", payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

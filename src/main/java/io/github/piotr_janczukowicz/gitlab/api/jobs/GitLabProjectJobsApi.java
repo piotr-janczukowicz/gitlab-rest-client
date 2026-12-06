@@ -6,10 +6,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJob;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJobBasic;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -19,14 +18,11 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project jobs. */
 public final class GitLabProjectJobsApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_ID = "id";
-    private static final String PARAM_JOB = "job";
     private static final String PARAM_PAYLOAD = "payload";
     private static final String PARAM_REFNAME = "refName";
     private static final PathTemplate LIST_PIPELINES_JOBS =
@@ -43,16 +39,10 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
     private static final PathTemplate CALL_ARTIFACTS_RAW =
             PathTemplate.of("/projects/{id}/jobs/artifacts/{ref_name}/raw/{artifact_path}");
     private static final JsonType<List<GitLabCiJob>> CI_JOB_LIST_TYPE = JsonTypes.listOf(GitLabCiJob.class);
-    private static final GitLabListSpec<GitLabCiJob> CI_JOB_SPEC = GitLabListSpec.offset(CI_JOB_LIST_TYPE);
+    private static final GitLabListSpec<GitLabCiJob> CI_JOB_SPEC = GitLabListSpec.pages(CI_JOB_LIST_TYPE);
     private static final GitLabListSpec<GitLabCiJob> CI_JOB_KEYSET_SPEC =
-            GitLabListSpec.offsetOrKeyset(CI_JOB_LIST_TYPE);
+            GitLabListSpec.pagesAndKeyset(CI_JOB_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectJobsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -129,9 +119,7 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_PIPELINES_JOBS, queryParameters, request, CI_JOB_SPEC, id, pipelineId);
+        return listValues(LIST_PIPELINES_JOBS, filter.toQueryValues(), request, CI_JOB_SPEC, id, pipelineId);
     }
 
     /**
@@ -196,9 +184,7 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_JOBS, queryParameters, request, CI_JOB_KEYSET_SPEC, id);
+        return listValues(LIST_JOBS, filter.toQueryValues(), request, CI_JOB_KEYSET_SPEC, id);
     }
 
     /**
@@ -213,7 +199,7 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
      */
     public Optional<GitLabCiJob> get(final String id, final long jobId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, jobId), GitLabCiJob.class);
+        return caller.find(get(GET, id, jobId), GitLabCiJob.class);
     }
 
     /**
@@ -221,12 +207,12 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param jobId the job id
-     * @return the resource, or empty when GitLab answers 404
+     * @return the text of the body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabCiJob> getTrace(final String id, final long jobId) throws IOException {
+    public String getTrace(final String id, final long jobId) throws IOException {
         return getTrace(id, jobId, GitLabProjectJobsGetTraceFilter.empty());
     }
 
@@ -236,19 +222,17 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
      * @param id the id
      * @param jobId the job id
      * @param filter the optional query parameters
-     * @return the resource, or empty when GitLab answers 404
+     * @return the text of the body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabCiJob> getTrace(
-            final String id, final long jobId, final GitLabProjectJobsGetTraceFilter filter) throws IOException {
+    public String getTrace(final String id, final long jobId, final GitLabProjectJobsGetTraceFilter filter)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(get(GET_TRACE, id, jobId).withQuery(queryParameters), GitLabCiJob.class);
+        return fetchText(get(GET_TRACE, id, jobId).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -271,6 +255,21 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
     }
 
     /**
+     * Cancel ({@code POST /projects/{id}/jobs/{job_id}/cancel}).
+     *
+     * @param id the id
+     * @param jobId the job id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabCiJob cancel(final String id, final long jobId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(post(CANCEL, id, jobId), GitLabCiJob.class);
+    }
+
+    /**
      * Retry ({@code POST /projects/{id}/jobs/{job_id}/retry}).
      *
      * @param id the id
@@ -287,6 +286,21 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(post(RETRY, id, jobId), payload), GitLabCiJob.class);
+    }
+
+    /**
+     * Retry ({@code POST /projects/{id}/jobs/{job_id}/retry}).
+     *
+     * @param id the id
+     * @param jobId the job id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabCiJob retry(final String id, final long jobId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(post(RETRY, id, jobId), GitLabCiJob.class);
     }
 
     /**
@@ -324,19 +338,18 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
     }
 
     /**
-     * Get artifacts download ({@code GET /projects/{id}/jobs/artifacts/{ref_name}/download}).
+     * Play ({@code POST /projects/{id}/jobs/{job_id}/play}).
      *
      * @param id the id
-     * @param refName the ref name
-     * @param job the job
-     * @return the number of bytes written
-     * @throws IllegalArgumentException if {@code id}, {@code refName} or {@code job} is blank
+     * @param jobId the job id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public long getArtifactsDownload(final String id, final String refName, final String job, final OutputStream out)
-            throws IOException {
-        return getArtifactsDownload(id, refName, job, GitLabProjectJobsGetArtifactsDownloadFilter.empty(), out);
+    public GitLabCiJobBasic play(final String id, final long jobId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(post(PLAY, id, jobId), GitLabCiJobBasic.class);
     }
 
     /**
@@ -344,47 +357,25 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param refName the ref name
-     * @param job the job
-     * @return the file that was written
-     * @throws IllegalArgumentException if {@code id}, {@code refName} or {@code job} is blank
-     * @throws IOException if the transport fails
-     * @throws GitLabApiException if the response is unsuccessful
-     */
-    public Path getArtifactsDownload(final String id, final String refName, final String job, final Path target)
-            throws IOException {
-        return getArtifactsDownload(id, refName, job, GitLabProjectJobsGetArtifactsDownloadFilter.empty(), target);
-    }
-
-    /**
-     * Get artifacts download ({@code GET /projects/{id}/jobs/artifacts/{ref_name}/download}).
-     *
-     * @param id the id
-     * @param refName the ref name
-     * @param job the job
-     * @param filter the optional query parameters
+     * @param filter the query parameters
+     * @param out the stream to write the content to
      * @return the number of bytes written
-     * @throws IllegalArgumentException if {@code id}, {@code refName} or {@code job} is blank
-     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws IllegalArgumentException if {@code id} or {@code refName} is blank
+     * @throws NullPointerException if {@code filter} or {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
     public long getArtifactsDownload(
             final String id,
             final String refName,
-            final String job,
             final GitLabProjectJobsGetArtifactsDownloadFilter filter,
             final OutputStream out)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(refName, PARAM_REFNAME);
-        requireNotBlank(job, PARAM_JOB);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(out, "out");
-        final Map<String, String> queryParameters = GitLabQueryParameters.builder()
-                .all(filter.toQueryParameters())
-                .text(PARAM_JOB, job)
-                .build();
-        return caller.download(get(GET_ARTIFACTS_DOWNLOAD, id, refName).withQuery(queryParameters), out);
+        return caller.download(get(GET_ARTIFACTS_DOWNLOAD, id, refName).withQuery(filter.toQueryParameters()), out);
     }
 
     /**
@@ -392,31 +383,25 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param refName the ref name
-     * @param job the job
-     * @param filter the optional query parameters
+     * @param filter the query parameters
+     * @param target the file to write the content to
      * @return the file that was written
-     * @throws IllegalArgumentException if {@code id}, {@code refName} or {@code job} is blank
-     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws IllegalArgumentException if {@code id} or {@code refName} is blank
+     * @throws NullPointerException if {@code filter} or {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Path getArtifactsDownload(
             final String id,
             final String refName,
-            final String job,
             final GitLabProjectJobsGetArtifactsDownloadFilter filter,
             final Path target)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(refName, PARAM_REFNAME);
-        requireNotBlank(job, PARAM_JOB);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(target, "target");
-        final Map<String, String> queryParameters = GitLabQueryParameters.builder()
-                .all(filter.toQueryParameters())
-                .text(PARAM_JOB, job)
-                .build();
-        return caller.download(get(GET_ARTIFACTS_DOWNLOAD, id, refName).withQuery(queryParameters), target);
+        return caller.download(get(GET_ARTIFACTS_DOWNLOAD, id, refName).withQuery(filter.toQueryParameters()), target);
     }
 
     /**
@@ -425,25 +410,8 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
      * @param id the id
      * @param refName the ref name
      * @param artifactPath the artifact path
-     * @param job the job
-     * @throws IllegalArgumentException if {@code id}, {@code refName}, {@code artifactPath} or {@code job} is blank
-     * @throws IOException if the transport fails
-     * @throws GitLabApiException if the response is unsuccessful
-     */
-    public void callArtifactsRaw(final String id, final String refName, final String artifactPath, final String job)
-            throws IOException {
-        callArtifactsRaw(id, refName, artifactPath, job, GitLabProjectJobsCallArtifactsRawFilter.empty());
-    }
-
-    /**
-     * Call artifacts raw ({@code GET /projects/{id}/jobs/artifacts/{ref_name}/raw/{artifact_path}}).
-     *
-     * @param id the id
-     * @param refName the ref name
-     * @param artifactPath the artifact path
-     * @param job the job
-     * @param filter the optional query parameters
-     * @throws IllegalArgumentException if {@code id}, {@code refName}, {@code artifactPath} or {@code job} is blank
+     * @param filter the query parameters
+     * @throws IllegalArgumentException if {@code id}, {@code refName} or {@code artifactPath} is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
@@ -452,18 +420,12 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
             final String id,
             final String refName,
             final String artifactPath,
-            final String job,
             final GitLabProjectJobsCallArtifactsRawFilter filter)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(refName, PARAM_REFNAME);
         requireNotBlank(artifactPath, "artifactPath");
-        requireNotBlank(job, PARAM_JOB);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters = GitLabQueryParameters.builder()
-                .all(filter.toQueryParameters())
-                .text(PARAM_JOB, job)
-                .build();
-        caller.send(get(CALL_ARTIFACTS_RAW, id, refName, artifactPath).withQuery(queryParameters));
+        caller.send(get(CALL_ARTIFACTS_RAW, id, refName, artifactPath).withQuery(filter.toQueryParameters()));
     }
 }

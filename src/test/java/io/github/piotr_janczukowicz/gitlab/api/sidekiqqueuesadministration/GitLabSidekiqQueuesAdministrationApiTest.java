@@ -3,6 +3,7 @@ package io.github.piotr_janczukowicz.gitlab.api.sidekiqqueuesadministration;
 import static io.github.piotr_janczukowicz.test.http.HttpResponses.response;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -12,25 +13,21 @@ import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabSidekiqQueuesAdministrationApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabSidekiqQueuesAdministrationApi api() {
         return new GitLabSidekiqQueuesAdministrationApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabSidekiqQueuesAdministrationApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -43,7 +40,11 @@ class GitLabSidekiqQueuesAdministrationApiTest {
         api().delete("queue_name");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/admin/sidekiq/queues/queue_name");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("DELETE /api/v4/admin/sidekiq/queues/queue_name");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -61,42 +62,30 @@ class GitLabSidekiqQueuesAdministrationApiTest {
 
         api().delete(
                         "queue_name",
-                        GitLabSidekiqQueuesAdministrationDeleteFilterBuilder.builder()
-                                .organizationId("organization_id")
-                                .user("user")
-                                .userId("user_id")
-                                .glUserId("gl_user_id")
-                                .scopedUser("scoped_user")
-                                .scopedUserId("scoped_user_id")
-                                .project("project")
-                                .rootNamespace("root_namespace")
-                                .glRootNamespaceId("gl_root_namespace_id")
-                                .clientId("client_id")
-                                .callerId("caller_id")
-                                .remoteIp("remote_ip")
-                                .jobId("job_id")
-                                .pipelineId("pipeline_id")
-                                .relatedClass("related_class")
-                                .featureCategory("feature_category")
-                                .artifactSize("artifact_size")
-                                .artifactUsedCdn("artifact_used_cdn")
-                                .artifactsDependenciesSize("artifacts_dependencies_size")
-                                .artifactsDependenciesCount("artifacts_dependencies_count")
-                                .rootCallerId("root_caller_id")
-                                .mergeActionStatus("merge_action_status")
-                                .bulkImportEntityId("bulk_import_entity_id")
-                                .sidekiqDestinationShardRedis("sidekiq_destination_shard_redis")
-                                .kubernetesAgentId("kubernetes_agent_id")
-                                .mvccManifest("mvcc_manifest")
-                                .clientType("client_type")
-                                .clientName("client_name")
-                                .clientVersion("client_version")
-                                .subscriptionPlan("subscription_plan")
-                                .aiResource("ai_resource")
-                                .workerClass("worker_class")
-                                .build());
+                        SidekiqQueuesAdministrationCatalogFixtures.sidekiqQueuesAdministrationDeleteFilter());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertThat(request.uri()).hasParameter("organization_id", "organization_id");
+    }
+
+    @Test
+    void delete_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabSidekiqQueuesAdministrationApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.delete("queue_name", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void delete_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabSidekiqQueuesAdministrationApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.delete(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("queueName");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

@@ -14,25 +14,19 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabClusterDiscoveryCertificateBasedDeprecatedApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabClusterDiscoveryCertificateBasedDeprecatedApi api() {
         return new GitLabClusterDiscoveryCertificateBasedDeprecatedApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabClusterDiscoveryCertificateBasedDeprecatedApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -44,14 +38,16 @@ class GitLabClusterDiscoveryCertificateBasedDeprecatedApiTest {
                 .thenReturn(response(
                         200, FileUtils.readString(GitLabDiscoveredClusters.class, "discovered-clusters.json")));
 
-        final GitLabDiscoveredClusters result = api().get(1L);
+        final GitLabDiscoveredClusters result =
+                api().get(GitLabClusterDiscoveryCertificateBasedDeprecatedGetFilter.of(3_000_000_000L));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result)
-                    .isEqualTo(ClusterdiscoverycertificatebaseddeprecatedCatalogFixtures.discoveredClusters());
+                    .isEqualTo(ClusterDiscoveryCertificateBasedDeprecatedCatalogFixtures.discoveredClusters());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/discover-cert-based-clusters");
-            softly.assertThat(request.uri()).hasParameter("group_id", "1");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(request.uri()).hasParameter("group_id", "3000000000");
         });
     }
 
@@ -59,8 +55,33 @@ class GitLabClusterDiscoveryCertificateBasedDeprecatedApiTest {
     void get_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().get(1L));
+        final Throwable thrown = catchThrowable(
+                () -> api().get(GitLabClusterDiscoveryCertificateBasedDeprecatedGetFilter.of(3_000_000_000L)));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void get_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200, FileUtils.readString(GitLabDiscoveredClusters.class, "discovered-clusters.json")));
+
+        api().get(
+                        ClusterDiscoveryCertificateBasedDeprecatedCatalogFixtures
+                                .clusterDiscoveryCertificateBasedDeprecatedGetFilter());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertThat(request.uri()).hasParameter("group_id", "3000000000");
+    }
+
+    @Test
+    void get_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabClusterDiscoveryCertificateBasedDeprecatedApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

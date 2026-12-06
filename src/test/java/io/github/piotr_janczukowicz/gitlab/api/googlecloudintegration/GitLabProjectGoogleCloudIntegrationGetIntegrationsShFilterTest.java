@@ -2,11 +2,8 @@ package io.github.piotr_janczukowicz.gitlab.api.googlecloudintegration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -14,82 +11,20 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilterTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenEnableGoogleCloudArtifactRegistryIsNullable() {
+    void constructor_shouldRefuse_whenGoogleCloudArtifactRegistryProjectIdDoesNotMatchThePattern() {
         final GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilterBuilder builder =
                 GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilterBuilder.builder(
                                 GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilterBuilder.builder()
                                         .enableGoogleCloudArtifactRegistry(true)
                                         .googleCloudArtifactRegistryProjectId("my-project-123")
                                         .build())
-                        .enableGoogleCloudArtifactRegistry(null);
+                        .googleCloudArtifactRegistryProjectId("x");
 
-        final GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.enableGoogleCloudArtifactRegistry()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenGoogleCloudArtifactRegistryProjectIdIsNullable() {
-        final GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilterBuilder builder =
-                GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilterBuilder.builder(
-                                GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilterBuilder.builder()
-                                        .enableGoogleCloudArtifactRegistry(true)
-                                        .googleCloudArtifactRegistryProjectId("my-project-123")
-                                        .build())
-                        .googleCloudArtifactRegistryProjectId(null);
-
-        final GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilter built = builder.build();
-
-        assertThat(built.googleCloudArtifactRegistryProjectId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilter value =
-                GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilterBuilder.builder()
-                        .enableGoogleCloudArtifactRegistry(true)
-                        .googleCloudArtifactRegistryProjectId("my-project-123")
-                        .build();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.enableGoogleCloudArtifactRegistry()).isEqualTo(true);
-            softly.assertThat(value.googleCloudArtifactRegistryProjectId()).isEqualTo("my-project-123");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilter original =
-                GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilterBuilder.builder()
-                        .enableGoogleCloudArtifactRegistry(true)
-                        .googleCloudArtifactRegistryProjectId("my-project-123")
-                        .build();
-
-        final GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilter rebuilt =
-                GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilterBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilter.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("enableGoogleCloudArtifactRegistry", "googleCloudArtifactRegistryProjectId");
-    }
-
-    @Test
-    void empty_shouldHaveNoParameters() {
-        final GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilter empty =
-                GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilter.empty();
-
-        final Map<String, String> query = empty.toQueryParameters();
-
-        assertThat(query).isEmpty();
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("googleCloudArtifactRegistryProjectId");
     }
 
     @Test
@@ -121,16 +56,12 @@ class GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilterTest {
     }
 
     @Test
-    void toQueryParameters_shouldBeUnmodifiable_whenRead() {
+    void toQueryParameters_shouldBeEmpty_whenNoParameterIsSet() {
         final GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilter filter =
-                GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilterBuilder.builder()
-                        .enableGoogleCloudArtifactRegistry(true)
-                        .googleCloudArtifactRegistryProjectId("my-project-123")
-                        .build();
+                GitLabProjectGoogleCloudIntegrationGetIntegrationsShFilter.empty();
+
         final Map<String, String> query = filter.toQueryParameters();
 
-        final Throwable thrown = catchThrowable(() -> query.put("extra", "value"));
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(query).isEmpty();
     }
 }

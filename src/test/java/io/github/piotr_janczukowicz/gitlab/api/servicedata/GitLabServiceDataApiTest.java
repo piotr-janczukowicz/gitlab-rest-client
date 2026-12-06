@@ -13,25 +13,19 @@ import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabServiceDataApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabServiceDataApi api() {
         return new GitLabServiceDataApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabServiceDataApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -44,7 +38,10 @@ class GitLabServiceDataApiTest {
         api().callQueries();
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/usage_data/queries");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/usage_data/queries");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -63,7 +60,10 @@ class GitLabServiceDataApiTest {
         api().callNonSqlMetrics();
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/usage_data/non_sql_metrics");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/usage_data/non_sql_metrics");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -79,13 +79,14 @@ class GitLabServiceDataApiTest {
     void incrementCounter_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().incrementCounter(ServicedataCatalogFixtures.serviceDataIncrementCounterPayload());
+        api().incrementCounter(ServiceDataCatalogFixtures.serviceDataIncrementCounterPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/usage_data/increment_counter");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"event\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -94,22 +95,33 @@ class GitLabServiceDataApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(
-                () -> api().incrementCounter(ServicedataCatalogFixtures.serviceDataIncrementCounterPayload()));
+                () -> api().incrementCounter(ServiceDataCatalogFixtures.serviceDataIncrementCounterPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void incrementCounter_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabServiceDataApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.incrementCounter(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void createIncrementUniqueUser_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().createIncrementUniqueUser(ServicedataCatalogFixtures.serviceDataCreateIncrementUniqueUserPayload());
+        api().createIncrementUniqueUser(ServiceDataCatalogFixtures.serviceDataCreateIncrementUniqueUserPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/usage_data/increment_unique_users");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"event\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -118,21 +130,32 @@ class GitLabServiceDataApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createIncrementUniqueUser(
-                        ServicedataCatalogFixtures.serviceDataCreateIncrementUniqueUserPayload()));
+                        ServiceDataCatalogFixtures.serviceDataCreateIncrementUniqueUserPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createIncrementUniqueUser_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabServiceDataApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createIncrementUniqueUser(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void createTrackEvent_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().createTrackEvent(ServicedataCatalogFixtures.serviceDataCreateTrackEventPayload());
+        api().createTrackEvent(ServiceDataCatalogFixtures.serviceDataCreateTrackEventPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/usage_data/track_events");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"events\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -141,9 +164,19 @@ class GitLabServiceDataApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(
-                () -> api().createTrackEvent(ServicedataCatalogFixtures.serviceDataCreateTrackEventPayload()));
+                () -> api().createTrackEvent(ServiceDataCatalogFixtures.serviceDataCreateTrackEventPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createTrackEvent_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabServiceDataApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createTrackEvent(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -157,19 +190,31 @@ class GitLabServiceDataApiTest {
             softly.assertThat(text).isEqualTo("echo hi");
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/usage_data/metric_definitions");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
+    }
+
+    @Test
+    void getMetricDefinitions_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabServiceDataApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getMetricDefinitions(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void trackEvent_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().trackEvent(ServicedataCatalogFixtures.serviceDataTrackEventPayload());
+        api().trackEvent(ServiceDataCatalogFixtures.serviceDataTrackEventPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/usage_data/track_event");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"event\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -178,9 +223,19 @@ class GitLabServiceDataApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown =
-                catchThrowable(() -> api().trackEvent(ServicedataCatalogFixtures.serviceDataTrackEventPayload()));
+                catchThrowable(() -> api().trackEvent(ServiceDataCatalogFixtures.serviceDataTrackEventPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void trackEvent_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabServiceDataApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.trackEvent(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -190,7 +245,10 @@ class GitLabServiceDataApiTest {
         api().callServicePing();
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/usage_data/service_ping");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/usage_data/service_ping");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test

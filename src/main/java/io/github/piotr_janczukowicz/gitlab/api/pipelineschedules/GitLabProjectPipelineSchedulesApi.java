@@ -6,10 +6,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipelineBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiVariable;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,10 +16,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project pipeline schedules. */
 public final class GitLabProjectPipelineSchedulesApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_KEY = "key";
@@ -42,16 +39,10 @@ public final class GitLabProjectPipelineSchedulesApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabCiPipelineBasic>> CI_PIPELINE_BASIC_LIST_TYPE =
             JsonTypes.listOf(GitLabCiPipelineBasic.class);
     private static final GitLabListSpec<GitLabCiPipelineSchedule> CI_PIPELINE_SCHEDULE_SPEC =
-            GitLabListSpec.offset(CI_PIPELINE_SCHEDULE_LIST_TYPE);
+            GitLabListSpec.pages(CI_PIPELINE_SCHEDULE_LIST_TYPE);
     private static final GitLabListSpec<GitLabCiPipelineBasic> CI_PIPELINE_BASIC_SPEC =
-            GitLabListSpec.offset(CI_PIPELINE_BASIC_LIST_TYPE);
+            GitLabListSpec.pages(CI_PIPELINE_BASIC_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectPipelineSchedulesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -119,9 +110,7 @@ public final class GitLabProjectPipelineSchedulesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, CI_PIPELINE_SCHEDULE_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, CI_PIPELINE_SCHEDULE_SPEC, id);
     }
 
     /**
@@ -155,7 +144,7 @@ public final class GitLabProjectPipelineSchedulesApi extends GitLabResourceApi {
     public Optional<GitLabCiPipelineScheduleDetails> get(final String id, final long pipelineScheduleId)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, pipelineScheduleId), GitLabCiPipelineScheduleDetails.class);
+        return caller.find(get(GET, id, pipelineScheduleId), GitLabCiPipelineScheduleDetails.class);
     }
 
     /**
@@ -177,6 +166,21 @@ public final class GitLabProjectPipelineSchedulesApi extends GitLabResourceApi {
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
                 caller.json(put(GET, id, pipelineScheduleId), payload), GitLabCiPipelineScheduleDetails.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/pipeline_schedules/{pipeline_schedule_id}}).
+     *
+     * @param id the id
+     * @param pipelineScheduleId the pipeline schedule id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabCiPipelineScheduleDetails update(final String id, final long pipelineScheduleId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET, id, pipelineScheduleId), GitLabCiPipelineScheduleDetails.class);
     }
 
     /**
@@ -272,9 +276,8 @@ public final class GitLabProjectPipelineSchedulesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_PIPELINES, queryParameters, request, CI_PIPELINE_BASIC_SPEC, id, pipelineScheduleId);
+        return list(
+                LIST_PIPELINES, filter.toQueryParameters(), request, CI_PIPELINE_BASIC_SPEC, id, pipelineScheduleId);
     }
 
     /**
@@ -345,7 +348,7 @@ public final class GitLabProjectPipelineSchedulesApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(key, PARAM_KEY);
-        return caller.fetchOrEmpty(get(GET_VARIABLE, id, pipelineScheduleId, key), GitLabCiVariable.class);
+        return caller.find(get(GET_VARIABLE, id, pipelineScheduleId, key), GitLabCiVariable.class);
     }
 
     /**
@@ -375,12 +378,30 @@ public final class GitLabProjectPipelineSchedulesApi extends GitLabResourceApi {
     }
 
     /**
+     * Update variable ({@code PUT /projects/{id}/pipeline_schedules/{pipeline_schedule_id}/variables/{key}}).
+     *
+     * @param id the id
+     * @param pipelineScheduleId the pipeline schedule id
+     * @param key the key
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code key} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabCiVariable updateVariable(final String id, final long pipelineScheduleId, final String key)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(key, PARAM_KEY);
+        return caller.fetch(put(GET_VARIABLE, id, pipelineScheduleId, key), GitLabCiVariable.class);
+    }
+
+    /**
      * Delete variable ({@code DELETE /projects/{id}/pipeline_schedules/{pipeline_schedule_id}/variables/{key}}).
      *
      * @param id the id
      * @param pipelineScheduleId the pipeline schedule id
      * @param key the key
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code key} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

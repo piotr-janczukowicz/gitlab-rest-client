@@ -10,7 +10,6 @@ import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of project maven repository. */
 public final class GitLabProjectMavenRepositoryApi extends GitLabResourceApi {
     private static final String PARAM_FILENAME = "fileName";
     private static final String PARAM_ID = "id";
@@ -19,12 +18,6 @@ public final class GitLabProjectMavenRepositoryApi extends GitLabResourceApi {
     private static final PathTemplate AUTHORIZE =
             PathTemplate.of("/projects/{id}/packages/maven/{path}/{file_name}/authorize");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectMavenRepositoryApi(final GitLabCaller caller) {
         super(caller);
     }

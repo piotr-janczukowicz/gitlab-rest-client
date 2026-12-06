@@ -1,165 +1,171 @@
 package io.github.piotr_janczukowicz.gitlab.api.pullmirroring;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectPullMirroringUpdatePayloadTest {
 
-    @Test
-    void constructor_shouldAcceptNull_whenEnabledIsNullable() {
-        final GitLabProjectPullMirroringUpdatePayloadBuilder builder =
-                GitLabProjectPullMirroringUpdatePayloadBuilder.builder(
-                                PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload())
-                        .enabled(null);
-
-        final GitLabProjectPullMirroringUpdatePayload built = builder.build();
-
-        assertThat(built.enabled()).isNull();
+    private static GitLabProjectPullMirroringUpdatePayloadBuilder valid() {
+        return GitLabProjectPullMirroringUpdatePayloadBuilder.builder(
+                PullMirroringCatalogFixtures.projectPullMirroringUpdatePayload());
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenUrlIsNullable() {
-        final GitLabProjectPullMirroringUpdatePayloadBuilder builder =
-                GitLabProjectPullMirroringUpdatePayloadBuilder.builder(
-                                PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload())
-                        .url(null);
-
-        final GitLabProjectPullMirroringUpdatePayload built = builder.build();
-
-        assertThat(built.url()).isNull();
+    private static Stream<Arguments> unmetRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "no required set is given",
+                        valid().enabled(null)
+                                .url(null)
+                                .authUser(null)
+                                .authPassword(null)
+                                .mirrorTriggerBuilds(null)
+                                .onlyMirrorProtectedBranches(null)
+                                .mirrorOverwritesDivergedBranches(null)
+                                .mirrorBranchRegex(null),
+                        "at least one of enabled, url, authUser, authPassword, mirrorTriggerBuilds, onlyMirrorProtectedBranches, mirrorOverwritesDivergedBranches or mirrorBranchRegex is required"),
+                Arguments.of(
+                        "only mirror protected branches with mirror branch regex",
+                        valid().onlyMirrorProtectedBranches(true).mirrorBranchRegex("item"),
+                        "onlyMirrorProtectedBranches and mirrorBranchRegex must not both be given"));
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenAuthUserIsNullable() {
-        final GitLabProjectPullMirroringUpdatePayloadBuilder builder =
-                GitLabProjectPullMirroringUpdatePayloadBuilder.builder(
-                                PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload())
-                        .authUser(null);
+    @MethodSource("unmetRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuse_whenARequirementIsNotMet(
+            final String name, final GitLabProjectPullMirroringUpdatePayloadBuilder builder, final String message) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        final GitLabProjectPullMirroringUpdatePayload built = builder.build();
-
-        assertThat(built.authUser()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessage(message);
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenAuthPasswordIsNullable() {
-        final GitLabProjectPullMirroringUpdatePayloadBuilder builder =
-                GitLabProjectPullMirroringUpdatePayloadBuilder.builder(
-                                PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload())
-                        .authPassword(null);
-
-        final GitLabProjectPullMirroringUpdatePayload built = builder.build();
-
-        assertThat(built.authPassword()).isNull();
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only enabled is given",
+                        valid().enabled(true)
+                                .url(null)
+                                .authUser(null)
+                                .authPassword(null)
+                                .mirrorTriggerBuilds(null)
+                                .onlyMirrorProtectedBranches(null)
+                                .mirrorOverwritesDivergedBranches(null)
+                                .mirrorBranchRegex(null)),
+                Arguments.of(
+                        "only url is given",
+                        valid().enabled(null)
+                                .url("item")
+                                .authUser(null)
+                                .authPassword(null)
+                                .mirrorTriggerBuilds(null)
+                                .onlyMirrorProtectedBranches(null)
+                                .mirrorOverwritesDivergedBranches(null)
+                                .mirrorBranchRegex(null)),
+                Arguments.of(
+                        "only auth user is given",
+                        valid().enabled(null)
+                                .url(null)
+                                .authUser("item")
+                                .authPassword(null)
+                                .mirrorTriggerBuilds(null)
+                                .onlyMirrorProtectedBranches(null)
+                                .mirrorOverwritesDivergedBranches(null)
+                                .mirrorBranchRegex(null)),
+                Arguments.of(
+                        "only auth password is given",
+                        valid().enabled(null)
+                                .url(null)
+                                .authUser(null)
+                                .authPassword("item")
+                                .mirrorTriggerBuilds(null)
+                                .onlyMirrorProtectedBranches(null)
+                                .mirrorOverwritesDivergedBranches(null)
+                                .mirrorBranchRegex(null)),
+                Arguments.of(
+                        "only mirror trigger builds is given",
+                        valid().enabled(null)
+                                .url(null)
+                                .authUser(null)
+                                .authPassword(null)
+                                .mirrorTriggerBuilds(true)
+                                .onlyMirrorProtectedBranches(null)
+                                .mirrorOverwritesDivergedBranches(null)
+                                .mirrorBranchRegex(null)),
+                Arguments.of(
+                        "only only mirror protected branches is given",
+                        valid().enabled(null)
+                                .url(null)
+                                .authUser(null)
+                                .authPassword(null)
+                                .mirrorTriggerBuilds(null)
+                                .onlyMirrorProtectedBranches(true)
+                                .mirrorOverwritesDivergedBranches(null)
+                                .mirrorBranchRegex(null)),
+                Arguments.of(
+                        "only mirror overwrites diverged branches is given",
+                        valid().enabled(null)
+                                .url(null)
+                                .authUser(null)
+                                .authPassword(null)
+                                .mirrorTriggerBuilds(null)
+                                .onlyMirrorProtectedBranches(null)
+                                .mirrorOverwritesDivergedBranches(true)
+                                .mirrorBranchRegex(null)),
+                Arguments.of(
+                        "only mirror branch regex is given",
+                        valid().enabled(null)
+                                .url(null)
+                                .authUser(null)
+                                .authPassword(null)
+                                .mirrorTriggerBuilds(null)
+                                .onlyMirrorProtectedBranches(null)
+                                .mirrorOverwritesDivergedBranches(null)
+                                .mirrorBranchRegex("item")),
+                Arguments.of(
+                        "only mirror protected branches without mirror branch regex",
+                        valid().onlyMirrorProtectedBranches(true).mirrorBranchRegex(null)),
+                Arguments.of(
+                        "mirror branch regex without only mirror protected branches",
+                        valid().onlyMirrorProtectedBranches(null).mirrorBranchRegex("item")));
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenMirrorTriggerBuildsIsNullable() {
-        final GitLabProjectPullMirroringUpdatePayloadBuilder builder =
-                GitLabProjectPullMirroringUpdatePayloadBuilder.builder(
-                                PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload())
-                        .mirrorTriggerBuilds(null);
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectPullMirroringUpdatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        final GitLabProjectPullMirroringUpdatePayload built = builder.build();
-
-        assertThat(built.mirrorTriggerBuilds()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenOnlyMirrorProtectedBranchesIsNullable() {
-        final GitLabProjectPullMirroringUpdatePayloadBuilder builder =
-                GitLabProjectPullMirroringUpdatePayloadBuilder.builder(
-                                PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload())
-                        .onlyMirrorProtectedBranches(null);
-
-        final GitLabProjectPullMirroringUpdatePayload built = builder.build();
-
-        assertThat(built.onlyMirrorProtectedBranches()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMirrorOverwritesDivergedBranchesIsNullable() {
-        final GitLabProjectPullMirroringUpdatePayloadBuilder builder =
-                GitLabProjectPullMirroringUpdatePayloadBuilder.builder(
-                                PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload())
-                        .mirrorOverwritesDivergedBranches(null);
-
-        final GitLabProjectPullMirroringUpdatePayload built = builder.build();
-
-        assertThat(built.mirrorOverwritesDivergedBranches()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMirrorBranchRegexIsNullable() {
-        final GitLabProjectPullMirroringUpdatePayloadBuilder builder =
-                GitLabProjectPullMirroringUpdatePayloadBuilder.builder(
-                                PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload())
-                        .mirrorBranchRegex(null);
-
-        final GitLabProjectPullMirroringUpdatePayload built = builder.build();
-
-        assertThat(built.mirrorBranchRegex()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectPullMirroringUpdatePayload value =
-                PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.enabled()).isEqualTo(true);
-            softly.assertThat(value.url()).isEqualTo("url");
-            softly.assertThat(value.authUser()).isEqualTo("auth_user");
-            softly.assertThat(value.authPassword()).isEqualTo("auth_password");
-            softly.assertThat(value.mirrorTriggerBuilds()).isEqualTo(true);
-            softly.assertThat(value.onlyMirrorProtectedBranches()).isEqualTo(true);
-            softly.assertThat(value.mirrorOverwritesDivergedBranches()).isEqualTo(true);
-            softly.assertThat(value.mirrorBranchRegex()).isEqualTo("mirror_branch_regex");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectPullMirroringUpdatePayload original =
-                PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload();
-
-        final GitLabProjectPullMirroringUpdatePayload rebuilt =
-                GitLabProjectPullMirroringUpdatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isNull();
     }
 
     @Test
     void toString_shouldMaskTheValue_whenAuthPasswordIsACredential() {
-        final GitLabProjectPullMirroringUpdatePayload value =
-                PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload();
+        final GitLabProjectPullMirroringUpdatePayload value = GitLabProjectPullMirroringUpdatePayloadBuilder.builder(
+                        PullMirroringCatalogFixtures.projectPullMirroringUpdatePayload())
+                .enabled(null)
+                .url(null)
+                .authUser(null)
+                .mirrorTriggerBuilds(null)
+                .onlyMirrorProtectedBranches(null)
+                .mirrorOverwritesDivergedBranches(null)
+                .mirrorBranchRegex(null)
+                .authPassword("s3cr3t-pr0be")
+                .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectPullMirroringUpdatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly(
-                        "enabled",
-                        "url",
-                        "authUser",
-                        "authPassword",
-                        "mirrorTriggerBuilds",
-                        "onlyMirrorProtectedBranches",
-                        "mirrorOverwritesDivergedBranches",
-                        "mirrorBranchRegex");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("authPassword=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.authPassword()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

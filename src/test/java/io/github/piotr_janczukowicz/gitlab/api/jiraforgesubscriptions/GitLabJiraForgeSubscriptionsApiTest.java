@@ -17,25 +17,19 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabJiraForgeSubscriptionsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabJiraForgeSubscriptionsApi api() {
         return new GitLabJiraForgeSubscriptionsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabJiraForgeSubscriptionsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -46,16 +40,16 @@ class GitLabJiraForgeSubscriptionsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(
                         200,
-                        FileUtils.readString(
-                                GitLabJiraConnectSubscriptionEntity.class, "jira-connect-subscription-entity.json")));
+                        FileUtils.readString(GitLabJiraForgeSubscriptions.class, "jira-forge-subscriptions.json")));
 
-        final GitLabJiraConnectSubscriptionEntity result = api().getSubscriptions();
+        final GitLabJiraForgeSubscriptions result = api().getSubscriptions();
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(JiraforgesubscriptionsCatalogFixtures.jiraConnectSubscriptionEntity());
+            softly.assertThat(result).isEqualTo(JiraForgeSubscriptionsCatalogFixtures.jiraForgeSubscriptions());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/integrations/jira_forge/subscriptions");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -74,7 +68,7 @@ class GitLabJiraForgeSubscriptionsApiTest {
                 .thenReturn(response(200, FileUtils.readString(GitLabBasicSuccess.class, "basic-success.json")));
 
         final GitLabBasicSuccess result = api().createSubscription(
-                        JiraforgesubscriptionsCatalogFixtures.jiraForgeSubscriptionsCreateSubscriptionPayload());
+                        JiraForgeSubscriptionsCatalogFixtures.jiraForgeSubscriptionsCreateSubscriptionPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
@@ -82,6 +76,7 @@ class GitLabJiraForgeSubscriptionsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/integrations/jira_forge/subscriptions");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"namespace_path\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -90,9 +85,19 @@ class GitLabJiraForgeSubscriptionsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createSubscription(
-                        JiraforgesubscriptionsCatalogFixtures.jiraForgeSubscriptionsCreateSubscriptionPayload()));
+                        JiraForgeSubscriptionsCatalogFixtures.jiraForgeSubscriptionsCreateSubscriptionPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createSubscription_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabJiraForgeSubscriptionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createSubscription(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -100,13 +105,14 @@ class GitLabJiraForgeSubscriptionsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabBasicSuccess.class, "basic-success.json")));
 
-        final Optional<GitLabBasicSuccess> result = api().deleteSubscription(1L);
+        final Optional<GitLabBasicSuccess> result = api().deleteSubscription(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(CommonCatalogFixtures.basicSuccess());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("DELETE /api/v4/integrations/jira_forge/subscriptions/1");
+                    .isEqualTo("DELETE /api/v4/integrations/jira_forge/subscriptions/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -114,7 +120,7 @@ class GitLabJiraForgeSubscriptionsApiTest {
     void deleteSubscription_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().deleteSubscription(1L));
+        final Throwable thrown = catchThrowable(() -> api().deleteSubscription(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -123,7 +129,7 @@ class GitLabJiraForgeSubscriptionsApiTest {
     void deleteSubscription_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabBasicSuccess> result = api().deleteSubscription(1L);
+        final Optional<GitLabBasicSuccess> result = api().deleteSubscription(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }

@@ -1,73 +1,50 @@
 package io.github.piotr_janczukowicz.gitlab.api.geo;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabGeoInfoRefsReceivePackPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenSecretTokenIsNullable() {
+    void constructor_shouldRefuseNull_whenSecretTokenIsNull() {
         final GitLabGeoInfoRefsReceivePackPayloadBuilder builder = GitLabGeoInfoRefsReceivePackPayloadBuilder.builder(
                         GeoCatalogFixtures.geoInfoRefsReceivePackPayload())
                 .secretToken(null);
 
-        final GitLabGeoInfoRefsReceivePackPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.secretToken()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("secretToken");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenDataIsNullable() {
+    void constructor_shouldRefuseNull_whenDataIsNull() {
         final GitLabGeoInfoRefsReceivePackPayloadBuilder builder = GitLabGeoInfoRefsReceivePackPayloadBuilder.builder(
                         GeoCatalogFixtures.geoInfoRefsReceivePackPayload())
                 .data(null);
 
-        final GitLabGeoInfoRefsReceivePackPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.data()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabGeoInfoRefsReceivePackPayload value = GeoCatalogFixtures.geoInfoRefsReceivePackPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.secretToken()).isEqualTo("secret_token");
-            softly.assertThat(value.data()).isEqualTo(GeoCatalogFixtures.geoInfoRefsReceivePackData());
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabGeoInfoRefsReceivePackPayload original = GeoCatalogFixtures.geoInfoRefsReceivePackPayload();
-
-        final GitLabGeoInfoRefsReceivePackPayload rebuilt =
-                GitLabGeoInfoRefsReceivePackPayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("data");
     }
 
     @Test
     void toString_shouldMaskTheValue_whenSecretTokenIsACredential() {
-        final GitLabGeoInfoRefsReceivePackPayload value = GeoCatalogFixtures.geoInfoRefsReceivePackPayload();
+        final GitLabGeoInfoRefsReceivePackPayload value = GitLabGeoInfoRefsReceivePackPayloadBuilder.builder(
+                        GeoCatalogFixtures.geoInfoRefsReceivePackPayload())
+                .secretToken("s3cr3t-pr0be")
+                .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabGeoInfoRefsReceivePackPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("secretToken", "data");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("secretToken=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.secretToken()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

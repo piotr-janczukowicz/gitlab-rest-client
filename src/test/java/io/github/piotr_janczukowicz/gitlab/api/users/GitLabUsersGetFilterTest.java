@@ -1,13 +1,9 @@
 package io.github.piotr_janczukowicz.gitlab.api.users;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -15,89 +11,47 @@ import org.junit.jupiter.api.Test;
 class GitLabUsersGetFilterTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenWithCustomAttributesIsNullable() {
-        final GitLabUsersGetFilterBuilder builder = GitLabUsersGetFilterBuilder.builder(
-                        GitLabUsersGetFilterBuilder.builder()
-                                .withCustomAttributes(true)
-                                .customAttributes(Map.of("key", "value"))
-                                .build())
-                .withCustomAttributes(null);
-
-        final GitLabUsersGetFilter built = builder.build();
-
-        assertThat(built.withCustomAttributes()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenCustomAttributesIsNullable() {
-        final GitLabUsersGetFilterBuilder builder = GitLabUsersGetFilterBuilder.builder(
-                        GitLabUsersGetFilterBuilder.builder()
-                                .withCustomAttributes(true)
-                                .customAttributes(Map.of("key", "value"))
-                                .build())
-                .customAttributes(null);
-
-        final GitLabUsersGetFilter built = builder.build();
-
-        assertThat(built.customAttributes()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabUsersGetFilter value = GitLabUsersGetFilterBuilder.builder()
-                .withCustomAttributes(true)
-                .customAttributes(Map.of("key", "value"))
+    void constructor_shouldLeaveCustomAttributesNull_whenCustomAttributesIsNull() {
+        final GitLabUsersGetFilter value = GitLabUsersGetFilterBuilder.builder(GitLabUsersGetFilterBuilder.builder()
+                        .withCustomAttributes(true)
+                        .customAttributes(Map.of("key", "value"))
+                        .build())
+                .customAttributes(null)
                 .build();
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.withCustomAttributes()).isEqualTo(true);
-            softly.assertThat(value.customAttributes()).isEqualTo(Map.of("key", "value"));
-        });
+        assertThat(value.customAttributes()).isNull();
     }
 
     @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabUsersGetFilter original = GitLabUsersGetFilterBuilder.builder()
-                .withCustomAttributes(true)
-                .customAttributes(Map.of("key", "value"))
+    void constructor_shouldKeepANullValue_whenCustomAttributesHasOne() {
+        final Map<String, Object> values = new HashMap<>();
+        values.put("k", null);
+
+        final GitLabUsersGetFilter value = GitLabUsersGetFilterBuilder.builder(GitLabUsersGetFilterBuilder.builder()
+                        .withCustomAttributes(true)
+                        .customAttributes(Map.of("key", "value"))
+                        .build())
+                .customAttributes(values)
                 .build();
 
-        final GitLabUsersGetFilter rebuilt =
-                GitLabUsersGetFilterBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(value.customAttributes()).containsEntry("k", null);
     }
 
     @Test
-    void constructor_shouldCopyTheMap_whenCustomAttributesSourceChangesLater() {
-        final Map<String, Object> source = new LinkedHashMap<>(Map.of("key", "value"));
-        final GitLabUsersGetFilter built = GitLabUsersGetFilterBuilder.builder(GitLabUsersGetFilterBuilder.builder()
+    void constructor_shouldCopyCustomAttributes_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final Map<String, Object> source = new HashMap<>(Map.of("key", nested));
+        final GitLabUsersGetFilter value = GitLabUsersGetFilterBuilder.builder(GitLabUsersGetFilterBuilder.builder()
                         .withCustomAttributes(true)
                         .customAttributes(Map.of("key", "value"))
                         .build())
                 .customAttributes(source)
                 .build();
+
         source.clear();
+        nested.clear();
 
-        assertThat(built.customAttributes()).isNotEmpty();
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabUsersGetFilter.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("withCustomAttributes", "customAttributes");
-    }
-
-    @Test
-    void empty_shouldHaveNoParameters() {
-        final GitLabUsersGetFilter empty = GitLabUsersGetFilter.empty();
-
-        final Map<String, String> query = empty.toQueryParameters();
-
-        assertThat(query).isEmpty();
+        assertThat(value.customAttributes()).isEqualTo(Map.of("key", Map.of("key", "value")));
     }
 
     @Test
@@ -125,15 +79,11 @@ class GitLabUsersGetFilterTest {
     }
 
     @Test
-    void toQueryParameters_shouldBeUnmodifiable_whenRead() {
-        final GitLabUsersGetFilter filter = GitLabUsersGetFilterBuilder.builder()
-                .withCustomAttributes(true)
-                .customAttributes(Map.of("key", "value"))
-                .build();
+    void toQueryParameters_shouldBeEmpty_whenNoParameterIsSet() {
+        final GitLabUsersGetFilter filter = GitLabUsersGetFilter.empty();
+
         final Map<String, String> query = filter.toQueryParameters();
 
-        final Throwable thrown = catchThrowable(() -> query.put("extra", "value"));
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(query).isEmpty();
     }
 }

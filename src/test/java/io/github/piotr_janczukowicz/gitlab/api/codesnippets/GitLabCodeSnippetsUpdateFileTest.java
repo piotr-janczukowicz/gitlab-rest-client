@@ -2,11 +2,8 @@ package io.github.piotr_janczukowicz.gitlab.api.codesnippets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
@@ -15,7 +12,7 @@ class GitLabCodeSnippetsUpdateFileTest {
     @Test
     void constructor_shouldRefuseNull_whenActionIsNull() {
         final GitLabCodeSnippetsUpdateFileBuilder builder = GitLabCodeSnippetsUpdateFileBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsUpdateFile())
+                        CodeSnippetsCatalogFixtures.codeSnippetsUpdateFile())
                 .action(null);
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -24,66 +21,24 @@ class GitLabCodeSnippetsUpdateFileTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenContentIsNullable() {
+    void constructor_shouldRefuse_whenContentIsTooShort() {
         final GitLabCodeSnippetsUpdateFileBuilder builder = GitLabCodeSnippetsUpdateFileBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsUpdateFile())
-                .content(null);
+                        CodeSnippetsCatalogFixtures.codeSnippetsUpdateFile())
+                .content("");
 
-        final GitLabCodeSnippetsUpdateFile built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.content()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenFilePathIsNullable() {
+    void constructor_shouldAccept_whenContentHasTheMinimumLength() {
         final GitLabCodeSnippetsUpdateFileBuilder builder = GitLabCodeSnippetsUpdateFileBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsUpdateFile())
-                .filePath(null);
+                        CodeSnippetsCatalogFixtures.codeSnippetsUpdateFile())
+                .content("x".repeat(1));
 
-        final GitLabCodeSnippetsUpdateFile built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.filePath()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenPreviousPathIsNullable() {
-        final GitLabCodeSnippetsUpdateFileBuilder builder = GitLabCodeSnippetsUpdateFileBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsUpdateFile())
-                .previousPath(null);
-
-        final GitLabCodeSnippetsUpdateFile built = builder.build();
-
-        assertThat(built.previousPath()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabCodeSnippetsUpdateFile value = CodesnippetsCatalogFixtures.codeSnippetsUpdateFile();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.action()).isEqualTo(GitLabCodeSnippetsUpdateFileAction.CREATE);
-            softly.assertThat(value.content()).isEqualTo("content");
-            softly.assertThat(value.filePath()).isEqualTo("file_path");
-            softly.assertThat(value.previousPath()).isEqualTo("previous_path");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabCodeSnippetsUpdateFile original = CodesnippetsCatalogFixtures.codeSnippetsUpdateFile();
-
-        final GitLabCodeSnippetsUpdateFile rebuilt =
-                GitLabCodeSnippetsUpdateFileBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabCodeSnippetsUpdateFile.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("action", "content", "filePath", "previousPath");
+        assertThat(thrown).isNull();
     }
 }

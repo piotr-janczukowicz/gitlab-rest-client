@@ -9,16 +9,9 @@ import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of appearance. */
 public final class GitLabAppearanceApi extends GitLabResourceApi {
     private static final PathTemplate GET = PathTemplate.of("/application/appearance");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabAppearanceApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -46,5 +39,16 @@ public final class GitLabAppearanceApi extends GitLabResourceApi {
     public GitLabAppearance update(final MultipartFormData form) throws IOException {
         requireNonNull(form, "form");
         return caller.fetch(caller.multipart(put(GET), form), GitLabAppearance.class);
+    }
+
+    /**
+     * Update ({@code PUT /application/appearance}).
+     *
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabAppearance update() throws IOException {
+        return caller.fetch(put(GET), GitLabAppearance.class);
     }
 }

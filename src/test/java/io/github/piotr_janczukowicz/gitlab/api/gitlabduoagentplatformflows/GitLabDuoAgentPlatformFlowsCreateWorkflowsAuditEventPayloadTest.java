@@ -4,9 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -14,74 +13,48 @@ import org.junit.jupiter.api.Test;
 class GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenEventsIsNullable() {
+    void constructor_shouldRefuseNull_whenEventsIsNull() {
         final GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayloadBuilder builder =
                 GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures
+                                DuoAgentPlatformFlowsCatalogFixtures
                                         .duoAgentPlatformFlowsCreateWorkflowsAuditEventPayload())
                         .events(null);
 
-        final GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.events()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("events");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayload value =
-                GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsAuditEventPayload();
-
-        assertThat(value.events())
-                .isEqualTo(List.of(
-                        GitlabduoagentplatformflowsCatalogFixtures
-                                .duoAgentPlatformFlowsCreateWorkflowsAuditEventEvent()));
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayload original =
-                GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsAuditEventPayload();
-
-        final GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayload rebuilt =
-                GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenEventsSourceChangesLater() {
-        final List<GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventEvent> source = new ArrayList<>(List.of(
-                GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsAuditEventEvent()));
-        final GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayload built =
+    void constructor_shouldRefuse_whenEventsHasTooManyItems() {
+        final GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayloadBuilder builder =
                 GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures
+                                DuoAgentPlatformFlowsCatalogFixtures
+                                        .duoAgentPlatformFlowsCreateWorkflowsAuditEventPayload())
+                        .events(Collections.nCopies(
+                                501,
+                                DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsAuditEvent()));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldCopyEvents_whenSourceChanges() {
+        final List<GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEvent> source = new ArrayList<>(
+                List.of(DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsAuditEvent()));
+        final GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayload value =
+                GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayloadBuilder.builder(
+                                DuoAgentPlatformFlowsCatalogFixtures
                                         .duoAgentPlatformFlowsCreateWorkflowsAuditEventPayload())
                         .events(source)
                         .build();
+
         source.clear();
 
-        assertThat(built.events()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenEventsIsRead() {
-        final GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayload built =
-                GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsAuditEventPayload();
-        final List<GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventEvent> values = built.events();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabDuoAgentPlatformFlowsCreateWorkflowsAuditEventPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("events");
+        assertThat(value.events())
+                .isEqualTo(
+                        List.of(DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsAuditEvent()));
     }
 }

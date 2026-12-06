@@ -1,50 +1,38 @@
 package io.github.piotr_janczukowicz.gitlab.api.epics;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab group epics list dashed order by. */
-@CatalogSchema("operations/getApiV4GroupsIdDashEpics/parameters/order_by/schema")
 public enum GitLabGroupEpicsListDashedOrderBy {
     CREATED_AT("created_at"),
     UPDATED_AT("updated_at"),
     TITLE("title");
 
-    private static final EnumUtils.WireIndex<GitLabGroupEpicsListDashedOrderBy> WIRE_INDEX =
-            EnumUtils.index(GitLabGroupEpicsListDashedOrderBy.class, GitLabGroupEpicsListDashedOrderBy::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabGroupEpicsListDashedOrderBy> VALUE_INDEX =
+            EnumUtils.index(GitLabGroupEpicsListDashedOrderBy.class, GitLabGroupEpicsListDashedOrderBy::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabGroupEpicsListDashedOrderBy(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabGroupEpicsListDashedOrderBy(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabGroupEpicsListDashedOrderBy fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabGroupEpicsListDashedOrderBy of(final String value) {
+        return VALUE_INDEX.require(value, "group epics list dashed order by");
     }
 }

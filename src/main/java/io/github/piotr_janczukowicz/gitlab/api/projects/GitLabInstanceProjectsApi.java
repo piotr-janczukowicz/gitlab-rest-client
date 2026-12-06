@@ -4,10 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -15,9 +14,7 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 
-/** The GitLab operations of instance projects. */
 public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_REQUEST = "request";
@@ -30,14 +27,8 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabProjectWithAccess>> PROJECT_WITH_ACCESS_LIST_TYPE =
             JsonTypes.listOf(GitLabProjectWithAccess.class);
     private static final GitLabListSpec<GitLabProjectWithAccess> PROJECT_WITH_ACCESS_SPEC =
-            GitLabListSpec.offset(PROJECT_WITH_ACCESS_LIST_TYPE);
+            GitLabListSpec.pages(PROJECT_WITH_ACCESS_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabInstanceProjectsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -52,7 +43,7 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public GitLabPage<GitLabProjectWithAccess> list(final String userId) throws IOException {
-        return list(userId, GitLabInstanceProjectsListFilter.empty(), GitLabPageRequest.byPage());
+        return list(userId, GitLabUserProjectsListFilter.empty(), GitLabPageRequest.byPage());
     }
 
     /**
@@ -68,7 +59,7 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
      */
     public GitLabPage<GitLabProjectWithAccess> list(final String userId, final GitLabPageRequest request)
             throws IOException {
-        return list(userId, GitLabInstanceProjectsListFilter.empty(), request);
+        return list(userId, GitLabUserProjectsListFilter.empty(), request);
     }
 
     /**
@@ -82,7 +73,7 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabProjectWithAccess> list(final String userId, final GitLabInstanceProjectsListFilter filter)
+    public GitLabPage<GitLabProjectWithAccess> list(final String userId, final GitLabUserProjectsListFilter filter)
             throws IOException {
         return list(userId, filter, GitLabPageRequest.byPage());
     }
@@ -100,14 +91,12 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public GitLabPage<GitLabProjectWithAccess> list(
-            final String userId, final GitLabInstanceProjectsListFilter filter, final GitLabPageRequest request)
+            final String userId, final GitLabUserProjectsListFilter filter, final GitLabPageRequest request)
             throws IOException {
         requireNotBlank(userId, PARAM_USERID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, PROJECT_WITH_ACCESS_SPEC, userId);
+        return list(LIST, filter.toQueryParameters(), request, PROJECT_WITH_ACCESS_SPEC, userId);
     }
 
     /**
@@ -121,7 +110,7 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
      */
     public GitLabPage<GitLabProjectWithAccess> listUsersContributedProjects(final String userId) throws IOException {
         return listUsersContributedProjects(
-                userId, GitLabInstanceProjectsListUsersContributedProjectsFilter.empty(), GitLabPageRequest.byPage());
+                userId, GitLabUserContributedProjectsListFilter.empty(), GitLabPageRequest.byPage());
     }
 
     /**
@@ -137,8 +126,7 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
      */
     public GitLabPage<GitLabProjectWithAccess> listUsersContributedProjects(
             final String userId, final GitLabPageRequest request) throws IOException {
-        return listUsersContributedProjects(
-                userId, GitLabInstanceProjectsListUsersContributedProjectsFilter.empty(), request);
+        return listUsersContributedProjects(userId, GitLabUserContributedProjectsListFilter.empty(), request);
     }
 
     /**
@@ -153,8 +141,7 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public GitLabPage<GitLabProjectWithAccess> listUsersContributedProjects(
-            final String userId, final GitLabInstanceProjectsListUsersContributedProjectsFilter filter)
-            throws IOException {
+            final String userId, final GitLabUserContributedProjectsListFilter filter) throws IOException {
         return listUsersContributedProjects(userId, filter, GitLabPageRequest.byPage());
     }
 
@@ -171,16 +158,13 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public GitLabPage<GitLabProjectWithAccess> listUsersContributedProjects(
-            final String userId,
-            final GitLabInstanceProjectsListUsersContributedProjectsFilter filter,
-            final GitLabPageRequest request)
+            final String userId, final GitLabUserContributedProjectsListFilter filter, final GitLabPageRequest request)
             throws IOException {
         requireNotBlank(userId, PARAM_USERID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_USERS_CONTRIBUTED_PROJECTS, queryParameters, request, PROJECT_WITH_ACCESS_SPEC, userId);
+        return list(
+                LIST_USERS_CONTRIBUTED_PROJECTS, filter.toQueryParameters(), request, PROJECT_WITH_ACCESS_SPEC, userId);
     }
 
     /**
@@ -194,7 +178,7 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
      */
     public GitLabPage<GitLabProjectWithAccess> listUsersStarredProjects(final String userId) throws IOException {
         return listUsersStarredProjects(
-                userId, GitLabInstanceProjectsListUsersStarredProjectsFilter.empty(), GitLabPageRequest.byPage());
+                userId, GitLabUserStarredProjectsListFilter.empty(), GitLabPageRequest.byPage());
     }
 
     /**
@@ -210,7 +194,7 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
      */
     public GitLabPage<GitLabProjectWithAccess> listUsersStarredProjects(
             final String userId, final GitLabPageRequest request) throws IOException {
-        return listUsersStarredProjects(userId, GitLabInstanceProjectsListUsersStarredProjectsFilter.empty(), request);
+        return listUsersStarredProjects(userId, GitLabUserStarredProjectsListFilter.empty(), request);
     }
 
     /**
@@ -225,7 +209,7 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public GitLabPage<GitLabProjectWithAccess> listUsersStarredProjects(
-            final String userId, final GitLabInstanceProjectsListUsersStarredProjectsFilter filter) throws IOException {
+            final String userId, final GitLabUserStarredProjectsListFilter filter) throws IOException {
         return listUsersStarredProjects(userId, filter, GitLabPageRequest.byPage());
     }
 
@@ -242,15 +226,11 @@ public final class GitLabInstanceProjectsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public GitLabPage<GitLabProjectWithAccess> listUsersStarredProjects(
-            final String userId,
-            final GitLabInstanceProjectsListUsersStarredProjectsFilter filter,
-            final GitLabPageRequest request)
+            final String userId, final GitLabUserStarredProjectsListFilter filter, final GitLabPageRequest request)
             throws IOException {
         requireNotBlank(userId, PARAM_USERID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_USERS_STARRED_PROJECTS, queryParameters, request, PROJECT_WITH_ACCESS_SPEC, userId);
+        return list(LIST_USERS_STARRED_PROJECTS, filter.toQueryParameters(), request, PROJECT_WITH_ACCESS_SPEC, userId);
     }
 }

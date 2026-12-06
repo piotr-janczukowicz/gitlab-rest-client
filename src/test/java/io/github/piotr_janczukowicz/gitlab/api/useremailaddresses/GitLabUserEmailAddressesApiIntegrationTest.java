@@ -14,7 +14,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -26,9 +29,21 @@ class GitLabUserEmailAddressesApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabUserEmailAddressesApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabUserEmailAddressesApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabUserEmailAddressesApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabUserEmailAddressesApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/user/emails",
@@ -36,12 +51,7 @@ class GitLabUserEmailAddressesApiIntegrationTest {
                         .header("Link", "<" + base + "/api/v4/user/emails?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabEmail.class, "email.json") + "]"));
 
-        final List<GitLabEmail> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabUserEmailAddressesApi(GitLabCaller.of(client))
-                    .list()
-                    .all();
-        }
+        final List<GitLabEmail> items = call(api -> api.list().all());
 
         assertThat(items).containsExactly(CommonCatalogFixtures.email(), CommonCatalogFixtures.email());
         HTTP.verifyRequested(GET, "/api/v4/user/emails", 2);
@@ -54,26 +64,25 @@ class GitLabUserEmailAddressesApiIntegrationTest {
                 "/api/v4/user/emails",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabEmail.class, "email.json")));
 
-        final GitLabEmail result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabUserEmailAddressesApi(GitLabCaller.of(client))
-                    .create(UseremailaddressesCatalogFixtures.userEmailAddressesCreatePayload());
-        }
+        final GitLabEmail result =
+                call(api -> api.create(UserEmailAddressesCatalogFixtures.userEmailAddressesCreatePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.email());
         HTTP.verifyRequested(POST, "/api/v4/user/emails");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/user/emails",
+                GitLabApiStubSupport.json(UserEmailAddressesCatalogFixtures.userEmailAddressesCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/user/emails", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/user/emails", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabUserEmailAddressesApi, Object> request =
+                api -> api.create(UserEmailAddressesCatalogFixtures.userEmailAddressesCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabUserEmailAddressesApi api = new GitLabUserEmailAddressesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.create(UseremailaddressesCatalogFixtures.userEmailAddressesCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/user/emails");
@@ -83,55 +92,44 @@ class GitLabUserEmailAddressesApiIntegrationTest {
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/user/emails/1",
+                "/api/v4/user/emails/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabEmail.class, "email.json")));
 
-        final Optional<GitLabEmail> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabUserEmailAddressesApi(GitLabCaller.of(client)).get(1L);
-        }
+        final Optional<GitLabEmail> result = call(api -> api.get(3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.email());
-        HTTP.verifyRequested(GET, "/api/v4/user/emails/1");
+        HTTP.verifyRequested(GET, "/api/v4/user/emails/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/user/emails/3000000000");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/user/emails/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(GET, "/api/v4/user/emails/3000000000", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabUserEmailAddressesApi(GitLabCaller.of(client))
-                    .get(1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabEmail> result = call(api -> api.get(3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/user/emails/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/user/emails/3000000000");
     }
 
     @Test
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/user/emails/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(DELETE, "/api/v4/user/emails/3000000000", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabUserEmailAddressesApi(GitLabCaller.of(client)).delete(1L);
-        }
+        run(api -> api.delete(3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/user/emails/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/user/emails/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/user/emails/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/user/emails/1", GitLabApiStubSupport.notFound());
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(DELETE, "/api/v4/user/emails/3000000000", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabUserEmailAddressesApi> request = api -> api.delete(3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabUserEmailAddressesApi api = new GitLabUserEmailAddressesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete(1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/user/emails/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/user/emails/3000000000");
     }
 }

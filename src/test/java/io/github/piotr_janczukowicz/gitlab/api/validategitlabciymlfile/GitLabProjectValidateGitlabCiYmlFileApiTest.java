@@ -14,25 +14,21 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectValidateGitlabCiYmlFileApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectValidateGitlabCiYmlFileApi api() {
         return new GitLabProjectValidateGitlabCiYmlFileApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectValidateGitlabCiYmlFileApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -47,9 +43,10 @@ class GitLabProjectValidateGitlabCiYmlFileApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ValidategitlabciymlfileCatalogFixtures.ciLintResult());
+            softly.assertThat(result).isEqualTo(ValidateGitlabCiYmlFileCatalogFixtures.ciLintResult());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/ci/lint");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -69,17 +66,31 @@ class GitLabProjectValidateGitlabCiYmlFileApiTest {
 
         api().get(
                         "group/sub/project",
-                        GitLabProjectValidateGitlabCiYmlFileGetFilterBuilder.builder()
-                                .sha("sha")
-                                .contentRef("content_ref")
-                                .dryRun(true)
-                                .includeJobs(true)
-                                .ref("ref")
-                                .dryRunRef("dry_run_ref")
-                                .build());
+                        ValidateGitlabCiYmlFileCatalogFixtures.projectValidateGitlabCiYmlFileGetFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertThat(request.uri()).hasParameter("sha", "sha");
+    }
+
+    @Test
+    void get_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectValidateGitlabCiYmlFileApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectValidateGitlabCiYmlFileApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -89,14 +100,15 @@ class GitLabProjectValidateGitlabCiYmlFileApiTest {
 
         final GitLabCiLintResult result = api().create(
                         "group/sub/project",
-                        ValidategitlabciymlfileCatalogFixtures.projectValidateGitlabCiYmlFileCreatePayload());
+                        ValidateGitlabCiYmlFileCatalogFixtures.projectValidateGitlabCiYmlFileCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ValidategitlabciymlfileCatalogFixtures.ciLintResult());
+            softly.assertThat(result).isEqualTo(ValidateGitlabCiYmlFileCatalogFixtures.ciLintResult());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/ci/lint");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"content\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -106,8 +118,31 @@ class GitLabProjectValidateGitlabCiYmlFileApiTest {
 
         final Throwable thrown = catchThrowable(() -> api().create(
                         "group/sub/project",
-                        ValidategitlabciymlfileCatalogFixtures.projectValidateGitlabCiYmlFileCreatePayload()));
+                        ValidateGitlabCiYmlFileCatalogFixtures.projectValidateGitlabCiYmlFileCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectValidateGitlabCiYmlFileApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void create_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectValidateGitlabCiYmlFileApi api = api();
+        final GitLabProjectValidateGitlabCiYmlFileCreatePayload payload =
+                ValidateGitlabCiYmlFileCatalogFixtures.projectValidateGitlabCiYmlFileCreatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.create(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

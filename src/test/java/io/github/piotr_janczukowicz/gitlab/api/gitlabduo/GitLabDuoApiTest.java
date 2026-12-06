@@ -13,25 +13,19 @@ import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabDuoApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabDuoApi api() {
         return new GitLabDuoApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabDuoApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -41,12 +35,13 @@ class GitLabDuoApiTest {
     void create_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().create(GitlabduoCatalogFixtures.duoCreatePayload());
+        api().create(DuoCatalogFixtures.duoCreatePayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/duo_code_review/evaluations");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"diffs\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -54,9 +49,19 @@ class GitLabDuoApiTest {
     void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().create(GitlabduoCatalogFixtures.duoCreatePayload()));
+        final Throwable thrown = catchThrowable(() -> api().create(DuoCatalogFixtures.duoCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -66,7 +71,11 @@ class GitLabDuoApiTest {
         api().directAccess();
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/ai/third_party_agents/direct_access");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/ai/third_party_agents/direct_access");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -82,12 +91,13 @@ class GitLabDuoApiTest {
     void gitCommand_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().gitCommand(GitlabduoCatalogFixtures.duoGitCommandPayload());
+        api().gitCommand(DuoCatalogFixtures.duoGitCommandPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/ai/llm/git_command");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"prompt\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -95,9 +105,18 @@ class GitLabDuoApiTest {
     void gitCommand_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown =
-                catchThrowable(() -> api().gitCommand(GitlabduoCatalogFixtures.duoGitCommandPayload()));
+        final Throwable thrown = catchThrowable(() -> api().gitCommand(DuoCatalogFixtures.duoGitCommandPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void gitCommand_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.gitCommand(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

@@ -4,38 +4,27 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.util.Arrays;
+import io.github.piotr_janczukowicz.testsupport.enums.AbstractOpenEnumTest;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 @UnitTest
-class GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevelTest {
+class GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevelTest
+        extends AbstractOpenEnumTest<GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel, Integer> {
 
-    @Test
-    void values_shouldMatchTheSpecEnum() {
-        final int[] wires = Arrays.stream(GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel.values())
-                .mapToInt(GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel::wireValue)
-                .toArray();
-
-        assertThat(wires).containsExactly(30, 40, 60, 0);
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel.class)
-    void fromWire_shouldReturnTheConstant_whenTheWireValueIsGiven(
-            final GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel constant) {
-        final GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel decoded =
-                GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel.fromWire(constant.wireValue());
-
-        assertThat(decoded).isEqualTo(constant);
+    GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevelTest() {
+        super(
+                GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel.class,
+                GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel::of,
+                GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel::value,
+                -12_345,
+                GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel.UNRECOGNIZED);
     }
 
     @Test
-    void fromWire_shouldRefuse_whenTheValueIsUnknown() {
-        final Throwable thrown = catchThrowable(
-                () -> GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel.fromWire(-12345));
+    void value_shouldRefuse_whenTheConstantIsUnrecognized() {
+        final Throwable thrown =
+                catchThrowable(GitLabGroupDefaultBranchProtectionDefaultsAllowedToPushAccessLevel.UNRECOGNIZED::value);
 
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessage("UNRECOGNIZED has no value");
     }
 }

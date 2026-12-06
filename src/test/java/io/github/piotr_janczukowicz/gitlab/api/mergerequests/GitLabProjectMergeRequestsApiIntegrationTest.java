@@ -13,10 +13,11 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipelineBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCommit;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDiff;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIssuableTimeStats;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIssueBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequest;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestApprovals;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestBasic;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectMergeRequestsListClosesIssuesItem;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectMergeRequestsListRelatedIssuesItem;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserBasic;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
@@ -25,7 +26,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -37,12 +41,24 @@ class GitLabProjectMergeRequestsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectMergeRequestsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectMergeRequestsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void listBlocks_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks",
                 GitLabApiStubSupport.okJson("["
                                 + FileUtils.readString(
                                         GitLabMergeRequestDependency.class, "merge-request-dependency.json")
@@ -50,129 +66,156 @@ class GitLabProjectMergeRequestsApiIntegrationTest {
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabMergeRequestDependency.class, "merge-request-dependency.json")
                                 + "]"));
 
-        final List<GitLabMergeRequestDependency> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .listBlocks("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabMergeRequestDependency> items =
+                call(api -> api.listBlocks("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items)
                 .containsExactly(
-                        MergerequestsCatalogFixtures.mergeRequestDependency(),
-                        MergerequestsCatalogFixtures.mergeRequestDependency());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks", 2);
+                        MergeRequestsCatalogFixtures.mergeRequestDependency(),
+                        MergeRequestsCatalogFixtures.mergeRequestDependency());
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks", 2);
     }
 
     @Test
     void createBlock_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .createBlock(
-                            "group/sub/project",
-                            1L,
-                            MergerequestsCatalogFixtures.projectMergeRequestsCreateBlockPayload());
-        }
+        run(api -> api.createBlock(
+                "group/sub/project",
+                3_000_000_000L,
+                MergeRequestsCatalogFixtures.projectMergeRequestsCreateBlockPayload()));
 
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks",
+                GitLabApiStubSupport.json(MergeRequestsCatalogFixtures.projectMergeRequestsCreateBlockPayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createBlock_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createBlock_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMergeRequestsApi> request = api -> api.createBlock(
+                "group/sub/project",
+                3_000_000_000L,
+                MergeRequestsCatalogFixtures.projectMergeRequestsCreateBlockPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createBlock(
-                    "group/sub/project", 1L, MergerequestsCatalogFixtures.projectMergeRequestsCreateBlockPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks");
+    }
+
+    @Test
+    void createBlockWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks",
+                GitLabApiStubSupport.noContent());
+
+        run(api -> api.createBlock("group/sub/project", 3_000_000_000L));
+
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks");
+    }
+
+    @Test
+    void createBlockWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMergeRequestsApi> request =
+                api -> api.createBlock("group/sub/project", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks");
     }
 
     @Test
     void callBlock_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).callBlock("group/sub/project", 1L, 1L);
-        }
+        run(api -> api.callBlock("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks/1");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000");
     }
 
     @Test
-    void callBlock_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callBlock_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMergeRequestsApi> request =
+                api -> api.callBlock("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callBlock("group/sub/project", 1L, 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks/1");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000");
     }
 
     @Test
     void deleteBlock_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).deleteBlock("group/sub/project", 1L, 1L);
-        }
+        run(api -> api.deleteBlock("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000");
     }
 
     @Test
-    void deleteBlock_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteBlock_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMergeRequestsApi> request =
+                api -> api.deleteBlock("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteBlock("group/sub/project", 1L, 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blocks/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000");
     }
 
     @Test
     void listBlockees_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blockees",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blockees",
                 GitLabApiStubSupport.okJson("["
                                 + FileUtils.readString(
                                         GitLabMergeRequestDependency.class, "merge-request-dependency.json")
@@ -180,116 +223,121 @@ class GitLabProjectMergeRequestsApiIntegrationTest {
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blockees?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blockees?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabMergeRequestDependency.class, "merge-request-dependency.json")
                                 + "]"));
 
-        final List<GitLabMergeRequestDependency> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .listBlockees("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabMergeRequestDependency> items = call(
+                api -> api.listBlockees("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items)
                 .containsExactly(
-                        MergerequestsCatalogFixtures.mergeRequestDependency(),
-                        MergerequestsCatalogFixtures.mergeRequestDependency());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/blockees", 2);
+                        MergeRequestsCatalogFixtures.mergeRequestDependency(),
+                        MergeRequestsCatalogFixtures.mergeRequestDependency());
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blockees", 2);
     }
 
     @Test
     void createStatusCheckResponse_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/status_check_responses",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/status_check_responses",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabMergeRequestsStatusCheckResponse.class, "merge-requests-status-check-response.json")));
 
-        final GitLabMergeRequestsStatusCheckResponse result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .createStatusCheckResponse(
-                            "group/sub/project",
-                            1L,
-                            MergerequestsCatalogFixtures.projectMergeRequestsCreateStatusCheckResponsePayload());
-        }
+        final GitLabMergeRequestsStatusCheckResponse result = call(api -> api.createStatusCheckResponse(
+                "group/sub/project",
+                3_000_000_000L,
+                MergeRequestsCatalogFixtures.projectMergeRequestsCreateStatusCheckResponsePayload()));
 
-        assertThat(result).isEqualTo(MergerequestsCatalogFixtures.mergeRequestsStatusCheckResponse());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/status_check_responses");
+        assertThat(result).isEqualTo(MergeRequestsCatalogFixtures.mergeRequestsStatusCheckResponse());
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/status_check_responses");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/status_check_responses",
+                GitLabApiStubSupport.json(
+                        MergeRequestsCatalogFixtures.projectMergeRequestsCreateStatusCheckResponsePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/status_check_responses",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createStatusCheckResponse_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createStatusCheckResponse_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/status_check_responses",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/status_check_responses",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request = api -> api.createStatusCheckResponse(
+                "group/sub/project",
+                3_000_000_000L,
+                MergeRequestsCatalogFixtures.projectMergeRequestsCreateStatusCheckResponsePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createStatusCheckResponse(
-                    "group/sub/project",
-                    1L,
-                    MergerequestsCatalogFixtures.projectMergeRequestsCreateStatusCheckResponsePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/status_check_responses");
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/status_check_responses");
     }
 
     @Test
     void createSuggestedReviewer_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/suggested_reviewers",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/suggested_reviewers",
                 GitLabApiStubSupport.okJson("["
                         + FileUtils.readString(GitLabAiSuggestedReviewer.class, "ai-suggested-reviewer.json") + "]"));
 
-        final List<GitLabAiSuggestedReviewer> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .createSuggestedReviewer(
-                            "group/sub/project",
-                            1L,
-                            MergerequestsCatalogFixtures.projectSuggestedReviewerCreatePayload());
-        }
+        final List<GitLabAiSuggestedReviewer> result = call(api -> api.createSuggestedReviewer(
+                "group/sub/project",
+                3_000_000_000L,
+                MergeRequestsCatalogFixtures.projectSuggestedReviewerCreatePayload()));
 
-        assertThat(result).containsExactly(MergerequestsCatalogFixtures.aiSuggestedReviewer());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/suggested_reviewers");
+        assertThat(result).containsExactly(MergeRequestsCatalogFixtures.aiSuggestedReviewer());
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/suggested_reviewers");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/suggested_reviewers",
+                GitLabApiStubSupport.json(MergeRequestsCatalogFixtures.projectSuggestedReviewerCreatePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/suggested_reviewers",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
     void todo_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/todo",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/todo",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabTodo.class, "todo.json")));
 
-        final GitLabTodo result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).todo("group/sub/project", 1L);
-        }
+        final GitLabTodo result = call(api -> api.todo("group/sub/project", 3_000_000_000L));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.todo());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/todo");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/todo");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/todo");
     }
 
     @Test
-    void todo_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void todo_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
-                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/todo", GitLabApiStubSupport.notFound());
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/todo",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request =
+                api -> api.todo("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.todo("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/todo");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/todo");
     }
 
     @Test
@@ -299,28 +347,23 @@ class GitLabProjectMergeRequestsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/subscribable_id/subscribe",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMergeRequest.class, "merge-request.json")));
 
-        final GitLabMergeRequest result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .subscribe("group/sub/project", "subscribable_id");
-        }
+        final GitLabMergeRequest result = call(api -> api.subscribe("group/sub/project", "subscribable_id"));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.mergeRequest());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/subscribable_id/subscribe");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/subscribable_id/subscribe");
     }
 
     @Test
-    void subscribe_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void subscribe_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/subscribable_id/subscribe",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request =
+                api -> api.subscribe("group/sub/project", "subscribable_id");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.subscribe("group/sub/project", "subscribable_id"));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/subscribable_id/subscribe");
@@ -333,28 +376,24 @@ class GitLabProjectMergeRequestsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/subscribable_id/unsubscribe",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMergeRequest.class, "merge-request.json")));
 
-        final GitLabMergeRequest result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .unsubscribe("group/sub/project", "subscribable_id");
-        }
+        final GitLabMergeRequest result = call(api -> api.unsubscribe("group/sub/project", "subscribable_id"));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.mergeRequest());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/subscribable_id/unsubscribe");
+        HTTP.verifyAbsentBody(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/subscribable_id/unsubscribe");
     }
 
     @Test
-    void unsubscribe_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void unsubscribe_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/subscribable_id/unsubscribe",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request =
+                api -> api.unsubscribe("group/sub/project", "subscribable_id");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.unsubscribe("group/sub/project", "subscribable_id"));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/subscribable_id/unsubscribe");
@@ -362,391 +401,406 @@ class GitLabProjectMergeRequestsApiIntegrationTest {
 
     @Test
     void listVersions_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/versions",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/versions",
                 GitLabApiStubSupport.okJson("["
                                 + FileUtils.readString(GitLabMergeRequestDiff.class, "merge-request-diff.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/versions?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/versions?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabMergeRequestDiff.class, "merge-request-diff.json") + "]"));
 
-        final List<GitLabMergeRequestDiff> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .listVersions("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabMergeRequestDiff> items = call(
+                api -> api.listVersions("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items)
                 .containsExactly(
-                        MergerequestsCatalogFixtures.mergeRequestDiff(),
-                        MergerequestsCatalogFixtures.mergeRequestDiff());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/versions", 2);
+                        MergeRequestsCatalogFixtures.mergeRequestDiff(),
+                        MergeRequestsCatalogFixtures.mergeRequestDiff());
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/versions", 2);
     }
 
     @Test
     void getVersion_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/versions/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/versions/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabMergeRequestDiffFull.class, "merge-request-diff-full.json")));
 
-        final Optional<GitLabMergeRequestDiffFull> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).getVersion("group/sub/project", 1L, 1L);
-        }
+        final Optional<GitLabMergeRequestDiffFull> result =
+                call(api -> api.getVersion("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(MergerequestsCatalogFixtures.mergeRequestDiffFull());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/versions/1");
+        assertThat(result).contains(MergeRequestsCatalogFixtures.mergeRequestDiffFull());
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/versions/3000000000");
+        HTTP.verifyNoQueryParam(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/versions/3000000000", "unidiff");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/versions/3000000000");
     }
 
     @Test
     void getVersion_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/versions/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/versions/3000000000",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .getVersion("group/sub/project", 1L, 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabMergeRequestDiffFull> result =
+                call(api -> api.getVersion("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/versions/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/versions/3000000000");
     }
 
     @Test
     void approve_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/approve",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approve",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabMergeRequestApprovals.class, "merge-request-approvals.json")));
 
-        final GitLabMergeRequestApprovals result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .approve(
-                            "group/sub/project", 1L, MergerequestsCatalogFixtures.projectMergeRequestsApprovePayload());
-        }
+        final GitLabMergeRequestApprovals result = call(api -> api.approve(
+                "group/sub/project",
+                3_000_000_000L,
+                MergeRequestsCatalogFixtures.projectMergeRequestsApprovePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.mergeRequestApprovals());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/approve");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approve");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approve",
+                GitLabApiStubSupport.json(MergeRequestsCatalogFixtures.projectMergeRequestsApprovePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approve",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void approve_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void approve_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/approve",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approve",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request = api -> api.approve(
+                "group/sub/project", 3_000_000_000L, MergeRequestsCatalogFixtures.projectMergeRequestsApprovePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.approve(
-                    "group/sub/project", 1L, MergerequestsCatalogFixtures.projectMergeRequestsApprovePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/approve");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approve");
+    }
+
+    @Test
+    void approveWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approve",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabMergeRequestApprovals.class, "merge-request-approvals.json")));
+
+        final GitLabMergeRequestApprovals result = call(api -> api.approve("group/sub/project", 3_000_000_000L));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.mergeRequestApprovals());
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approve");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approve");
+    }
+
+    @Test
+    void approveWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approve",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request =
+                api -> api.approve("group/sub/project", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approve");
     }
 
     @Test
     void unapprove_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/unapprove",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/unapprove",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabMergeRequestApprovals.class, "merge-request-approvals.json")));
 
-        final GitLabMergeRequestApprovals result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).unapprove("group/sub/project", 1L);
-        }
+        final GitLabMergeRequestApprovals result = call(api -> api.unapprove("group/sub/project", 3_000_000_000L));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.mergeRequestApprovals());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/unapprove");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/unapprove");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/unapprove");
     }
 
     @Test
-    void unapprove_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void unapprove_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/unapprove",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/unapprove",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request =
+                api -> api.unapprove("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.unapprove("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/unapprove");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/unapprove");
     }
 
     @Test
     void updateResetApproval_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reset_approvals",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_approvals",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).updateResetApproval("group/sub/project", 1L);
-        }
+        run(api -> api.updateResetApproval("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reset_approvals");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_approvals");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_approvals");
     }
 
     @Test
-    void updateResetApproval_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateResetApproval_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reset_approvals",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_approvals",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMergeRequestsApi> request =
+                api -> api.updateResetApproval("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateResetApproval("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reset_approvals");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_approvals");
     }
 
     @Test
     void getApprovalState_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/approval_state",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approval_state",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabMergeRequestApprovalState.class, "merge-request-approval-state.json")));
 
-        final Optional<GitLabMergeRequestApprovalState> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .getApprovalState("group/sub/project", 1L);
-        }
+        final Optional<GitLabMergeRequestApprovalState> result =
+                call(api -> api.getApprovalState("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).contains(MergerequestsCatalogFixtures.mergeRequestApprovalState());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/approval_state");
+        assertThat(result).contains(MergeRequestsCatalogFixtures.mergeRequestApprovalState());
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approval_state");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approval_state");
     }
 
     @Test
     void getApprovalState_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/approval_state",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approval_state",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .getApprovalState("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabMergeRequestApprovalState> result =
+                call(api -> api.getApprovalState("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/approval_state");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/approval_state");
     }
 
     @Test
     void timeEstimate_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/time_estimate",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/time_estimate",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableTimeStats.class, "issuable-time-stats.json")));
 
-        final GitLabIssuableTimeStats result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .timeEstimate(
-                            "group/sub/project",
-                            1L,
-                            MergerequestsCatalogFixtures.projectMergeRequestsTimeEstimatePayload());
-        }
+        final GitLabIssuableTimeStats result = call(api -> api.timeEstimate(
+                "group/sub/project",
+                3_000_000_000L,
+                MergeRequestsCatalogFixtures.projectMergeRequestsTimeEstimatePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.issuableTimeStats());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/time_estimate");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/time_estimate");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/time_estimate",
+                GitLabApiStubSupport.json(MergeRequestsCatalogFixtures.projectMergeRequestsTimeEstimatePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/time_estimate",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void timeEstimate_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void timeEstimate_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/time_estimate",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/time_estimate",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request = api -> api.timeEstimate(
+                "group/sub/project",
+                3_000_000_000L,
+                MergeRequestsCatalogFixtures.projectMergeRequestsTimeEstimatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.timeEstimate(
-                    "group/sub/project", 1L, MergerequestsCatalogFixtures.projectMergeRequestsTimeEstimatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/time_estimate");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/time_estimate");
     }
 
     @Test
     void resetTimeEstimate_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reset_time_estimate",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_time_estimate",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableTimeStats.class, "issuable-time-stats.json")));
 
-        final GitLabIssuableTimeStats result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .resetTimeEstimate("group/sub/project", 1L);
-        }
+        final GitLabIssuableTimeStats result = call(api -> api.resetTimeEstimate("group/sub/project", 3_000_000_000L));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.issuableTimeStats());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reset_time_estimate");
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_time_estimate");
+        HTTP.verifyAbsentBody(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_time_estimate");
     }
 
     @Test
-    void resetTimeEstimate_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void resetTimeEstimate_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reset_time_estimate",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_time_estimate",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request =
+                api -> api.resetTimeEstimate("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.resetTimeEstimate("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reset_time_estimate");
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_time_estimate");
     }
 
     @Test
     void addSpentTime_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/add_spent_time",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/add_spent_time",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableTimeStats.class, "issuable-time-stats.json")));
 
-        final GitLabIssuableTimeStats result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .addSpentTime(
-                            "group/sub/project",
-                            1L,
-                            MergerequestsCatalogFixtures.projectMergeRequestsAddSpentTimePayload());
-        }
+        final GitLabIssuableTimeStats result = call(api -> api.addSpentTime(
+                "group/sub/project",
+                3_000_000_000L,
+                MergeRequestsCatalogFixtures.projectMergeRequestsAddSpentTimePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.issuableTimeStats());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/add_spent_time");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/add_spent_time");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/add_spent_time",
+                GitLabApiStubSupport.json(MergeRequestsCatalogFixtures.projectMergeRequestsAddSpentTimePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/add_spent_time",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void addSpentTime_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void addSpentTime_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/add_spent_time",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/add_spent_time",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request = api -> api.addSpentTime(
+                "group/sub/project",
+                3_000_000_000L,
+                MergeRequestsCatalogFixtures.projectMergeRequestsAddSpentTimePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.addSpentTime(
-                    "group/sub/project", 1L, MergerequestsCatalogFixtures.projectMergeRequestsAddSpentTimePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/add_spent_time");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/add_spent_time");
     }
 
     @Test
     void resetSpentTime_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reset_spent_time",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_spent_time",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableTimeStats.class, "issuable-time-stats.json")));
 
-        final GitLabIssuableTimeStats result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).resetSpentTime("group/sub/project", 1L);
-        }
+        final GitLabIssuableTimeStats result = call(api -> api.resetSpentTime("group/sub/project", 3_000_000_000L));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.issuableTimeStats());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reset_spent_time");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_spent_time");
+        HTTP.verifyAbsentBody(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_spent_time");
     }
 
     @Test
-    void resetSpentTime_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void resetSpentTime_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reset_spent_time",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_spent_time",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request =
+                api -> api.resetSpentTime("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.resetSpentTime("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reset_spent_time");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reset_spent_time");
     }
 
     @Test
     void getTimeStats_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/time_stats",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/time_stats",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabIssuableTimeStats.class, "issuable-time-stats.json")));
 
-        final Optional<GitLabIssuableTimeStats> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).getTimeStats("group/sub/project", 1L);
-        }
+        final Optional<GitLabIssuableTimeStats> result =
+                call(api -> api.getTimeStats("group/sub/project", 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.issuableTimeStats());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/time_stats");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/time_stats");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/time_stats");
     }
 
     @Test
     void getTimeStats_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/time_stats",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/time_stats",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .getTimeStats("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabIssuableTimeStats> result =
+                call(api -> api.getTimeStats("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/time_stats");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/time_stats");
     }
 
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests",
@@ -759,12 +813,8 @@ class GitLabProjectMergeRequestsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabMergeRequestBasic.class, "merge-request-basic.json") + "]"));
 
-        final List<GitLabMergeRequestBasic> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .list("group/sub/project")
-                    .all();
-        }
+        final List<GitLabMergeRequestBasic> items =
+                call(api -> api.list("group/sub/project").all());
 
         assertThat(items)
                 .containsExactly(CommonCatalogFixtures.mergeRequestBasic(), CommonCatalogFixtures.mergeRequestBasic());
@@ -778,26 +828,26 @@ class GitLabProjectMergeRequestsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMergeRequest.class, "merge-request.json")));
 
-        final GitLabMergeRequest result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .create("group/sub/project", MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload());
-        }
+        final GitLabMergeRequest result = call(api ->
+                api.create("group/sub/project", MergeRequestsCatalogFixtures.projectMergeRequestsCreatePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.mergeRequest());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests",
+                GitLabApiStubSupport.json(MergeRequestsCatalogFixtures.projectMergeRequestsCreatePayload()));
+        HTTP.verifyHeader(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request = api ->
+                api.create("group/sub/project", MergeRequestsCatalogFixtures.projectMergeRequestsCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() ->
-                    api.create("group/sub/project", MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests");
@@ -807,511 +857,622 @@ class GitLabProjectMergeRequestsApiIntegrationTest {
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMergeRequest.class, "merge-request.json")));
 
-        final Optional<GitLabMergeRequest> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).get("group/sub/project", 1L);
-        }
+        final Optional<GitLabMergeRequest> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.mergeRequest());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000", "render_html");
+        HTTP.verifyNoQueryParam(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000",
+                "include_diverged_commits_count");
+        HTTP.verifyNoQueryParam(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000", "include_rebase_in_progress");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000",
+                GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .get("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabMergeRequest> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000");
     }
 
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMergeRequest.class, "merge-request.json")));
 
-        final GitLabMergeRequest result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .update("group/sub/project", 1L, MergerequestsCatalogFixtures.projectMergeRequestsUpdatePayload());
-        }
+        final GitLabMergeRequest result = call(api -> api.update(
+                "group/sub/project", 3_000_000_000L, MergeRequestsCatalogFixtures.projectMergeRequestsUpdatePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.mergeRequest());
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000",
+                GitLabApiStubSupport.json(MergeRequestsCatalogFixtures.projectMergeRequestsUpdatePayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1", GitLabApiStubSupport.notFound());
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request = api -> api.update(
+                "group/sub/project", 3_000_000_000L, MergeRequestsCatalogFixtures.projectMergeRequestsUpdatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.update(
-                    "group/sub/project", 1L, MergerequestsCatalogFixtures.projectMergeRequestsUpdatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMergeRequest.class, "merge-request.json")));
+
+        final GitLabMergeRequest result = call(api -> api.update("group/sub/project", 3_000_000_000L));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.mergeRequest());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request =
+                api -> api.update("group/sub/project", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000");
     }
 
     @Test
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000",
+                GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).delete("group/sub/project", 1L);
-        }
+        run(api -> api.delete("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1", GitLabApiStubSupport.notFound());
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMergeRequestsApi> request =
+                api -> api.delete("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000");
     }
 
     @Test
     void listParticipants_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/participants",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/participants",
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
 
-        final List<GitLabUserBasic> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .listParticipants("group/sub/project", 1L);
-        }
+        final List<GitLabUserBasic> result = call(api -> api.listParticipants("group/sub/project", 3_000_000_000L));
 
         assertThat(result).containsExactly(CommonCatalogFixtures.userBasic());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/participants");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/participants");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/participants");
     }
 
     @Test
     void listReviewers_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reviewers",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reviewers",
                 GitLabApiStubSupport.okJson("["
                         + FileUtils.readString(GitLabMergeRequestReviewer.class, "merge-request-reviewer.json") + "]"));
 
-        final List<GitLabMergeRequestReviewer> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).listReviewers("group/sub/project", 1L);
-        }
+        final List<GitLabMergeRequestReviewer> result =
+                call(api -> api.listReviewers("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).containsExactly(MergerequestsCatalogFixtures.mergeRequestReviewer());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/reviewers");
+        assertThat(result).containsExactly(MergeRequestsCatalogFixtures.mergeRequestReviewer());
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reviewers");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/reviewers");
     }
 
     @Test
     void listCommits_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/commits",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/commits",
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabCommit.class, "commit.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/commits?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/commits?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabCommit.class, "commit.json") + "]"));
 
-        final List<GitLabCommit> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .listCommits("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabCommit> items =
+                call(api -> api.listCommits("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items).containsExactly(CommonCatalogFixtures.commit(), CommonCatalogFixtures.commit());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/commits", 2);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/commits", 2);
     }
 
     @Test
     void getChanges_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/changes",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/changes",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabMergeRequestChanges.class, "merge-request-changes.json")));
 
-        final Optional<GitLabMergeRequestChanges> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).getChanges("group/sub/project", 1L);
-        }
+        final Optional<GitLabMergeRequestChanges> result =
+                call(api -> api.getChanges("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).contains(MergerequestsCatalogFixtures.mergeRequestChanges());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/changes");
+        assertThat(result).contains(MergeRequestsCatalogFixtures.mergeRequestChanges());
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/changes");
+        HTTP.verifyNoQueryParam(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/changes", "unidiff");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/changes");
     }
 
     @Test
     void getChanges_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/changes",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/changes",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .getChanges("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabMergeRequestChanges> result =
+                call(api -> api.getChanges("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/changes");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/changes");
     }
 
     @Test
     void listDiffs_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/diffs",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/diffs",
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabDiff.class, "diff.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/diffs?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/diffs?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabDiff.class, "diff.json") + "]"));
 
-        final List<GitLabDiff> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .listDiffs("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabDiff> items =
+                call(api -> api.listDiffs("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items).containsExactly(CommonCatalogFixtures.diff(), CommonCatalogFixtures.diff());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/diffs", 2);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/diffs", 2);
     }
 
     @Test
     void callRawDiffs_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/raw_diffs",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/raw_diffs",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).callRawDiffs("group/sub/project", 1L);
-        }
+        run(api -> api.callRawDiffs("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/raw_diffs");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/raw_diffs");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/raw_diffs");
     }
 
     @Test
-    void callRawDiffs_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callRawDiffs_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/raw_diffs",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/raw_diffs",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMergeRequestsApi> request =
+                api -> api.callRawDiffs("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callRawDiffs("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/raw_diffs");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/raw_diffs");
     }
 
     @Test
     void listPipelines_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/pipelines",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines",
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabCiPipelineBasic.class, "ci-pipeline-basic.json") + "]"));
 
-        final List<GitLabCiPipelineBasic> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).listPipelines("group/sub/project", 1L);
-        }
+        final List<GitLabCiPipelineBasic> result = call(api -> api.listPipelines("group/sub/project", 3_000_000_000L));
 
         assertThat(result).containsExactly(CommonCatalogFixtures.ciPipelineBasic());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/pipelines");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines");
     }
 
     @Test
     void createPipeline_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/pipelines",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiPipeline.class, "ci-pipeline.json")));
 
-        final GitLabCiPipeline result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .createPipeline(
-                            "group/sub/project",
-                            1L,
-                            MergerequestsCatalogFixtures.projectMergeRequestsCreatePipelinePayload());
-        }
+        final GitLabCiPipeline result = call(api -> api.createPipeline(
+                "group/sub/project",
+                3_000_000_000L,
+                MergeRequestsCatalogFixtures.projectMergeRequestsCreatePipelinePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.ciPipeline());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/pipelines");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines",
+                GitLabApiStubSupport.json(MergeRequestsCatalogFixtures.projectMergeRequestsCreatePipelinePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createPipeline_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createPipeline_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/pipelines",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request = api -> api.createPipeline(
+                "group/sub/project",
+                3_000_000_000L,
+                MergeRequestsCatalogFixtures.projectMergeRequestsCreatePipelinePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createPipeline(
-                    "group/sub/project", 1L, MergerequestsCatalogFixtures.projectMergeRequestsCreatePipelinePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/pipelines");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines");
+    }
+
+    @Test
+    void createPipelineWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiPipeline.class, "ci-pipeline.json")));
+
+        final GitLabCiPipeline result = call(api -> api.createPipeline("group/sub/project", 3_000_000_000L));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.ciPipeline());
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines");
+    }
+
+    @Test
+    void createPipelineWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request =
+                api -> api.createPipeline("group/sub/project", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/pipelines");
     }
 
     @Test
     void merge_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/merge",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMergeRequest.class, "merge-request.json")));
 
-        final GitLabMergeRequest result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .merge("group/sub/project", 1L, MergerequestsCatalogFixtures.projectMergeRequestsMergePayload());
-        }
+        final GitLabMergeRequest result = call(api -> api.merge(
+                "group/sub/project", 3_000_000_000L, MergeRequestsCatalogFixtures.projectMergeRequestsMergePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.mergeRequest());
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/merge");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge",
+                GitLabApiStubSupport.json(MergeRequestsCatalogFixtures.projectMergeRequestsMergePayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void merge_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void merge_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
-                PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/merge", GitLabApiStubSupport.notFound());
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request = api -> api.merge(
+                "group/sub/project", 3_000_000_000L, MergeRequestsCatalogFixtures.projectMergeRequestsMergePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.merge(
-                    "group/sub/project", 1L, MergerequestsCatalogFixtures.projectMergeRequestsMergePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/merge");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge");
+    }
+
+    @Test
+    void mergeWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMergeRequest.class, "merge-request.json")));
+
+        final GitLabMergeRequest result = call(api -> api.merge("group/sub/project", 3_000_000_000L));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.mergeRequest());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge");
+    }
+
+    @Test
+    void mergeWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request =
+                api -> api.merge("group/sub/project", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge");
     }
 
     @Test
     void callMergeRef_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/merge_ref",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge_ref",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).callMergeRef("group/sub/project", 1L);
-        }
+        run(api -> api.callMergeRef("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/merge_ref");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge_ref");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge_ref");
     }
 
     @Test
-    void callMergeRef_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callMergeRef_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/merge_ref",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge_ref",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMergeRequestsApi> request =
+                api -> api.callMergeRef("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callMergeRef("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/merge_ref");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/merge_ref");
     }
 
     @Test
     void createCancelMergeWhenPipelineSucceed_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/cancel_merge_when_pipeline_succeeds",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/cancel_merge_when_pipeline_succeeds",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .createCancelMergeWhenPipelineSucceed("group/sub/project", 1L);
-        }
+        run(api -> api.createCancelMergeWhenPipelineSucceed("group/sub/project", 3_000_000_000L));
 
         HTTP.verifyRequested(
-                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/cancel_merge_when_pipeline_succeeds");
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/cancel_merge_when_pipeline_succeeds");
+        HTTP.verifyAbsentBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/cancel_merge_when_pipeline_succeeds");
     }
 
     @Test
-    void createCancelMergeWhenPipelineSucceed_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createCancelMergeWhenPipelineSucceed_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/cancel_merge_when_pipeline_succeeds",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/cancel_merge_when_pipeline_succeeds",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMergeRequestsApi> request =
+                api -> api.createCancelMergeWhenPipelineSucceed("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createCancelMergeWhenPipelineSucceed("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/cancel_merge_when_pipeline_succeeds");
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/cancel_merge_when_pipeline_succeeds");
     }
 
     @Test
     void cancelAutoMerge_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/cancel_auto_merge",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/cancel_auto_merge",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMergeRequest.class, "merge-request.json")));
 
-        final GitLabMergeRequest result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result =
-                    new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).cancelAutoMerge("group/sub/project", 1L);
-        }
+        final GitLabMergeRequest result = call(api -> api.cancelAutoMerge("group/sub/project", 3_000_000_000L));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.mergeRequest());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/cancel_auto_merge");
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/cancel_auto_merge");
+        HTTP.verifyAbsentBody(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/cancel_auto_merge");
     }
 
     @Test
-    void cancelAutoMerge_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void cancelAutoMerge_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/cancel_auto_merge",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/cancel_auto_merge",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request =
+                api -> api.cancelAutoMerge("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.cancelAutoMerge("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/cancel_auto_merge");
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/cancel_auto_merge");
     }
 
     @Test
     void rebase_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/rebase",
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/rebase",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .rebase("group/sub/project", 1L, MergerequestsCatalogFixtures.projectMergeRequestsRebasePayload());
-        }
+        run(api -> api.rebase(
+                "group/sub/project", 3_000_000_000L, MergeRequestsCatalogFixtures.projectMergeRequestsRebasePayload()));
 
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/rebase");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/rebase");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/rebase",
+                GitLabApiStubSupport.json(MergeRequestsCatalogFixtures.projectMergeRequestsRebasePayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/rebase",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void rebase_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void rebase_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
-                PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/rebase", GitLabApiStubSupport.notFound());
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/rebase",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMergeRequestsApi> request = api -> api.rebase(
+                "group/sub/project", 3_000_000_000L, MergeRequestsCatalogFixtures.projectMergeRequestsRebasePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.rebase(
-                    "group/sub/project", 1L, MergerequestsCatalogFixtures.projectMergeRequestsRebasePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/rebase");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/rebase");
+    }
+
+    @Test
+    void rebaseWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/rebase",
+                GitLabApiStubSupport.noContent());
+
+        run(api -> api.rebase("group/sub/project", 3_000_000_000L));
+
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/rebase");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/rebase");
+    }
+
+    @Test
+    void rebaseWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/rebase",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMergeRequestsApi> request =
+                api -> api.rebase("group/sub/project", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/rebase");
     }
 
     @Test
     void listClosesIssues_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/closes_issues",
-                GitLabApiStubSupport.okJson(
-                                "[" + FileUtils.readString(GitLabIssueBasic.class, "issue-basic.json") + "]")
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/closes_issues",
+                GitLabApiStubSupport.okJson("["
+                                + FileUtils.readString(
+                                        GitLabProjectMergeRequestsListClosesIssuesItem.class, "issue-basic.json")
+                                + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/closes_issues?page=2>; rel=\"next\""),
-                GitLabApiStubSupport.okJson(
-                        "[" + FileUtils.readString(GitLabIssueBasic.class, "issue-basic.json") + "]"));
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/closes_issues?page=2>; rel=\"next\""),
+                GitLabApiStubSupport.okJson("["
+                        + FileUtils.readString(GitLabProjectMergeRequestsListClosesIssuesItem.class, "issue-basic.json")
+                        + "]"));
 
-        final List<GitLabIssueBasic> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client))
-                    .listClosesIssues("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabProjectMergeRequestsListClosesIssuesItem> items = call(
+                api -> api.listClosesIssues("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items).containsExactly(CommonCatalogFixtures.issueBasic(), CommonCatalogFixtures.issueBasic());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/closes_issues", 2);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/closes_issues", 2);
     }
 
     @Test
-    void callRelatedIssues_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+    void listRelatedIssues_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/related_issues",
-                GitLabApiStubSupport.noContent());
+                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/related_issues",
+                GitLabApiStubSupport.okJson("["
+                                + FileUtils.readString(
+                                        GitLabProjectMergeRequestsListRelatedIssuesItem.class, "issue-basic.json")
+                                + "]")
+                        .header(
+                                "Link",
+                                "<" + base
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/related_issues?page=2>; rel=\"next\""),
+                GitLabApiStubSupport.okJson("["
+                        + FileUtils.readString(
+                                GitLabProjectMergeRequestsListRelatedIssuesItem.class, "issue-basic.json")
+                        + "]"));
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMergeRequestsApi(GitLabCaller.of(client)).callRelatedIssues("group/sub/project", 1L);
-        }
+        final List<GitLabProjectMergeRequestsListRelatedIssuesItem> items = call(api ->
+                api.listRelatedIssues("group/sub/project", 3_000_000_000L).all());
 
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/related_issues");
-    }
-
-    @Test
-    void callRelatedIssues_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(
-                GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/related_issues",
-                GitLabApiStubSupport.notFound());
-
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMergeRequestsApi api = new GitLabProjectMergeRequestsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callRelatedIssues("group/sub/project", 1L));
-        }
-
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/1/related_issues");
+        assertThat(items).containsExactly(CommonCatalogFixtures.issueBasic(), CommonCatalogFixtures.issueBasic());
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/related_issues", 2);
     }
 }

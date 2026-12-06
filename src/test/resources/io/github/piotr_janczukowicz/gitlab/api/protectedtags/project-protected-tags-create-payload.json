@@ -1,6 +1,6 @@
 {
   "name": "release-1-0",
-  "create_access_level": 30,
+  "create_access_level": 0,
   "allowed_to_create": [
     {
       "key": "value"

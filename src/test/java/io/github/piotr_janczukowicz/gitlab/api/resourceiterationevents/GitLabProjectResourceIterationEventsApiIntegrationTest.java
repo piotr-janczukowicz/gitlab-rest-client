@@ -8,7 +8,9 @@ import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -20,9 +22,15 @@ class GitLabProjectResourceIterationEventsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectResourceIterationEventsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectResourceIterationEventsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/eventable_id/resource_iteration_events",
@@ -38,17 +46,13 @@ class GitLabProjectResourceIterationEventsApiIntegrationTest {
                         "[" + FileUtils.readString(GitLabResourceIterationEvent.class, "resource-iteration-event.json")
                                 + "]"));
 
-        final List<GitLabResourceIterationEvent> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectResourceIterationEventsApi(GitLabCaller.of(client))
-                    .list("group/sub/project", "eventable_id")
-                    .all();
-        }
+        final List<GitLabResourceIterationEvent> items =
+                call(api -> api.list("group/sub/project", "eventable_id").all());
 
         assertThat(items)
                 .containsExactly(
-                        ResourceiterationeventsCatalogFixtures.resourceIterationEvent(),
-                        ResourceiterationeventsCatalogFixtures.resourceIterationEvent());
+                        ResourceIterationEventsCatalogFixtures.resourceIterationEvent(),
+                        ResourceIterationEventsCatalogFixtures.resourceIterationEvent());
         HTTP.verifyRequested(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/eventable_id/resource_iteration_events", 2);
     }
@@ -61,14 +65,13 @@ class GitLabProjectResourceIterationEventsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabResourceIterationEvent.class, "resource-iteration-event.json")));
 
-        final Optional<GitLabResourceIterationEvent> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectResourceIterationEventsApi(GitLabCaller.of(client))
-                    .get("group/sub/project", "eventable_id", "event_id");
-        }
+        final Optional<GitLabResourceIterationEvent> result =
+                call(api -> api.get("group/sub/project", "eventable_id", "event_id"));
 
-        assertThat(result).contains(ResourceiterationeventsCatalogFixtures.resourceIterationEvent());
+        assertThat(result).contains(ResourceIterationEventsCatalogFixtures.resourceIterationEvent());
         HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/eventable_id/resource_iteration_events/event_id");
+        HTTP.verifyAbsentBody(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/eventable_id/resource_iteration_events/event_id");
     }
 
@@ -79,14 +82,10 @@ class GitLabProjectResourceIterationEventsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/eventable_id/resource_iteration_events/event_id",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectResourceIterationEventsApi(GitLabCaller.of(client))
-                    .get("group/sub/project", "eventable_id", "event_id")
-                    .isEmpty();
-        }
+        final Optional<GitLabResourceIterationEvent> result =
+                call(api -> api.get("group/sub/project", "eventable_id", "event_id"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/eventable_id/resource_iteration_events/event_id");
     }

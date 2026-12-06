@@ -1,18 +1,23 @@
 package io.github.piotr_janczukowicz.gitlab.api.systemhooks;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * The git lab system hooks update custom header of a GitLab resource.
- *
- * @param key the key
- * @param value the value
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4HooksHookId/requestBody/properties/custom_headers/items")
-public record GitLabSystemHooksUpdateCustomHeader(
-        @Nullable String key, @Nullable String value) {}
+public record GitLabSystemHooksUpdateCustomHeader(String key, String value) {
+    public GitLabSystemHooksUpdateCustomHeader {
+        requireNonNull(key, "key");
+        requireNonNull(value, "value");
+    }
+
+    /**
+     * Describes this record without its secret.
+     *
+     * @return text with {@code value} redacted
+     */
+    @Override
+    public String toString() {
+        return "GitLabSystemHooksUpdateCustomHeader[key=" + key + ", value=<redacted>]";
+    }
+}

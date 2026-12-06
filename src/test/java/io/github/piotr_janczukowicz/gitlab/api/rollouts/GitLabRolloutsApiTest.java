@@ -14,25 +14,19 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabRolloutsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabRolloutsApi api() {
         return new GitLabRolloutsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabRolloutsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -43,13 +37,14 @@ class GitLabRolloutsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabCdRollout.class, "cd-rollout.json")));
 
-        final GitLabCdRollout result = api().create(1L, RolloutsCatalogFixtures.rolloutsCreatePayload());
+        final GitLabCdRollout result = api().create(3_000_000_000L, RolloutsCatalogFixtures.rolloutsCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(RolloutsCatalogFixtures.cdRollout());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/rollouts/1");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/rollouts/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"topic\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -58,7 +53,41 @@ class GitLabRolloutsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown =
-                catchThrowable(() -> api().create(1L, RolloutsCatalogFixtures.rolloutsCreatePayload()));
+                catchThrowable(() -> api().create(3_000_000_000L, RolloutsCatalogFixtures.rolloutsCreatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabRolloutsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabCdRollout.class, "cd-rollout.json")));
+
+        final GitLabCdRollout result = api().create(3_000_000_000L);
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(RolloutsCatalogFixtures.cdRollout());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/rollouts/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void createWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().create(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }

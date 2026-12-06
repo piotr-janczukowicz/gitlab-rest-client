@@ -1,8 +1,7 @@
 {
   "event": "i_quickactions_page",
-  "namespace_id": 1,
-  "project_id": 1,
-  "project_path": "namespace/project",
+  "namespace_id": 3000000000,
+  "project_id": 3000000000,
   "additional_properties": {
     "key": "value"
   },

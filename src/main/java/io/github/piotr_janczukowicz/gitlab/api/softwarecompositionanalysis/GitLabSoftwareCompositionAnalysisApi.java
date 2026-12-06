@@ -9,28 +9,19 @@ import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
+import io.github.piotr_janczukowicz.http.HttpStatus;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
-import io.github.piotr_janczukowicz.json.JsonType;
-import io.github.piotr_janczukowicz.json.JsonTypes;
+import io.github.piotr_janczukowicz.http.client.HttpAcceptedPolling;
+import io.github.piotr_janczukowicz.http.client.HttpComputed;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
-import java.util.List;
+import java.util.Optional;
 
-/** The GitLab operations of software composition analysis. */
 public final class GitLabSoftwareCompositionAnalysisApi extends GitLabResourceApi {
     private static final PathTemplate AUTHORIZE = PathTemplate.of("/jobs/{id}/sbom_scans/authorize");
     private static final PathTemplate CREATE = PathTemplate.of("/jobs/{id}/sbom_scans");
-    private static final PathTemplate LIST = PathTemplate.of("/jobs/{id}/sbom_scans/{sbom_digest}");
-    private static final JsonType<List<GitLabSecurityVulnerabilityScanningSbomScan>>
-            SECURITY_VULNERABILITY_SCANNING_SBOM_SCAN_LIST_TYPE =
-                    JsonTypes.listOf(GitLabSecurityVulnerabilityScanningSbomScan.class);
+    private static final PathTemplate GET = PathTemplate.of("/jobs/{id}/sbom_scans/{sbom_digest}");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabSoftwareCompositionAnalysisApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -48,9 +39,23 @@ public final class GitLabSoftwareCompositionAnalysisApi extends GitLabResourceAp
     @RequiresTier(GitLabTier.ULTIMATE)
     public void authorize(final long id, final GitLabSoftwareCompositionAnalysisAuthorizePayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4JobsIdSbomScansAuthorize");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4JobsIdSbomScansAuthorize");
         requireNonNull(payload, "payload");
         caller.send(caller.json(post(AUTHORIZE, id), payload));
+    }
+
+    /**
+     * Authorize ({@code POST /jobs/{id}/sbom_scans/authorize}).
+     *
+     * @param id the id
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than ultimate
+     */
+    @RequiresTier(GitLabTier.ULTIMATE)
+    public void authorize(final long id) throws IOException {
+        requireTier(GitLabTier.ULTIMATE, "postApiV4JobsIdSbomScansAuthorize");
+        caller.send(post(AUTHORIZE, id));
     }
 
     /**
@@ -67,27 +72,52 @@ public final class GitLabSoftwareCompositionAnalysisApi extends GitLabResourceAp
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabSecurityVulnerabilityScanningSbomScan create(final long id, final MultipartFormData form)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4JobsIdSbomScans");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4JobsIdSbomScans");
         requireNonNull(form, "form");
         return caller.fetch(
                 caller.multipart(post(CREATE, id), form), GitLabSecurityVulnerabilityScanningSbomScan.class);
     }
 
     /**
-     * List ({@code GET /jobs/{id}/sbom_scans/{sbom_digest}}).
+     * Get ({@code GET /jobs/{id}/sbom_scans/{sbom_digest}}).
      *
      * @param id the id
-     * @param sbomDigest the sbom digest
-     * @return the items
+     * @param sbomScanId the sbom scan id
+     * @return the resource, or empty while the answer is still being computed (HTTP 202) or has no data
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public List<GitLabSecurityVulnerabilityScanningSbomScan> list(final long id, final int sbomDigest)
+    public Optional<GitLabSecurityVulnerabilityScanningSbomScan> get(final long id, final long sbomScanId)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4JobsIdSbomScansSbomScanId");
-        return caller.fetch(get(LIST, id, sbomDigest), SECURITY_VULNERABILITY_SCANNING_SBOM_SCAN_LIST_TYPE);
+        requireTier(GitLabTier.ULTIMATE, "getApiV4JobsIdSbomScansSbomScanId");
+        return caller.fetchExcept(
+                get(GET, id, sbomScanId),
+                GitLabSecurityVulnerabilityScanningSbomScan.class,
+                HttpStatus.ACCEPTED,
+                HttpStatus.NO_CONTENT);
+    }
+
+    /**
+     * Get ({@code GET /jobs/{id}/sbom_scans/{sbom_digest}}).
+     *
+     * @param id the id
+     * @param sbomScanId the sbom scan id
+     * @param polling the number of tries and the pause between them
+     * @return the result, HttpComputed.NotReady when the server is still computing after the last try, or
+     *     HttpComputed.NoData when it has none
+     * @throws NullPointerException if {@code polling} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than ultimate
+     */
+    @RequiresTier(GitLabTier.ULTIMATE)
+    public HttpComputed<GitLabSecurityVulnerabilityScanningSbomScan> get(
+            final long id, final long sbomScanId, final HttpAcceptedPolling polling) throws IOException {
+        requireTier(GitLabTier.ULTIMATE, "getApiV4JobsIdSbomScansSbomScanId");
+        requireNonNull(polling, "polling");
+        return caller.awaitFetch(get(GET, id, sbomScanId), GitLabSecurityVulnerabilityScanningSbomScan.class, polling);
     }
 
     /**
@@ -109,10 +139,10 @@ public final class GitLabSoftwareCompositionAnalysisApi extends GitLabResourceAp
             final String sbomDigest,
             final GitLabSoftwareCompositionAnalysisCreateBySbomDigestPayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4JobsIdSbomScansSbomDigest");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4JobsIdSbomScansSbomDigest");
         requireNotBlank(sbomDigest, "sbomDigest");
         requireNonNull(payload, "payload");
         return caller.fetch(
-                caller.json(post(LIST, id, sbomDigest), payload), GitLabSecurityVulnerabilityScanningSbomScan.class);
+                caller.json(post(GET, id, sbomDigest), payload), GitLabSecurityVulnerabilityScanningSbomScan.class);
     }
 }

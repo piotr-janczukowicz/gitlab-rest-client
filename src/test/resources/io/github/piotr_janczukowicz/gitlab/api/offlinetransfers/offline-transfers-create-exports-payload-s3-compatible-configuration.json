@@ -1,0 +1,15 @@
+{
+  "bucket": "bucket",
+  "s3_compatible_configuration": {
+    "aws_access_key_id": "aws_access_key_id",
+    "aws_secret_access_key": "aws_secret_access_key",
+    "region": "region",
+    "endpoint": "endpoint",
+    "path_style": true
+  },
+  "entities": [
+    {
+      "full_path": "'source/full/path' not 'https://example.com/source/full/path'"
+    }
+  ]
+}

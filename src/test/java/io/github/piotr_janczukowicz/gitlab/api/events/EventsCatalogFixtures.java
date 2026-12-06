@@ -2,20 +2,23 @@ package io.github.piotr_janczukowicz.gitlab.api.events;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import java.time.Instant;
+import java.time.LocalDate;
 
 public final class EventsCatalogFixtures {
 
-    private EventsCatalogFixtures() {}
+    private EventsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabEvent event() {
         return GitLabEventBuilder.builder()
-                .id(1L)
-                .projectId(1L)
+                .id(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .actionName("closed")
-                .targetId(1L)
-                .targetIid(1L)
+                .targetId(3_000_000_000L)
+                .targetIid(3_000_000_000L)
                 .targetType("Issue")
-                .authorId(1L)
+                .authorId(3_000_000_000L)
                 .targetTitle("Public project search field")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .note(CommonCatalogFixtures.note())
@@ -23,8 +26,39 @@ public final class EventsCatalogFixtures {
                 .wikiPage(CommonCatalogFixtures.wikiPageBasic())
                 .imported(true)
                 .importedFrom("none")
-                .pushData(EventsCatalogFixtures.pushEventPayload())
+                .pushData(pushEventPayload())
                 .authorUsername("root")
+                .build();
+    }
+
+    public static GitLabInstanceEventsListEventsFilter instanceEventsListEventsFilter() {
+        return GitLabInstanceEventsListEventsFilterBuilder.builder()
+                .scope("scope")
+                .action("action")
+                .targetType(GitLabInstanceEventsListEventsTargetType.ISSUE)
+                .before(LocalDate.parse("2026-01-01"))
+                .after(LocalDate.parse("2026-01-01"))
+                .sort(GitLabInstanceEventsListEventsSort.ASC)
+                .build();
+    }
+
+    public static GitLabInstanceEventsListUsersEventsFilter instanceEventsListUsersEventsFilter() {
+        return GitLabInstanceEventsListUsersEventsFilterBuilder.builder()
+                .action("action")
+                .targetType(GitLabInstanceEventsListUsersEventsTargetType.ISSUE)
+                .before(LocalDate.parse("2026-01-01"))
+                .after(LocalDate.parse("2026-01-01"))
+                .sort(GitLabInstanceEventsListUsersEventsSort.ASC)
+                .build();
+    }
+
+    public static GitLabProjectEventsListFilter projectEventsListFilter() {
+        return GitLabProjectEventsListFilterBuilder.builder()
+                .action("action")
+                .targetType(GitLabProjectEventsListTargetType.ISSUE)
+                .before(LocalDate.parse("2026-01-01"))
+                .after(LocalDate.parse("2026-01-01"))
+                .sort(GitLabProjectEventsListSort.ASC)
                 .build();
     }
 

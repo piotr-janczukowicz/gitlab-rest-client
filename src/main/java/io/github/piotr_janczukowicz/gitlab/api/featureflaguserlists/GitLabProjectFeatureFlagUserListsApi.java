@@ -4,10 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -15,10 +14,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project feature flag user lists. */
 public final class GitLabProjectFeatureFlagUserListsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_IID = "iid";
@@ -27,14 +24,8 @@ public final class GitLabProjectFeatureFlagUserListsApi extends GitLabResourceAp
     private static final JsonType<List<GitLabFeatureFlagUserList>> FEATURE_FLAG_USER_LIST_LIST_TYPE =
             JsonTypes.listOf(GitLabFeatureFlagUserList.class);
     private static final GitLabListSpec<GitLabFeatureFlagUserList> FEATURE_FLAG_USER_LIST_SPEC =
-            GitLabListSpec.offset(FEATURE_FLAG_USER_LIST_LIST_TYPE);
+            GitLabListSpec.pages(FEATURE_FLAG_USER_LIST_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectFeatureFlagUserListsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -102,9 +93,7 @@ public final class GitLabProjectFeatureFlagUserListsApi extends GitLabResourceAp
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, FEATURE_FLAG_USER_LIST_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, FEATURE_FLAG_USER_LIST_SPEC, id);
     }
 
     /**
@@ -138,7 +127,7 @@ public final class GitLabProjectFeatureFlagUserListsApi extends GitLabResourceAp
     public Optional<GitLabFeatureFlagUserList> get(final String id, final String iid) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(iid, PARAM_IID);
-        return caller.fetchOrEmpty(get(GET, id, iid), GitLabFeatureFlagUserList.class);
+        return caller.find(get(GET, id, iid), GitLabFeatureFlagUserList.class);
     }
 
     /**
@@ -160,6 +149,22 @@ public final class GitLabProjectFeatureFlagUserListsApi extends GitLabResourceAp
         requireNotBlank(iid, PARAM_IID);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(GET, id, iid), payload), GitLabFeatureFlagUserList.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/feature_flags_user_lists/{iid}}).
+     *
+     * @param id the id
+     * @param iid the iid
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code iid} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabFeatureFlagUserList update(final String id, final String iid) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(iid, PARAM_IID);
+        return caller.fetch(put(GET, id, iid), GitLabFeatureFlagUserList.class);
     }
 
     /**

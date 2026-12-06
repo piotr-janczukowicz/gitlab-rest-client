@@ -14,19 +14,12 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-/** The GitLab operations of user applications. */
 public final class GitLabUserApplicationsApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/user/applications");
     private static final PathTemplate GET = PathTemplate.of("/user/applications/{id}");
     private static final JsonType<List<GitLabApplication>> APPLICATION_LIST_TYPE =
             JsonTypes.listOf(GitLabApplication.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabUserApplicationsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -65,7 +58,7 @@ public final class GitLabUserApplicationsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabApplication> get(final long id) throws IOException {
-        return caller.fetchOrEmpty(get(GET, id), GitLabApplication.class);
+        return caller.find(get(GET, id), GitLabApplication.class);
     }
 
     /**
@@ -82,6 +75,18 @@ public final class GitLabUserApplicationsApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(GET, id), payload), GitLabApplication.class);
+    }
+
+    /**
+     * Update ({@code PUT /user/applications/{id}}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabApplication update(final long id) throws IOException {
+        return caller.fetch(put(GET, id), GitLabApplication.class);
     }
 
     /**

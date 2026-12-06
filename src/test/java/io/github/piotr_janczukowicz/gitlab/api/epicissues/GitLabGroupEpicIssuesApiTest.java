@@ -12,8 +12,10 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEpicIssue;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.pagination.GitLabOffsetRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
@@ -22,32 +24,28 @@ import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabGroupEpicIssuesApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabGroupEpicIssuesApi api() {
         return new GitLabGroupEpicIssuesApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabGroupEpicIssuesApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
     }
 
     @Test
-    void create_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void create_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupEpicIssuesApi lowTier =
                 new GitLabGroupEpicIssuesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
@@ -76,9 +74,10 @@ class GitLabGroupEpicIssuesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(EpicissuesCatalogFixtures.epicIssueLink());
+            softly.assertThat(result).isEqualTo(EpicIssuesCatalogFixtures.epicIssueLink());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/groups/group%2Fsub%2Fproject/epics/epic_iid/issues/epic_issue_id");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -91,8 +90,19 @@ class GitLabGroupEpicIssuesApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void create_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupEpicIssuesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create(value, "epic_iid", "epic_issue_id"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
-    void update_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void update_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupEpicIssuesApi lowTier =
                 new GitLabGroupEpicIssuesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
@@ -100,7 +110,7 @@ class GitLabGroupEpicIssuesApiTest {
                 "group/sub/project",
                 "epic_iid",
                 "epic_issue_id",
-                EpicissuesCatalogFixtures.groupEpicIssuesUpdatePayload()));
+                EpicIssuesCatalogFixtures.groupEpicIssuesUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -114,7 +124,7 @@ class GitLabGroupEpicIssuesApiTest {
                 "group/sub/project",
                 "epic_iid",
                 "epic_issue_id",
-                EpicissuesCatalogFixtures.groupEpicIssuesUpdatePayload()));
+                EpicIssuesCatalogFixtures.groupEpicIssuesUpdatePayload()));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -129,7 +139,7 @@ class GitLabGroupEpicIssuesApiTest {
                         "group/sub/project",
                         "epic_iid",
                         "epic_issue_id",
-                        EpicissuesCatalogFixtures.groupEpicIssuesUpdatePayload());
+                        EpicIssuesCatalogFixtures.groupEpicIssuesUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
@@ -140,7 +150,77 @@ class GitLabGroupEpicIssuesApiTest {
     }
 
     @Test
-    void delete_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabGroupEpicIssuesApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.update("group/sub/project", "epic_iid", "epic_issue_id", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupEpicIssuesApi api = api();
+        final GitLabGroupEpicIssuesUpdatePayload payload = EpicIssuesCatalogFixtures.groupEpicIssuesUpdatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, "epic_iid", "epic_issue_id", payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithoutBody_shouldRefuse_whenTheTierIsTooLow() {
+        final GitLabGroupEpicIssuesApi lowTier =
+                new GitLabGroupEpicIssuesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown = catchThrowable(() -> lowTier.update("group/sub/project", "epic_iid", "epic_issue_id"));
+
+        assertThat(thrown).isInstanceOf(GitLabTierException.class);
+    }
+
+    @Test
+    void updateWithoutBody_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
+        final GitLabGroupEpicIssuesApi lowTier =
+                new GitLabGroupEpicIssuesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown = catchThrowable(() -> lowTier.update("group/sub/project", "epic_iid", "epic_issue_id"));
+
+        GitLabApiTestClients.verifyNoRequest(transport);
+        assertThat(thrown).isNotNull();
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheItems_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, "[" + FileUtils.readString(GitLabEpicIssue.class, "epic-issue.json") + "]"));
+
+        final List<GitLabEpicIssue> result = api().update("group/sub/project", "epic_iid", "epic_issue_id");
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).containsExactly(CommonCatalogFixtures.epicIssue());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("PUT /api/v4/groups/group%2Fsub%2Fproject/epics/epic_iid/issues/epic_issue_id");
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateWithoutBody_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupEpicIssuesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, "epic_iid", "epic_issue_id"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void delete_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupEpicIssuesApi lowTier =
                 new GitLabGroupEpicIssuesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
@@ -169,9 +249,10 @@ class GitLabGroupEpicIssuesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(EpicissuesCatalogFixtures.epicIssueLink());
+            softly.assertThat(result).contains(EpicIssuesCatalogFixtures.epicIssueLink());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/groups/group%2Fsub%2Fproject/epics/epic_iid/issues/epic_issue_id");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -193,8 +274,19 @@ class GitLabGroupEpicIssuesApiTest {
         assertThat(result).isEmpty();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void delete_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupEpicIssuesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.delete(value, "epic_iid", "epic_issue_id"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
-    void list_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void list_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupEpicIssuesApi lowTier =
                 new GitLabGroupEpicIssuesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
@@ -226,6 +318,8 @@ class GitLabGroupEpicIssuesApiTest {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.epicIssue());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/epics/epic_iid/issues");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -234,14 +328,50 @@ class GitLabGroupEpicIssuesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabEpicIssue.class, "epic-issue.json") + "]"));
 
-        final GitLabPage<GitLabEpicIssue> page = api().list("group/sub/project", "epic_iid", GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabEpicIssue> page =
+                api().list("group/sub/project", "epic_iid", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.epicIssue());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/epics/epic_iid/issues");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabGroupEpicIssuesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list("group/sub/project", "epic_iid", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabGroupEpicIssuesApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.list("group/sub/project", "epic_iid", request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void list_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupEpicIssuesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list(value, "epic_iid"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

@@ -1,18 +1,24 @@
 package io.github.piotr_janczukowicz.gitlab.api.jiraconnectsubscriptions;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4IntegrationsJiraConnectSubscriptions}.
- *
- * @param jwt the jwt
- * @param namespacePath the namespace path
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4IntegrationsJiraConnectSubscriptions/requestBody")
-public record GitLabJiraConnectSubscriptionsCreateSubscriptionPayload(
-        @Nullable String jwt, @Nullable String namespacePath) {}
+public record GitLabJiraConnectSubscriptionsCreateSubscriptionPayload(String jwt, String namespacePath) {
+    public GitLabJiraConnectSubscriptionsCreateSubscriptionPayload {
+        requireNonNull(jwt, "jwt");
+        requireNonNull(namespacePath, "namespacePath");
+    }
+
+    /**
+     * Describes this record without its secret.
+     *
+     * @return text with {@code jwt} redacted
+     */
+    @Override
+    public String toString() {
+        return "GitLabJiraConnectSubscriptionsCreateSubscriptionPayload[jwt=<redacted>, namespacePath=" + namespacePath
+                + "]";
+    }
+}

@@ -16,7 +16,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -28,9 +31,21 @@ class GitLabProjectDeploymentsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectDeploymentsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectDeploymentsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectDeploymentsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectDeploymentsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/deployments",
@@ -42,12 +57,8 @@ class GitLabProjectDeploymentsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabDeployment.class, "deployment.json") + "]"));
 
-        final List<GitLabDeployment> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectDeploymentsApi(GitLabCaller.of(client))
-                    .list("group/sub/project")
-                    .all();
-        }
+        final List<GitLabDeployment> items =
+                call(api -> api.list("group/sub/project").all());
 
         assertThat(items).containsExactly(CommonCatalogFixtures.deployment(), CommonCatalogFixtures.deployment());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/deployments", 2);
@@ -61,26 +72,26 @@ class GitLabProjectDeploymentsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabDeploymentExtended.class, "deployment-extended.json")));
 
-        final GitLabDeploymentExtended result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectDeploymentsApi(GitLabCaller.of(client))
-                    .create("group/sub/project", DeploymentsCatalogFixtures.projectDeploymentsCreatePayload());
-        }
+        final GitLabDeploymentExtended result = call(
+                api -> api.create("group/sub/project", DeploymentsCatalogFixtures.projectDeploymentsCreatePayload()));
 
         assertThat(result).isEqualTo(DeploymentsCatalogFixtures.deploymentExtended());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/deployments");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/deployments",
+                GitLabApiStubSupport.json(DeploymentsCatalogFixtures.projectDeploymentsCreatePayload()));
+        HTTP.verifyHeader(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/deployments", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/deployments", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectDeploymentsApi, Object> request =
+                api -> api.create("group/sub/project", DeploymentsCatalogFixtures.projectDeploymentsCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectDeploymentsApi api = new GitLabProjectDeploymentsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() ->
-                    api.create("group/sub/project", DeploymentsCatalogFixtures.projectDeploymentsCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/deployments");
@@ -90,150 +101,151 @@ class GitLabProjectDeploymentsApiIntegrationTest {
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/deployments/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabDeploymentExtended.class, "deployment-extended.json")));
 
-        final Optional<GitLabDeploymentExtended> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectDeploymentsApi(GitLabCaller.of(client)).get("group/sub/project", 1L);
-        }
+        final Optional<GitLabDeploymentExtended> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
 
         assertThat(result).contains(DeploymentsCatalogFixtures.deploymentExtended());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectDeploymentsApi(GitLabCaller.of(client))
-                    .get("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabDeploymentExtended> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000");
     }
 
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/deployments/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabDeploymentExtended.class, "deployment-extended.json")));
 
-        final GitLabDeploymentExtended result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectDeploymentsApi(GitLabCaller.of(client))
-                    .update("group/sub/project", 1L, DeploymentsCatalogFixtures.projectDeploymentsUpdatePayload());
-        }
+        final GitLabDeploymentExtended result = call(api -> api.update(
+                "group/sub/project", 3_000_000_000L, DeploymentsCatalogFixtures.projectDeploymentsUpdatePayload()));
 
         assertThat(result).isEqualTo(DeploymentsCatalogFixtures.deploymentExtended());
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000",
+                GitLabApiStubSupport.json(DeploymentsCatalogFixtures.projectDeploymentsUpdatePayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1", GitLabApiStubSupport.notFound());
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectDeploymentsApi, Object> request = api -> api.update(
+                "group/sub/project", 3_000_000_000L, DeploymentsCatalogFixtures.projectDeploymentsUpdatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectDeploymentsApi api = new GitLabProjectDeploymentsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() ->
-                    api.update("group/sub/project", 1L, DeploymentsCatalogFixtures.projectDeploymentsUpdatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000");
     }
 
     @Test
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000",
+                GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectDeploymentsApi(GitLabCaller.of(client)).delete("group/sub/project", 1L);
-        }
+        run(api -> api.delete("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1", GitLabApiStubSupport.notFound());
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectDeploymentsApi> request = api -> api.delete("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectDeploymentsApi api = new GitLabProjectDeploymentsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000");
     }
 
     @Test
     void listMergeRequests_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/deployments/1/merge_requests",
+                "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000/merge_requests",
                 GitLabApiStubSupport.okJson("["
                                 + FileUtils.readString(GitLabMergeRequestBasic.class, "merge-request-basic.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/deployments/1/merge_requests?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000/merge_requests?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabMergeRequestBasic.class, "merge-request-basic.json") + "]"));
 
-        final List<GitLabMergeRequestBasic> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectDeploymentsApi(GitLabCaller.of(client))
-                    .listMergeRequests("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabMergeRequestBasic> items = call(api ->
+                api.listMergeRequests("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items)
                 .containsExactly(CommonCatalogFixtures.mergeRequestBasic(), CommonCatalogFixtures.mergeRequestBasic());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1/merge_requests", 2);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000/merge_requests", 2);
     }
 
     @Test
     void approval_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/deployments/1/approval",
+                "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000/approval",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabDeploymentApproval.class, "deployment-approval.json")));
 
-        final GitLabDeploymentApproval result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectDeploymentsApi(GitLabCaller.of(client))
-                    .approval("group/sub/project", 1L, DeploymentsCatalogFixtures.projectDeploymentsApprovalPayload());
-        }
+        final GitLabDeploymentApproval result = call(api -> api.approval(
+                "group/sub/project", 3_000_000_000L, DeploymentsCatalogFixtures.projectDeploymentsApprovalPayload()));
 
         assertThat(result).isEqualTo(DeploymentsCatalogFixtures.deploymentApproval());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1/approval");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000/approval");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000/approval",
+                GitLabApiStubSupport.json(DeploymentsCatalogFixtures.projectDeploymentsApprovalPayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000/approval",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void approval_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void approval_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
-                POST, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1/approval", GitLabApiStubSupport.notFound());
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000/approval",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectDeploymentsApi, Object> request = api -> api.approval(
+                "group/sub/project", 3_000_000_000L, DeploymentsCatalogFixtures.projectDeploymentsApprovalPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectDeploymentsApi api = new GitLabProjectDeploymentsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.approval(
-                    "group/sub/project", 1L, DeploymentsCatalogFixtures.projectDeploymentsApprovalPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/deployments/1/approval");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/deployments/3000000000/approval");
     }
 }

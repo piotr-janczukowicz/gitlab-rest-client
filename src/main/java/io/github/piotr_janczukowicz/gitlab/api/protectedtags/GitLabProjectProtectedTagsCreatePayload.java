@@ -1,33 +1,25 @@
 package io.github.piotr_janczukowicz.gitlab.api.protectedtags;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNoNullElements;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.api.GitLabAnnotationValues;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import io.github.piotr_janczukowicz.openapi.model.SuppressSchemaTypeMismatch;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProtectedRefAccessLevel;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdProtectedTags}.
- *
- * @param name the name
- * @param createAccessLevel the create access level
- * @param allowedToCreate the allowed to create
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdProtectedTags/requestBody")
 public record GitLabProjectProtectedTagsCreatePayload(
-        @Nullable String name,
-        @Nullable GitLabProjectProtectedTagsCreateAccessLevel createAccessLevel,
+        String name,
+        @Nullable GitLabProtectedRefAccessLevel createAccessLevel,
 
-        @Nullable @SuppressSchemaTypeMismatch(GitLabAnnotationValues.BARE_OBJECT)
-        List<Map<String, Object>> allowedToCreate) {
+        @Nullable List<Map<String, Object>> allowedToCreate) {
     public GitLabProjectProtectedTagsCreatePayload {
+        requireNonNull(name, "name");
         if (allowedToCreate != null) {
-            allowedToCreate = List.copyOf(allowedToCreate);
+            allowedToCreate = ListUtils.deepCopy(requireNoNullElements(allowedToCreate, "allowedToCreate"));
         }
     }
 }

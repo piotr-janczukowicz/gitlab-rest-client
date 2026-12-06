@@ -1,18 +1,18 @@
 package io.github.piotr_janczukowicz.gitlab.api.debianpackages;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMatches;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.gitlab.api.GitLabSchemaPatterns;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4ProjectsIdPackagesDebianFileNameAuthorize}.
- *
- * @param distribution the distribution
- * @param component the component
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4ProjectsIdPackagesDebianFileNameAuthorize/requestBody")
 public record GitLabProjectDebianPackagesAuthorizePayload(
-        @Nullable String distribution, @Nullable String component) {}
+        @Nullable String distribution, String component) {
+    public GitLabProjectDebianPackagesAuthorizePayload {
+        requireMatches(distribution, GitLabSchemaPatterns.DEBIAN_NAME, "distribution");
+        requireNonNull(component, "component");
+        requireMatches(component, GitLabSchemaPatterns.DEBIAN_COMPONENT, "component");
+    }
+}

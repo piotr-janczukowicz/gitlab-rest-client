@@ -2,12 +2,9 @@ package io.github.piotr_janczukowicz.gitlab.api.debiandistributions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -15,179 +12,66 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectDebianDistributionsUpdatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenSuiteIsNullable() {
+    void constructor_shouldRefuse_whenSuiteDoesNotMatchThePattern() {
         final GitLabProjectDebianDistributionsUpdatePayloadBuilder builder =
                 GitLabProjectDebianDistributionsUpdatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
-                        .suite(null);
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
+                        .suite("!");
 
-        final GitLabProjectDebianDistributionsUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.suite()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("suite");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenOriginIsNullable() {
+    void constructor_shouldRefuse_whenOriginDoesNotMatchThePattern() {
         final GitLabProjectDebianDistributionsUpdatePayloadBuilder builder =
                 GitLabProjectDebianDistributionsUpdatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
-                        .origin(null);
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
+                        .origin("!");
 
-        final GitLabProjectDebianDistributionsUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.origin()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("origin");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenLabelIsNullable() {
+    void constructor_shouldRefuse_whenLabelDoesNotMatchThePattern() {
         final GitLabProjectDebianDistributionsUpdatePayloadBuilder builder =
                 GitLabProjectDebianDistributionsUpdatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
-                        .label(null);
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
+                        .label("!");
 
-        final GitLabProjectDebianDistributionsUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.label()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("label");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenDescriptionIsNullable() {
-        final GitLabProjectDebianDistributionsUpdatePayloadBuilder builder =
-                GitLabProjectDebianDistributionsUpdatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
-                        .description(null);
-
-        final GitLabProjectDebianDistributionsUpdatePayload built = builder.build();
-
-        assertThat(built.description()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenValidTimeDurationSecondsIsNullable() {
-        final GitLabProjectDebianDistributionsUpdatePayloadBuilder builder =
-                GitLabProjectDebianDistributionsUpdatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
-                        .validTimeDurationSeconds(null);
-
-        final GitLabProjectDebianDistributionsUpdatePayload built = builder.build();
-
-        assertThat(built.validTimeDurationSeconds()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenComponentsIsNullable() {
-        final GitLabProjectDebianDistributionsUpdatePayloadBuilder builder =
-                GitLabProjectDebianDistributionsUpdatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
-                        .components(null);
-
-        final GitLabProjectDebianDistributionsUpdatePayload built = builder.build();
-
-        assertThat(built.components()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenArchitecturesIsNullable() {
-        final GitLabProjectDebianDistributionsUpdatePayloadBuilder builder =
-                GitLabProjectDebianDistributionsUpdatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
-                        .architectures(null);
-
-        final GitLabProjectDebianDistributionsUpdatePayload built = builder.build();
-
-        assertThat(built.architectures()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void constructor_shouldCopyComponents_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
         final GitLabProjectDebianDistributionsUpdatePayload value =
-                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.suite()).isEqualTo("unstable");
-            softly.assertThat(value.origin()).isEqualTo("Grep");
-            softly.assertThat(value.label()).isEqualTo("grep.be");
-            softly.assertThat(value.description()).isEqualTo("My description");
-            softly.assertThat(value.validTimeDurationSeconds()).isEqualTo(1);
-            softly.assertThat(value.components()).isEqualTo(List.of("components"));
-            softly.assertThat(value.architectures()).isEqualTo(List.of("architectures"));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectDebianDistributionsUpdatePayload original =
-                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload();
-
-        final GitLabProjectDebianDistributionsUpdatePayload rebuilt =
-                GitLabProjectDebianDistributionsUpdatePayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenComponentsSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("components"));
-        final GitLabProjectDebianDistributionsUpdatePayload built =
                 GitLabProjectDebianDistributionsUpdatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
                         .components(source)
                         .build();
+
         source.clear();
 
-        assertThat(built.components()).isNotEmpty();
+        assertThat(value.components()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenComponentsIsRead() {
-        final GitLabProjectDebianDistributionsUpdatePayload built =
-                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload();
-        final List<String> values = built.components();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenArchitecturesSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("architectures"));
-        final GitLabProjectDebianDistributionsUpdatePayload built =
+    void constructor_shouldCopyArchitectures_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabProjectDebianDistributionsUpdatePayload value =
                 GitLabProjectDebianDistributionsUpdatePayloadBuilder.builder(
-                                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload())
                         .architectures(source)
                         .build();
+
         source.clear();
 
-        assertThat(built.architectures()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenArchitecturesIsRead() {
-        final GitLabProjectDebianDistributionsUpdatePayload built =
-                DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload();
-        final List<String> values = built.architectures();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectDebianDistributionsUpdatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly(
-                        "suite",
-                        "origin",
-                        "label",
-                        "description",
-                        "validTimeDurationSeconds",
-                        "components",
-                        "architectures");
+        assertThat(value.architectures()).isEqualTo(List.of("item-0"));
     }
 }

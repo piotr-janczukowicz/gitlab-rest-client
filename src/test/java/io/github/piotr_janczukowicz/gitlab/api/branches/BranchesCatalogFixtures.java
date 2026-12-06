@@ -4,18 +4,20 @@ import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 
 public final class BranchesCatalogFixtures {
 
-    private BranchesCatalogFixtures() {}
+    private BranchesCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabBranch branch() {
         return GitLabBranchBuilder.builder()
                 .name("master")
                 .commit(CommonCatalogFixtures.commit())
                 .merged(true)
-                .protectedValue(true)
+                .isProtected(true)
                 .developersCanPush(true)
                 .developersCanMerge(true)
                 .canPush(true)
-                .defaultValue(true)
+                .isDefault(true)
                 .webUrl("https://gitlab.example.com/Commit921/the-dude/-/tree/master")
                 .build();
     }
@@ -24,6 +26,15 @@ public final class BranchesCatalogFixtures {
         return GitLabProjectBranchesCreatePayloadBuilder.builder()
                 .branch("branch")
                 .ref("ref")
+                .build();
+    }
+
+    public static GitLabProjectBranchesListFilter projectBranchesListFilter() {
+        return GitLabProjectBranchesListFilterBuilder.builder()
+                .search("search")
+                .regex("regex")
+                .sort(GitLabProjectBranchesListSort.NAME_ASC)
+                .pageToken("page_token")
                 .build();
     }
 

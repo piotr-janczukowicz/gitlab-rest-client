@@ -4,7 +4,6 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJob;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
@@ -12,10 +11,8 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Path;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of instance jobs. */
 public final class GitLabInstanceJobsApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_PAYLOAD = "payload";
@@ -29,12 +26,6 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
     private static final PathTemplate GET = PathTemplate.of("/job");
     private static final PathTemplate GET_ALLOWED_AGENTS = PathTemplate.of("/job/allowed_agents");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabInstanceJobsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -43,14 +34,15 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
      * Request ({@code POST /jobs/request}).
      *
      * @param payload the request body
-     * @return the resource
+     * @return the resource, or empty when GitLab answers with no body
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabCiJobRequestResponse request(final GitLabInstanceJobsRequestPayload payload) throws IOException {
+    public Optional<GitLabCiJobRequestResponse> request(final GitLabInstanceJobsRequestPayload payload)
+            throws IOException {
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(post(REQUEST), payload), GitLabCiJobRequestResponse.class);
+        return caller.fetchOptional(caller.json(post(REQUEST), payload), GitLabCiJobRequestResponse.class);
     }
 
     /**
@@ -92,10 +84,9 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
     public Optional<GitLabCiRuntimeEnvironmentKey> getRuntimeEnvironmentKey(
             final long id, final GitLabInstanceJobsGetRuntimeEnvironmentKeyFilter filter) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(
-                get(GET_RUNTIME_ENVIRONMENT_KEY, id).withQuery(queryParameters), GitLabCiRuntimeEnvironmentKey.class);
+        return caller.find(
+                get(GET_RUNTIME_ENVIRONMENT_KEY, id).withQuery(filter.toQueryParameters()),
+                GitLabCiRuntimeEnvironmentKey.class);
     }
 
     /**
@@ -110,6 +101,17 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
     public void trace(final long id, final GitLabInstanceJobsTracePayload payload) throws IOException {
         requireNonNull(payload, PARAM_PAYLOAD);
         caller.send(caller.json(patch(TRACE, id), payload));
+    }
+
+    /**
+     * Trace ({@code PATCH /jobs/{id}/trace}).
+     *
+     * @param id the id
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void trace(final long id) throws IOException {
+        caller.send(patch(TRACE, id));
     }
 
     /**
@@ -128,10 +130,23 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
     }
 
     /**
+     * Authorize artifact ({@code POST /jobs/{id}/artifacts/authorize}).
+     *
+     * @param id the id
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void authorizeArtifact(final long id) throws IOException {
+        caller.send(post(AUTHORIZE_ARTIFACT, id));
+    }
+
+    /**
      * Get artifacts ({@code GET /jobs/{id}/artifacts}).
      *
      * @param id the id
+     * @param out the stream to write the content to
      * @return the number of bytes written
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -143,7 +158,9 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
      * Get artifacts ({@code GET /jobs/{id}/artifacts}).
      *
      * @param id the id
+     * @param target the file to write the content to
      * @return the file that was written
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -156,8 +173,9 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param filter the optional query parameters
+     * @param out the stream to write the content to
      * @return the number of bytes written
-     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws NullPointerException if {@code filter} or {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -165,9 +183,7 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(out, "out");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.download(get(GET_ARTIFACTS, id).withQuery(queryParameters), out);
+        return caller.download(get(GET_ARTIFACTS, id).withQuery(filter.toQueryParameters()), out);
     }
 
     /**
@@ -175,8 +191,9 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param filter the optional query parameters
+     * @param target the file to write the content to
      * @return the file that was written
-     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws NullPointerException if {@code filter} or {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -184,9 +201,7 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(target, "target");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.download(get(GET_ARTIFACTS, id).withQuery(queryParameters), target);
+        return caller.download(get(GET_ARTIFACTS, id).withQuery(filter.toQueryParameters()), target);
     }
 
     /**
@@ -221,7 +236,7 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabCiJob getAllowedAgents() throws IOException {
-        return caller.fetch(get(GET_ALLOWED_AGENTS), GitLabCiJob.class);
+    public GitLabCiAllowedAgents getAllowedAgents() throws IOException {
+        return caller.fetch(get(GET_ALLOWED_AGENTS), GitLabCiAllowedAgents.class);
     }
 }

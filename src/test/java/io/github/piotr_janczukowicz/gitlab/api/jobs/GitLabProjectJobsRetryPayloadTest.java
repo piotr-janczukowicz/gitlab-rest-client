@@ -3,9 +3,7 @@ package io.github.piotr_janczukowicz.gitlab.api.jobs;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -13,51 +11,40 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectJobsRetryPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenInputsIsNullable() {
-        final GitLabProjectJobsRetryPayloadBuilder builder = GitLabProjectJobsRetryPayloadBuilder.builder(
+    void constructor_shouldLeaveInputsNull_whenInputsIsNull() {
+        final GitLabProjectJobsRetryPayload value = GitLabProjectJobsRetryPayloadBuilder.builder(
                         JobsCatalogFixtures.projectJobsRetryPayload())
-                .inputs(null);
+                .inputs(null)
+                .build();
 
-        final GitLabProjectJobsRetryPayload built = builder.build();
-
-        assertThat(built.inputs()).isNull();
+        assertThat(value.inputs()).isNull();
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectJobsRetryPayload value = JobsCatalogFixtures.projectJobsRetryPayload();
+    void constructor_shouldKeepANullValue_whenInputsHasOne() {
+        final Map<String, Object> values = new HashMap<>();
+        values.put("k", null);
 
-        assertThat(value.inputs()).isEqualTo(Map.of("key", "value"));
+        final GitLabProjectJobsRetryPayload value = GitLabProjectJobsRetryPayloadBuilder.builder(
+                        JobsCatalogFixtures.projectJobsRetryPayload())
+                .inputs(values)
+                .build();
+
+        assertThat(value.inputs()).containsEntry("k", null);
     }
 
     @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectJobsRetryPayload original = JobsCatalogFixtures.projectJobsRetryPayload();
-
-        final GitLabProjectJobsRetryPayload rebuilt =
-                GitLabProjectJobsRetryPayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheMap_whenInputsSourceChangesLater() {
-        final Map<String, Object> source = new LinkedHashMap<>(Map.of("key", "value"));
-        final GitLabProjectJobsRetryPayload built = GitLabProjectJobsRetryPayloadBuilder.builder(
+    void constructor_shouldCopyInputs_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final Map<String, Object> source = new HashMap<>(Map.of("key", nested));
+        final GitLabProjectJobsRetryPayload value = GitLabProjectJobsRetryPayloadBuilder.builder(
                         JobsCatalogFixtures.projectJobsRetryPayload())
                 .inputs(source)
                 .build();
+
         source.clear();
+        nested.clear();
 
-        assertThat(built.inputs()).isNotEmpty();
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectJobsRetryPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("inputs");
+        assertThat(value.inputs()).isEqualTo(Map.of("key", Map.of("key", "value")));
     }
 }

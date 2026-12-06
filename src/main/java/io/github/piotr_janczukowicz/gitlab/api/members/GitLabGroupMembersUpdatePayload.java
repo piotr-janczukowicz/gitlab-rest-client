@@ -1,22 +1,19 @@
 package io.github.piotr_janczukowicz.gitlab.api.members;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAccessLevel;
+import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.time.Instant;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4GroupsIdMembersUserId}.
- *
- * @param accessLevel the access level
- * @param expiresAt the expires at
- * @param memberRoleId the member role id
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4GroupsIdMembersUserId/requestBody")
 public record GitLabGroupMembersUpdatePayload(
-        @Nullable Integer accessLevel,
-        @Nullable Instant expiresAt,
-        @Nullable Long memberRoleId) {}
+        GitLabAccessLevel accessLevel,
+        @Nullable OptionalNull<Instant> expiresAt,
+        @Nullable OptionalNull<Long> memberRoleId) {
+    public GitLabGroupMembersUpdatePayload {
+        requireNonNull(accessLevel, "accessLevel");
+    }
+}

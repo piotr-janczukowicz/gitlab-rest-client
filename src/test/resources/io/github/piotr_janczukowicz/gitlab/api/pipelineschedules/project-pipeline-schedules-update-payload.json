@@ -8,9 +8,7 @@
     {
       "name": "deploy_strategy",
       "destroy": true,
-      "value": [
-        "value"
-      ]
+      "value": "text"
     }
   ]
 }

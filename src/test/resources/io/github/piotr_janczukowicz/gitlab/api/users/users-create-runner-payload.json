@@ -1,7 +1,7 @@
 {
   "runner_type": "instance_type",
-  "group_id": 1,
-  "project_id": 1,
+  "group_id": 3000000000,
+  "project_id": 3000000000,
   "description": "description",
   "maintenance_note": "maintenance_note",
   "paused": true,

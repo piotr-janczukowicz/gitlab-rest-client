@@ -1,24 +1,14 @@
 package io.github.piotr_janczukowicz.gitlab.api.organizations;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import java.util.List;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireSizeAtMost;
 
-/**
- * Request body of the operation {@code postApiV4OrganizationsIdTransferUsers}.
- *
- * @param userIds the user ids
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+import io.github.piotr_janczukowicz.util.ListUtils;
+import java.util.List;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4OrganizationsIdTransferUsers/requestBody")
-public record GitLabOrganizationsCreateTransferUserPayload(
-        @Nullable List<Long> userIds) {
+public record GitLabOrganizationsCreateTransferUserPayload(List<Long> userIds) {
     public GitLabOrganizationsCreateTransferUserPayload {
-        if (userIds != null) {
-            userIds = List.copyOf(userIds);
-        }
+        userIds = ListUtils.copyOf(requireSizeAtMost(userIds, 50, "userIds"), "userIds");
     }
 }

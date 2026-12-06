@@ -4,23 +4,14 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
-import java.util.Map;
 
-/** The GitLab operations of group issues statistics. */
 public final class GitLabGroupIssuesStatisticsApi extends GitLabResourceApi {
     private static final PathTemplate CALL = PathTemplate.of("/groups/{id}/issues_statistics");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupIssuesStatisticsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -50,8 +41,6 @@ public final class GitLabGroupIssuesStatisticsApi extends GitLabResourceApi {
     public void call(final String id, final GitLabGroupIssuesStatisticsCallFilter filter) throws IOException {
         requireNotBlank(id, "id");
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(get(CALL, id).withQuery(queryParameters));
+        caller.send(get(CALL, id).withQueryValues(filter.toQueryValues()));
     }
 }

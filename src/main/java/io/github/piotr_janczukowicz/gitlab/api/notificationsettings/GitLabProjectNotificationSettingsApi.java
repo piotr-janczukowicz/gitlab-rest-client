@@ -9,16 +9,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of project notification settings. */
 public final class GitLabProjectNotificationSettingsApi extends GitLabResourceApi {
+    private static final String PARAM_ID = "id";
     private static final PathTemplate GET = PathTemplate.of("/projects/{id}/notification_settings");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectNotificationSettingsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -33,7 +27,7 @@ public final class GitLabProjectNotificationSettingsApi extends GitLabResourceAp
      * @throws GitLabApiException if the response is unsuccessful
      */
     public GitLabNotificationSetting get(final String id) throws IOException {
-        requireNotBlank(id, "id");
+        requireNotBlank(id, PARAM_ID);
         return caller.fetch(get(GET, id), GitLabNotificationSetting.class);
     }
 
@@ -50,8 +44,22 @@ public final class GitLabProjectNotificationSettingsApi extends GitLabResourceAp
      */
     public GitLabNotificationSetting update(
             final String id, final GitLabProjectNotificationSettingsUpdatePayload payload) throws IOException {
-        requireNotBlank(id, "id");
+        requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(GET, id), payload), GitLabNotificationSetting.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/notification_settings}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabNotificationSetting update(final String id) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET, id), GitLabNotificationSetting.class);
     }
 }

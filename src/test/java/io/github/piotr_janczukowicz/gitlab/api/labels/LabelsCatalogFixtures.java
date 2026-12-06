@@ -2,11 +2,13 @@ package io.github.piotr_janczukowicz.gitlab.api.labels;
 
 public final class LabelsCatalogFixtures {
 
-    private LabelsCatalogFixtures() {}
+    private LabelsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabProjectLabel projectLabel() {
         return GitLabProjectLabelBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("bug")
                 .description("Bug reported by user")
                 .textColor("#FFFFFF")
@@ -32,6 +34,28 @@ public final class LabelsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabProjectLabelsDeleteFilter projectLabelsDeleteFilter() {
+        return GitLabProjectLabelsDeleteFilterBuilder.builder()
+                .labelId(3_000_000_000L)
+                .name("name")
+                .build();
+    }
+
+    public static GitLabProjectLabelsGetFilter projectLabelsGetFilter() {
+        return GitLabProjectLabelsGetFilterBuilder.builder()
+                .includeAncestorGroups(true)
+                .build();
+    }
+
+    public static GitLabProjectLabelsListFilter projectLabelsListFilter() {
+        return GitLabProjectLabelsListFilterBuilder.builder()
+                .withCounts(true)
+                .includeAncestorGroups(true)
+                .search("search")
+                .archived(true)
+                .build();
+    }
+
     public static GitLabProjectLabelsPromotePayload projectLabelsPromotePayload() {
         return GitLabProjectLabelsPromotePayloadBuilder.builder().name("name").build();
     }
@@ -39,22 +63,13 @@ public final class LabelsCatalogFixtures {
     public static GitLabProjectLabelsUpdateByNamePayload projectLabelsUpdateByNamePayload() {
         return GitLabProjectLabelsUpdateByNamePayloadBuilder.builder()
                 .newName("new_name")
-                .color("color")
-                .description("description")
-                .archived(true)
-                .priority(1)
                 .build();
     }
 
     public static GitLabProjectLabelsUpdatePayload projectLabelsUpdatePayload() {
         return GitLabProjectLabelsUpdatePayloadBuilder.builder()
-                .labelId(1L)
-                .name("name")
+                .labelId(3_000_000_000L)
                 .newName("new_name")
-                .color("color")
-                .description("description")
-                .archived(true)
-                .priority(1)
                 .build();
     }
 }

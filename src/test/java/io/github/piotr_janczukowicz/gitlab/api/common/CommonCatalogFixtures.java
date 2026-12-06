@@ -1,36 +1,38 @@
 package io.github.piotr_janczukowicz.gitlab.api.common;
 
-import io.github.piotr_janczukowicz.gitlab.api.releaselinks.ReleaselinksCatalogFixtures;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 
 public final class CommonCatalogFixtures {
 
-    private CommonCatalogFixtures() {}
+    private CommonCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabApplication application() {
         return GitLabApplicationBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .applicationId("5832fc6e14300a0d962240a8144466eef4ee93ef0d218477e55f11cf12fc3737")
                 .applicationName("MyApplication")
                 .callbackUrl("https://redirect.uri")
                 .confidential(true)
                 .scopes(List.of("api"))
-                .granularScopes(List.of(CommonCatalogFixtures.granularScope()))
+                .granularScopes(List.of(granularScope()))
                 .build();
     }
 
     public static GitLabApplicationWithSecret applicationWithSecret() {
         return GitLabApplicationWithSecretBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .applicationId("5832fc6e14300a0d962240a8144466eef4ee93ef0d218477e55f11cf12fc3737")
                 .applicationName("MyApplication")
                 .callbackUrl("https://redirect.uri")
                 .confidential(true)
                 .scopes(List.of("api"))
-                .granularScopes(List.of(CommonCatalogFixtures.granularScope()))
+                .granularScopes(List.of(granularScope()))
                 .secret("ee1dd64b6adc89cf7e2c23099301ccc2c61b441064e9324d963c46902a85ec34")
                 .warnings(List.of(
                         "Tokens cannot use the MCP server without a user-level scope granting execute_mcp_tool."))
@@ -39,7 +41,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabApprovalRuleShort approvalRuleShort() {
         return GitLabApprovalRuleShortBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("QA")
                 .ruleType("regular")
                 .build();
@@ -47,16 +49,16 @@ public final class CommonCatalogFixtures {
 
     public static GitLabApprovals approvals() {
         return GitLabApprovalsBuilder.builder()
-                .user(CommonCatalogFixtures.userBasic())
+                .user(userBasic())
                 .approvedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
 
     public static GitLabAuditEvent auditEvent() {
         return GitLabAuditEventBuilder.builder()
-                .id(1L)
-                .authorId(1L)
-                .entityId(1L)
+                .id(3_000_000_000L)
+                .authorId(3_000_000_000L)
+                .entityId(3_000_000_000L)
                 .entityType("entity_type")
                 .eventName("event_name")
                 .details(Map.of("key", "value"))
@@ -66,12 +68,12 @@ public final class CommonCatalogFixtures {
 
     public static GitLabAwardEmoji awardEmoji() {
         return GitLabAwardEmojiBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("lizard")
-                .user(CommonCatalogFixtures.userBasic())
+                .user(userBasic())
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .awardableId(1L)
+                .awardableId(3_000_000_000L)
                 .awardableType("Issue")
                 .url("https://example.com/emojis/example.gif")
                 .build();
@@ -84,7 +86,7 @@ public final class CommonCatalogFixtures {
                 .imageUrl("https://example.gitlab.com")
                 .renderedLinkUrl("https://example.gitlab.com")
                 .renderedImageUrl("https://example.gitlab.com")
-                .id(1L)
+                .id(3_000_000_000L)
                 .kind("project")
                 .build();
     }
@@ -101,7 +103,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabBasicGroupDetails basicGroupDetails() {
         return GitLabBasicGroupDetailsBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .webUrl("http://gitlab.example.com/groups/diaspora")
                 .name("Diaspora")
                 .build();
@@ -109,7 +111,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabBasicProjectDetails basicProjectDetails() {
         return GitLabBasicProjectDetailsBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .description("desc")
                 .name("project1")
                 .nameWithNamespace("John Doe / project1")
@@ -125,27 +127,27 @@ public final class CommonCatalogFixtures {
                 .readmeUrl("https://gitlab.example.com/gitlab/gitlab/blob/master/README.md")
                 .forksCount(1)
                 .licenseUrl("https://gitlab.example.com/gitlab/gitlab/blob/master/LICENCE")
-                .license(CommonCatalogFixtures.licenseBasic())
+                .license(licenseBasic())
                 .avatarUrl("http://example.com/uploads/project/avatar/3/uploads/avatar.png")
                 .starCount(1)
                 .lastActivityAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .visibility("public")
-                .namespace(CommonCatalogFixtures.namespaceBasic())
-                .customAttributes(CommonCatalogFixtures.customAttribute())
+                .visibility(GitLabVisibility.PRIVATE)
+                .namespace(namespaceBasic())
+                .customAttributes(List.of(customAttribute()))
                 .repositoryStorage("default")
                 .build();
     }
 
     public static GitLabBasicSnippet basicSnippet() {
         return GitLabBasicSnippetBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .title("test")
                 .description("Ruby test snippet")
-                .visibility("public")
-                .author(CommonCatalogFixtures.userBasic())
+                .visibility(GitLabVisibility.PRIVATE)
+                .author(userBasic())
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .projectId(1L)
+                .projectId(3_000_000_000L)
                 .webUrl("http://example.com/example/example/snippets/1")
                 .rawUrl("http://example.com/example/example/snippets/1/raw")
                 .sshUrlToRepo("ssh://user@gitlab.example.com/snippets/65.git")
@@ -159,25 +161,39 @@ public final class CommonCatalogFixtures {
                 .build();
     }
 
+    public static GitLabBlob blob() {
+        return GitLabBlobBuilder.builder()
+                .basename("README")
+                .data("---\ntitle: Page\n---")
+                .path("README.md")
+                .filename("README.md")
+                .id("2695effb5807a22ff3d138d593fd856244e155e7")
+                .ref("main")
+                .startline(1)
+                .projectId(3_000_000_000L)
+                .groupId(3_000_000_000L)
+                .build();
+    }
+
     public static GitLabBoard board() {
         return GitLabBoardBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("Development")
                 .hideBacklogList(true)
                 .hideClosedList(true)
-                .project(CommonCatalogFixtures.basicProjectDetails())
-                .lists(List.of(CommonCatalogFixtures.list()))
-                .group(CommonCatalogFixtures.basicGroupDetails())
+                .project(basicProjectDetails())
+                .lists(List.of(list()))
+                .group(basicGroupDetails())
                 .milestone(Map.of("key", "value"))
-                .assignee(CommonCatalogFixtures.userBasic())
-                .labels(List.of(CommonCatalogFixtures.labelBasic()))
+                .assignee(userBasic())
+                .labels(List.of(labelBasic()))
                 .weight(1)
                 .build();
     }
 
     public static GitLabBulkImport bulkImport() {
         return GitLabBulkImportBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .status(GitLabBulkImportStatus.CREATED)
                 .sourceType("gitlab")
                 .sourceUrl("https://source.gitlab.com/")
@@ -206,14 +222,22 @@ public final class CommonCatalogFixtures {
                 .batched(true)
                 .batchesCount(1)
                 .totalObjectsCount(1)
-                .batches(List.of(CommonCatalogFixtures.bulkImportsExportBatchStatus()))
+                .batches(List.of(bulkImportsExportBatchStatus()))
+                .build();
+    }
+
+    public static GitLabBurndownEvent burndownEvent() {
+        return GitLabBurndownEventBuilder.builder()
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .weight(1)
+                .action("created")
                 .build();
     }
 
     public static GitLabCiJob ciJob() {
         return GitLabCiJobBuilder.builder()
-                .id(1L)
-                .status("waiting_for_resource")
+                .id(3_000_000_000L)
+                .status(GitLabJobStatus.CREATED)
                 .stage("deploy")
                 .name("deploy_to_production")
                 .ref("main")
@@ -226,16 +250,16 @@ public final class CommonCatalogFixtures {
                 .erasedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .duration(1.5)
                 .queuedDuration(1.5)
-                .user(CommonCatalogFixtures.user())
-                .commit(CommonCatalogFixtures.commit())
-                .pipeline(CommonCatalogFixtures.ciPipelineBasic())
+                .user(user())
+                .commit(commit())
+                .pipeline(ciPipelineBasic())
                 .failureReason("script_failure")
                 .webUrl("https://example.com/foo/bar/-/jobs/1")
-                .project(CommonCatalogFixtures.ciJobProject())
-                .artifactsFile(CommonCatalogFixtures.ciJobArtifactFile())
-                .artifacts(List.of(CommonCatalogFixtures.ciJobArtifact()))
-                .runner(CommonCatalogFixtures.ciRunner())
-                .runnerManager(CommonCatalogFixtures.ciRunnerManager())
+                .project(ciJobProject())
+                .artifactsFile(ciJobArtifactFile())
+                .artifacts(List.of(ciJobArtifact()))
+                .runner(ciRunner())
+                .runnerManager(ciRunnerManager())
                 .artifactsExpireAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .archived(true)
                 .tagList(List.of("ubuntu18"))
@@ -245,7 +269,7 @@ public final class CommonCatalogFixtures {
     public static GitLabCiJobArtifact ciJobArtifact() {
         return GitLabCiJobArtifactBuilder.builder()
                 .fileType(GitLabCiJobArtifactFileType.ARCHIVE)
-                .size(1L)
+                .size(3_000_000_000L)
                 .filename("artifacts.zip")
                 .fileFormat(GitLabCiJobArtifactFileFormat.RAW)
                 .build();
@@ -254,14 +278,14 @@ public final class CommonCatalogFixtures {
     public static GitLabCiJobArtifactFile ciJobArtifactFile() {
         return GitLabCiJobArtifactFileBuilder.builder()
                 .filename("artifacts.zip")
-                .size(1L)
+                .size(3_000_000_000L)
                 .build();
     }
 
     public static GitLabCiJobBasic ciJobBasic() {
         return GitLabCiJobBasicBuilder.builder()
-                .id(1L)
-                .status("waiting_for_resource")
+                .id(3_000_000_000L)
+                .status(GitLabJobStatus.CREATED)
                 .stage("deploy")
                 .name("deploy_to_production")
                 .ref("main")
@@ -274,12 +298,12 @@ public final class CommonCatalogFixtures {
                 .erasedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .duration(1.5)
                 .queuedDuration(1.5)
-                .user(CommonCatalogFixtures.user())
-                .commit(CommonCatalogFixtures.commit())
-                .pipeline(CommonCatalogFixtures.ciPipelineBasic())
+                .user(user())
+                .commit(commit())
+                .pipeline(ciPipelineBasic())
                 .failureReason("script_failure")
                 .webUrl("https://example.com/foo/bar/-/jobs/1")
-                .project(CommonCatalogFixtures.ciJobBasicProject())
+                .project(ciJobBasicProject())
                 .build();
     }
 
@@ -295,12 +319,12 @@ public final class CommonCatalogFixtures {
 
     public static GitLabCiPipeline ciPipeline() {
         return GitLabCiPipelineBuilder.builder()
-                .id(1L)
-                .iid(1L)
-                .projectId(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .sha("0ec9e58fdfca6cdd6652c083c9edb53abc0bad52")
                 .ref("feature-branch")
-                .status("success")
+                .status(GitLabPipelineStatus.CREATED)
                 .source("push")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
@@ -308,26 +332,26 @@ public final class CommonCatalogFixtures {
                 .beforeSha("a91957a858320c0e17f3a0eca7cfacbff50ea29a")
                 .tag(true)
                 .yamlErrors("widgets:build: needs 'widgets:test'")
-                .user(CommonCatalogFixtures.userBasic())
+                .user(userBasic())
                 .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .finishedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .committedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .duration(1)
                 .queuedDuration(1)
                 .coverage(1.5)
-                .detailedStatus(CommonCatalogFixtures.detailedStatusEntity())
+                .detailedStatus(detailedStatusEntity())
                 .archived(true)
                 .build();
     }
 
     public static GitLabCiPipelineBasic ciPipelineBasic() {
         return GitLabCiPipelineBasicBuilder.builder()
-                .id(1L)
-                .iid(1L)
-                .projectId(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .sha("0ec9e58fdfca6cdd6652c083c9edb53abc0bad52")
                 .ref("feature-branch")
-                .status("success")
+                .status(GitLabPipelineStatus.CREATED)
                 .source("push")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
@@ -337,23 +361,23 @@ public final class CommonCatalogFixtures {
 
     public static GitLabCiResetTokenResult ciResetTokenResult() {
         return GitLabCiResetTokenResultBuilder.builder()
-                .token("token")
+                .token("your_runner_token")
                 .tokenExpiresAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
 
     public static GitLabCiRunner ciRunner() {
         return GitLabCiRunnerBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .description("test-1-20150125")
                 .ipAddress("127.0.0.1")
                 .active(true)
                 .paused(true)
                 .isShared(true)
-                .runnerType(GitLabCiRunnerType.INSTANCE_TYPE)
+                .runnerType(GitLabRunnerType.INSTANCE_TYPE)
                 .name("test")
                 .online(true)
-                .createdBy(CommonCatalogFixtures.userBasic())
+                .createdBy(userBasic())
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .status("online")
                 .jobExecutionStatus(GitLabCiRunnerJobExecutionStatus.ACTIVE)
@@ -362,7 +386,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabCiRunnerController ciRunnerController() {
         return GitLabCiRunnerControllerBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .description("Controller for managing runner")
                 .state("enabled")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
@@ -372,7 +396,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabCiRunnerManager ciRunnerManager() {
         return GitLabCiRunnerManagerBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .systemId("runner-1")
                 .version("16.11.0")
                 .revision("91a27b2a")
@@ -388,24 +412,24 @@ public final class CommonCatalogFixtures {
 
     public static GitLabCiRunnerRegistrationDetails ciRunnerRegistrationDetails() {
         return GitLabCiRunnerRegistrationDetailsBuilder.builder()
-                .id("id")
-                .token("token")
+                .id(3_000_000_000L)
+                .token("glrt-abc123")
                 .tokenExpiresAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
 
     public static GitLabCiRunnerWithUuid ciRunnerWithUuid() {
         return GitLabCiRunnerWithUuidBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .description("test-1-20150125")
                 .ipAddress("127.0.0.1")
                 .active(true)
                 .paused(true)
                 .isShared(true)
-                .runnerType(GitLabCiRunnerWithUuidRunnerType.INSTANCE_TYPE)
+                .runnerType(GitLabRunnerType.INSTANCE_TYPE)
                 .name("test")
                 .online(true)
-                .createdBy(CommonCatalogFixtures.userBasic())
+                .createdBy(userBasic())
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .status("online")
                 .jobExecutionStatus(GitLabCiRunnerWithUuidJobExecutionStatus.ACTIVE)
@@ -415,11 +439,11 @@ public final class CommonCatalogFixtures {
 
     public static GitLabCiVariable ciVariable() {
         return GitLabCiVariableBuilder.builder()
-                .variableType("env_var")
+                .variableType(GitLabVariableType.ENV_VAR)
                 .key("TEST_VARIABLE_1")
                 .value("TEST_1")
                 .hidden(true)
-                .protectedValue(true)
+                .isProtected(true)
                 .masked(true)
                 .raw(true)
                 .environmentScope("*")
@@ -440,20 +464,20 @@ public final class CommonCatalogFixtures {
                 .environmentScope("environment_scope")
                 .clusterType("cluster_type")
                 .namespacePerEnvironment("namespace_per_environment")
-                .user(CommonCatalogFixtures.userBasic())
-                .platformKubernetes(CommonCatalogFixtures.platformKubernetes())
-                .providerGcp(CommonCatalogFixtures.providerGcp())
-                .managementProject(CommonCatalogFixtures.projectIdentity())
+                .user(userBasic())
+                .platformKubernetes(platformKubernetes())
+                .providerGcp(providerGcp())
+                .managementProject(projectIdentity())
                 .build();
     }
 
     public static GitLabClusterAgent clusterAgent() {
         return GitLabClusterAgentBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("name")
-                .configProject(CommonCatalogFixtures.projectIdentity())
+                .configProject(projectIdentity())
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdByUserId(1L)
+                .createdByUserId(3_000_000_000L)
                 .isReceptive(true)
                 .build();
     }
@@ -462,16 +486,16 @@ public final class CommonCatalogFixtures {
         return GitLabCommitBuilder.builder()
                 .id("2695effb5807a22ff3d138d593fd856244e155e7")
                 .shortId("2695effb")
-                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .createdAt(OffsetDateTime.parse("2026-01-01T00:00:00Z"))
                 .parentIds(List.of("2a4b78934375d7f53875269ffd4f45fd83a84ebe"))
                 .title("Initial commit")
                 .message("Initial commit")
                 .authorName("John Smith")
                 .authorEmail("john@example.com")
-                .authoredDate(Instant.parse("2026-01-01T00:00:00Z"))
+                .authoredDate(OffsetDateTime.parse("2026-01-01T00:00:00Z"))
                 .committerName("Jack Smith")
                 .committerEmail("jack@example.com")
-                .committedDate(Instant.parse("2026-01-01T00:00:00Z"))
+                .committedDate(OffsetDateTime.parse("2026-01-01T00:00:00Z"))
                 .trailers(Map.of("key", "value"))
                 .extendedTrailers(Map.of("key", "value"))
                 .webUrl(
@@ -483,24 +507,24 @@ public final class CommonCatalogFixtures {
         return GitLabCommitDetailBuilder.builder()
                 .id("2695effb5807a22ff3d138d593fd856244e155e7")
                 .shortId("2695effb")
-                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .createdAt(OffsetDateTime.parse("2026-01-01T00:00:00Z"))
                 .parentIds(List.of("2a4b78934375d7f53875269ffd4f45fd83a84ebe"))
                 .title("Initial commit")
                 .message("Initial commit")
                 .authorName("John Smith")
                 .authorEmail("john@example.com")
-                .authoredDate(Instant.parse("2026-01-01T00:00:00Z"))
+                .authoredDate(OffsetDateTime.parse("2026-01-01T00:00:00Z"))
                 .committerName("Jack Smith")
                 .committerEmail("jack@example.com")
-                .committedDate(Instant.parse("2026-01-01T00:00:00Z"))
+                .committedDate(OffsetDateTime.parse("2026-01-01T00:00:00Z"))
                 .trailers(Map.of("key", "value"))
                 .extendedTrailers(Map.of("key", "value"))
                 .webUrl(
                         "https://gitlab.example.com/janedoe/gitlab-foss/-/commit/ed899a2f4b50b4370feeea94676502b42383c746")
-                .stats(CommonCatalogFixtures.commitStats())
+                .stats(commitStats())
                 .status("success")
-                .projectId(1L)
-                .lastPipeline(Map.of("key", "value"))
+                .projectId(3_000_000_000L)
+                .lastPipeline(ciPipelineBasic())
                 .build();
     }
 
@@ -526,17 +550,17 @@ public final class CommonCatalogFixtures {
 
     public static GitLabContainerRegistryRepository containerRegistryRepository() {
         return GitLabContainerRegistryRepositoryBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("releases")
                 .path("group/project/releases")
-                .projectId(1L)
+                .projectId(3_000_000_000L)
                 .location("gitlab.example.com/group/project/releases")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .cleanupPolicyStartedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .tagsCount(1)
-                .tags(List.of(CommonCatalogFixtures.containerRegistryTag()))
+                .tags(List.of(containerRegistryTag()))
                 .deleteApiPath("delete/api/path")
-                .size(1L)
+                .size(3_000_000_000L)
                 .status("delete_scheduled")
                 .build();
     }
@@ -555,7 +579,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabDeployKey deployKey() {
         return GitLabDeployKeyBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .title("Sample key 25")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .expiresAt(Instant.parse("2026-01-01T00:00:00Z"))
@@ -565,23 +589,23 @@ public final class CommonCatalogFixtures {
                 .usageType("auth")
                 .fingerprint("4a:9d:64:15:ed:3a:e6:07:6e:89:36:b3:3b:03:05:d9")
                 .fingerprintSha256("Jrs3LD1Ji30xNLtTVf9NDCj7kkBgPBb2pjvTZ3HfIgU")
-                .projectsWithWriteAccess(List.of(CommonCatalogFixtures.projectIdentity()))
-                .projectsWithReadonlyAccess(List.of(CommonCatalogFixtures.projectIdentity()))
+                .projectsWithWriteAccess(List.of(projectIdentity()))
+                .projectsWithReadonlyAccess(List.of(projectIdentity()))
                 .build();
     }
 
     public static GitLabDeployment deployment() {
         return GitLabDeploymentBuilder.builder()
-                .id(1L)
-                .iid(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
                 .ref("main")
                 .sha("99d03678b90d914dbb1b109132516d71a4a03ea8")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .user(CommonCatalogFixtures.userBasic())
-                .environment(CommonCatalogFixtures.environmentBasic())
-                .deployable(CommonCatalogFixtures.ciJob())
-                .status("created")
+                .user(userBasic())
+                .environment(environmentBasic())
+                .deployable(ciJob())
+                .status(GitLabDeploymentStatus.CREATED)
                 .build();
     }
 
@@ -596,7 +620,7 @@ public final class CommonCatalogFixtures {
                 .detailsPath("/test-group/test-project/-/pipelines/287")
                 .illustration(Map.of("key", "value"))
                 .favicon("/assets/ci_favicons/favicon_status_success.png")
-                .action(CommonCatalogFixtures.detailedStatusEntityAction())
+                .action(detailedStatusEntityAction())
                 .build();
     }
 
@@ -635,17 +659,9 @@ public final class CommonCatalogFixtures {
                 .build();
     }
 
-    public static GitLabElasticIndexSetting elasticIndexSetting() {
-        return GitLabElasticIndexSettingBuilder.builder()
-                .aliasName("gitlab-production")
-                .numberOfShards(1)
-                .numberOfReplicas(1)
-                .build();
-    }
-
     public static GitLabEmail email() {
         return GitLabEmailBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .email("user@example.com")
                 .confirmedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
@@ -653,7 +669,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabEnvironmentBasic environmentBasic() {
         return GitLabEnvironmentBasicBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("deploy")
                 .slug("deploy")
                 .externalUrl("https://deploy.gitlab.example.com")
@@ -664,20 +680,20 @@ public final class CommonCatalogFixtures {
 
     public static GitLabEpic epic() {
         return GitLabEpicBuilder.builder()
-                .id(1L)
-                .workItemId(1L)
-                .iid(1L)
+                .id(3_000_000_000L)
+                .workItemId(3_000_000_000L)
+                .iid(3_000_000_000L)
                 .color("#1068bf")
                 .textColor("#1068bf")
-                .groupId(1L)
-                .parentId(1L)
-                .parentIid(1L)
+                .groupId(3_000_000_000L)
+                .parentId(3_000_000_000L)
+                .parentIid(3_000_000_000L)
                 .imported(true)
                 .importedFrom("github")
                 .title("My Epic")
                 .description("Epic description")
                 .confidential(true)
-                .author(CommonCatalogFixtures.userBasic())
+                .author(userBasic())
                 .startDate(LocalDate.parse("2026-01-01"))
                 .startDateIsFixed(true)
                 .startDateFixed(LocalDate.parse("2026-01-01"))
@@ -692,26 +708,26 @@ public final class CommonCatalogFixtures {
                 .state("opened")
                 .webEditUrl("http://gitlab.example.com/groups/test/-/epics/4/edit")
                 .webUrl("http://gitlab.example.com/groups/test/-/epics/4")
-                .references(CommonCatalogFixtures.issuableReferences())
+                .references(issuableReferences())
                 .reference("&1")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .closedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .labels(List.of("labels"))
+                .labels(List.of("label"))
                 .upvotes(1)
                 .downvotes(1)
                 .subscribed(true)
-                .links(CommonCatalogFixtures.epicLinks())
+                .links(epicLinks())
                 .build();
     }
 
     public static GitLabEpicBaseEntity epicBaseEntity() {
         return GitLabEpicBaseEntityBuilder.builder()
-                .id(1L)
-                .iid(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
                 .title("title")
                 .url("url")
-                .groupId(1L)
+                .groupId(3_000_000_000L)
                 .humanReadableEndDate("human_readable_end_date")
                 .humanReadableTimestamp("human_readable_timestamp")
                 .build();
@@ -719,22 +735,22 @@ public final class CommonCatalogFixtures {
 
     public static GitLabEpicIssue epicIssue() {
         return GitLabEpicIssueBuilder.builder()
-                .id(1L)
-                .iid(1L)
-                .projectId(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .title("Impedit et ut et dolores vero provident ullam est")
                 .description("Repellendus impedit et vel velit dignissimos.")
-                .state("closed")
+                .state(GitLabIssueState.OPENED)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .closedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .closedBy(CommonCatalogFixtures.userBasic())
+                .closedBy(userBasic())
                 .labels(List.of("bug"))
-                .milestone(CommonCatalogFixtures.milestone())
-                .assignees(List.of(CommonCatalogFixtures.userBasic()))
-                .author(CommonCatalogFixtures.userBasic())
+                .milestone(milestone())
+                .assignees(List.of(userBasic()))
+                .author(userBasic())
                 .type(GitLabEpicIssueType.ISSUE)
-                .assignee(CommonCatalogFixtures.userBasic())
+                .assignee(userBasic())
                 .userNotesCount(1)
                 .mergeRequestsCount(1)
                 .upvotes(1)
@@ -745,25 +761,25 @@ public final class CommonCatalogFixtures {
                 .discussionLocked(true)
                 .issueType("issue")
                 .webUrl("http://example.com/example/example/issues/14")
-                .timeStats(CommonCatalogFixtures.issuableTimeStats())
-                .taskCompletionStatus(CommonCatalogFixtures.taskCompletionStatus())
+                .timeStats(issuableTimeStats())
+                .taskCompletionStatus(taskCompletionStatus())
                 .weight(1)
                 .blockingIssuesCount(1)
                 .hasTasks(true)
                 .taskStatus("2 of 4 tasks completed")
-                .links(CommonCatalogFixtures.epicIssueLinks())
-                .references(CommonCatalogFixtures.issuableReferences())
+                .links(epicIssueLinks())
+                .references(issuableReferences())
                 .severity(GitLabEpicIssueSeverity.UNKNOWN)
                 .subscribed(true)
-                .movedToId(1L)
+                .movedToId(3_000_000_000L)
                 .imported(true)
                 .importedFrom("github")
                 .serviceDeskReplyTo("user@example.com")
-                .epicIid("epic_iid")
-                .epic(CommonCatalogFixtures.epicBaseEntity())
-                .iteration(CommonCatalogFixtures.iteration())
+                .epicIid(3_000_000_000L)
+                .epic(epicBaseEntity())
+                .iteration(iteration())
                 .healthStatus("health_status")
-                .epicIssueId(1L)
+                .epicIssueId(3_000_000_000L)
                 .relativePosition(1)
                 .build();
     }
@@ -784,6 +800,13 @@ public final class CommonCatalogFixtures {
                 .epicIssues("http://gitlab.example.com/api/v4/groups/7/epics/5/issues")
                 .group("http://gitlab.example.com/api/v4/groups/7")
                 .parent("http://gitlab.example.com/api/v4/groups/7/epics/4")
+                .build();
+    }
+
+    public static GitLabExternalIssue externalIssue() {
+        return GitLabExternalIssueBuilder.builder()
+                .title("External Issue PROJ-123")
+                .id("PROJ-123")
                 .build();
     }
 
@@ -811,36 +834,36 @@ public final class CommonCatalogFixtures {
 
     public static GitLabGeoNodeStatus geoNodeStatus() {
         return GitLabGeoNodeStatusBuilder.builder()
-                .container(CommonCatalogFixtures.geoNodeStatusContainer())
-                .abuse(CommonCatalogFixtures.geoNodeStatusAbuse())
-                .achievement(CommonCatalogFixtures.geoNodeStatusAchievement())
-                .alert(CommonCatalogFixtures.geoNodeStatusAlert())
-                .appearance(CommonCatalogFixtures.geoNodeStatusAppearance())
-                .bulk(CommonCatalogFixtures.geoNodeStatusBulk())
-                .ci(CommonCatalogFixtures.geoNodeStatusCi())
-                .dependency(CommonCatalogFixtures.geoNodeStatusDependency())
-                .design(CommonCatalogFixtures.geoNodeStatusDesign())
-                .group(CommonCatalogFixtures.geoNodeStatusGroup())
-                .importValue(CommonCatalogFixtures.geoNodeStatusImport())
-                .issuable(CommonCatalogFixtures.geoNodeStatusIssuable())
-                .job(CommonCatalogFixtures.geoNodeStatusJob())
-                .lfs(CommonCatalogFixtures.geoNodeStatusLfs())
-                .merge(CommonCatalogFixtures.geoNodeStatusMerge())
-                .organization(CommonCatalogFixtures.geoNodeStatusOrganization())
-                .packageValue(CommonCatalogFixtures.geoNodeStatusPackage())
-                .packages(CommonCatalogFixtures.geoNodeStatusPackages())
-                .pages(CommonCatalogFixtures.geoNodeStatusPages())
-                .personal(CommonCatalogFixtures.geoNodeStatusPersonal())
-                .pipeline(CommonCatalogFixtures.geoNodeStatusPipeline())
-                .project(CommonCatalogFixtures.geoNodeStatusProject())
-                .snippet(CommonCatalogFixtures.geoNodeStatusSnippet())
-                .supply(CommonCatalogFixtures.geoNodeStatusSupply())
-                .terraform(CommonCatalogFixtures.geoNodeStatusTerraform())
-                .uploads(CommonCatalogFixtures.geoNodeStatusUploads())
-                .user(CommonCatalogFixtures.geoNodeStatusUser())
-                .vulnerability(CommonCatalogFixtures.geoNodeStatusVulnerability())
-                .ai(CommonCatalogFixtures.geoNodeStatusAi())
-                .other(CommonCatalogFixtures.geoNodeStatusOther())
+                .container(geoNodeStatusContainer())
+                .abuse(geoNodeStatusAbuse())
+                .achievement(geoNodeStatusAchievement())
+                .alert(geoNodeStatusAlert())
+                .appearance(geoNodeStatusAppearance())
+                .bulk(geoNodeStatusBulk())
+                .ci(geoNodeStatusCi())
+                .dependency(geoNodeStatusDependency())
+                .design(geoNodeStatusDesign())
+                .group(geoNodeStatusGroup())
+                .importValue(geoNodeStatusImport())
+                .issuable(geoNodeStatusIssuable())
+                .job(geoNodeStatusJob())
+                .lfs(geoNodeStatusLfs())
+                .merge(geoNodeStatusMerge())
+                .organization(geoNodeStatusOrganization())
+                .packageValue(geoNodeStatusPackage())
+                .packages(geoNodeStatusPackages())
+                .pages(geoNodeStatusPages())
+                .personal(geoNodeStatusPersonal())
+                .pipeline(geoNodeStatusPipeline())
+                .project(geoNodeStatusProject())
+                .snippet(geoNodeStatusSnippet())
+                .supply(geoNodeStatusSupply())
+                .terraform(geoNodeStatusTerraform())
+                .uploads(geoNodeStatusUploads())
+                .user(geoNodeStatusUser())
+                .vulnerability(geoNodeStatusVulnerability())
+                .ai(geoNodeStatusAi())
+                .other(geoNodeStatusOther())
                 .build();
     }
 
@@ -1293,11 +1316,11 @@ public final class CommonCatalogFixtures {
                 .version("version")
                 .revision("revision")
                 .selectiveSyncType("selective_sync_type")
-                .namespaces(CommonCatalogFixtures.namespaceBasic())
+                .namespaces(List.of(namespaceBasic()))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .storageShards(CommonCatalogFixtures.storageShardEntity())
+                .storageShards(List.of(storageShardEntity()))
                 .storageShardsMatch("storage_shards_match")
-                .links(CommonCatalogFixtures.geoNodeStatusLinks())
+                .links(geoNodeStatusLinks())
                 .build();
     }
 
@@ -1708,19 +1731,19 @@ public final class CommonCatalogFixtures {
         return GitLabGranularScopeBuilder.builder()
                 .access("personal_projects")
                 .permissions(List.of("read_job"))
-                .projectId(1L)
-                .groupId(1L)
+                .projectId(3_000_000_000L)
+                .groupId(3_000_000_000L)
                 .build();
     }
 
     public static GitLabGroup group() {
         return GitLabGroupBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .webUrl("http://gitlab.example.com/groups/diaspora")
                 .name("Diaspora")
                 .path("path")
                 .description("description")
-                .visibility("visibility")
+                .visibility(GitLabVisibility.PRIVATE)
                 .shareWithGroupLock(true)
                 .requireTwoFactorAuthentication(true)
                 .twoFactorGracePeriod(1)
@@ -1740,33 +1763,35 @@ public final class CommonCatalogFixtures {
                 .lockResourceAccessTokenNotifyInherited(true)
                 .defaultBranch("default_branch")
                 .defaultBranchProtection(1)
-                .defaultBranchProtectionDefaults(CommonCatalogFixtures.groupDefaultBranchProtectionDefaults())
+                .defaultBranchProtectionDefaults(groupDefaultBranchProtectionDefaults())
                 .avatarUrl("avatar_url")
                 .requestAccessEnabled(true)
                 .fullName("full_name")
                 .fullPath("full_path")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .parentId(1L)
-                .organizationId(1L)
+                .parentId(3_000_000_000L)
+                .organizationId(3_000_000_000L)
                 .sharedRunnersSetting("shared_runners_setting")
-                .maxArtifactsSize(1L)
-                .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
-                .statistics(CommonCatalogFixtures.groupStatistics())
-                .markedForDeletionOn("marked_for_deletion_on")
-                .rootStorageStatistics(CommonCatalogFixtures.namespaceRootStorageStatistics())
+                .maxArtifactsSize(3_000_000_000L)
+                .customAttributes(List.of(customAttribute()))
+                .statistics(groupStatistics())
+                .markedForDeletionOn(LocalDate.parse("2026-01-01"))
+                .rootStorageStatistics(namespaceRootStorageStatistics())
                 .ldapCn("ldap_cn")
                 .ldapAccess("ldap_access")
-                .ldapGroupLinks(CommonCatalogFixtures.ldapGroupLink())
-                .samlGroupLinks(CommonCatalogFixtures.samlGroupLink())
-                .fileTemplateProjectId(1L)
+                .ldapGroupLinks(List.of(ldapGroupLink()))
+                .samlGroupLinks(List.of(samlGroupLink()))
+                .fileTemplateProjectId(3_000_000_000L)
                 .wikiAccessLevel("wiki_access_level")
                 .repositoryStorage("repository_storage")
                 .duoCoreFeaturesEnabled(true)
                 .duoFeaturesEnabled(true)
                 .lockDuoFeaturesEnabled(true)
+                .duoCodeSuggestionsEnabled(true)
+                .lockDuoCodeSuggestionsEnabled(true)
                 .autoDuoCodeReviewEnabled("auto_duo_code_review_enabled")
-                .duoCodeReviewDepthAllowed(true)
-                .duoCodeReviewDefaultDepth("standard")
+                .duoCodeReviewLevelAllowed(true)
+                .duoCodeReviewDefaultLevel("lite")
                 .duoCodeReviewDecisionsEnabled("duo_code_review_decisions_enabled")
                 .webBasedCommitSigningEnabled(true)
                 .allowPersonalSnippets("allow_personal_snippets")
@@ -1776,18 +1801,11 @@ public final class CommonCatalogFixtures {
                 .build();
     }
 
-    public static GitLabGroupAccess groupAccess() {
-        return GitLabGroupAccessBuilder.builder()
-                .accessLevel("access_level")
-                .notificationLevel("notification_level")
-                .build();
-    }
-
     public static GitLabGroupDefaultBranchProtectionDefaults groupDefaultBranchProtectionDefaults() {
         return GitLabGroupDefaultBranchProtectionDefaultsBuilder.builder()
-                .allowedToPush(List.of(CommonCatalogFixtures.groupDefaultBranchProtectionDefaultsAllowedToPush()))
+                .allowedToPush(List.of(groupDefaultBranchProtectionDefaultsAllowedToPush()))
                 .allowForcePush(true)
-                .allowedToMerge(List.of(CommonCatalogFixtures.groupDefaultBranchProtectionDefaultsAllowedToMerge()))
+                .allowedToMerge(List.of(groupDefaultBranchProtectionDefaultsAllowedToMerge()))
                 .codeOwnerApprovalRequired(true)
                 .developerCanInitialPush(true)
                 .build();
@@ -1809,7 +1827,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabGroupLabel groupLabel() {
         return GitLabGroupLabelBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("bug")
                 .description("Bug reported by user")
                 .textColor("#FFFFFF")
@@ -1825,13 +1843,27 @@ public final class CommonCatalogFixtures {
 
     public static GitLabGroupRepositoryStorageMove groupRepositoryStorageMove() {
         return GitLabGroupRepositoryStorageMoveBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .state("scheduled")
                 .sourceStorageName("default")
                 .destinationStorageName("storage1")
                 .errorMessage("Failed to move repository")
-                .group(CommonCatalogFixtures.basicGroupDetails())
+                .group(basicGroupDetails())
+                .build();
+    }
+
+    public static GitLabGroupSearchListItem groupSearchListItem() {
+        return GitLabGroupSearchListItemBuilder.builder()
+                .basename("README")
+                .data("---\ntitle: Page\n---")
+                .path("project1")
+                .filename("README.md")
+                .id(3_000_000_000L)
+                .ref("main")
+                .startline(1)
+                .projectId(3_000_000_000L)
+                .groupId(3_000_000_000L)
                 .build();
     }
 
@@ -1853,21 +1885,45 @@ public final class CommonCatalogFixtures {
         return GitLabIdentityBuilder.builder()
                 .provider("provider")
                 .externUid("extern_uid")
-                .samlProviderId(1L)
+                .samlProviderId(3_000_000_000L)
                 .build();
     }
 
     public static GitLabIdentityDetail identityDetail() {
         return GitLabIdentityDetailBuilder.builder()
                 .externUid("extern_uid")
-                .userId(1L)
+                .userId(3_000_000_000L)
                 .active(true)
+                .build();
+    }
+
+    public static GitLabInstanceSearchListItem instanceSearchListItem() {
+        return GitLabInstanceSearchListItemBuilder.builder()
+                .basename("README")
+                .data("---\ntitle: Page\n---")
+                .path("project1")
+                .filename("README.md")
+                .id(3_000_000_000L)
+                .ref("main")
+                .startline(1)
+                .projectId(3_000_000_000L)
+                .groupId(3_000_000_000L)
+                .build();
+    }
+
+    public static GitLabInstanceSearchListItemLinks instanceSearchListItemLinks() {
+        return GitLabInstanceSearchListItemLinksBuilder.builder()
+                .self("http://example.com/api/v4/projects/1/issues/2")
+                .notes("http://example.com/api/v4/projects/1/issues/2/notes")
+                .awardEmoji("http://example.com/api/v4/projects/1/issues/2/award_emoji")
+                .project("http://example.com/api/v4/projects/1")
+                .closedAsDuplicateOf("http://example.com/api/v4/projects/1/issues/75")
                 .build();
     }
 
     public static GitLabIntegration integration() {
         return GitLabIntegrationBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .title("Jenkins CI")
                 .slug("jenkins")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
@@ -1896,7 +1952,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabIntegrationBasic integrationBasic() {
         return GitLabIntegrationBasicBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .title("Jenkins CI")
                 .slug("jenkins")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
@@ -1941,22 +1997,22 @@ public final class CommonCatalogFixtures {
 
     public static GitLabIssueBasic issueBasic() {
         return GitLabIssueBasicBuilder.builder()
-                .id(1L)
-                .iid(1L)
-                .projectId(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .title("Impedit et ut et dolores vero provident ullam est")
                 .description("Repellendus impedit et vel velit dignissimos.")
-                .state("closed")
+                .state(GitLabIssueState.OPENED)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .closedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .closedBy(CommonCatalogFixtures.userBasic())
+                .closedBy(userBasic())
                 .labels(List.of("bug"))
-                .milestone(CommonCatalogFixtures.milestone())
-                .assignees(List.of(CommonCatalogFixtures.userBasic()))
-                .author(CommonCatalogFixtures.userBasic())
+                .milestone(milestone())
+                .assignees(List.of(userBasic()))
+                .author(userBasic())
                 .type(GitLabIssueBasicType.ISSUE)
-                .assignee(CommonCatalogFixtures.userBasic())
+                .assignee(userBasic())
                 .userNotesCount(1)
                 .mergeRequestsCount(1)
                 .upvotes(1)
@@ -1967,8 +2023,8 @@ public final class CommonCatalogFixtures {
                 .discussionLocked(true)
                 .issueType("issue")
                 .webUrl("http://example.com/example/example/issues/14")
-                .timeStats(CommonCatalogFixtures.issuableTimeStats())
-                .taskCompletionStatus(CommonCatalogFixtures.taskCompletionStatus())
+                .timeStats(issuableTimeStats())
+                .taskCompletionStatus(taskCompletionStatus())
                 .weight(1)
                 .blockingIssuesCount(1)
                 .build();
@@ -1976,10 +2032,10 @@ public final class CommonCatalogFixtures {
 
     public static GitLabIteration iteration() {
         return GitLabIterationBuilder.builder()
-                .id(1L)
-                .iid(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
                 .sequence(1)
-                .groupId(1L)
+                .groupId(3_000_000_000L)
                 .title("Iteration I")
                 .description("Iteration description")
                 .state(1)
@@ -1993,7 +2049,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabLabelBasic labelBasic() {
         return GitLabLabelBasicBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("bug")
                 .description("Bug reported by user")
                 .textColor("#FFFFFF")
@@ -2006,26 +2062,10 @@ public final class CommonCatalogFixtures {
     public static GitLabLdapGroupLink ldapGroupLink() {
         return GitLabLdapGroupLinkBuilder.builder()
                 .cn("ldap-group-1")
-                .groupAccess(1)
+                .groupAccess(GitLabAccessLevel.MINIMAL_ACCESS)
                 .provider("ldapmain")
                 .filter("id >= 500")
-                .memberRoleId(1L)
-                .build();
-    }
-
-    public static GitLabLicense license() {
-        return GitLabLicenseBuilder.builder()
-                .key("gpl-3.0")
-                .name("GNU General Public License v3.0")
-                .nickname("GNU GPLv3")
-                .htmlUrl("http://choosealicense.com/licenses/gpl-3.0")
-                .sourceUrl("source_url")
-                .popular(true)
-                .description("A simple license")
-                .conditions(List.of("include-copyright"))
-                .permissions(List.of("commercial-use"))
-                .limitations(List.of("liability"))
-                .content("GNU GENERAL PUBLIC LICENSE")
+                .memberRoleId(3_000_000_000L)
                 .build();
     }
 
@@ -2041,13 +2081,13 @@ public final class CommonCatalogFixtures {
 
     public static GitLabList list() {
         return GitLabListBuilder.builder()
-                .id(1L)
-                .label(CommonCatalogFixtures.labelBasic())
+                .id(3_000_000_000L)
+                .label(labelBasic())
                 .position(1)
-                .milestone(CommonCatalogFixtures.milestone())
-                .iteration(CommonCatalogFixtures.iteration())
-                .assignee(CommonCatalogFixtures.userSafe())
-                .status(CommonCatalogFixtures.workItemsStatus())
+                .milestone(milestone())
+                .iteration(iteration())
+                .assignee(userSafe())
+                .status(workItemsStatus())
                 .maxIssueCount(1)
                 .maxIssueWeight(1)
                 .limitMetric("issue_count")
@@ -2056,17 +2096,17 @@ public final class CommonCatalogFixtures {
 
     public static GitLabMarkdownUploadAdmin markdownUploadAdmin() {
         return GitLabMarkdownUploadAdminBuilder.builder()
-                .id(1L)
-                .size(1L)
+                .id(3_000_000_000L)
+                .size(3_000_000_000L)
                 .filename("image.png")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .uploadedBy(CommonCatalogFixtures.userSafe())
+                .uploadedBy(userSafe())
                 .build();
     }
 
     public static GitLabMember member() {
         return GitLabMemberBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .username("admin")
                 .publicEmail("john@example.com")
                 .name("Administrator")
@@ -2074,27 +2114,27 @@ public final class CommonCatalogFixtures {
                 .locked(true)
                 .avatarUrl("https://gravatar.com/avatar/1")
                 .avatarPath("/user/avatar/28/The-Big-Lebowski-400-400.png")
-                .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
+                .customAttributes(List.of(customAttribute()))
                 .webUrl("https://gitlab.example.com/root")
-                .accessLevel(1)
+                .accessLevel(GitLabAccessLevel.MINIMAL_ACCESS)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBy(CommonCatalogFixtures.userBasic())
-                .expiresAt("expires_at")
+                .createdBy(userBasic())
+                .expiresAt(LocalDate.parse("2026-01-01"))
                 .twoFactorEnabled(true)
-                .groupSamlIdentity(CommonCatalogFixtures.identity())
-                .groupScimIdentity(CommonCatalogFixtures.scimIdentity())
+                .groupSamlIdentity(identity())
+                .groupScimIdentity(scimIdentity())
                 .email("email")
                 .isUsingSeat("is_using_seat")
                 .override("override")
                 .membershipState("membership_state")
-                .memberRole(CommonCatalogFixtures.memberRole())
+                .memberRole(memberRole())
                 .build();
     }
 
     public static GitLabMemberRole memberRole() {
         return GitLabMemberRoleBuilder.builder()
-                .id(1L)
-                .groupId(1L)
+                .id(3_000_000_000L)
+                .groupId(3_000_000_000L)
                 .name("Custom guest")
                 .description("Guest user who can also read_code")
                 .baseAccessLevel(GitLabMemberRoleBaseAccessLevel.MINIMAL_ACCESS)
@@ -2151,18 +2191,18 @@ public final class CommonCatalogFixtures {
 
     public static GitLabMergeRequest mergeRequest() {
         return GitLabMergeRequestBuilder.builder()
-                .id(1L)
-                .iid(1L)
-                .projectId(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .title("Impedit et ut et dolores vero provident ullam est")
                 .description("Repellendus impedit et vel velit dignissimos.")
-                .state("closed")
+                .state(GitLabMergeRequestState.OPENED)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .mergedBy(CommonCatalogFixtures.userBasic())
-                .mergeUser(CommonCatalogFixtures.userBasic())
+                .mergedBy(userBasic())
+                .mergeUser(userBasic())
                 .mergedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .closedBy(CommonCatalogFixtures.userBasic())
+                .closedBy(userBasic())
                 .closedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .titleHtml("title_html")
                 .descriptionHtml("description_html")
@@ -2171,18 +2211,18 @@ public final class CommonCatalogFixtures {
                 .userNotesCount(1)
                 .upvotes(1)
                 .downvotes(1)
-                .author(CommonCatalogFixtures.mergeRequestAuthor())
-                .assignees(List.of(CommonCatalogFixtures.userBasic()))
-                .assignee(CommonCatalogFixtures.userBasic())
-                .reviewers(List.of(CommonCatalogFixtures.userBasic()))
-                .sourceProjectId(1L)
-                .targetProjectId(1L)
-                .labels(List.of("labels"))
+                .author(mergeRequestAuthor())
+                .assignees(List.of(userBasic()))
+                .assignee(userBasic())
+                .reviewers(List.of(userBasic()))
+                .sourceProjectId(3_000_000_000L)
+                .targetProjectId(3_000_000_000L)
+                .labels(List.of("label"))
                 .draft(true)
                 .imported(true)
                 .importedFrom("bitbucket")
                 .workInProgress(true)
-                .milestone(CommonCatalogFixtures.milestone())
+                .milestone(milestone())
                 .mergeWhenPipelineSucceeds(true)
                 .mergeStatus("unchecked")
                 .detailedMergeStatus("mergeable")
@@ -2197,12 +2237,12 @@ public final class CommonCatalogFixtures {
                 .allowCollaboration(true)
                 .allowMaintainerToPush(true)
                 .reference("!1")
-                .references(CommonCatalogFixtures.issuableReferences())
+                .references(issuableReferences())
                 .webUrl("https://gitlab.example.com/my-group/my-project/-/merge_requests/1")
-                .timeStats(CommonCatalogFixtures.issuableTimeStats())
+                .timeStats(issuableTimeStats())
                 .squash(true)
                 .squashOnMerge(true)
-                .taskCompletionStatus(CommonCatalogFixtures.taskCompletionStatus())
+                .taskCompletionStatus(taskCompletionStatus())
                 .hasConflicts(true)
                 .blockingDiscussionsResolved(true)
                 .approvalsBeforeMerge(1)
@@ -2211,14 +2251,14 @@ public final class CommonCatalogFixtures {
                 .latestBuildStartedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .latestBuildFinishedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .firstDeployedToProductionAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .pipeline(CommonCatalogFixtures.ciPipelineBasic())
-                .headPipeline(CommonCatalogFixtures.ciPipeline())
-                .diffRefs(CommonCatalogFixtures.diffRefs())
+                .pipeline(ciPipelineBasic())
+                .headPipeline(ciPipeline())
+                .diffRefs(diffRefs())
                 .mergeError("Merge error")
                 .rebaseInProgress(true)
                 .divergedCommitsCount(1)
                 .firstContribution(true)
-                .user(CommonCatalogFixtures.mergeRequestUser())
+                .user(mergeRequestUser())
                 .build();
     }
 
@@ -2230,9 +2270,9 @@ public final class CommonCatalogFixtures {
 
     public static GitLabMergeRequestApprovals mergeRequestApprovals() {
         return GitLabMergeRequestApprovalsBuilder.builder()
-                .id(1L)
-                .iid(1L)
-                .projectId(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .title("Impedit et ut et dolores vero provident ullam est")
                 .description("Repellendus impedit et vel velit dignissimos.")
                 .state("closed")
@@ -2243,23 +2283,23 @@ public final class CommonCatalogFixtures {
                 .approvalsRequired(1)
                 .approvalsLeft(1)
                 .requirePasswordToApprove(true)
-                .approvedBy(List.of(CommonCatalogFixtures.approvals()))
-                .suggestedApprovers(List.of(CommonCatalogFixtures.userBasic()))
+                .approvedBy(List.of(approvals()))
+                .suggestedApprovers(List.of(userBasic()))
                 .approvers(List.of(Map.of("key", "value")))
                 .approverGroups(List.of(Map.of("key", "value")))
                 .userHasApproved(true)
                 .userCanApprove(true)
-                .approvalRulesLeft(List.of(CommonCatalogFixtures.approvalRuleShort()))
+                .approvalRulesLeft(List.of(approvalRuleShort()))
                 .hasApprovalRules(true)
                 .mergeRequestApproversAvailable(true)
                 .multipleApprovalRulesAvailable(true)
-                .invalidApproversRules(List.of(CommonCatalogFixtures.approvalRuleShort()))
+                .invalidApproversRules(List.of(approvalRuleShort()))
                 .build();
     }
 
     public static GitLabMergeRequestAuthor mergeRequestAuthor() {
         return GitLabMergeRequestAuthorBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .username("admin")
                 .publicEmail("john@example.com")
                 .name("Administrator")
@@ -2267,7 +2307,7 @@ public final class CommonCatalogFixtures {
                 .locked(true)
                 .avatarUrl("https://gravatar.com/avatar/1")
                 .avatarPath("/user/avatar/28/The-Big-Lebowski-400-400.png")
-                .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
+                .customAttributes(List.of(customAttribute()))
                 .webUrl("https://gitlab.example.com/root")
                 .bot(true)
                 .build();
@@ -2275,18 +2315,18 @@ public final class CommonCatalogFixtures {
 
     public static GitLabMergeRequestBasic mergeRequestBasic() {
         return GitLabMergeRequestBasicBuilder.builder()
-                .id(1L)
-                .iid(1L)
-                .projectId(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .title("Impedit et ut et dolores vero provident ullam est")
                 .description("Repellendus impedit et vel velit dignissimos.")
-                .state("closed")
+                .state(GitLabMergeRequestState.OPENED)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .mergedBy(CommonCatalogFixtures.userBasic())
-                .mergeUser(CommonCatalogFixtures.userBasic())
+                .mergedBy(userBasic())
+                .mergeUser(userBasic())
                 .mergedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .closedBy(CommonCatalogFixtures.userBasic())
+                .closedBy(userBasic())
                 .closedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .titleHtml("title_html")
                 .descriptionHtml("description_html")
@@ -2295,18 +2335,18 @@ public final class CommonCatalogFixtures {
                 .userNotesCount(1)
                 .upvotes(1)
                 .downvotes(1)
-                .author(CommonCatalogFixtures.mergeRequestAuthor())
-                .assignees(List.of(CommonCatalogFixtures.userBasic()))
-                .assignee(CommonCatalogFixtures.userBasic())
-                .reviewers(List.of(CommonCatalogFixtures.userBasic()))
-                .sourceProjectId(1L)
-                .targetProjectId(1L)
-                .labels(List.of("labels"))
+                .author(mergeRequestAuthor())
+                .assignees(List.of(userBasic()))
+                .assignee(userBasic())
+                .reviewers(List.of(userBasic()))
+                .sourceProjectId(3_000_000_000L)
+                .targetProjectId(3_000_000_000L)
+                .labels(List.of("label"))
                 .draft(true)
                 .imported(true)
                 .importedFrom("bitbucket")
                 .workInProgress(true)
-                .milestone(CommonCatalogFixtures.milestone())
+                .milestone(milestone())
                 .mergeWhenPipelineSucceeds(true)
                 .mergeStatus("unchecked")
                 .detailedMergeStatus("mergeable")
@@ -2321,12 +2361,12 @@ public final class CommonCatalogFixtures {
                 .allowCollaboration(true)
                 .allowMaintainerToPush(true)
                 .reference("!1")
-                .references(CommonCatalogFixtures.issuableReferences())
+                .references(issuableReferences())
                 .webUrl("https://gitlab.example.com/my-group/my-project/-/merge_requests/1")
-                .timeStats(CommonCatalogFixtures.issuableTimeStats())
+                .timeStats(issuableTimeStats())
                 .squash(true)
                 .squashOnMerge(true)
-                .taskCompletionStatus(CommonCatalogFixtures.taskCompletionStatus())
+                .taskCompletionStatus(taskCompletionStatus())
                 .hasConflicts(true)
                 .blockingDiscussionsResolved(true)
                 .approvalsBeforeMerge(1)
@@ -2339,17 +2379,17 @@ public final class CommonCatalogFixtures {
 
     public static GitLabMilestone milestone() {
         return GitLabMilestoneBuilder.builder()
-                .id(1L)
-                .iid(1L)
-                .projectId(1L)
-                .groupId(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
+                .groupId(3_000_000_000L)
                 .title("title")
                 .description("description")
-                .state("state")
+                .state(GitLabMilestoneState.ACTIVE)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .dueDate("due_date")
-                .startDate("start_date")
+                .dueDate(LocalDate.parse("2026-01-01"))
+                .startDate(LocalDate.parse("2026-01-01"))
                 .expired(true)
                 .webUrl("web_url")
                 .build();
@@ -2357,20 +2397,20 @@ public final class CommonCatalogFixtures {
 
     public static GitLabMilestoneWithStats milestoneWithStats() {
         return GitLabMilestoneWithStatsBuilder.builder()
-                .id(1L)
-                .iid(1L)
-                .projectId(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .groupId("group_id")
                 .title("title")
                 .description("description")
-                .state("state")
+                .state(GitLabMilestoneState.ACTIVE)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .dueDate("due_date")
-                .startDate("start_date")
+                .dueDate(LocalDate.parse("2026-01-01"))
+                .startDate(LocalDate.parse("2026-01-01"))
                 .expired(true)
                 .webUrl("web_url")
-                .issueStats(CommonCatalogFixtures.milestoneWithStatsIssueStats())
+                .issueStats(milestoneWithStatsIssueStats())
                 .build();
     }
 
@@ -2383,12 +2423,12 @@ public final class CommonCatalogFixtures {
 
     public static GitLabNamespaceBasic namespaceBasic() {
         return GitLabNamespaceBasicBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("project")
                 .path("my_project")
                 .kind("project")
                 .fullPath("group/my_project")
-                .parentId(1L)
+                .parentId(3_000_000_000L)
                 .avatarUrl("https://example.com/avatar/12345")
                 .webUrl("https://example.com/group/my_project")
                 .build();
@@ -2396,45 +2436,45 @@ public final class CommonCatalogFixtures {
 
     public static GitLabNamespaceRootStorageStatistics namespaceRootStorageStatistics() {
         return GitLabNamespaceRootStorageStatisticsBuilder.builder()
-                .buildArtifactsSize(1L)
-                .containerRegistrySize(1L)
+                .buildArtifactsSize(3_000_000_000L)
+                .containerRegistrySize(3_000_000_000L)
                 .containerRegistrySizeIsEstimated(true)
-                .dependencyProxySize(1L)
-                .lfsObjectsSize(1L)
-                .packagesSize(1L)
-                .pipelineArtifactsSize(1L)
-                .repositorySize(1L)
-                .snippetsSize(1L)
-                .storageSize(1L)
-                .uploadsSize(1L)
-                .wikiSize(1L)
+                .dependencyProxySize(3_000_000_000L)
+                .lfsObjectsSize(3_000_000_000L)
+                .packagesSize(3_000_000_000L)
+                .pipelineArtifactsSize(3_000_000_000L)
+                .repositorySize(3_000_000_000L)
+                .snippetsSize(3_000_000_000L)
+                .storageSize(3_000_000_000L)
+                .uploadsSize(3_000_000_000L)
+                .wikiSize(3_000_000_000L)
                 .build();
     }
 
     public static GitLabNote note() {
         return GitLabNoteBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .type("DiscussionNote")
                 .body("Note body.")
-                .author(CommonCatalogFixtures.userBasic())
+                .author(userBasic())
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .system(true)
-                .noteableId(1L)
+                .noteableId(3_000_000_000L)
                 .noteableType("Issue")
-                .projectId(1L)
+                .projectId(3_000_000_000L)
                 .commitId("7b09ce7e6f80347baf0316c8c94cdba9a0a7e91d")
                 .position(Map.of("key", "value"))
                 .resolvable(true)
                 .resolved(true)
-                .resolvedBy(CommonCatalogFixtures.userBasic())
+                .resolvedBy(userBasic())
                 .resolvedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .suggestions(List.of(CommonCatalogFixtures.suggestion()))
+                .suggestions(List.of(suggestion()))
                 .confidential(true)
                 .internal(true)
                 .imported(true)
                 .importedFrom("github")
-                .noteableIid(1L)
+                .noteableIid(3_000_000_000L)
                 .commandsChanges(Map.of("key", "value"))
                 .build();
     }
@@ -2453,7 +2493,7 @@ public final class CommonCatalogFixtures {
                 .atId("http://gitlab.com/Sandbox.App/1.0.0.json#dependencygroup")
                 .atType("PackageDependencyGroup")
                 .targetFramework("fwk test")
-                .dependencies(List.of(CommonCatalogFixtures.nugetDependency()))
+                .dependencies(List.of(nugetDependency()))
                 .build();
     }
 
@@ -2462,14 +2502,14 @@ public final class CommonCatalogFixtures {
                 .atId("https://gitlab.example.com/api/v4/projects/1/packages/nuget/metadata/MyNuGetPkg/1.3.0.17.json")
                 .packageContent(
                         "https://gitlab.example.com/api/v4/projects/1/packages/nuget/download/MyNuGetPkg/1.3.0.17/helloworld.1.3.0.17.nupkg")
-                .catalogEntry(CommonCatalogFixtures.nugetPackageMetadataCatalogEntry())
+                .catalogEntry(nugetPackageMetadataCatalogEntry())
                 .build();
     }
 
     public static GitLabNugetPackageMetadataCatalogEntry nugetPackageMetadataCatalogEntry() {
         return GitLabNugetPackageMetadataCatalogEntryBuilder.builder()
                 .atId("https://gitlab.example.com/api/v4/projects/1/packages/nuget/metadata/MyNuGetPkg/1.3.0.17.json")
-                .dependencyGroups(List.of(CommonCatalogFixtures.nugetDependencyGroup()))
+                .dependencyGroups(List.of(nugetDependencyGroup()))
                 .id("MyNuGetPkg")
                 .version("1.3.0.17")
                 .tags("tag#1 tag#2")
@@ -2481,14 +2521,14 @@ public final class CommonCatalogFixtures {
                 .projectUrl("http://sandbox.com/project")
                 .licenseUrl("http://sandbox.com/license")
                 .iconUrl("http://sandbox.com/icon")
-                .published("2023-05-08T17:23:25Z")
+                .published(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
 
     public static GitLabNugetPackagesMetadata nugetPackagesMetadata() {
         return GitLabNugetPackagesMetadataBuilder.builder()
                 .count(1)
-                .items(List.of(CommonCatalogFixtures.nugetPackagesMetadataItem()))
+                .items(List.of(nugetPackagesMetadataItem()))
                 .build();
     }
 
@@ -2498,7 +2538,7 @@ public final class CommonCatalogFixtures {
                 .lower("1.3.0.17")
                 .upper("1.3.0.17")
                 .count(1)
-                .items(List.of(CommonCatalogFixtures.nugetPackageMetadata()))
+                .items(List.of(nugetPackageMetadata()))
                 .build();
     }
 
@@ -2510,7 +2550,7 @@ public final class CommonCatalogFixtures {
                 .totalDownloads(1)
                 .verified(true)
                 .version("1.3.0.17")
-                .versions(List.of(CommonCatalogFixtures.nugetSearchResultVersion()))
+                .versions(List.of(nugetSearchResultVersion()))
                 .tags("tag#1 tag#2")
                 .authors("Authors")
                 .description("Description")
@@ -2532,7 +2572,7 @@ public final class CommonCatalogFixtures {
     public static GitLabNugetSearchResults nugetSearchResults() {
         return GitLabNugetSearchResultsBuilder.builder()
                 .totalHits(1)
-                .data(List.of(CommonCatalogFixtures.nugetSearchResult()))
+                .data(List.of(nugetSearchResult()))
                 .build();
     }
 
@@ -2545,28 +2585,28 @@ public final class CommonCatalogFixtures {
 
     public static GitLabPackage packageValue() {
         return GitLabPackageBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("@foo/bar")
                 .conanPackageName("conan_package_name")
                 .version("1.0.3")
-                .packageType("npm")
+                .packageType(GitLabPackageType.MAVEN)
                 .status("default")
-                .links(CommonCatalogFixtures.packageLinks())
+                .links(packageLinks())
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .lastDownloadedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .creatorId(1L)
-                .projectId(1L)
+                .creatorId(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .projectPath("gitlab/foo/bar")
-                .tags(List.of(CommonCatalogFixtures.packageTag()))
-                .pipeline(CommonCatalogFixtures.packagePipeline())
-                .pipelines(List.of(CommonCatalogFixtures.packagePipeline()))
-                .versions(List.of(CommonCatalogFixtures.packageVersion()))
+                .tags(List.of(packageTag()))
+                .pipeline(packagePipeline())
+                .pipelines(List.of(packagePipeline()))
+                .versions(List.of(packageVersion()))
                 .build();
     }
 
     public static GitLabPackageDebianDistribution packageDebianDistribution() {
         return GitLabPackageDebianDistributionBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .codename("sid")
                 .suite("unstable")
                 .origin("Grep")
@@ -2588,64 +2628,64 @@ public final class CommonCatalogFixtures {
 
     public static GitLabPackagePipeline packagePipeline() {
         return GitLabPackagePipelineBuilder.builder()
-                .id(1L)
-                .iid(1L)
-                .projectId(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .sha("0ec9e58fdfca6cdd6652c083c9edb53abc0bad52")
                 .ref("feature-branch")
-                .status("success")
+                .status(GitLabPipelineStatus.CREATED)
                 .source("push")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .webUrl("https://gitlab.example.com/gitlab-org/gitlab-foss/-/pipelines/61")
-                .user(CommonCatalogFixtures.userBasic())
+                .user(userBasic())
                 .build();
     }
 
     public static GitLabPackageTag packageTag() {
         return GitLabPackageTagBuilder.builder()
-                .id(1L)
-                .packageId(1L)
+                .id(3_000_000_000L)
+                .packageId(3_000_000_000L)
                 .name("name")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .projectId(1L)
+                .projectId(3_000_000_000L)
                 .build();
     }
 
     public static GitLabPackageVersion packageVersion() {
         return GitLabPackageVersionBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .version("version")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .tags(List.of(CommonCatalogFixtures.packageVersionTag()))
-                .pipeline(CommonCatalogFixtures.packagePipeline())
+                .tags(List.of(packageVersionTag()))
+                .pipeline(packagePipeline())
                 .build();
     }
 
     public static GitLabPackageVersionTag packageVersionTag() {
         return GitLabPackageVersionTagBuilder.builder()
-                .id(1L)
-                .packageId(1L)
+                .id(3_000_000_000L)
+                .packageId(3_000_000_000L)
                 .name("name")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .projectId(1L)
+                .projectId(3_000_000_000L)
                 .build();
     }
 
     public static GitLabPersonalAccessToken personalAccessToken() {
         return GitLabPersonalAccessTokenBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("John Doe")
                 .revoked(true)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .description("Token to manage api")
                 .scopes(List.of("api"))
-                .userId(1L)
+                .userId(3_000_000_000L)
                 .lastUsedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .lastUsedIps(List.of("127.0.0.1"))
-                .granularScopes(List.of(CommonCatalogFixtures.granularScope()))
+                .granularScopes(List.of(granularScope()))
                 .active(true)
                 .granular(true)
                 .expiresAt(LocalDate.parse("2026-01-01"))
@@ -2654,20 +2694,20 @@ public final class CommonCatalogFixtures {
 
     public static GitLabPersonalAccessTokenWithToken personalAccessTokenWithToken() {
         return GitLabPersonalAccessTokenWithTokenBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("John Doe")
                 .revoked(true)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .description("Token to manage api")
                 .scopes(List.of("api"))
-                .userId(1L)
+                .userId(3_000_000_000L)
                 .lastUsedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .lastUsedIps(List.of("127.0.0.1"))
-                .granularScopes(List.of(CommonCatalogFixtures.granularScope()))
+                .granularScopes(List.of(granularScope()))
                 .active(true)
                 .granular(true)
                 .expiresAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .token("token")
+                .token("glpat-<example-token>")
                 .build();
     }
 
@@ -2682,7 +2722,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabProject project() {
         return GitLabProjectBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .description("desc")
                 .name("project1")
                 .nameWithNamespace("John Doe / project1")
@@ -2698,25 +2738,25 @@ public final class CommonCatalogFixtures {
                 .readmeUrl("https://gitlab.example.com/gitlab/gitlab/blob/master/README.md")
                 .forksCount(1)
                 .licenseUrl("https://gitlab.example.com/gitlab/gitlab/blob/master/LICENCE")
-                .license(CommonCatalogFixtures.licenseBasic())
+                .license(licenseBasic())
                 .avatarUrl("http://example.com/uploads/project/avatar/3/uploads/avatar.png")
                 .starCount(1)
                 .lastActivityAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .visibility("public")
-                .namespace(CommonCatalogFixtures.namespaceBasic())
-                .customAttributes(CommonCatalogFixtures.customAttribute())
+                .visibility(GitLabVisibility.PRIVATE)
+                .namespace(namespaceBasic())
+                .customAttributes(List.of(customAttribute()))
                 .repositoryStorage("default")
-                .forkedFromProject(CommonCatalogFixtures.basicProjectDetails())
+                .forkedFromProject(basicProjectDetails())
                 .containerRegistryImagePrefix("registry.gitlab.example.com/gitlab/gitlab-client")
-                .links(CommonCatalogFixtures.projectLinks())
+                .links(projectLinks())
                 .markedForDeletionAt(LocalDate.parse("2026-01-01"))
                 .markedForDeletionOn(LocalDate.parse("2026-01-01"))
                 .packagesEnabled(true)
                 .emptyRepo(true)
                 .archived(true)
-                .owner(CommonCatalogFixtures.userBasic())
+                .owner(userBasic())
                 .resolveOutdatedDiffDiscussions(true)
-                .containerExpirationPolicy(CommonCatalogFixtures.containerExpirationPolicy())
+                .containerExpirationPolicy(containerExpirationPolicy())
                 .repositoryObjectFormat("sha1")
                 .issuesEnabled(true)
                 .mergeRequestsEnabled(true)
@@ -2751,7 +2791,7 @@ public final class CommonCatalogFixtures {
                 .showDiffPreviewInEmail(true)
                 .sharedRunnersEnabled(true)
                 .lfsEnabled(true)
-                .creatorId(1L)
+                .creatorId(3_000_000_000L)
                 .mrDefaultTargetSelf(true)
                 .importUrl("https://gitlab.com/gitlab/gitlab.git")
                 .importType("git")
@@ -2767,7 +2807,7 @@ public final class CommonCatalogFixtures {
                 .ciJobTokenScopeEnabled(true)
                 .ciSeparatedCaches(true)
                 .ciAllowForkPipelinesToRunInParentProject(true)
-                .ciIdTokenSubClaimComponents(List.of("ci_id_token_sub_claim_components"))
+                .ciIdTokenSubClaimComponents(List.of("ci_id_token_sub_claim_component"))
                 .buildGitStrategy("fetch")
                 .keepLatestArtifact(true)
                 .restrictUserDefinedVariables(true)
@@ -2802,13 +2842,13 @@ public final class CommonCatalogFixtures {
                 .squashCommitTemplate("%(source_branch)")
                 .mrDefaultTitleTemplate("%(source_branch)")
                 .issueBranchTemplate("%(title)")
-                .statistics(CommonCatalogFixtures.projectStatistics())
+                .statistics(projectStatistics())
                 .warnAboutPotentiallyUnwantedCharacters(true)
                 .autocloseReferencedIssues(true)
-                .maxArtifactsSize(1L)
+                .maxArtifactsSize(3_000_000_000L)
                 .approvalsBeforeMerge(1)
                 .mirror(true)
-                .mirrorUserId(1L)
+                .mirrorUserId(3_000_000_000L)
                 .mirrorTriggerBuilds(true)
                 .onlyMirrorProtectedBranches(true)
                 .mirrorOverwritesDivergedBranches(true)
@@ -2818,7 +2858,7 @@ public final class CommonCatalogFixtures {
                 .securityAndComplianceEnabled(true)
                 .secretPushProtectionEnabled(true)
                 .preReceiveSecretDetectionEnabled(true)
-                .complianceFrameworks(List.of("compliance_frameworks"))
+                .complianceFrameworks(List.of("compliance_framework"))
                 .issuesTemplate("issues_template")
                 .mergeRequestsTemplate("merge_requests_template")
                 .ciRestrictPipelineCancellationRole("ci_restrict_pipeline_cancellation_role")
@@ -2826,23 +2866,23 @@ public final class CommonCatalogFixtures {
                 .mergeTrainsEnabled(true)
                 .mergeTrainsSkipTrainAllowed(true)
                 .mergeTrainEnforcement("merge_train_enforcement")
-                .maxPipelinesPerMergeTrain("max_pipelines_per_merge_train")
+                .maxPipelinesPerMergeTrain(1)
                 .onlyAllowMergeIfAllStatusChecksPassed(true)
                 .allowPipelineTriggerApproveDeployment(true)
                 .preventMergeWithoutJiraIssue(true)
                 .autoDuoCodeReviewEnabled(true)
                 .duoCodeReviewDecisionsEnabled(true)
-                .duoCodeReviewDepthAllowed(true)
-                .duoCodeReviewDefaultDepth("standard")
+                .duoCodeReviewLevelAllowed(true)
+                .duoCodeReviewDefaultLevel("lite")
                 .reviewerAssignmentStrategy("code_owners")
                 .duoRemoteFlowsEnabled(true)
                 .duoFoundationalFlowsEnabled(true)
-                .duoScheduledAutomationsEnabled("duo_scheduled_automations_enabled")
+                .duoScheduledAutomationsEnabled(true)
                 .duoSastFpDetectionEnabled(true)
                 .duoSecretDetectionFpEnabled(true)
                 .duoDependencyBumpBreakingChangesEnabled(true)
                 .duoSastVrWorkflowEnabled(true)
-                .webBasedCommitSigningEnabled("web_based_commit_signing_enabled")
+                .webBasedCommitSigningEnabled(true)
                 .sppRepositoryPipelineAccess(true)
                 .securityPolicyPipelineMustSucceed(true)
                 .mergeRequestTitleRegex("/Title of merge request/")
@@ -2850,23 +2890,9 @@ public final class CommonCatalogFixtures {
                 .build();
     }
 
-    public static GitLabProjectAccess projectAccess() {
-        return GitLabProjectAccessBuilder.builder()
-                .accessLevel("access_level")
-                .notificationLevel("notification_level")
-                .build();
-    }
-
-    public static GitLabProjectDailyFetches projectDailyFetches() {
-        return GitLabProjectDailyFetchesBuilder.builder()
-                .count(1)
-                .date(LocalDate.parse("2026-01-01"))
-                .build();
-    }
-
     public static GitLabProjectEntity projectEntity() {
         return GitLabProjectEntityBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("GitLab")
                 .fullPath("gitlab-org/gitlab")
                 .fullName("GitLab Org / GitLab")
@@ -2877,7 +2903,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabProjectIdentity projectIdentity() {
         return GitLabProjectIdentityBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .description("desc")
                 .name("project1")
                 .nameWithNamespace("John Doe / project1")
@@ -2889,7 +2915,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabProjectImportEntity projectImportEntity() {
         return GitLabProjectImportEntityBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("GitLab")
                 .fullPath("gitlab-org/gitlab")
                 .fullName("GitLab Org / GitLab")
@@ -2907,7 +2933,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabProjectImportFailedRelation projectImportFailedRelation() {
         return GitLabProjectImportFailedRelationBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .exceptionClass("StandardError")
                 .source("ImportRepositoryWorker")
@@ -2919,7 +2945,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabProjectImportStatus projectImportStatus() {
         return GitLabProjectImportStatusBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .description("desc")
                 .name("project1")
                 .nameWithNamespace("John Doe / project1")
@@ -2929,7 +2955,7 @@ public final class CommonCatalogFixtures {
                 .importStatus("scheduled")
                 .importType("gitlab_project")
                 .correlationId("dfcf583058ed4508e4c7c617bd7f0edd")
-                .failedRelations(List.of(CommonCatalogFixtures.projectImportFailedRelation()))
+                .failedRelations(List.of(projectImportFailedRelation()))
                 .importError("Error message")
                 .stats(Map.of("key", "value"))
                 .build();
@@ -2950,40 +2976,40 @@ public final class CommonCatalogFixtures {
 
     public static GitLabProjectRepositoryStorageMove projectRepositoryStorageMove() {
         return GitLabProjectRepositoryStorageMoveBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .state("scheduled")
                 .sourceStorageName("default")
                 .destinationStorageName("storage1")
                 .errorMessage("Failed to move repository")
-                .project(CommonCatalogFixtures.projectIdentity())
+                .project(projectIdentity())
                 .build();
     }
 
     public static GitLabProjectStatistics projectStatistics() {
         return GitLabProjectStatisticsBuilder.builder()
                 .commitCount(1)
-                .storageSize(1L)
-                .repositorySize(1L)
-                .wikiSize(1L)
-                .lfsObjectsSize(1L)
-                .jobArtifactsSize(1L)
-                .pipelineArtifactsSize(1L)
-                .packagesSize(1L)
-                .snippetsSize(1L)
-                .uploadsSize(1L)
-                .containerRegistrySize(1L)
+                .storageSize(3_000_000_000L)
+                .repositorySize(3_000_000_000L)
+                .wikiSize(3_000_000_000L)
+                .lfsObjectsSize(3_000_000_000L)
+                .jobArtifactsSize(3_000_000_000L)
+                .pipelineArtifactsSize(3_000_000_000L)
+                .packagesSize(3_000_000_000L)
+                .snippetsSize(3_000_000_000L)
+                .uploadsSize(3_000_000_000L)
+                .containerRegistrySize(3_000_000_000L)
                 .build();
     }
 
     public static GitLabProtectedBranch protectedBranch() {
         return GitLabProtectedBranchBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("main")
-                .pushAccessLevels(List.of(CommonCatalogFixtures.protectedRefAccess()))
-                .mergeAccessLevels(List.of(CommonCatalogFixtures.protectedRefAccess()))
+                .pushAccessLevels(List.of(protectedRefAccess()))
+                .mergeAccessLevels(List.of(protectedRefAccess()))
                 .allowForcePush(true)
-                .unprotectAccessLevels(List.of(CommonCatalogFixtures.protectedRefAccess()))
+                .unprotectAccessLevels(List.of(protectedRefAccess()))
                 .codeOwnerApprovalRequired(true)
                 .inherited(true)
                 .build();
@@ -2992,17 +3018,17 @@ public final class CommonCatalogFixtures {
     public static GitLabProtectedEnvironment protectedEnvironment() {
         return GitLabProtectedEnvironmentBuilder.builder()
                 .name("production")
-                .deployAccessLevels(CommonCatalogFixtures.protectedEnvironmentsDeployAccessLevel())
+                .deployAccessLevels(List.of(protectedEnvironmentsDeployAccessLevel()))
                 .requiredApprovalCount(1)
-                .approvalRules(CommonCatalogFixtures.protectedEnvironmentsApprovalRule())
+                .approvalRules(List.of(protectedEnvironmentsApprovalRule()))
                 .build();
     }
 
     public static GitLabProtectedEnvironmentsApprovalRule protectedEnvironmentsApprovalRule() {
         return GitLabProtectedEnvironmentsApprovalRuleBuilder.builder()
-                .id(1L)
-                .userId(1L)
-                .groupId(1L)
+                .id(3_000_000_000L)
+                .userId(3_000_000_000L)
+                .groupId(3_000_000_000L)
                 .accessLevel(1)
                 .accessLevelDescription("access_level_description")
                 .requiredApprovals(1)
@@ -3012,13 +3038,13 @@ public final class CommonCatalogFixtures {
 
     public static GitLabProtectedEnvironmentsDeployAccessLevel protectedEnvironmentsDeployAccessLevel() {
         return GitLabProtectedEnvironmentsDeployAccessLevelBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .accessLevel(1)
                 .accessLevelDescription("Maintainers")
-                .deployKeyId(1L)
-                .userId(1L)
-                .groupId(1L)
-                .memberRoleId(1L)
+                .deployKeyId(3_000_000_000L)
+                .userId(3_000_000_000L)
+                .groupId(3_000_000_000L)
+                .memberRoleId(3_000_000_000L)
                 .memberRoleName("Lead Developer")
                 .groupInheritanceType(1)
                 .build();
@@ -3026,13 +3052,13 @@ public final class CommonCatalogFixtures {
 
     public static GitLabProtectedRefAccess protectedRefAccess() {
         return GitLabProtectedRefAccessBuilder.builder()
-                .id(1L)
-                .accessLevel(1)
+                .id(3_000_000_000L)
+                .accessLevel(GitLabProtectedRefAccessLevel.NO_ACCESS)
                 .accessLevelDescription("Maintainers")
-                .deployKeyId(1L)
-                .userId(1L)
-                .groupId(1L)
-                .memberRoleId(1L)
+                .deployKeyId(3_000_000_000L)
+                .userId(3_000_000_000L)
+                .groupId(3_000_000_000L)
+                .memberRoleId(3_000_000_000L)
                 .memberRoleName("Lead Developer")
                 .build();
     }
@@ -3051,45 +3077,45 @@ public final class CommonCatalogFixtures {
 
     public static GitLabRelatedEpic relatedEpic() {
         return GitLabRelatedEpicBuilder.builder()
-                .id(1L)
-                .workItemId(1L)
-                .iid(1L)
+                .id(3_000_000_000L)
+                .workItemId(3_000_000_000L)
+                .iid(3_000_000_000L)
                 .color("#1068bf")
                 .textColor("#1068bf")
-                .groupId(1L)
-                .parentId(1L)
-                .parentIid(1L)
+                .groupId(3_000_000_000L)
+                .parentId(3_000_000_000L)
+                .parentIid(3_000_000_000L)
                 .imported(true)
                 .importedFrom("github")
                 .title("My Epic")
                 .description("Epic description")
                 .confidential(true)
-                .author(CommonCatalogFixtures.userBasic())
+                .author(userBasic())
                 .startDate(LocalDate.parse("2026-01-01"))
                 .startDateIsFixed(true)
-                .startDateFixed(Instant.parse("2026-01-01T00:00:00Z"))
+                .startDateFixed(LocalDate.parse("2026-01-01"))
                 .startDateFromInheritedSource(Instant.parse("2026-01-01T00:00:00Z"))
                 .startDateFromMilestones(Instant.parse("2026-01-01T00:00:00Z"))
-                .endDate(Instant.parse("2026-01-01T00:00:00Z"))
+                .endDate(LocalDate.parse("2026-01-01"))
                 .dueDate(LocalDate.parse("2026-01-01"))
                 .dueDateIsFixed(true)
-                .dueDateFixed(Instant.parse("2026-01-01T00:00:00Z"))
+                .dueDateFixed(LocalDate.parse("2026-01-01"))
                 .dueDateFromInheritedSource(Instant.parse("2026-01-01T00:00:00Z"))
                 .dueDateFromMilestones(Instant.parse("2026-01-01T00:00:00Z"))
                 .state("opened")
                 .webEditUrl("http://gitlab.example.com/groups/test/-/epics/4/edit")
                 .webUrl("http://gitlab.example.com/groups/test/-/epics/4")
-                .references(CommonCatalogFixtures.issuableReferences())
+                .references(issuableReferences())
                 .reference("&1")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .closedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .labels(List.of("labels"))
+                .labels(List.of("label"))
                 .upvotes(1)
                 .downvotes(1)
                 .subscribed(true)
-                .links(CommonCatalogFixtures.relatedEpicLinks())
-                .relatedEpicLinkId(1L)
+                .links(relatedEpicLinks())
+                .relatedEpicLinkId(3_000_000_000L)
                 .linkType("relates_to")
                 .linkCreatedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .linkUpdatedAt(Instant.parse("2026-01-01T00:00:00Z"))
@@ -3114,22 +3140,23 @@ public final class CommonCatalogFixtures {
                 .releasedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .upcomingRelease(true)
                 .descriptionHtml("description_html")
-                .author(CommonCatalogFixtures.userBasic())
-                .commit(CommonCatalogFixtures.commit())
-                .milestones(List.of(CommonCatalogFixtures.milestoneWithStats()))
+                .author(userBasic())
+                .commit(commit())
+                .milestones(List.of(milestoneWithStats()))
                 .commitPath("/root/app/commit/588440f66559714280628a4f9799f0c4eb880a4a")
                 .tagPath("/root/app/-/tags/v1.0")
-                .assets(CommonCatalogFixtures.releaseAssets())
-                .evidences(List.of(CommonCatalogFixtures.releaseEvidence()))
-                .links(CommonCatalogFixtures.releaseLinks())
+                .assets(releaseAssets())
+                .evidences(List.of(releaseEvidence()))
+                .links(releaseLinks())
+                .warnings(List.of("No evidence was collected for this release."))
                 .build();
     }
 
     public static GitLabReleaseAssets releaseAssets() {
         return GitLabReleaseAssetsBuilder.builder()
                 .count(1)
-                .sources(List.of(CommonCatalogFixtures.releaseSource()))
-                .links(List.of(ReleaselinksCatalogFixtures.releaseLink()))
+                .sources(List.of(releaseSource()))
+                .links(List.of(releaseLink()))
                 .build();
     }
 
@@ -3138,6 +3165,16 @@ public final class CommonCatalogFixtures {
                 .sha("760d6cdfb0879c3ffedec13af470e0f71cf52c6cde4d")
                 .filepath("https://gitlab.example.com/root/app/-/releases/v1.0/evidence.json")
                 .collectedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .build();
+    }
+
+    public static GitLabReleaseLink releaseLink() {
+        return GitLabReleaseLinkBuilder.builder()
+                .id(3_000_000_000L)
+                .name("app-v1.0.dmg")
+                .url("https://gitlab.example.com/root/app/-/jobs/688/artifacts/raw/bin/app-v1.0.dmg")
+                .directAssetUrl("https://gitlab.example.com/root/app/-/releases/v1.0/downloads/app-v1.0.dmg")
+                .linkType(GitLabReleaseLinkType.OTHER)
                 .build();
     }
 
@@ -3160,9 +3197,81 @@ public final class CommonCatalogFixtures {
                 .build();
     }
 
-    public static GitLabSSHKey sshkey() {
-        return GitLabSSHKeyBuilder.builder()
-                .id(1L)
+    public static GitLabResourceAccessToken resourceAccessToken() {
+        return GitLabResourceAccessTokenBuilder.builder()
+                .id(3_000_000_000L)
+                .name("John Doe")
+                .revoked(true)
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .description("Token to manage api")
+                .scopes(List.of("api"))
+                .userId(3_000_000_000L)
+                .lastUsedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .lastUsedIps(List.of("127.0.0.1"))
+                .granularScopes(List.of(granularScope()))
+                .active(true)
+                .granular(true)
+                .expiresAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .accessLevel(GitLabAccessLevel.GUEST)
+                .resourceType(GitLabResourceAccessTokenResourceType.PROJECT)
+                .resourceId(3_000_000_000L)
+                .build();
+    }
+
+    public static GitLabSamlGroupLink samlGroupLink() {
+        return GitLabSamlGroupLinkBuilder.builder()
+                .name("saml-group-1")
+                .accessLevel(GitLabAccessLevel.MINIMAL_ACCESS)
+                .memberRoleId(3_000_000_000L)
+                .provider("saml")
+                .build();
+    }
+
+    public static GitLabScimIdentity scimIdentity() {
+        return GitLabScimIdentityBuilder.builder()
+                .externUid("extern_uid")
+                .groupId(3_000_000_000L)
+                .active(true)
+                .build();
+    }
+
+    public static GitLabSnippet snippet() {
+        return GitLabSnippetBuilder.builder()
+                .id(3_000_000_000L)
+                .title("test")
+                .description("Ruby test snippet")
+                .visibility(GitLabVisibility.PRIVATE)
+                .author(userBasic())
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .projectId(3_000_000_000L)
+                .webUrl("http://example.com/example/example/snippets/1")
+                .rawUrl("http://example.com/example/example/snippets/1/raw")
+                .sshUrlToRepo("ssh://user@gitlab.example.com/snippets/65.git")
+                .httpUrlToRepo("https://gitlab.example.com/snippets/65.git")
+                .fileName("add.rb")
+                .files(List.of(Map.of("key", "value")))
+                .imported(true)
+                .importedFrom("none")
+                .repositoryStorage("default")
+                .build();
+    }
+
+    public static GitLabSnippetRepositoryStorageMove snippetRepositoryStorageMove() {
+        return GitLabSnippetRepositoryStorageMoveBuilder.builder()
+                .id(3_000_000_000L)
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .state("scheduled")
+                .sourceStorageName("default")
+                .destinationStorageName("storage1")
+                .errorMessage("Failed to move repository")
+                .snippet(basicSnippet())
+                .build();
+    }
+
+    public static GitLabSshKey sshKey() {
+        return GitLabSshKeyBuilder.builder()
+                .id(3_000_000_000L)
                 .title("Sample key 25")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .expiresAt(Instant.parse("2026-01-01T00:00:00Z"))
@@ -3173,42 +3282,13 @@ public final class CommonCatalogFixtures {
                 .build();
     }
 
-    public static GitLabSamlGroupLink samlGroupLink() {
-        return GitLabSamlGroupLinkBuilder.builder()
-                .name("saml-group-1")
-                .accessLevel(1)
-                .memberRoleId(1L)
-                .provider("saml")
-                .build();
-    }
-
-    public static GitLabScimIdentity scimIdentity() {
-        return GitLabScimIdentityBuilder.builder()
-                .externUid("extern_uid")
-                .groupId(1L)
-                .active(true)
-                .build();
-    }
-
-    public static GitLabSnippetRepositoryStorageMove snippetRepositoryStorageMove() {
-        return GitLabSnippetRepositoryStorageMoveBuilder.builder()
-                .id(1L)
-                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .state("scheduled")
-                .sourceStorageName("default")
-                .destinationStorageName("storage1")
-                .errorMessage("Failed to move repository")
-                .snippet(CommonCatalogFixtures.basicSnippet())
-                .build();
-    }
-
     public static GitLabStorageShardEntity storageShardEntity() {
         return GitLabStorageShardEntityBuilder.builder().name("name").build();
     }
 
     public static GitLabSuggestion suggestion() {
         return GitLabSuggestionBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .fromLine(1)
                 .toLine(1)
                 .appliable(true)
@@ -3241,10 +3321,10 @@ public final class CommonCatalogFixtures {
 
     public static GitLabTodo todo() {
         return GitLabTodoBuilder.builder()
-                .id(1L)
-                .project(CommonCatalogFixtures.projectIdentity())
-                .group(CommonCatalogFixtures.namespaceBasic())
-                .author(CommonCatalogFixtures.userBasic())
+                .id(3_000_000_000L)
+                .project(projectIdentity())
+                .group(namespaceBasic())
+                .author(userBasic())
                 .actionName("assigned")
                 .targetType("Issue")
                 .target(Map.of("key", "value"))
@@ -3258,7 +3338,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabUser user() {
         return GitLabUserBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .username("admin")
                 .publicEmail("john@example.com")
                 .name("Administrator")
@@ -3266,7 +3346,7 @@ public final class CommonCatalogFixtures {
                 .locked(true)
                 .avatarUrl("https://gravatar.com/avatar/1")
                 .avatarPath("/user/avatar/28/The-Big-Lebowski-400-400.png")
-                .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
+                .customAttributes(List.of(customAttribute()))
                 .webUrl("https://gitlab.example.com/root")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .bio("bio")
@@ -3298,7 +3378,7 @@ public final class CommonCatalogFixtures {
 
     public static GitLabUserBasic userBasic() {
         return GitLabUserBasicBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .username("admin")
                 .publicEmail("john@example.com")
                 .name("Administrator")
@@ -3306,14 +3386,14 @@ public final class CommonCatalogFixtures {
                 .locked(true)
                 .avatarUrl("https://gravatar.com/avatar/1")
                 .avatarPath("/user/avatar/28/The-Big-Lebowski-400-400.png")
-                .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
+                .customAttributes(List.of(customAttribute()))
                 .webUrl("https://gitlab.example.com/root")
                 .build();
     }
 
     public static GitLabUserPublic userPublic() {
         return GitLabUserPublicBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .username("admin")
                 .publicEmail("john@example.com")
                 .name("Administrator")
@@ -3321,7 +3401,7 @@ public final class CommonCatalogFixtures {
                 .locked(true)
                 .avatarUrl("https://gravatar.com/avatar/1")
                 .avatarPath("/user/avatar/28/The-Big-Lebowski-400-400.png")
-                .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
+                .customAttributes(List.of(customAttribute()))
                 .webUrl("https://gitlab.example.com/root")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .bio("bio")
@@ -3344,11 +3424,11 @@ public final class CommonCatalogFixtures {
                 .confirmedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .lastActivityOn(LocalDate.parse("2026-01-01"))
                 .email("john@example.com")
-                .themeId(1L)
-                .colorSchemeId(1L)
+                .themeId(3_000_000_000L)
+                .colorSchemeId(3_000_000_000L)
                 .projectsLimit(1)
                 .currentSignInAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .identities(List.of(CommonCatalogFixtures.identity()))
+                .identities(List.of(identity()))
                 .canCreateGroup(true)
                 .canCreateProject(true)
                 .twoFactorEnabled(true)
@@ -3356,98 +3436,37 @@ public final class CommonCatalogFixtures {
                 .privateProfile(true)
                 .commitEmail("commit_email")
                 .preferredLanguage("en")
-                .sharedRunnersMinutesLimit("shared_runners_minutes_limit")
-                .extraSharedRunnersMinutesLimit("extra_shared_runners_minutes_limit")
-                .scimIdentities(List.of(CommonCatalogFixtures.scimIdentity()))
+                .sharedRunnersMinutesLimit(1)
+                .extraSharedRunnersMinutesLimit(1)
+                .scimIdentities(List.of(scimIdentity()))
                 .build();
     }
 
     public static GitLabUserSafe userSafe() {
         return GitLabUserSafeBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .username("admin")
                 .publicEmail("john@example.com")
                 .name("Administrator")
-                .build();
-    }
-
-    public static GitLabUserWithAdmin userWithAdmin() {
-        return GitLabUserWithAdminBuilder.builder()
-                .id(1L)
-                .username("admin")
-                .publicEmail("john@example.com")
-                .name("Administrator")
-                .state("active")
-                .locked(true)
-                .avatarUrl("https://gravatar.com/avatar/1")
-                .avatarPath("/user/avatar/28/The-Big-Lebowski-400-400.png")
-                .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
-                .webUrl("https://gitlab.example.com/root")
-                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .bio("bio")
-                .location("location")
-                .linkedin("linkedin")
-                .twitter("twitter")
-                .discord("discord")
-                .websiteUrl("website_url")
-                .github("github")
-                .jobTitle("job_title")
-                .pronouns("pronouns")
-                .organization("organization")
-                .bot(true)
-                .workInformation("work_information")
-                .followers("followers")
-                .following("following")
-                .isFollowed("is_followed")
-                .localTime("local_time")
-                .lastSignInAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .confirmedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .lastActivityOn(LocalDate.parse("2026-01-01"))
-                .email("john@example.com")
-                .themeId(1L)
-                .colorSchemeId(1L)
-                .projectsLimit(1)
-                .currentSignInAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .identities(List.of(CommonCatalogFixtures.identity()))
-                .canCreateGroup(true)
-                .canCreateProject(true)
-                .twoFactorEnabled(true)
-                .external(true)
-                .privateProfile(true)
-                .commitEmail("commit_email")
-                .preferredLanguage("en")
-                .sharedRunnersMinutesLimit("shared_runners_minutes_limit")
-                .extraSharedRunnersMinutesLimit("extra_shared_runners_minutes_limit")
-                .scimIdentities(List.of(CommonCatalogFixtures.scimIdentity()))
-                .isAdmin("is_admin")
-                .note("note")
-                .namespaceId("namespace_id")
-                .provisionedByProjectId("provisioned_by_project_id")
-                .createdBy(CommonCatalogFixtures.userBasic())
-                .usingLicenseSeat("using_license_seat")
-                .isAuditor("is_auditor")
-                .provisionedByGroupId("provisioned_by_group_id")
-                .enterpriseGroupId("enterprise_group_id")
-                .enterpriseGroupAssociatedAt("enterprise_group_associated_at")
                 .build();
     }
 
     public static GitLabVulnerability vulnerability() {
         return GitLabVulnerabilityBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .title("title")
                 .description("description")
                 .state("state")
                 .severity("severity")
                 .reportType("report_type")
-                .project(CommonCatalogFixtures.projectIdentity())
+                .project(projectIdentity())
                 .finding(Map.of("key", "value"))
                 .resolvedOnDefaultBranch(true)
                 .projectDefaultBranch("project_default_branch")
-                .authorId(1L)
-                .resolvedById(1L)
-                .dismissedById(1L)
-                .confirmedById(1L)
+                .authorId(3_000_000_000L)
+                .resolvedById(3_000_000_000L)
+                .dismissedById(3_000_000_000L)
+                .confirmedById(3_000_000_000L)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .resolvedAt(Instant.parse("2026-01-01T00:00:00Z"))
@@ -3455,9 +3474,24 @@ public final class CommonCatalogFixtures {
                 .confirmedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .lastEditedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .startDate(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedById(1L)
-                .lastEditedById(1L)
+                .updatedById(3_000_000_000L)
+                .lastEditedById(3_000_000_000L)
                 .dueDate(Instant.parse("2026-01-01T00:00:00Z"))
+                .build();
+    }
+
+    public static GitLabWebHookLog webHookLog() {
+        return GitLabWebHookLogBuilder.builder()
+                .id(3_000_000_000L)
+                .url("https://example.com")
+                .trigger("push_hooks")
+                .requestHeaders(Map.of("key", "value"))
+                .requestData(Map.of("key", "value"))
+                .responseHeaders(Map.of("key", "value"))
+                .responseBody("\"{\\\"success\\\":true}\"")
+                .executionDuration(1.5)
+                .responseStatus("200")
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
 
@@ -3466,7 +3500,7 @@ public final class CommonCatalogFixtures {
                 .fileName("dk.png")
                 .filePath("uploads/6a061c4cf9f1c28cb22c384b4b8d4e3c/dk.png")
                 .branch("main")
-                .link(CommonCatalogFixtures.wikiAttachmentLink())
+                .link(wikiAttachmentLink())
                 .build();
     }
 
@@ -3479,10 +3513,10 @@ public final class CommonCatalogFixtures {
 
     public static GitLabWikiPage wikiPage() {
         return GitLabWikiPageBuilder.builder()
-                .format("markdown")
+                .format(GitLabWikiFormat.MARKDOWN)
                 .slug("deploy")
                 .title("deploy")
-                .wikiPageMetaId(1L)
+                .wikiPageMetaId(3_000_000_000L)
                 .content("Here is an instruction how to deploy this project.")
                 .encoding("UTF-8")
                 .frontMatter(Map.of("key", "value"))
@@ -3491,16 +3525,65 @@ public final class CommonCatalogFixtures {
 
     public static GitLabWikiPageBasic wikiPageBasic() {
         return GitLabWikiPageBasicBuilder.builder()
-                .format("markdown")
+                .format(GitLabWikiFormat.MARKDOWN)
                 .slug("deploy")
                 .title("deploy")
-                .wikiPageMetaId(1L)
+                .wikiPageMetaId(3_000_000_000L)
+                .build();
+    }
+
+    public static GitLabWorkItem workItem() {
+        return GitLabWorkItemBuilder.builder()
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
+                .title("Impedit et ut et dolores vero provident ullam est")
+                .description("Repellendus impedit et vel velit dignissimos.")
+                .state("closed")
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .closedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .closedBy(userBasic())
+                .labels(List.of("bug"))
+                .milestone(milestone())
+                .assignees(List.of(userBasic()))
+                .author(userBasic())
+                .type("TASK")
+                .assignee(userBasic())
+                .userNotesCount(1)
+                .mergeRequestsCount(1)
+                .upvotes(1)
+                .downvotes(1)
+                .startDate(LocalDate.parse("2026-01-01"))
+                .dueDate(LocalDate.parse("2026-01-01"))
+                .confidential(true)
+                .discussionLocked(true)
+                .issueType("issue")
+                .webUrl("http://example.com/example/example/issues/14")
+                .timeStats(issuableTimeStats())
+                .taskCompletionStatus(taskCompletionStatus())
+                .weight(1)
+                .blockingIssuesCount(1)
+                .hasTasks(true)
+                .taskStatus("2 of 4 tasks completed")
+                .links(instanceSearchListItemLinks())
+                .references(issuableReferences())
+                .severity(GitLabInstanceSearchListItemSeverity.UNKNOWN)
+                .subscribed(true)
+                .movedToId(3_000_000_000L)
+                .imported(true)
+                .importedFrom("github")
+                .serviceDeskReplyTo("user@example.com")
+                .epicIid("epic_iid")
+                .epic(epicBaseEntity())
+                .iteration(iteration())
+                .healthStatus("health_status")
                 .build();
     }
 
     public static GitLabWorkItemsStatus workItemsStatus() {
         return GitLabWorkItemsStatusBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("To do")
                 .iconName(GitLabWorkItemsStatusIconName.STATUS_NEUTRAL)
                 .color("#737278")

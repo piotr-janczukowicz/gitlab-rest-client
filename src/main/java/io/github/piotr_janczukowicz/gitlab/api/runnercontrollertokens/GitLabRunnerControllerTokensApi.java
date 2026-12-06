@@ -3,12 +3,12 @@ package io.github.piotr_janczukowicz.gitlab.api.runnercontrollertokens;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of runner controller tokens. */
 public final class GitLabRunnerControllerTokensApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/runner_controllers/{runner_controller_id}/tokens");
     private static final PathTemplate GET = PathTemplate.of("/runner_controllers/{runner_controller_id}/tokens/{id}");
@@ -28,14 +27,8 @@ public final class GitLabRunnerControllerTokensApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabCiRunnerControllerToken>> CI_RUNNER_CONTROLLER_TOKEN_LIST_TYPE =
             JsonTypes.listOf(GitLabCiRunnerControllerToken.class);
     private static final GitLabListSpec<GitLabCiRunnerControllerToken> CI_RUNNER_CONTROLLER_TOKEN_SPEC =
-            GitLabListSpec.offset(CI_RUNNER_CONTROLLER_TOKEN_LIST_TYPE);
+            GitLabListSpec.pages(CI_RUNNER_CONTROLLER_TOKEN_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabRunnerControllerTokensApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -68,9 +61,9 @@ public final class GitLabRunnerControllerTokensApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabPage<GitLabCiRunnerControllerToken> list(
             final long runnerControllerId, final GitLabPageRequest request) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4RunnerControllersRunnerControllerIdTokens");
+        requireTier(GitLabTier.ULTIMATE, "getApiV4RunnerControllersRunnerControllerIdTokens");
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, CI_RUNNER_CONTROLLER_TOKEN_SPEC, runnerControllerId);
+        return list(LIST, Map.of(), request, CI_RUNNER_CONTROLLER_TOKEN_SPEC, runnerControllerId);
     }
 
     /**
@@ -85,11 +78,27 @@ public final class GitLabRunnerControllerTokensApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public GitLabCiRunnerControllerToken create(
+    public GitLabCiRunnerControllerTokenWithToken create(
             final long runnerControllerId, final GitLabRunnerControllerTokensCreatePayload payload) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4RunnerControllersRunnerControllerIdTokens");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4RunnerControllersRunnerControllerIdTokens");
         requireNonNull(payload, "payload");
-        return caller.fetch(caller.json(post(LIST, runnerControllerId), payload), GitLabCiRunnerControllerToken.class);
+        return caller.fetch(
+                caller.json(post(LIST, runnerControllerId), payload), GitLabCiRunnerControllerTokenWithToken.class);
+    }
+
+    /**
+     * Create ({@code POST /runner_controllers/{runner_controller_id}/tokens}).
+     *
+     * @param runnerControllerId the runner controller id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than ultimate
+     */
+    @RequiresTier(GitLabTier.ULTIMATE)
+    public GitLabCiRunnerControllerTokenWithToken create(final long runnerControllerId) throws IOException {
+        requireTier(GitLabTier.ULTIMATE, "postApiV4RunnerControllersRunnerControllerIdTokens");
+        return caller.fetch(post(LIST, runnerControllerId), GitLabCiRunnerControllerTokenWithToken.class);
     }
 
     /**
@@ -105,8 +114,8 @@ public final class GitLabRunnerControllerTokensApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.ULTIMATE)
     public Optional<GitLabCiRunnerControllerToken> get(final long runnerControllerId, final long id)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4RunnerControllersRunnerControllerIdTokensId");
-        return caller.fetchOrEmpty(get(GET, runnerControllerId, id), GitLabCiRunnerControllerToken.class);
+        requireTier(GitLabTier.ULTIMATE, "getApiV4RunnerControllersRunnerControllerIdTokensId");
+        return caller.find(get(GET, runnerControllerId, id), GitLabCiRunnerControllerToken.class);
     }
 
     /**
@@ -120,7 +129,7 @@ public final class GitLabRunnerControllerTokensApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public void delete(final long runnerControllerId, final long id) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "deleteApiV4RunnerControllersRunnerControllerIdTokensId");
+        requireTier(GitLabTier.ULTIMATE, "deleteApiV4RunnerControllersRunnerControllerIdTokensId");
         caller.send(delete(GET, runnerControllerId, id));
     }
 
@@ -137,7 +146,7 @@ public final class GitLabRunnerControllerTokensApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabCiRunnerControllerTokenWithToken rotate(final long runnerControllerId, final long id)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4RunnerControllersRunnerControllerIdTokensIdRotate");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4RunnerControllersRunnerControllerIdTokensIdRotate");
         return caller.fetch(post(ROTATE, runnerControllerId, id), GitLabCiRunnerControllerTokenWithToken.class);
     }
 }

@@ -1,5 +1,5 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "name": "name",
   "url": "url",
   "internal_url": "internal_url",
@@ -12,13 +12,13 @@
   "container_repositories_max_capacity": 1,
   "selective_sync_type": "selective_sync_type",
   "selective_sync_shards": [
-    "selective_sync_shards"
+    "selective_sync_shard"
   ],
   "selective_sync_namespace_ids": [
-    1
+    3000000000
   ],
   "selective_sync_organization_ids": [
-    1
+    3000000000
   ],
   "minimum_reverification_interval": 1,
   "checksum_mismatch_report_threshold": 1,

@@ -16,82 +16,72 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
+import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabKnowledgeGraphApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabKnowledgeGraphApi api() {
         return new GitLabKnowledgeGraphApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabKnowledgeGraphApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
     }
 
     @Test
-    void getNamespaces_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void listNamespaces_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabKnowledgeGraphApi lowTier =
                 new GitLabKnowledgeGraphApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.getNamespaces());
+        final Throwable thrown = catchThrowable(lowTier::listNamespaces);
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
 
     @Test
-    void getNamespaces_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
+    void listNamespaces_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
         final GitLabKnowledgeGraphApi lowTier =
                 new GitLabKnowledgeGraphApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.getNamespaces());
+        final Throwable thrown = catchThrowable(lowTier::listNamespaces);
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
     }
 
     @Test
-    void getNamespaces_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void listNamespaces_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(
                         200,
-                        FileUtils.readString(
-                                GitLabAnalyticsKnowledgeGraphEnabledNamespace.class,
-                                "analytics-knowledge-graph-enabled-namespace.json")));
+                        "["
+                                + FileUtils.readString(
+                                        GitLabAnalyticsKnowledgeGraphEnabledNamespace.class,
+                                        "analytics-knowledge-graph-enabled-namespace.json")
+                                + "]"));
 
-        final GitLabAnalyticsKnowledgeGraphEnabledNamespace result = api().getNamespaces();
+        final List<GitLabAnalyticsKnowledgeGraphEnabledNamespace> result = api().listNamespaces();
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result)
-                    .isEqualTo(KnowledgegraphCatalogFixtures.analyticsKnowledgeGraphEnabledNamespace());
+                    .containsExactly(KnowledgeGraphCatalogFixtures.analyticsKnowledgeGraphEnabledNamespace());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/admin/knowledge_graph/namespaces");
         });
     }
 
     @Test
-    void getNamespaces_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
-        when(transport.execute(any())).thenReturn(response(404, null));
-
-        final Throwable thrown = catchThrowable(() -> api().getNamespaces());
-
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void updateNamespace_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void updateNamespace_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabKnowledgeGraphApi lowTier =
                 new GitLabKnowledgeGraphApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
@@ -125,9 +115,10 @@ class GitLabKnowledgeGraphApiTest {
 
         assertSoftly(softly -> {
             softly.assertThat(result)
-                    .isEqualTo(KnowledgegraphCatalogFixtures.analyticsKnowledgeGraphEnabledNamespace());
+                    .isEqualTo(KnowledgeGraphCatalogFixtures.analyticsKnowledgeGraphEnabledNamespace());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/admin/knowledge_graph/namespaces/group%2Fsub%2Fproject");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -140,8 +131,19 @@ class GitLabKnowledgeGraphApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateNamespace_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabKnowledgeGraphApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.updateNamespace(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
-    void deleteNamespace_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void deleteNamespace_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabKnowledgeGraphApi lowTier =
                 new GitLabKnowledgeGraphApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
@@ -168,8 +170,11 @@ class GitLabKnowledgeGraphApiTest {
         api().deleteNamespace("group/sub/project");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("DELETE /api/v4/admin/knowledge_graph/namespaces/group%2Fsub%2Fproject");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("DELETE /api/v4/admin/knowledge_graph/namespaces/group%2Fsub%2Fproject");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -179,5 +184,16 @@ class GitLabKnowledgeGraphApiTest {
         final Throwable thrown = catchThrowable(() -> api().deleteNamespace("group/sub/project"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void deleteNamespace_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabKnowledgeGraphApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteNamespace(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

@@ -4,9 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -14,68 +12,62 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectRepositoriesBatchBlobPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenFilesIsNullable() {
+    void constructor_shouldRefuseNull_whenFilesIsNull() {
         final GitLabProjectRepositoriesBatchBlobPayloadBuilder builder =
                 GitLabProjectRepositoriesBatchBlobPayloadBuilder.builder(
                                 RepositoriesCatalogFixtures.projectRepositoriesBatchBlobPayload())
                         .files(null);
 
-        final GitLabProjectRepositoriesBatchBlobPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.files()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("files");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectRepositoriesBatchBlobPayload value =
-                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobPayload();
+    void constructor_shouldRefuse_whenFilesHasTooManyItems() {
+        final GitLabProjectRepositoriesBatchBlobPayloadBuilder builder =
+                GitLabProjectRepositoriesBatchBlobPayloadBuilder.builder(
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobPayload())
+                        .files(List.of(
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile(),
+                                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile()));
 
-        assertThat(value.files()).isEqualTo(List.of(RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile()));
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectRepositoriesBatchBlobPayload original =
-                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobPayload();
-
-        final GitLabProjectRepositoriesBatchBlobPayload rebuilt =
-                GitLabProjectRepositoriesBatchBlobPayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenFilesSourceChangesLater() {
+    void constructor_shouldCopyFiles_whenSourceChanges() {
         final List<GitLabProjectRepositoriesBatchBlobFile> source =
                 new ArrayList<>(List.of(RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile()));
-        final GitLabProjectRepositoriesBatchBlobPayload built =
+        final GitLabProjectRepositoriesBatchBlobPayload value =
                 GitLabProjectRepositoriesBatchBlobPayloadBuilder.builder(
                                 RepositoriesCatalogFixtures.projectRepositoriesBatchBlobPayload())
                         .files(source)
                         .build();
+
         source.clear();
 
-        assertThat(built.files()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenFilesIsRead() {
-        final GitLabProjectRepositoriesBatchBlobPayload built =
-                RepositoriesCatalogFixtures.projectRepositoriesBatchBlobPayload();
-        final List<GitLabProjectRepositoriesBatchBlobFile> values = built.files();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectRepositoriesBatchBlobPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("files");
+        assertThat(value.files()).isEqualTo(List.of(RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile()));
     }
 }

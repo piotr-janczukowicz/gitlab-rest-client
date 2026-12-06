@@ -1,7 +1,7 @@
 {
-  "id": 1,
-  "author_id": 1,
-  "merge_request_id": 1,
+  "id": 3000000000,
+  "author_id": 3000000000,
+  "merge_request_id": 3000000000,
   "resolve_discussion": true,
   "discussion_id": "6a9c1750b37d513a43987b574953fceb50b03ce7",
   "note": "This is a note",

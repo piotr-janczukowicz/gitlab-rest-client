@@ -7,8 +7,8 @@
   },
   "type": "type",
   "event_id": "event_id",
-  "event_time": 1,
+  "event_time": 1767225600,
   "authed_users": [
-    "authed_users"
+    "authed_user"
   ]
 }

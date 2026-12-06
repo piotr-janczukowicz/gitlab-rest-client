@@ -12,7 +12,6 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
 
-/** The GitLab operations of project protected packages. */
 public final class GitLabProjectProtectedPackagesApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/packages/protection/rules");
@@ -21,12 +20,6 @@ public final class GitLabProjectProtectedPackagesApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabProjectPackagesProtectionRule>>
             PROJECT_PACKAGES_PROTECTION_RULE_LIST_TYPE = JsonTypes.listOf(GitLabProjectPackagesProtectionRule.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectProtectedPackagesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -85,6 +78,22 @@ public final class GitLabProjectProtectedPackagesApi extends GitLabResourceApi {
         return caller.fetch(
                 caller.json(patch(UPDATE, id, packageProtectionRuleId), payload),
                 GitLabProjectPackagesProtectionRule.class);
+    }
+
+    /**
+     * Update ({@code PATCH /projects/{id}/packages/protection/rules/{package_protection_rule_id}}).
+     *
+     * @param id the id
+     * @param packageProtectionRuleId the package protection rule id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabProjectPackagesProtectionRule update(final String id, final long packageProtectionRuleId)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(patch(UPDATE, id, packageProtectionRuleId), GitLabProjectPackagesProtectionRule.class);
     }
 
     /**

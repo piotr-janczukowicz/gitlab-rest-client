@@ -1,21 +1,85 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "relative_position": 1,
   "epic": {
-    "key": "value"
+    "id": 3000000000,
+    "work_item_id": 3000000000,
+    "iid": 3000000000,
+    "color": "#1068bf",
+    "text_color": "#1068bf",
+    "group_id": 3000000000,
+    "parent_id": 3000000000,
+    "parent_iid": 3000000000,
+    "imported": true,
+    "imported_from": "github",
+    "title": "My Epic",
+    "description": "Epic description",
+    "confidential": true,
+    "author": {
+      "id": 3000000000,
+      "username": "admin",
+      "public_email": "john@example.com",
+      "name": "Administrator",
+      "state": "active",
+      "locked": true,
+      "avatar_url": "https://gravatar.com/avatar/1",
+      "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+      "custom_attributes": [
+        {
+          "key": "foo",
+          "value": "bar"
+        }
+      ],
+      "web_url": "https://gitlab.example.com/root"
+    },
+    "start_date": "2026-01-01",
+    "start_date_is_fixed": true,
+    "start_date_fixed": "2026-01-01",
+    "start_date_from_inherited_source": "2026-01-01T00:00:00Z",
+    "start_date_from_milestones": "2026-01-01T00:00:00Z",
+    "end_date": "2026-01-01",
+    "due_date": "2026-01-01",
+    "due_date_is_fixed": true,
+    "due_date_fixed": "2026-01-01",
+    "due_date_from_inherited_source": "2026-01-01T00:00:00Z",
+    "due_date_from_milestones": "2026-01-01T00:00:00Z",
+    "state": "opened",
+    "web_edit_url": "http://gitlab.example.com/groups/test/-/epics/4/edit",
+    "web_url": "http://gitlab.example.com/groups/test/-/epics/4",
+    "references": {
+      "short": "&6",
+      "relative": "&6",
+      "full": "test&6"
+    },
+    "reference": "&1",
+    "created_at": "2026-01-01T00:00:00Z",
+    "updated_at": "2026-01-01T00:00:00Z",
+    "closed_at": "2026-01-01T00:00:00Z",
+    "labels": [
+      "label"
+    ],
+    "upvotes": 1,
+    "downvotes": 1,
+    "subscribed": true,
+    "_links": {
+      "self": "http://gitlab.example.com/api/v4/groups/7/epics/5",
+      "epic_issues": "http://gitlab.example.com/api/v4/groups/7/epics/5/issues",
+      "group": "http://gitlab.example.com/api/v4/groups/7",
+      "parent": "http://gitlab.example.com/api/v4/groups/7/epics/4"
+    }
   },
   "issue": {
-    "id": 1,
-    "iid": 1,
-    "project_id": 1,
+    "id": 3000000000,
+    "iid": 3000000000,
+    "project_id": 3000000000,
     "title": "Impedit et ut et dolores vero provident ullam est",
     "description": "Repellendus impedit et vel velit dignissimos.",
-    "state": "closed",
+    "state": "opened",
     "created_at": "2026-01-01T00:00:00Z",
     "updated_at": "2026-01-01T00:00:00Z",
     "closed_at": "2026-01-01T00:00:00Z",
     "closed_by": {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",
@@ -35,23 +99,23 @@
       "bug"
     ],
     "milestone": {
-      "id": 1,
-      "iid": 1,
-      "project_id": 1,
-      "group_id": 1,
+      "id": 3000000000,
+      "iid": 3000000000,
+      "project_id": 3000000000,
+      "group_id": 3000000000,
       "title": "title",
       "description": "description",
-      "state": "state",
+      "state": "active",
       "created_at": "2026-01-01T00:00:00Z",
       "updated_at": "2026-01-01T00:00:00Z",
-      "due_date": "due_date",
-      "start_date": "start_date",
+      "due_date": "2026-01-01",
+      "start_date": "2026-01-01",
       "expired": true,
       "web_url": "web_url"
     },
     "assignees": [
       {
-        "id": 1,
+        "id": 3000000000,
         "username": "admin",
         "public_email": "john@example.com",
         "name": "Administrator",
@@ -69,7 +133,7 @@
       }
     ],
     "author": {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",
@@ -87,7 +151,7 @@
     },
     "type": "ISSUE",
     "assignee": {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",

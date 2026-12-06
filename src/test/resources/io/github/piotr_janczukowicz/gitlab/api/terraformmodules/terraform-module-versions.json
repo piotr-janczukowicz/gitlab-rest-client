@@ -1,3 +1,7 @@
 {
-  "modules": "modules"
+  "modules": [
+    {
+      "key": "value"
+    }
+  ]
 }

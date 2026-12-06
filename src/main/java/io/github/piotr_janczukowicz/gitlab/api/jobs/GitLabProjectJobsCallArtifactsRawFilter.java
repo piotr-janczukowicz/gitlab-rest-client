@@ -1,24 +1,19 @@
 package io.github.piotr_janczukowicz.gitlab.api.jobs;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.http.uri.QueryParameters;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Optional query parameters of the operation {@code getApiV4ProjectsIdJobsArtifactsRefNameRawArtifactPath}, without
- * paging.
- *
- * @param jobToken the job token
- * @param searchRecentSuccessfulPipelines the search recent successful pipelines
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/getApiV4ProjectsIdJobsArtifactsRefNameRawArtifactPath/parameters")
 public record GitLabProjectJobsCallArtifactsRawFilter(
-        @Nullable String jobToken, @Nullable Boolean searchRecentSuccessfulPipelines) {
+        String job, @Nullable String jobToken, @Nullable Boolean searchRecentSuccessfulPipelines) {
+    public GitLabProjectJobsCallArtifactsRawFilter {
+        requireNotBlank(job, "job");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -26,26 +21,17 @@ public record GitLabProjectJobsCallArtifactsRawFilter(
      */
     @Override
     public String toString() {
-        return "GitLabProjectJobsCallArtifactsRawFilter[" + "jobToken=<redacted>" + ", searchRecentSuccessfulPipelines="
-                + searchRecentSuccessfulPipelines + "]";
+        return "GitLabProjectJobsCallArtifactsRawFilter[job=" + job
+                + ", jobToken=<redacted>, searchRecentSuccessfulPipelines=" + searchRecentSuccessfulPipelines + "]";
     }
 
-    /**
-     * A filter with no parameter set.
-     *
-     * @return the empty filter
-     */
-    public static GitLabProjectJobsCallArtifactsRawFilter empty() {
-        return GitLabProjectJobsCallArtifactsRawFilterBuilder.builder().build();
+    public static GitLabProjectJobsCallArtifactsRawFilter of(final String job) {
+        return GitLabProjectJobsCallArtifactsRawFilterBuilder.builder().job(job).build();
     }
 
-    /**
-     * The query parameters that are set, in declaration order.
-     *
-     * @return an unmodifiable map
-     */
     public Map<String, String> toQueryParameters() {
-        return GitLabQueryParameters.builder()
+        return QueryParameters.builder()
+                .text("job", job)
                 .text("job_token", jobToken)
                 .value("search_recent_successful_pipelines", searchRecentSuccessfulPipelines)
                 .build();

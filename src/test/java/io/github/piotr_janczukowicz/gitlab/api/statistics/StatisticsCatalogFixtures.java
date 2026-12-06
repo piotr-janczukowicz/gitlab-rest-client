@@ -2,7 +2,9 @@ package io.github.piotr_janczukowicz.gitlab.api.statistics;
 
 public final class StatisticsCatalogFixtures {
 
-    private StatisticsCatalogFixtures() {}
+    private StatisticsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabApplicationStatistics applicationStatistics() {
         return GitLabApplicationStatisticsBuilder.builder()

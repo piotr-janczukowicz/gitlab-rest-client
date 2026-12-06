@@ -1,17 +1,12 @@
 package io.github.piotr_janczukowicz.gitlab.api.customattributes;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code putApiV4UsersIdCustomAttributesKey}.
- *
- * @param value the value
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4UsersIdCustomAttributesKey/requestBody")
-public record GitLabInstanceCustomAttributesUpdatePayload(
-        @Nullable String value) {}
+public record GitLabInstanceCustomAttributesUpdatePayload(String value) {
+    public GitLabInstanceCustomAttributesUpdatePayload {
+        requireNonNull(value, "value");
+    }
+}

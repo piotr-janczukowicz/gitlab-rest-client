@@ -2,48 +2,39 @@ package io.github.piotr_janczukowicz.gitlab.api.grouplevelprotectedenvironments;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab group protected environment create deploy access level group inheritance type. */
-@CatalogSchema(
-        "operations/postApiV4GroupsIdProtectedEnvironments/requestBody/properties/deploy_access_levels/items/properties/group_inheritance_type")
 public enum GitLabGroupProtectedEnvironmentCreateDeployAccessLevelGroupInheritanceType {
     N_0(0),
     N_1(1);
 
-    private static final EnumUtils.WireIndex<GitLabGroupProtectedEnvironmentCreateDeployAccessLevelGroupInheritanceType>
-            WIRE_INDEX = EnumUtils.index(
+    private static final EnumUtils.ValueIndex<
+                    GitLabGroupProtectedEnvironmentCreateDeployAccessLevelGroupInheritanceType>
+            VALUE_INDEX = EnumUtils.index(
                     GitLabGroupProtectedEnvironmentCreateDeployAccessLevelGroupInheritanceType.class,
-                    value -> String.valueOf(value.wireValue()));
+                    constant -> String.valueOf(constant.value));
 
-    private final int wireValue;
+    private final int value;
 
-    GitLabGroupProtectedEnvironmentCreateDeployAccessLevelGroupInheritanceType(final int wireValue) {
-        this.wireValue = wireValue;
+    GitLabGroupProtectedEnvironmentCreateDeployAccessLevelGroupInheritanceType(final int value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public int wireValue() {
-        return wireValue;
+    public int value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @param value the value of a constant
+     * @return the matching constant
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabGroupProtectedEnvironmentCreateDeployAccessLevelGroupInheritanceType fromWire(final int value) {
-        return WIRE_INDEX
-                .fromWire(String.valueOf(value))
-                .orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabGroupProtectedEnvironmentCreateDeployAccessLevelGroupInheritanceType of(final int value) {
+        return VALUE_INDEX.require(
+                String.valueOf(value), "group protected environment create deploy access level group inheritance type");
     }
 }

@@ -1,35 +1,13 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4ProjectsIdIntegrationsPumble}.
- *
- * @param webhook the webhook
- * @param notifyOnlyBrokenPipelines the notify only broken pipelines
- * @param notifyOnlyWhenPipelineStatusChanges the notify only when pipeline status changes
- * @param branchesToBeNotified the branches to be notified
- * @param pushEvents the push events
- * @param issuesEvents the issues events
- * @param confidentialIssuesEvents the confidential issues events
- * @param workItemEvents the work item events
- * @param confidentialWorkItemEvents the confidential work item events
- * @param mergeRequestsEvents the merge requests events
- * @param noteEvents the note events
- * @param confidentialNoteEvents the confidential note events
- * @param tagPushEvents the tag push events
- * @param pipelineEvents the pipeline events
- * @param wikiPageEvents the wiki page events
- * @param useInheritedSettings the use inherited settings
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4ProjectsIdIntegrationsPumble/requestBody")
 public record GitLabProjectIntegrationsPumblePayload(
-        @Nullable String webhook,
+        String webhook,
         @Nullable Boolean notifyOnlyBrokenPipelines,
         @Nullable Boolean notifyOnlyWhenPipelineStatusChanges,
         @Nullable String branchesToBeNotified,
@@ -44,4 +22,8 @@ public record GitLabProjectIntegrationsPumblePayload(
         @Nullable Boolean tagPushEvents,
         @Nullable Boolean pipelineEvents,
         @Nullable Boolean wikiPageEvents,
-        @Nullable Boolean useInheritedSettings) {}
+        @Nullable Boolean useInheritedSettings) {
+    public GitLabProjectIntegrationsPumblePayload {
+        requireNonNull(webhook, "webhook");
+    }
+}

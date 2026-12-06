@@ -1,38 +1,37 @@
 package io.github.piotr_janczukowicz.gitlab.api.repositories;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLength;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.http.uri.QueryParameters;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Optional query parameters of the operation {@code getApiV4ProjectsIdRepositoryChangedPaths}, without paging.
- *
- * @param findRenames the find renames
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/getApiV4ProjectsIdRepositoryChangedPaths/parameters")
 public record GitLabProjectRepositoriesListChangedPathsFilter(
-        @Nullable Boolean findRenames) {
-    /**
-     * A filter with no parameter set.
-     *
-     * @return the empty filter
-     */
-    public static GitLabProjectRepositoriesListChangedPathsFilter empty() {
-        return GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder().build();
+        String from, String to, @Nullable Boolean findRenames) {
+    private static final String PARAM_FROM = "from";
+    private static final String PARAM_TO = "to";
+
+    public GitLabProjectRepositoriesListChangedPathsFilter {
+        requireNotBlank(from, PARAM_FROM);
+        requireMaxLength(from, 255, PARAM_FROM);
+        requireNotBlank(to, PARAM_TO);
+        requireMaxLength(to, 255, PARAM_TO);
     }
 
-    /**
-     * The query parameters that are set, in declaration order.
-     *
-     * @return an unmodifiable map
-     */
+    public static GitLabProjectRepositoriesListChangedPathsFilter of(final String from, final String to) {
+        return GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                .from(from)
+                .to(to)
+                .build();
+    }
+
     public Map<String, String> toQueryParameters() {
-        return GitLabQueryParameters.builder()
+        return QueryParameters.builder()
+                .text(PARAM_FROM, from)
+                .text(PARAM_TO, to)
                 .value("find_renames", findRenames)
                 .build();
     }

@@ -2,107 +2,108 @@ package io.github.piotr_janczukowicz.gitlab.api.deployments;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectDeploymentsCreatePayloadTest {
 
-    @Test
-    void constructor_shouldAcceptNull_whenEnvironmentIsNullable() {
-        final GitLabProjectDeploymentsCreatePayloadBuilder builder =
-                GitLabProjectDeploymentsCreatePayloadBuilder.builder(
-                                DeploymentsCatalogFixtures.projectDeploymentsCreatePayload())
-                        .environment(null);
+    private static GitLabProjectDeploymentsCreatePayloadBuilder valid() {
+        return GitLabProjectDeploymentsCreatePayloadBuilder.builder(
+                DeploymentsCatalogFixtures.projectDeploymentsCreatePayload());
+    }
 
-        final GitLabProjectDeploymentsCreatePayload built = builder.build();
+    private static Stream<Arguments> requiredComponents() {
+        return Stream.of(
+                Arguments.of("environment", valid().environment(null)),
+                Arguments.of("sha", valid().sha(null)),
+                Arguments.of("ref", valid().ref(null)),
+                Arguments.of("status", valid().status(null)));
+    }
 
-        assertThat(built.environment()).isNull();
+    @MethodSource("requiredComponents")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuseNull_whenARequiredComponentIsNull(
+            final String component, final GitLabProjectDeploymentsCreatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining(component);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenShaIsNullable() {
+    void constructor_shouldRefuse_whenEnvironmentIsTooShort() {
         final GitLabProjectDeploymentsCreatePayloadBuilder builder =
                 GitLabProjectDeploymentsCreatePayloadBuilder.builder(
                                 DeploymentsCatalogFixtures.projectDeploymentsCreatePayload())
-                        .sha(null);
-
-        final GitLabProjectDeploymentsCreatePayload built = builder.build();
-
-        assertThat(built.sha()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenRefIsNullable() {
-        final GitLabProjectDeploymentsCreatePayloadBuilder builder =
-                GitLabProjectDeploymentsCreatePayloadBuilder.builder(
-                                DeploymentsCatalogFixtures.projectDeploymentsCreatePayload())
-                        .ref(null);
-
-        final GitLabProjectDeploymentsCreatePayload built = builder.build();
-
-        assertThat(built.ref()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenTagIsNullable() {
-        final GitLabProjectDeploymentsCreatePayloadBuilder builder =
-                GitLabProjectDeploymentsCreatePayloadBuilder.builder(
-                                DeploymentsCatalogFixtures.projectDeploymentsCreatePayload())
-                        .tag(null);
-
-        final GitLabProjectDeploymentsCreatePayload built = builder.build();
-
-        assertThat(built.tag()).isNull();
-    }
-
-    @Test
-    void constructor_shouldRefuseNull_whenStatusIsNull() {
-        final GitLabProjectDeploymentsCreatePayloadBuilder builder =
-                GitLabProjectDeploymentsCreatePayloadBuilder.builder(
-                                DeploymentsCatalogFixtures.projectDeploymentsCreatePayload())
-                        .status(null);
+                        .environment("");
 
         final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("status");
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectDeploymentsCreatePayload value =
-                DeploymentsCatalogFixtures.projectDeploymentsCreatePayload();
+    void constructor_shouldAccept_whenEnvironmentHasTheMinimumLength() {
+        final GitLabProjectDeploymentsCreatePayloadBuilder builder =
+                GitLabProjectDeploymentsCreatePayloadBuilder.builder(
+                                DeploymentsCatalogFixtures.projectDeploymentsCreatePayload())
+                        .environment("x".repeat(1));
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.environment()).isEqualTo("environment");
-            softly.assertThat(value.sha()).isEqualTo("sha");
-            softly.assertThat(value.ref()).isEqualTo("ref");
-            softly.assertThat(value.tag()).isEqualTo(true);
-            softly.assertThat(value.status()).isEqualTo(GitLabProjectDeploymentsCreateStatus.RUNNING);
-        });
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 
     @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectDeploymentsCreatePayload original =
-                DeploymentsCatalogFixtures.projectDeploymentsCreatePayload();
+    void constructor_shouldRefuse_whenShaIsTooShort() {
+        final GitLabProjectDeploymentsCreatePayloadBuilder builder =
+                GitLabProjectDeploymentsCreatePayloadBuilder.builder(
+                                DeploymentsCatalogFixtures.projectDeploymentsCreatePayload())
+                        .sha("");
 
-        final GitLabProjectDeploymentsCreatePayload rebuilt =
-                GitLabProjectDeploymentsCreatePayloadBuilder.builder(original).build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectDeploymentsCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    void constructor_shouldAccept_whenShaHasTheMinimumLength() {
+        final GitLabProjectDeploymentsCreatePayloadBuilder builder =
+                GitLabProjectDeploymentsCreatePayloadBuilder.builder(
+                                DeploymentsCatalogFixtures.projectDeploymentsCreatePayload())
+                        .sha("x".repeat(1));
 
-        assertThat(names).containsExactly("environment", "sha", "ref", "tag", "status");
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenRefIsTooShort() {
+        final GitLabProjectDeploymentsCreatePayloadBuilder builder =
+                GitLabProjectDeploymentsCreatePayloadBuilder.builder(
+                                DeploymentsCatalogFixtures.projectDeploymentsCreatePayload())
+                        .ref("");
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenRefHasTheMinimumLength() {
+        final GitLabProjectDeploymentsCreatePayloadBuilder builder =
+                GitLabProjectDeploymentsCreatePayloadBuilder.builder(
+                                DeploymentsCatalogFixtures.projectDeploymentsCreatePayload())
+                        .ref("x".repeat(1));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 }

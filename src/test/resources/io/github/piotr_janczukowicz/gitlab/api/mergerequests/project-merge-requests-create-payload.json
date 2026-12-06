@@ -2,26 +2,25 @@
   "title": "title",
   "source_branch": "source_branch",
   "target_branch": "target_branch",
-  "target_project_id": 1,
-  "assignee_id": 1,
+  "target_project_id": 3000000000,
+  "assignee_id": 3000000000,
   "assignee_ids": [
-    1
+    3000000000
   ],
   "reviewer_ids": [
-    1
+    3000000000
   ],
   "description": "description",
   "labels": [
-    "labels"
+    "label"
   ],
   "add_labels": [
-    "add_labels"
+    "add_label"
   ],
   "remove_labels": [
-    "remove_labels"
+    "remove_label"
   ],
-  "milestone_id": 1,
-  "milestone": "milestone",
+  "milestone_id": 3000000000,
   "remove_source_branch": true,
   "allow_collaboration": true,
   "allow_maintainer_to_push": true,

@@ -13,9 +13,6 @@
     "reason": "reason",
     "reply": "reply"
   },
-  "value": {
-    "key": "value"
-  },
   "channel_tokens": [
     {
       "channel_name": "channel_name",

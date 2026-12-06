@@ -1,20 +1,15 @@
 package io.github.piotr_janczukowicz.gitlab.api.gitlabduoagentplatformflows;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4AiDuoWorkflowsRevokeToken}.
- *
- * @param token the token
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4AiDuoWorkflowsRevokeToken/requestBody")
-public record GitLabDuoAgentPlatformFlowsRevokeTokenPayload(
-        @Nullable String token) {
+public record GitLabDuoAgentPlatformFlowsRevokeTokenPayload(String token) {
+    public GitLabDuoAgentPlatformFlowsRevokeTokenPayload {
+        requireNonNull(token, "token");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -22,6 +17,6 @@ public record GitLabDuoAgentPlatformFlowsRevokeTokenPayload(
      */
     @Override
     public String toString() {
-        return "GitLabDuoAgentPlatformFlowsRevokeTokenPayload[" + "token=<redacted>" + "]";
+        return "GitLabDuoAgentPlatformFlowsRevokeTokenPayload[token=<redacted>]";
     }
 }
