@@ -1,0 +1,9 @@
+{
+  "id": 3000000000,
+  "web_url": "http://gitlab.example.com/groups/diaspora",
+  "name": "Diaspora",
+  "parent_id": 3000000000,
+  "organization_id": 3000000000,
+  "access_levels": 1,
+  "visibility": "public"
+}

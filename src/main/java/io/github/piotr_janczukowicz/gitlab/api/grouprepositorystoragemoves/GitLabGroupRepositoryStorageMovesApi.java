@@ -4,12 +4,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroupRepositoryStorageMove;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of group repository storage moves. */
 public final class GitLabGroupRepositoryStorageMovesApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/group_repository_storage_moves");
     private static final PathTemplate GET =
@@ -28,14 +27,8 @@ public final class GitLabGroupRepositoryStorageMovesApi extends GitLabResourceAp
     private static final JsonType<List<GitLabGroupRepositoryStorageMove>> GROUP_REPOSITORY_STORAGE_MOVE_LIST_TYPE =
             JsonTypes.listOf(GitLabGroupRepositoryStorageMove.class);
     private static final GitLabListSpec<GitLabGroupRepositoryStorageMove> GROUP_REPOSITORY_STORAGE_MOVE_SPEC =
-            GitLabListSpec.offset(GROUP_REPOSITORY_STORAGE_MOVE_LIST_TYPE);
+            GitLabListSpec.pages(GROUP_REPOSITORY_STORAGE_MOVE_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupRepositoryStorageMovesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -65,9 +58,9 @@ public final class GitLabGroupRepositoryStorageMovesApi extends GitLabResourceAp
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabPage<GitLabGroupRepositoryStorageMove> list(final GitLabPageRequest request) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupRepositoryStorageMoves");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupRepositoryStorageMoves");
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, GROUP_REPOSITORY_STORAGE_MOVE_SPEC);
+        return list(LIST, Map.of(), request, GROUP_REPOSITORY_STORAGE_MOVE_SPEC);
     }
 
     /**
@@ -81,7 +74,7 @@ public final class GitLabGroupRepositoryStorageMovesApi extends GitLabResourceAp
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public void create(final GitLabGroupRepositoryStorageMovesCreatePayload payload) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4GroupRepositoryStorageMoves");
+        requireTier(GitLabTier.PREMIUM, "postApiV4GroupRepositoryStorageMoves");
         requireNonNull(payload, "payload");
         caller.send(caller.json(post(LIST), payload));
     }
@@ -97,7 +90,7 @@ public final class GitLabGroupRepositoryStorageMovesApi extends GitLabResourceAp
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabGroupRepositoryStorageMove> get(final long repositoryStorageMoveId) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupRepositoryStorageMovesRepositoryStorageMoveId");
-        return caller.fetchOrEmpty(get(GET, repositoryStorageMoveId), GitLabGroupRepositoryStorageMove.class);
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupRepositoryStorageMovesRepositoryStorageMoveId");
+        return caller.find(get(GET, repositoryStorageMoveId), GitLabGroupRepositoryStorageMove.class);
     }
 }

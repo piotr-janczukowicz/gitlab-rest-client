@@ -8,36 +8,35 @@ import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
+import io.github.piotr_janczukowicz.json.JsonType;
+import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
+import java.util.List;
 
-/** The GitLab operations of knowledge graph. */
 public final class GitLabKnowledgeGraphApi extends GitLabResourceApi {
-    private static final PathTemplate GET_NAMESPACES = PathTemplate.of("/admin/knowledge_graph/namespaces");
+    private static final PathTemplate LIST_NAMESPACES = PathTemplate.of("/admin/knowledge_graph/namespaces");
     private static final PathTemplate UPDATE_NAMESPACE = PathTemplate.of("/admin/knowledge_graph/namespaces/{id}");
+    private static final JsonType<List<GitLabAnalyticsKnowledgeGraphEnabledNamespace>>
+            ANALYTICS_KNOWLEDGE_GRAPH_ENABLED_NAMESPACE_LIST_TYPE =
+                    JsonTypes.listOf(GitLabAnalyticsKnowledgeGraphEnabledNamespace.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabKnowledgeGraphApi(final GitLabCaller caller) {
         super(caller);
     }
 
     /**
-     * Get namespaces ({@code GET /admin/knowledge_graph/namespaces}).
+     * List namespaces ({@code GET /admin/knowledge_graph/namespaces}).
      *
-     * @return the resource
+     * @return the items
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public GitLabAnalyticsKnowledgeGraphEnabledNamespace getNamespaces() throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4AdminKnowledgeGraphNamespaces");
-        return caller.fetch(get(GET_NAMESPACES), GitLabAnalyticsKnowledgeGraphEnabledNamespace.class);
+    public List<GitLabAnalyticsKnowledgeGraphEnabledNamespace> listNamespaces() throws IOException {
+        requireTier(GitLabTier.PREMIUM, "getApiV4AdminKnowledgeGraphNamespaces");
+        return caller.fetch(get(LIST_NAMESPACES), ANALYTICS_KNOWLEDGE_GRAPH_ENABLED_NAMESPACE_LIST_TYPE);
     }
 
     /**
@@ -52,7 +51,7 @@ public final class GitLabKnowledgeGraphApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabAnalyticsKnowledgeGraphEnabledNamespace updateNamespace(final String id) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "putApiV4AdminKnowledgeGraphNamespacesId");
+        requireTier(GitLabTier.PREMIUM, "putApiV4AdminKnowledgeGraphNamespacesId");
         requireNotBlank(id, "id");
         return caller.fetch(put(UPDATE_NAMESPACE, id), GitLabAnalyticsKnowledgeGraphEnabledNamespace.class);
     }
@@ -68,7 +67,7 @@ public final class GitLabKnowledgeGraphApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public void deleteNamespace(final String id) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "deleteApiV4AdminKnowledgeGraphNamespacesId");
+        requireTier(GitLabTier.PREMIUM, "deleteApiV4AdminKnowledgeGraphNamespacesId");
         requireNotBlank(id, "id");
         caller.send(delete(UPDATE_NAMESPACE, id));
     }

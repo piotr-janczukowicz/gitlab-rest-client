@@ -6,5 +6,6 @@
   "device_name": "device_name",
   "app_version": "app_version",
   "locale": "locale",
-  "payload_mode": "full"
+  "payload_mode": "full",
+  "content_key": "content_key"
 }

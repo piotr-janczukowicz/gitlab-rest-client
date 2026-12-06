@@ -4,10 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.http.HttpMethod;
@@ -17,10 +16,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project branches. */
 public final class GitLabProjectBranchesApi extends GitLabResourceApi {
     private static final String PARAM_BRANCH = "branch";
     private static final String PARAM_ID = "id";
@@ -32,14 +29,8 @@ public final class GitLabProjectBranchesApi extends GitLabResourceApi {
     private static final PathTemplate DELETE_MERGED_BRANCHES =
             PathTemplate.of("/projects/{id}/repository/merged_branches");
     private static final JsonType<List<GitLabBranch>> BRANCH_LIST_TYPE = JsonTypes.listOf(GitLabBranch.class);
-    private static final GitLabListSpec<GitLabBranch> BRANCH_SPEC = GitLabListSpec.offset(BRANCH_LIST_TYPE);
+    private static final GitLabListSpec<GitLabBranch> BRANCH_SPEC = GitLabListSpec.pages(BRANCH_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectBranchesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -106,9 +97,7 @@ public final class GitLabProjectBranchesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, BRANCH_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, BRANCH_SPEC, id);
     }
 
     /**
@@ -141,7 +130,7 @@ public final class GitLabProjectBranchesApi extends GitLabResourceApi {
     public Optional<GitLabBranch> get(final String id, final String branch) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(branch, PARAM_BRANCH);
-        return caller.fetchOrEmpty(get(GET, id, branch), GitLabBranch.class);
+        return caller.find(get(GET, id, branch), GitLabBranch.class);
     }
 
     /**
@@ -172,7 +161,7 @@ public final class GitLabProjectBranchesApi extends GitLabResourceApi {
     public boolean head(final String id, final String branch) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(branch, PARAM_BRANCH);
-        return caller.isExisting(HttpCall.of(HttpMethod.HEAD, GET.expand(id, branch)));
+        return caller.exists(HttpCall.of(HttpMethod.HEAD, GET.expand(id, branch)));
     }
 
     /**
@@ -193,6 +182,22 @@ public final class GitLabProjectBranchesApi extends GitLabResourceApi {
         requireNotBlank(branch, PARAM_BRANCH);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(PROTECT, id, branch), payload), GitLabBranch.class);
+    }
+
+    /**
+     * Protect ({@code PUT /projects/{id}/repository/branches/{branch}/protect}).
+     *
+     * @param id the id
+     * @param branch the branch
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code branch} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabBranch protect(final String id, final String branch) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(branch, PARAM_BRANCH);
+        return caller.fetch(put(PROTECT, id, branch), GitLabBranch.class);
     }
 
     /**

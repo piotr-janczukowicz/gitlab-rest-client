@@ -1,0 +1,16 @@
+{
+  "examples": [
+    {
+      "from": "gitlab#/paths/~1api~1v4~1groups~1{id}~1access_requests~1{user_id}~1approve/put/responses/201/content/application~1json/example",
+      "json": {
+        "id": 1,
+        "username": "raymond_smith",
+        "name": "Raymond Smith",
+        "state": "active",
+        "created_at": "2012-10-22T14:13:35Z",
+        "access_level": "20"
+      },
+      "mismatch": "access_level is the text \"20\" where the schema says integer"
+    }
+  ]
+}

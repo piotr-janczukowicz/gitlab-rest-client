@@ -17,7 +17,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -29,9 +32,21 @@ class GitLabProjectPipelinesApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectPipelinesApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectPipelinesApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectPipelinesApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectPipelinesApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/pipelines",
@@ -41,12 +56,7 @@ class GitLabProjectPipelinesApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabCiUserPipeline.class, "ci-user-pipeline.json") + "]"));
 
-        final List<GitLabCiUserPipeline> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectPipelinesApi(GitLabCaller.of(client))
-                    .list()
-                    .all();
-        }
+        final List<GitLabCiUserPipeline> items = call(api -> api.list().all());
 
         assertThat(items)
                 .containsExactly(PipelinesCatalogFixtures.ciUserPipeline(), PipelinesCatalogFixtures.ciUserPipeline());
@@ -55,7 +65,7 @@ class GitLabProjectPipelinesApiIntegrationTest {
 
     @Test
     void listProject_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/pipelines",
@@ -67,12 +77,8 @@ class GitLabProjectPipelinesApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabCiPipelineBasic.class, "ci-pipeline-basic.json") + "]"));
 
-        final List<GitLabCiPipelineBasic> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectPipelinesApi(GitLabCaller.of(client))
-                    .listProject("group/sub/project")
-                    .all();
-        }
+        final List<GitLabCiPipelineBasic> items =
+                call(api -> api.listProject("group/sub/project").all());
 
         assertThat(items)
                 .containsExactly(CommonCatalogFixtures.ciPipelineBasic(), CommonCatalogFixtures.ciPipelineBasic());
@@ -86,26 +92,25 @@ class GitLabProjectPipelinesApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/pipeline",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiPipeline.class, "ci-pipeline.json")));
 
-        final GitLabCiPipeline result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectPipelinesApi(GitLabCaller.of(client))
-                    .create("group/sub/project", PipelinesCatalogFixtures.projectPipelinesCreatePayload());
-        }
+        final GitLabCiPipeline result =
+                call(api -> api.create("group/sub/project", PipelinesCatalogFixtures.projectPipelinesCreatePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.ciPipeline());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipeline");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/pipeline",
+                GitLabApiStubSupport.json(PipelinesCatalogFixtures.projectPipelinesCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipeline", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipeline", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectPipelinesApi, Object> request =
+                api -> api.create("group/sub/project", PipelinesCatalogFixtures.projectPipelinesCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectPipelinesApi api = new GitLabProjectPipelinesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.create("group/sub/project", PipelinesCatalogFixtures.projectPipelinesCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipeline");
@@ -119,24 +124,20 @@ class GitLabProjectPipelinesApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabCiPipelineWithMetadata.class, "ci-pipeline-with-metadata.json")));
 
-        final GitLabCiPipelineWithMetadata result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectPipelinesApi(GitLabCaller.of(client)).getLatest("group/sub/project");
-        }
+        final GitLabCiPipelineWithMetadata result = call(api -> api.getLatest("group/sub/project"));
 
         assertThat(result).isEqualTo(PipelinesCatalogFixtures.ciPipelineWithMetadata());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/latest");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/latest", "ref");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/latest");
     }
 
     @Test
-    void getLatest_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void getLatest_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/latest", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectPipelinesApi, Object> request = api -> api.getLatest("group/sub/project");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectPipelinesApi api = new GitLabProjectPipelinesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.getLatest("group/sub/project"));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/latest");
@@ -146,283 +147,261 @@ class GitLabProjectPipelinesApiIntegrationTest {
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabCiPipelineWithMetadata.class, "ci-pipeline-with-metadata.json")));
 
-        final Optional<GitLabCiPipelineWithMetadata> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectPipelinesApi(GitLabCaller.of(client)).get("group/sub/project", 1L);
-        }
+        final Optional<GitLabCiPipelineWithMetadata> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
 
         assertThat(result).contains(PipelinesCatalogFixtures.ciPipelineWithMetadata());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectPipelinesApi(GitLabCaller.of(client))
-                    .get("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabCiPipelineWithMetadata> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000");
     }
 
     @Test
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000",
+                GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectPipelinesApi(GitLabCaller.of(client)).delete("group/sub/project", 1L);
-        }
+        run(api -> api.delete("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1", GitLabApiStubSupport.notFound());
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectPipelinesApi> request = api -> api.delete("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectPipelinesApi api = new GitLabProjectPipelinesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000");
     }
 
     @Test
     void listBridges_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/bridges",
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/bridges",
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabCiBridge.class, "ci-bridge.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/bridges?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/bridges?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabCiBridge.class, "ci-bridge.json") + "]"));
 
-        final List<GitLabCiBridge> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectPipelinesApi(GitLabCaller.of(client))
-                    .listBridges("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabCiBridge> items =
+                call(api -> api.listBridges("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items).containsExactly(PipelinesCatalogFixtures.ciBridge(), PipelinesCatalogFixtures.ciBridge());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/bridges", 2);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/bridges", 2);
     }
 
     @Test
     void listTriggerJobs_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/trigger_jobs",
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/trigger_jobs",
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabCiBridge.class, "ci-bridge.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/trigger_jobs?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/trigger_jobs?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabCiBridge.class, "ci-bridge.json") + "]"));
 
-        final List<GitLabCiBridge> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectPipelinesApi(GitLabCaller.of(client))
-                    .listTriggerJobs("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabCiBridge> items = call(
+                api -> api.listTriggerJobs("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items).containsExactly(PipelinesCatalogFixtures.ciBridge(), PipelinesCatalogFixtures.ciBridge());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/trigger_jobs", 2);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/trigger_jobs", 2);
     }
 
     @Test
     void listVariables_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/variables",
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/variables",
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabCiVariable.class, "ci-variable.json") + "]"));
 
-        final List<GitLabCiVariable> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectPipelinesApi(GitLabCaller.of(client)).listVariables("group/sub/project", 1L);
-        }
+        final List<GitLabCiVariable> result = call(api -> api.listVariables("group/sub/project", 3_000_000_000L));
 
         assertThat(result).containsExactly(CommonCatalogFixtures.ciVariable());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/variables");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/variables");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/variables");
     }
 
     @Test
     void getTestReport_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/test_report",
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/test_report",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabTestReportEntity.class, "test-report-entity.json")));
 
-        final Optional<GitLabTestReportEntity> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectPipelinesApi(GitLabCaller.of(client)).getTestReport("group/sub/project", 1L);
-        }
+        final Optional<GitLabTestReportEntity> result =
+                call(api -> api.getTestReport("group/sub/project", 3_000_000_000L));
 
         assertThat(result).contains(PipelinesCatalogFixtures.testReportEntity());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/test_report");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/test_report");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/test_report");
     }
 
     @Test
     void getTestReport_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
-                GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/test_report", GitLabApiStubSupport.notFound());
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/test_report",
+                GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectPipelinesApi(GitLabCaller.of(client))
-                    .getTestReport("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabTestReportEntity> result =
+                call(api -> api.getTestReport("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/test_report");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/test_report");
     }
 
     @Test
     void getTestReportSummary_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/test_report_summary",
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/test_report_summary",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabTestReportSummaryEntity.class, "test-report-summary-entity.json")));
 
-        final Optional<GitLabTestReportSummaryEntity> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectPipelinesApi(GitLabCaller.of(client))
-                    .getTestReportSummary("group/sub/project", 1L);
-        }
+        final Optional<GitLabTestReportSummaryEntity> result =
+                call(api -> api.getTestReportSummary("group/sub/project", 3_000_000_000L));
 
         assertThat(result).contains(PipelinesCatalogFixtures.testReportSummaryEntity());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/test_report_summary");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/test_report_summary");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/test_report_summary");
     }
 
     @Test
     void getTestReportSummary_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/test_report_summary",
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/test_report_summary",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectPipelinesApi(GitLabCaller.of(client))
-                    .getTestReportSummary("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabTestReportSummaryEntity> result =
+                call(api -> api.getTestReportSummary("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/test_report_summary");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/test_report_summary");
     }
 
     @Test
     void metadata_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/metadata",
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/metadata",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabCiPipelineWithMetadata.class, "ci-pipeline-with-metadata.json")));
 
-        final GitLabCiPipelineWithMetadata result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectPipelinesApi(GitLabCaller.of(client))
-                    .metadata("group/sub/project", 1L, PipelinesCatalogFixtures.projectPipelinesMetadataPayload());
-        }
+        final GitLabCiPipelineWithMetadata result = call(api -> api.metadata(
+                "group/sub/project", 3_000_000_000L, PipelinesCatalogFixtures.projectPipelinesMetadataPayload()));
 
         assertThat(result).isEqualTo(PipelinesCatalogFixtures.ciPipelineWithMetadata());
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/metadata");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/metadata");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/metadata",
+                GitLabApiStubSupport.json(PipelinesCatalogFixtures.projectPipelinesMetadataPayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/metadata",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void metadata_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/metadata", GitLabApiStubSupport.notFound());
+    void metadata_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/metadata",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectPipelinesApi, Object> request = api -> api.metadata(
+                "group/sub/project", 3_000_000_000L, PipelinesCatalogFixtures.projectPipelinesMetadataPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectPipelinesApi api = new GitLabProjectPipelinesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() ->
-                    api.metadata("group/sub/project", 1L, PipelinesCatalogFixtures.projectPipelinesMetadataPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/metadata");
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/metadata");
     }
 
     @Test
     void retry_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/retry",
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/retry",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiPipeline.class, "ci-pipeline.json")));
 
-        final GitLabCiPipeline result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectPipelinesApi(GitLabCaller.of(client)).retry("group/sub/project", 1L);
-        }
+        final GitLabCiPipeline result = call(api -> api.retry("group/sub/project", 3_000_000_000L));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.ciPipeline());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/retry");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/retry");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/retry");
     }
 
     @Test
-    void retry_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/retry", GitLabApiStubSupport.notFound());
+    void retry_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/retry",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectPipelinesApi, Object> request =
+                api -> api.retry("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectPipelinesApi api = new GitLabProjectPipelinesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.retry("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/retry");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/retry");
     }
 
     @Test
     void cancel_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/cancel",
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/cancel",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiPipeline.class, "ci-pipeline.json")));
 
-        final GitLabCiPipeline result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectPipelinesApi(GitLabCaller.of(client)).cancel("group/sub/project", 1L);
-        }
+        final GitLabCiPipeline result = call(api -> api.cancel("group/sub/project", 3_000_000_000L));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.ciPipeline());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/cancel");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/cancel");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/cancel");
     }
 
     @Test
-    void cancel_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/cancel", GitLabApiStubSupport.notFound());
+    void cancel_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/cancel",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectPipelinesApi, Object> request =
+                api -> api.cancel("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectPipelinesApi api = new GitLabProjectPipelinesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.cancel("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/1/cancel");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/cancel");
     }
 }

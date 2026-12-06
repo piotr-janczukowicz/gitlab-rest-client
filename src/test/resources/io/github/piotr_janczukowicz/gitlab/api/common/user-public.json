@@ -1,5 +1,5 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "username": "admin",
   "public_email": "john@example.com",
   "name": "Administrator",
@@ -35,15 +35,15 @@
   "confirmed_at": "2026-01-01T00:00:00Z",
   "last_activity_on": "2026-01-01",
   "email": "john@example.com",
-  "theme_id": 1,
-  "color_scheme_id": 1,
+  "theme_id": 3000000000,
+  "color_scheme_id": 3000000000,
   "projects_limit": 1,
   "current_sign_in_at": "2026-01-01T00:00:00Z",
   "identities": [
     {
       "provider": "provider",
       "extern_uid": "extern_uid",
-      "saml_provider_id": 1
+      "saml_provider_id": 3000000000
     }
   ],
   "can_create_group": true,
@@ -53,12 +53,12 @@
   "private_profile": true,
   "commit_email": "commit_email",
   "preferred_language": "en",
-  "shared_runners_minutes_limit": "shared_runners_minutes_limit",
-  "extra_shared_runners_minutes_limit": "extra_shared_runners_minutes_limit",
+  "shared_runners_minutes_limit": 1,
+  "extra_shared_runners_minutes_limit": 1,
   "scim_identities": [
     {
       "extern_uid": "extern_uid",
-      "group_id": 1,
+      "group_id": 3000000000,
       "active": true
     }
   ]

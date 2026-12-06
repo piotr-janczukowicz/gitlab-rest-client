@@ -4,9 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,20 +17,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project pipeline triggers. */
 public final class GitLabProjectPipelineTriggersApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/triggers");
     private static final PathTemplate GET = PathTemplate.of("/projects/{id}/triggers/{trigger_id}");
     private static final JsonType<List<GitLabTrigger>> TRIGGER_LIST_TYPE = JsonTypes.listOf(GitLabTrigger.class);
-    private static final GitLabListSpec<GitLabTrigger> TRIGGER_SPEC = GitLabListSpec.offset(TRIGGER_LIST_TYPE);
+    private static final GitLabListSpec<GitLabTrigger> TRIGGER_SPEC = GitLabListSpec.pages(TRIGGER_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectPipelineTriggersApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -62,7 +55,7 @@ public final class GitLabProjectPipelineTriggersApi extends GitLabResourceApi {
     public GitLabPage<GitLabTrigger> list(final String id, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, TRIGGER_SPEC, id);
+        return list(LIST, Map.of(), request, TRIGGER_SPEC, id);
     }
 
     /**
@@ -95,7 +88,7 @@ public final class GitLabProjectPipelineTriggersApi extends GitLabResourceApi {
      */
     public Optional<GitLabTrigger> get(final String id, final long triggerId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, triggerId), GitLabTrigger.class);
+        return caller.find(get(GET, id, triggerId), GitLabTrigger.class);
     }
 
     /**
@@ -116,6 +109,21 @@ public final class GitLabProjectPipelineTriggersApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(GET, id, triggerId), payload), GitLabTrigger.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/triggers/{trigger_id}}).
+     *
+     * @param id the id
+     * @param triggerId the trigger id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabTrigger update(final String id, final long triggerId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET, id, triggerId), GitLabTrigger.class);
     }
 
     /**

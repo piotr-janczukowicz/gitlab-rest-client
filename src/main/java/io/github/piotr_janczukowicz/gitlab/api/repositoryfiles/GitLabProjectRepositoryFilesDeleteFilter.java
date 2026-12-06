@@ -1,44 +1,36 @@
 package io.github.piotr_janczukowicz.gitlab.api.repositoryfiles;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.http.uri.QueryParameters;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Optional query parameters of the operation {@code deleteApiV4ProjectsIdRepositoryFilesFilePath}, without paging.
- *
- * @param startBranch the start branch
- * @param authorEmail the author email
- * @param authorName the author name
- * @param lastCommitId the last commit id
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/deleteApiV4ProjectsIdRepositoryFilesFilePath/parameters")
 public record GitLabProjectRepositoryFilesDeleteFilter(
+        String branch,
+        String commitMessage,
         @Nullable String startBranch,
         @Nullable String authorEmail,
         @Nullable String authorName,
         @Nullable String lastCommitId) {
-    /**
-     * A filter with no parameter set.
-     *
-     * @return the empty filter
-     */
-    public static GitLabProjectRepositoryFilesDeleteFilter empty() {
-        return GitLabProjectRepositoryFilesDeleteFilterBuilder.builder().build();
+    public GitLabProjectRepositoryFilesDeleteFilter {
+        requireNotBlank(branch, "branch");
+        requireNotBlank(commitMessage, "commitMessage");
     }
 
-    /**
-     * The query parameters that are set, in declaration order.
-     *
-     * @return an unmodifiable map
-     */
+    public static GitLabProjectRepositoryFilesDeleteFilter of(final String branch, final String commitMessage) {
+        return GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
+                .branch(branch)
+                .commitMessage(commitMessage)
+                .build();
+    }
+
     public Map<String, String> toQueryParameters() {
-        return GitLabQueryParameters.builder()
+        return QueryParameters.builder()
+                .text("branch", branch)
+                .text("commit_message", commitMessage)
                 .text("start_branch", startBranch)
                 .text("author_email", authorEmail)
                 .text("author_name", authorName)

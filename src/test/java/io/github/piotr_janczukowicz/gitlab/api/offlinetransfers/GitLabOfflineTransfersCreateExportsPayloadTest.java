@@ -2,176 +2,255 @@ package io.github.piotr_janczukowicz.gitlab.api.offlinetransfers;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabOfflineTransfersCreateExportsPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenBucketIsNullable() {
+    void constructor_shouldRefuseNull_whenBucketIsNull() {
         final GitLabOfflineTransfersCreateExportsPayloadBuilder builder =
                 GitLabOfflineTransfersCreateExportsPayloadBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsPayload())
+                                OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsPayload())
                         .bucket(null);
 
-        final GitLabOfflineTransfersCreateExportsPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.bucket()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("bucket");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenAwsS3ConfigurationIsNullable() {
+    void constructor_shouldRefuseNull_whenEntitiesIsNull() {
         final GitLabOfflineTransfersCreateExportsPayloadBuilder builder =
                 GitLabOfflineTransfersCreateExportsPayloadBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsPayload())
-                        .awsS3Configuration(null);
-
-        final GitLabOfflineTransfersCreateExportsPayload built = builder.build();
-
-        assertThat(built.awsS3Configuration()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenS3CompatibleConfigurationIsNullable() {
-        final GitLabOfflineTransfersCreateExportsPayloadBuilder builder =
-                GitLabOfflineTransfersCreateExportsPayloadBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsPayload())
-                        .s3CompatibleConfiguration(null);
-
-        final GitLabOfflineTransfersCreateExportsPayload built = builder.build();
-
-        assertThat(built.s3CompatibleConfiguration()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenGcsConfigurationIsNullable() {
-        final GitLabOfflineTransfersCreateExportsPayloadBuilder builder =
-                GitLabOfflineTransfersCreateExportsPayloadBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsPayload())
-                        .gcsConfiguration(null);
-
-        final GitLabOfflineTransfersCreateExportsPayload built = builder.build();
-
-        assertThat(built.gcsConfiguration()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenGcsHmacConfigurationIsNullable() {
-        final GitLabOfflineTransfersCreateExportsPayloadBuilder builder =
-                GitLabOfflineTransfersCreateExportsPayloadBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsPayload())
-                        .gcsHmacConfiguration(null);
-
-        final GitLabOfflineTransfersCreateExportsPayload built = builder.build();
-
-        assertThat(built.gcsHmacConfiguration()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenGcsAdcConfigurationIsNullable() {
-        final GitLabOfflineTransfersCreateExportsPayloadBuilder builder =
-                GitLabOfflineTransfersCreateExportsPayloadBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsPayload())
-                        .gcsAdcConfiguration(null);
-
-        final GitLabOfflineTransfersCreateExportsPayload built = builder.build();
-
-        assertThat(built.gcsAdcConfiguration()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenEntitiesIsNullable() {
-        final GitLabOfflineTransfersCreateExportsPayloadBuilder builder =
-                GitLabOfflineTransfersCreateExportsPayloadBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsPayload())
+                                OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsPayload())
                         .entities(null);
 
-        final GitLabOfflineTransfersCreateExportsPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.entities()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("entities");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabOfflineTransfersCreateExportsPayload value =
-                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.bucket()).isEqualTo("bucket");
-            softly.assertThat(value.awsS3Configuration())
-                    .isEqualTo(OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsAwsS3Configuration());
-            softly.assertThat(value.s3CompatibleConfiguration())
-                    .isEqualTo(
-                            OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsS3CompatibleConfiguration());
-            softly.assertThat(value.gcsConfiguration())
-                    .isEqualTo(OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration());
-            softly.assertThat(value.gcsHmacConfiguration())
-                    .isEqualTo(OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsHmacConfiguration());
-            softly.assertThat(value.gcsAdcConfiguration())
-                    .isEqualTo(OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsAdcConfiguration());
-            softly.assertThat(value.entities())
-                    .isEqualTo(List.of(OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsEntity()));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabOfflineTransfersCreateExportsPayload original =
-                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsPayload();
-
-        final GitLabOfflineTransfersCreateExportsPayload rebuilt =
-                GitLabOfflineTransfersCreateExportsPayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenEntitiesSourceChangesLater() {
+    void constructor_shouldCopyEntities_whenSourceChanges() {
         final List<GitLabOfflineTransfersCreateExportsEntity> source =
-                new ArrayList<>(List.of(OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsEntity()));
-        final GitLabOfflineTransfersCreateExportsPayload built =
+                new ArrayList<>(List.of(OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsEntity()));
+        final GitLabOfflineTransfersCreateExportsPayload value =
                 GitLabOfflineTransfersCreateExportsPayloadBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsPayload())
+                                OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsPayload())
                         .entities(source)
                         .build();
+
         source.clear();
 
-        assertThat(built.entities()).isNotEmpty();
+        assertThat(value.entities())
+                .isEqualTo(List.of(OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsEntity()));
     }
 
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenEntitiesIsRead() {
-        final GitLabOfflineTransfersCreateExportsPayload built =
-                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsPayload();
-        final List<GitLabOfflineTransfersCreateExportsEntity> values = built.entities();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+    private static GitLabOfflineTransfersCreateExportsPayloadBuilder valid() {
+        return GitLabOfflineTransfersCreateExportsPayloadBuilder.builder(
+                OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsPayload());
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabOfflineTransfersCreateExportsPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    private static Stream<Arguments> unmetRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "no required set is given",
+                        valid().awsS3Configuration(null)
+                                .s3CompatibleConfiguration(null)
+                                .gcsConfiguration(null)
+                                .gcsHmacConfiguration(null)
+                                .gcsAdcConfiguration(null),
+                        "exactly one of awsS3Configuration, s3CompatibleConfiguration, gcsConfiguration, gcsHmacConfiguration or gcsAdcConfiguration is required"),
+                Arguments.of(
+                        "aws s3 configuration and s3 compatible configuration are given",
+                        valid().awsS3Configuration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsAwsS3Configuration())
+                                .s3CompatibleConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsS3CompatibleConfiguration())
+                                .gcsConfiguration(null)
+                                .gcsHmacConfiguration(null)
+                                .gcsAdcConfiguration(null),
+                        "exactly one of awsS3Configuration, s3CompatibleConfiguration, gcsConfiguration, gcsHmacConfiguration or gcsAdcConfiguration is required"),
+                Arguments.of(
+                        "aws s3 configuration and gcs configuration are given",
+                        valid().awsS3Configuration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsAwsS3Configuration())
+                                .s3CompatibleConfiguration(null)
+                                .gcsConfiguration(
+                                        OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration())
+                                .gcsHmacConfiguration(null)
+                                .gcsAdcConfiguration(null),
+                        "exactly one of awsS3Configuration, s3CompatibleConfiguration, gcsConfiguration, gcsHmacConfiguration or gcsAdcConfiguration is required"),
+                Arguments.of(
+                        "aws s3 configuration and gcs hmac configuration are given",
+                        valid().awsS3Configuration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsAwsS3Configuration())
+                                .s3CompatibleConfiguration(null)
+                                .gcsConfiguration(null)
+                                .gcsHmacConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsGcsHmacConfiguration())
+                                .gcsAdcConfiguration(null),
+                        "exactly one of awsS3Configuration, s3CompatibleConfiguration, gcsConfiguration, gcsHmacConfiguration or gcsAdcConfiguration is required"),
+                Arguments.of(
+                        "aws s3 configuration and gcs adc configuration are given",
+                        valid().awsS3Configuration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsAwsS3Configuration())
+                                .s3CompatibleConfiguration(null)
+                                .gcsConfiguration(null)
+                                .gcsHmacConfiguration(null)
+                                .gcsAdcConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsGcsAdcConfiguration()),
+                        "exactly one of awsS3Configuration, s3CompatibleConfiguration, gcsConfiguration, gcsHmacConfiguration or gcsAdcConfiguration is required"),
+                Arguments.of(
+                        "s3 compatible configuration and gcs configuration are given",
+                        valid().awsS3Configuration(null)
+                                .s3CompatibleConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsS3CompatibleConfiguration())
+                                .gcsConfiguration(
+                                        OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration())
+                                .gcsHmacConfiguration(null)
+                                .gcsAdcConfiguration(null),
+                        "exactly one of awsS3Configuration, s3CompatibleConfiguration, gcsConfiguration, gcsHmacConfiguration or gcsAdcConfiguration is required"),
+                Arguments.of(
+                        "s3 compatible configuration and gcs hmac configuration are given",
+                        valid().awsS3Configuration(null)
+                                .s3CompatibleConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsS3CompatibleConfiguration())
+                                .gcsConfiguration(null)
+                                .gcsHmacConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsGcsHmacConfiguration())
+                                .gcsAdcConfiguration(null),
+                        "exactly one of awsS3Configuration, s3CompatibleConfiguration, gcsConfiguration, gcsHmacConfiguration or gcsAdcConfiguration is required"),
+                Arguments.of(
+                        "s3 compatible configuration and gcs adc configuration are given",
+                        valid().awsS3Configuration(null)
+                                .s3CompatibleConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsS3CompatibleConfiguration())
+                                .gcsConfiguration(null)
+                                .gcsHmacConfiguration(null)
+                                .gcsAdcConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsGcsAdcConfiguration()),
+                        "exactly one of awsS3Configuration, s3CompatibleConfiguration, gcsConfiguration, gcsHmacConfiguration or gcsAdcConfiguration is required"),
+                Arguments.of(
+                        "gcs configuration and gcs hmac configuration are given",
+                        valid().awsS3Configuration(null)
+                                .s3CompatibleConfiguration(null)
+                                .gcsConfiguration(
+                                        OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration())
+                                .gcsHmacConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsGcsHmacConfiguration())
+                                .gcsAdcConfiguration(null),
+                        "exactly one of awsS3Configuration, s3CompatibleConfiguration, gcsConfiguration, gcsHmacConfiguration or gcsAdcConfiguration is required"),
+                Arguments.of(
+                        "gcs configuration and gcs adc configuration are given",
+                        valid().awsS3Configuration(null)
+                                .s3CompatibleConfiguration(null)
+                                .gcsConfiguration(
+                                        OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration())
+                                .gcsHmacConfiguration(null)
+                                .gcsAdcConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsGcsAdcConfiguration()),
+                        "exactly one of awsS3Configuration, s3CompatibleConfiguration, gcsConfiguration, gcsHmacConfiguration or gcsAdcConfiguration is required"),
+                Arguments.of(
+                        "gcs hmac configuration and gcs adc configuration are given",
+                        valid().awsS3Configuration(null)
+                                .s3CompatibleConfiguration(null)
+                                .gcsConfiguration(null)
+                                .gcsHmacConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsGcsHmacConfiguration())
+                                .gcsAdcConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsGcsAdcConfiguration()),
+                        "exactly one of awsS3Configuration, s3CompatibleConfiguration, gcsConfiguration, gcsHmacConfiguration or gcsAdcConfiguration is required"));
+    }
 
-        assertThat(names)
-                .containsExactly(
-                        "bucket",
-                        "awsS3Configuration",
-                        "s3CompatibleConfiguration",
-                        "gcsConfiguration",
-                        "gcsHmacConfiguration",
-                        "gcsAdcConfiguration",
-                        "entities");
+    @MethodSource("unmetRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuse_whenARequirementIsNotMet(
+            final String name, final GitLabOfflineTransfersCreateExportsPayloadBuilder builder, final String message) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessage(message);
+    }
+
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only aws s3 configuration is given",
+                        valid().awsS3Configuration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsAwsS3Configuration())
+                                .s3CompatibleConfiguration(null)
+                                .gcsConfiguration(null)
+                                .gcsHmacConfiguration(null)
+                                .gcsAdcConfiguration(null)),
+                Arguments.of(
+                        "only s3 compatible configuration is given",
+                        valid().awsS3Configuration(null)
+                                .s3CompatibleConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsS3CompatibleConfiguration())
+                                .gcsConfiguration(null)
+                                .gcsHmacConfiguration(null)
+                                .gcsAdcConfiguration(null)),
+                Arguments.of(
+                        "only gcs configuration is given",
+                        valid().awsS3Configuration(null)
+                                .s3CompatibleConfiguration(null)
+                                .gcsConfiguration(
+                                        OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsGcsConfiguration())
+                                .gcsHmacConfiguration(null)
+                                .gcsAdcConfiguration(null)),
+                Arguments.of(
+                        "only gcs hmac configuration is given",
+                        valid().awsS3Configuration(null)
+                                .s3CompatibleConfiguration(null)
+                                .gcsConfiguration(null)
+                                .gcsHmacConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsGcsHmacConfiguration())
+                                .gcsAdcConfiguration(null)),
+                Arguments.of(
+                        "only gcs adc configuration is given",
+                        valid().awsS3Configuration(null)
+                                .s3CompatibleConfiguration(null)
+                                .gcsConfiguration(null)
+                                .gcsHmacConfiguration(null)
+                                .gcsAdcConfiguration(
+                                        OfflineTransfersCatalogFixtures
+                                                .offlineTransfersCreateExportsGcsAdcConfiguration())));
+    }
+
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabOfflineTransfersCreateExportsPayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 }

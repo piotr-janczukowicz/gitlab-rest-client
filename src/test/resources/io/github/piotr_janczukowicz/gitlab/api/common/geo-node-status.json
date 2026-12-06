@@ -599,20 +599,24 @@
   "version": "version",
   "revision": "revision",
   "selective_sync_type": "selective_sync_type",
-  "namespaces": {
-    "id": 1,
-    "name": "project",
-    "path": "my_project",
-    "kind": "project",
-    "full_path": "group/my_project",
-    "parent_id": 1,
-    "avatar_url": "https://example.com/avatar/12345",
-    "web_url": "https://example.com/group/my_project"
-  },
+  "namespaces": [
+    {
+      "id": 3000000000,
+      "name": "project",
+      "path": "my_project",
+      "kind": "project",
+      "full_path": "group/my_project",
+      "parent_id": 3000000000,
+      "avatar_url": "https://example.com/avatar/12345",
+      "web_url": "https://example.com/group/my_project"
+    }
+  ],
   "updated_at": "2026-01-01T00:00:00Z",
-  "storage_shards": {
-    "name": "name"
-  },
+  "storage_shards": [
+    {
+      "name": "name"
+    }
+  ],
   "storage_shards_match": "storage_shards_match",
   "_links": {
     "self": "self",

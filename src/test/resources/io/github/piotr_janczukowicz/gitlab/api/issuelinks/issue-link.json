@@ -1,17 +1,17 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "source_issue": {
-    "id": 1,
-    "iid": 1,
-    "project_id": 1,
+    "id": 3000000000,
+    "iid": 3000000000,
+    "project_id": 3000000000,
     "title": "Impedit et ut et dolores vero provident ullam est",
     "description": "Repellendus impedit et vel velit dignissimos.",
-    "state": "closed",
+    "state": "opened",
     "created_at": "2026-01-01T00:00:00Z",
     "updated_at": "2026-01-01T00:00:00Z",
     "closed_at": "2026-01-01T00:00:00Z",
     "closed_by": {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",
@@ -31,23 +31,23 @@
       "bug"
     ],
     "milestone": {
-      "id": 1,
-      "iid": 1,
-      "project_id": 1,
-      "group_id": 1,
+      "id": 3000000000,
+      "iid": 3000000000,
+      "project_id": 3000000000,
+      "group_id": 3000000000,
       "title": "title",
       "description": "description",
-      "state": "state",
+      "state": "active",
       "created_at": "2026-01-01T00:00:00Z",
       "updated_at": "2026-01-01T00:00:00Z",
-      "due_date": "due_date",
-      "start_date": "start_date",
+      "due_date": "2026-01-01",
+      "start_date": "2026-01-01",
       "expired": true,
       "web_url": "web_url"
     },
     "assignees": [
       {
-        "id": 1,
+        "id": 3000000000,
         "username": "admin",
         "public_email": "john@example.com",
         "name": "Administrator",
@@ -65,7 +65,7 @@
       }
     ],
     "author": {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",
@@ -83,7 +83,7 @@
     },
     "type": "ISSUE",
     "assignee": {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",
@@ -123,17 +123,17 @@
     "blocking_issues_count": 1
   },
   "target_issue": {
-    "id": 1,
-    "iid": 1,
-    "project_id": 1,
+    "id": 3000000000,
+    "iid": 3000000000,
+    "project_id": 3000000000,
     "title": "Impedit et ut et dolores vero provident ullam est",
     "description": "Repellendus impedit et vel velit dignissimos.",
-    "state": "closed",
+    "state": "opened",
     "created_at": "2026-01-01T00:00:00Z",
     "updated_at": "2026-01-01T00:00:00Z",
     "closed_at": "2026-01-01T00:00:00Z",
     "closed_by": {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",
@@ -153,23 +153,23 @@
       "bug"
     ],
     "milestone": {
-      "id": 1,
-      "iid": 1,
-      "project_id": 1,
-      "group_id": 1,
+      "id": 3000000000,
+      "iid": 3000000000,
+      "project_id": 3000000000,
+      "group_id": 3000000000,
       "title": "title",
       "description": "description",
-      "state": "state",
+      "state": "active",
       "created_at": "2026-01-01T00:00:00Z",
       "updated_at": "2026-01-01T00:00:00Z",
-      "due_date": "due_date",
-      "start_date": "start_date",
+      "due_date": "2026-01-01",
+      "start_date": "2026-01-01",
       "expired": true,
       "web_url": "web_url"
     },
     "assignees": [
       {
-        "id": 1,
+        "id": 3000000000,
         "username": "admin",
         "public_email": "john@example.com",
         "name": "Administrator",
@@ -187,7 +187,7 @@
       }
     ],
     "author": {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",
@@ -205,7 +205,7 @@
     },
     "type": "ISSUE",
     "assignee": {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",

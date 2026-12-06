@@ -1,19 +1,20 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "web_url": "https://gitlab.example.com/group/project/-/automate/agent-sessions/42",
-  "project_id": 1,
-  "namespace_id": 1,
+  "project_id": 3000000000,
+  "namespace_id": 3000000000,
+  "service_account_id": 3000000000,
   "agent_privileges": [
-    1
+    3000000000
   ],
   "agent_privileges_names": [
-    "agent_privileges_names"
+    "agent_privileges_name"
   ],
   "pre_approved_agent_privileges": [
-    1
+    3000000000
   ],
   "pre_approved_agent_privileges_names": [
-    "pre_approved_agent_privileges_names"
+    "pre_approved_agent_privileges_name"
   ],
   "workflow_definition": "workflow_definition",
   "status": "status",
@@ -22,7 +23,7 @@
   "allow_agent_to_request_user": true,
   "image": "image",
   "environment": "environment",
-  "ai_catalog_item_version_id": 1,
+  "ai_catalog_item_version_id": 3000000000,
   "workload": {
     "key": "value"
   },

@@ -1,0 +1,9 @@
+{
+  "metric": "deployment_frequency",
+  "start_date": "2026-01-01",
+  "end_date": "2026-01-01",
+  "interval": "all",
+  "environment_tiers": [
+    "production"
+  ]
+}

@@ -1,51 +1,41 @@
 package io.github.piotr_janczukowicz.gitlab.api.resourcegroup;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab project resource group update process mode. */
-@CatalogSchema("operations/putApiV4ProjectsIdResourceGroupsKey/requestBody/properties/process_mode")
 public enum GitLabProjectResourceGroupUpdateProcessMode {
     UNORDERED("unordered"),
     OLDEST_FIRST("oldest_first"),
     NEWEST_FIRST("newest_first"),
     NEWEST_READY_FIRST("newest_ready_first");
 
-    private static final EnumUtils.WireIndex<GitLabProjectResourceGroupUpdateProcessMode> WIRE_INDEX = EnumUtils.index(
-            GitLabProjectResourceGroupUpdateProcessMode.class, GitLabProjectResourceGroupUpdateProcessMode::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabProjectResourceGroupUpdateProcessMode> VALUE_INDEX =
+            EnumUtils.index(
+                    GitLabProjectResourceGroupUpdateProcessMode.class,
+                    GitLabProjectResourceGroupUpdateProcessMode::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabProjectResourceGroupUpdateProcessMode(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabProjectResourceGroupUpdateProcessMode(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabProjectResourceGroupUpdateProcessMode fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabProjectResourceGroupUpdateProcessMode of(final String value) {
+        return VALUE_INDEX.require(value, "project resource group update process mode");
     }
 }

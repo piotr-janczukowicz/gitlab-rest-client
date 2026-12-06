@@ -1,0 +1,958 @@
+package io.github.piotr_janczukowicz.gitlab.api.common;
+
+import io.github.piotr_janczukowicz.annotation.Generated;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
+
+@Generated
+public final class GitLabGroupSearchListItemBuilder {
+
+    private String basename;
+    private String data;
+    private String path;
+    private String filename;
+    private Long id;
+    private String ref;
+    private Integer startline;
+    private Long projectId;
+    private Long groupId;
+    private String shortId;
+    private OffsetDateTime createdAt;
+    private List<String> parentIds;
+    private String title;
+    private String message;
+    private String authorName;
+    private String authorEmail;
+    private OffsetDateTime authoredDate;
+    private String committerName;
+    private String committerEmail;
+    private OffsetDateTime committedDate;
+    private Map<String, Object> trailers;
+    private Map<String, Object> extendedTrailers;
+    private String webUrl;
+    private GitLabCommitStats stats;
+    private String status;
+    private GitLabCiPipelineBasic lastPipeline;
+    private String type;
+    private String body;
+    private GitLabMergeRequestAuthor author;
+    private Instant updatedAt;
+    private Boolean system;
+    private Long noteableId;
+    private String noteableType;
+    private String commitId;
+    private Map<String, Object> position;
+    private Boolean resolvable;
+    private Boolean resolved;
+    private GitLabUserBasic resolvedBy;
+    private Instant resolvedAt;
+    private List<GitLabSuggestion> suggestions;
+    private Boolean confidential;
+    private Boolean internal;
+    private Boolean imported;
+    private String importedFrom;
+    private Long noteableIid;
+    private Map<String, Object> commandsChanges;
+    private String description;
+    private String name;
+    private String nameWithNamespace;
+    private String pathWithNamespace;
+    private String defaultBranch;
+    private List<String> tagList;
+    private List<String> topics;
+    private String sshUrlToRepo;
+    private String httpUrlToRepo;
+    private String readmeUrl;
+    private Integer forksCount;
+    private String licenseUrl;
+    private GitLabLicenseBasic license;
+    private String avatarUrl;
+    private Integer starCount;
+    private Instant lastActivityAt;
+    private GitLabVisibility visibility;
+    private GitLabNamespaceBasic namespace;
+    private List<GitLabCustomAttribute> customAttributes;
+    private String repositoryStorage;
+    private Long iid;
+    private String state;
+    private Instant closedAt;
+    private GitLabUserBasic closedBy;
+    private List<String> labels;
+    private GitLabMilestone milestone;
+    private List<GitLabUserBasic> assignees;
+    private GitLabUserBasic assignee;
+    private Integer userNotesCount;
+    private Integer mergeRequestsCount;
+    private Integer upvotes;
+    private Integer downvotes;
+    private LocalDate startDate;
+    private LocalDate dueDate;
+    private Boolean discussionLocked;
+    private String issueType;
+    private GitLabIssuableTimeStats timeStats;
+    private GitLabTaskCompletionStatus taskCompletionStatus;
+    private Integer weight;
+    private Integer blockingIssuesCount;
+    private Boolean hasTasks;
+    private String taskStatus;
+    private GitLabInstanceSearchListItemLinks links;
+    private GitLabIssuableReferences references;
+    private GitLabInstanceSearchListItemSeverity severity;
+    private Boolean subscribed;
+    private Long movedToId;
+    private String serviceDeskReplyTo;
+    private String epicIid;
+    private GitLabEpicBaseEntity epic;
+    private GitLabIteration iteration;
+    private String healthStatus;
+    private GitLabUserBasic mergedBy;
+    private GitLabUserBasic mergeUser;
+    private Instant mergedAt;
+    private String titleHtml;
+    private String descriptionHtml;
+    private String targetBranch;
+    private String sourceBranch;
+    private List<GitLabUserBasic> reviewers;
+    private Long sourceProjectId;
+    private Long targetProjectId;
+    private Boolean draft;
+    private Boolean workInProgress;
+    private Boolean mergeWhenPipelineSucceeds;
+    private String mergeStatus;
+    private String detailedMergeStatus;
+    private Instant mergeAfter;
+    private String sha;
+    private String mergeCommitSha;
+    private String squashCommitSha;
+    private Boolean shouldRemoveSourceBranch;
+    private Boolean forceRemoveSourceBranch;
+    private Instant preparedAt;
+    private Boolean allowCollaboration;
+    private Boolean allowMaintainerToPush;
+    private String reference;
+    private Boolean squash;
+    private Boolean squashOnMerge;
+    private Boolean hasConflicts;
+    private Boolean blockingDiscussionsResolved;
+    private Integer approvalsBeforeMerge;
+    private Boolean expired;
+    private String username;
+    private String publicEmail;
+    private Boolean locked;
+    private String avatarPath;
+
+    private GitLabGroupSearchListItemBuilder() {}
+
+    public static GitLabGroupSearchListItemBuilder builder() {
+        return new GitLabGroupSearchListItemBuilder();
+    }
+
+    public static GitLabGroupSearchListItemBuilder builder(final GitLabGroupSearchListItem from) {
+        return new GitLabGroupSearchListItemBuilder()
+                .basename(from.basename())
+                .data(from.data())
+                .path(from.path())
+                .filename(from.filename())
+                .id(from.id())
+                .ref(from.ref())
+                .startline(from.startline())
+                .projectId(from.projectId())
+                .groupId(from.groupId())
+                .shortId(from.shortId())
+                .createdAt(from.createdAt())
+                .parentIds(from.parentIds())
+                .title(from.title())
+                .message(from.message())
+                .authorName(from.authorName())
+                .authorEmail(from.authorEmail())
+                .authoredDate(from.authoredDate())
+                .committerName(from.committerName())
+                .committerEmail(from.committerEmail())
+                .committedDate(from.committedDate())
+                .trailers(from.trailers())
+                .extendedTrailers(from.extendedTrailers())
+                .webUrl(from.webUrl())
+                .stats(from.stats())
+                .status(from.status())
+                .lastPipeline(from.lastPipeline())
+                .type(from.type())
+                .body(from.body())
+                .author(from.author())
+                .updatedAt(from.updatedAt())
+                .system(from.system())
+                .noteableId(from.noteableId())
+                .noteableType(from.noteableType())
+                .commitId(from.commitId())
+                .position(from.position())
+                .resolvable(from.resolvable())
+                .resolved(from.resolved())
+                .resolvedBy(from.resolvedBy())
+                .resolvedAt(from.resolvedAt())
+                .suggestions(from.suggestions())
+                .confidential(from.confidential())
+                .internal(from.internal())
+                .imported(from.imported())
+                .importedFrom(from.importedFrom())
+                .noteableIid(from.noteableIid())
+                .commandsChanges(from.commandsChanges())
+                .description(from.description())
+                .name(from.name())
+                .nameWithNamespace(from.nameWithNamespace())
+                .pathWithNamespace(from.pathWithNamespace())
+                .defaultBranch(from.defaultBranch())
+                .tagList(from.tagList())
+                .topics(from.topics())
+                .sshUrlToRepo(from.sshUrlToRepo())
+                .httpUrlToRepo(from.httpUrlToRepo())
+                .readmeUrl(from.readmeUrl())
+                .forksCount(from.forksCount())
+                .licenseUrl(from.licenseUrl())
+                .license(from.license())
+                .avatarUrl(from.avatarUrl())
+                .starCount(from.starCount())
+                .lastActivityAt(from.lastActivityAt())
+                .visibility(from.visibility())
+                .namespace(from.namespace())
+                .customAttributes(from.customAttributes())
+                .repositoryStorage(from.repositoryStorage())
+                .iid(from.iid())
+                .state(from.state())
+                .closedAt(from.closedAt())
+                .closedBy(from.closedBy())
+                .labels(from.labels())
+                .milestone(from.milestone())
+                .assignees(from.assignees())
+                .assignee(from.assignee())
+                .userNotesCount(from.userNotesCount())
+                .mergeRequestsCount(from.mergeRequestsCount())
+                .upvotes(from.upvotes())
+                .downvotes(from.downvotes())
+                .startDate(from.startDate())
+                .dueDate(from.dueDate())
+                .discussionLocked(from.discussionLocked())
+                .issueType(from.issueType())
+                .timeStats(from.timeStats())
+                .taskCompletionStatus(from.taskCompletionStatus())
+                .weight(from.weight())
+                .blockingIssuesCount(from.blockingIssuesCount())
+                .hasTasks(from.hasTasks())
+                .taskStatus(from.taskStatus())
+                .links(from.links())
+                .references(from.references())
+                .severity(from.severity())
+                .subscribed(from.subscribed())
+                .movedToId(from.movedToId())
+                .serviceDeskReplyTo(from.serviceDeskReplyTo())
+                .epicIid(from.epicIid())
+                .epic(from.epic())
+                .iteration(from.iteration())
+                .healthStatus(from.healthStatus())
+                .mergedBy(from.mergedBy())
+                .mergeUser(from.mergeUser())
+                .mergedAt(from.mergedAt())
+                .titleHtml(from.titleHtml())
+                .descriptionHtml(from.descriptionHtml())
+                .targetBranch(from.targetBranch())
+                .sourceBranch(from.sourceBranch())
+                .reviewers(from.reviewers())
+                .sourceProjectId(from.sourceProjectId())
+                .targetProjectId(from.targetProjectId())
+                .draft(from.draft())
+                .workInProgress(from.workInProgress())
+                .mergeWhenPipelineSucceeds(from.mergeWhenPipelineSucceeds())
+                .mergeStatus(from.mergeStatus())
+                .detailedMergeStatus(from.detailedMergeStatus())
+                .mergeAfter(from.mergeAfter())
+                .sha(from.sha())
+                .mergeCommitSha(from.mergeCommitSha())
+                .squashCommitSha(from.squashCommitSha())
+                .shouldRemoveSourceBranch(from.shouldRemoveSourceBranch())
+                .forceRemoveSourceBranch(from.forceRemoveSourceBranch())
+                .preparedAt(from.preparedAt())
+                .allowCollaboration(from.allowCollaboration())
+                .allowMaintainerToPush(from.allowMaintainerToPush())
+                .reference(from.reference())
+                .squash(from.squash())
+                .squashOnMerge(from.squashOnMerge())
+                .hasConflicts(from.hasConflicts())
+                .blockingDiscussionsResolved(from.blockingDiscussionsResolved())
+                .approvalsBeforeMerge(from.approvalsBeforeMerge())
+                .expired(from.expired())
+                .username(from.username())
+                .publicEmail(from.publicEmail())
+                .locked(from.locked())
+                .avatarPath(from.avatarPath());
+    }
+
+    public GitLabGroupSearchListItemBuilder basename(final String basename) {
+        this.basename = basename;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder data(final String data) {
+        this.data = data;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder path(final String path) {
+        this.path = path;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder filename(final String filename) {
+        this.filename = filename;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder id(final Long id) {
+        this.id = id;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder ref(final String ref) {
+        this.ref = ref;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder startline(final Integer startline) {
+        this.startline = startline;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder projectId(final Long projectId) {
+        this.projectId = projectId;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder groupId(final Long groupId) {
+        this.groupId = groupId;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder shortId(final String shortId) {
+        this.shortId = shortId;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder createdAt(final OffsetDateTime createdAt) {
+        this.createdAt = createdAt;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder parentIds(final List<String> parentIds) {
+        this.parentIds = parentIds;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder title(final String title) {
+        this.title = title;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder message(final String message) {
+        this.message = message;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder authorName(final String authorName) {
+        this.authorName = authorName;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder authorEmail(final String authorEmail) {
+        this.authorEmail = authorEmail;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder authoredDate(final OffsetDateTime authoredDate) {
+        this.authoredDate = authoredDate;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder committerName(final String committerName) {
+        this.committerName = committerName;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder committerEmail(final String committerEmail) {
+        this.committerEmail = committerEmail;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder committedDate(final OffsetDateTime committedDate) {
+        this.committedDate = committedDate;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder trailers(final Map<String, Object> trailers) {
+        this.trailers = trailers;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder extendedTrailers(final Map<String, Object> extendedTrailers) {
+        this.extendedTrailers = extendedTrailers;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder webUrl(final String webUrl) {
+        this.webUrl = webUrl;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder stats(final GitLabCommitStats stats) {
+        this.stats = stats;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder status(final String status) {
+        this.status = status;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder lastPipeline(final GitLabCiPipelineBasic lastPipeline) {
+        this.lastPipeline = lastPipeline;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder type(final String type) {
+        this.type = type;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder body(final String body) {
+        this.body = body;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder author(final GitLabMergeRequestAuthor author) {
+        this.author = author;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder updatedAt(final Instant updatedAt) {
+        this.updatedAt = updatedAt;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder system(final Boolean system) {
+        this.system = system;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder noteableId(final Long noteableId) {
+        this.noteableId = noteableId;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder noteableType(final String noteableType) {
+        this.noteableType = noteableType;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder commitId(final String commitId) {
+        this.commitId = commitId;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder position(final Map<String, Object> position) {
+        this.position = position;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder resolvable(final Boolean resolvable) {
+        this.resolvable = resolvable;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder resolved(final Boolean resolved) {
+        this.resolved = resolved;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder resolvedBy(final GitLabUserBasic resolvedBy) {
+        this.resolvedBy = resolvedBy;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder resolvedAt(final Instant resolvedAt) {
+        this.resolvedAt = resolvedAt;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder suggestions(final List<GitLabSuggestion> suggestions) {
+        this.suggestions = suggestions;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder confidential(final Boolean confidential) {
+        this.confidential = confidential;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder internal(final Boolean internal) {
+        this.internal = internal;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder imported(final Boolean imported) {
+        this.imported = imported;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder importedFrom(final String importedFrom) {
+        this.importedFrom = importedFrom;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder noteableIid(final Long noteableIid) {
+        this.noteableIid = noteableIid;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder commandsChanges(final Map<String, Object> commandsChanges) {
+        this.commandsChanges = commandsChanges;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder description(final String description) {
+        this.description = description;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder name(final String name) {
+        this.name = name;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder nameWithNamespace(final String nameWithNamespace) {
+        this.nameWithNamespace = nameWithNamespace;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder pathWithNamespace(final String pathWithNamespace) {
+        this.pathWithNamespace = pathWithNamespace;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder defaultBranch(final String defaultBranch) {
+        this.defaultBranch = defaultBranch;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder tagList(final List<String> tagList) {
+        this.tagList = tagList;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder topics(final List<String> topics) {
+        this.topics = topics;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder sshUrlToRepo(final String sshUrlToRepo) {
+        this.sshUrlToRepo = sshUrlToRepo;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder httpUrlToRepo(final String httpUrlToRepo) {
+        this.httpUrlToRepo = httpUrlToRepo;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder readmeUrl(final String readmeUrl) {
+        this.readmeUrl = readmeUrl;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder forksCount(final Integer forksCount) {
+        this.forksCount = forksCount;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder licenseUrl(final String licenseUrl) {
+        this.licenseUrl = licenseUrl;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder license(final GitLabLicenseBasic license) {
+        this.license = license;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder avatarUrl(final String avatarUrl) {
+        this.avatarUrl = avatarUrl;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder starCount(final Integer starCount) {
+        this.starCount = starCount;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder lastActivityAt(final Instant lastActivityAt) {
+        this.lastActivityAt = lastActivityAt;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder visibility(final GitLabVisibility visibility) {
+        this.visibility = visibility;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder namespace(final GitLabNamespaceBasic namespace) {
+        this.namespace = namespace;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder customAttributes(final List<GitLabCustomAttribute> customAttributes) {
+        this.customAttributes = customAttributes;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder repositoryStorage(final String repositoryStorage) {
+        this.repositoryStorage = repositoryStorage;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder iid(final Long iid) {
+        this.iid = iid;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder state(final String state) {
+        this.state = state;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder closedAt(final Instant closedAt) {
+        this.closedAt = closedAt;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder closedBy(final GitLabUserBasic closedBy) {
+        this.closedBy = closedBy;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder labels(final List<String> labels) {
+        this.labels = labels;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder milestone(final GitLabMilestone milestone) {
+        this.milestone = milestone;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder assignees(final List<GitLabUserBasic> assignees) {
+        this.assignees = assignees;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder assignee(final GitLabUserBasic assignee) {
+        this.assignee = assignee;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder userNotesCount(final Integer userNotesCount) {
+        this.userNotesCount = userNotesCount;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder mergeRequestsCount(final Integer mergeRequestsCount) {
+        this.mergeRequestsCount = mergeRequestsCount;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder upvotes(final Integer upvotes) {
+        this.upvotes = upvotes;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder downvotes(final Integer downvotes) {
+        this.downvotes = downvotes;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder startDate(final LocalDate startDate) {
+        this.startDate = startDate;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder dueDate(final LocalDate dueDate) {
+        this.dueDate = dueDate;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder discussionLocked(final Boolean discussionLocked) {
+        this.discussionLocked = discussionLocked;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder issueType(final String issueType) {
+        this.issueType = issueType;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder timeStats(final GitLabIssuableTimeStats timeStats) {
+        this.timeStats = timeStats;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder taskCompletionStatus(final GitLabTaskCompletionStatus taskCompletionStatus) {
+        this.taskCompletionStatus = taskCompletionStatus;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder weight(final Integer weight) {
+        this.weight = weight;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder blockingIssuesCount(final Integer blockingIssuesCount) {
+        this.blockingIssuesCount = blockingIssuesCount;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder hasTasks(final Boolean hasTasks) {
+        this.hasTasks = hasTasks;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder taskStatus(final String taskStatus) {
+        this.taskStatus = taskStatus;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder links(final GitLabInstanceSearchListItemLinks links) {
+        this.links = links;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder references(final GitLabIssuableReferences references) {
+        this.references = references;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder severity(final GitLabInstanceSearchListItemSeverity severity) {
+        this.severity = severity;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder subscribed(final Boolean subscribed) {
+        this.subscribed = subscribed;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder movedToId(final Long movedToId) {
+        this.movedToId = movedToId;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder serviceDeskReplyTo(final String serviceDeskReplyTo) {
+        this.serviceDeskReplyTo = serviceDeskReplyTo;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder epicIid(final String epicIid) {
+        this.epicIid = epicIid;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder epic(final GitLabEpicBaseEntity epic) {
+        this.epic = epic;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder iteration(final GitLabIteration iteration) {
+        this.iteration = iteration;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder healthStatus(final String healthStatus) {
+        this.healthStatus = healthStatus;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder mergedBy(final GitLabUserBasic mergedBy) {
+        this.mergedBy = mergedBy;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder mergeUser(final GitLabUserBasic mergeUser) {
+        this.mergeUser = mergeUser;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder mergedAt(final Instant mergedAt) {
+        this.mergedAt = mergedAt;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder titleHtml(final String titleHtml) {
+        this.titleHtml = titleHtml;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder descriptionHtml(final String descriptionHtml) {
+        this.descriptionHtml = descriptionHtml;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder targetBranch(final String targetBranch) {
+        this.targetBranch = targetBranch;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder sourceBranch(final String sourceBranch) {
+        this.sourceBranch = sourceBranch;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder reviewers(final List<GitLabUserBasic> reviewers) {
+        this.reviewers = reviewers;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder sourceProjectId(final Long sourceProjectId) {
+        this.sourceProjectId = sourceProjectId;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder targetProjectId(final Long targetProjectId) {
+        this.targetProjectId = targetProjectId;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder draft(final Boolean draft) {
+        this.draft = draft;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder workInProgress(final Boolean workInProgress) {
+        this.workInProgress = workInProgress;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder mergeWhenPipelineSucceeds(final Boolean mergeWhenPipelineSucceeds) {
+        this.mergeWhenPipelineSucceeds = mergeWhenPipelineSucceeds;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder mergeStatus(final String mergeStatus) {
+        this.mergeStatus = mergeStatus;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder detailedMergeStatus(final String detailedMergeStatus) {
+        this.detailedMergeStatus = detailedMergeStatus;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder mergeAfter(final Instant mergeAfter) {
+        this.mergeAfter = mergeAfter;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder sha(final String sha) {
+        this.sha = sha;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder mergeCommitSha(final String mergeCommitSha) {
+        this.mergeCommitSha = mergeCommitSha;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder squashCommitSha(final String squashCommitSha) {
+        this.squashCommitSha = squashCommitSha;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder shouldRemoveSourceBranch(final Boolean shouldRemoveSourceBranch) {
+        this.shouldRemoveSourceBranch = shouldRemoveSourceBranch;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder forceRemoveSourceBranch(final Boolean forceRemoveSourceBranch) {
+        this.forceRemoveSourceBranch = forceRemoveSourceBranch;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder preparedAt(final Instant preparedAt) {
+        this.preparedAt = preparedAt;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder allowCollaboration(final Boolean allowCollaboration) {
+        this.allowCollaboration = allowCollaboration;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder allowMaintainerToPush(final Boolean allowMaintainerToPush) {
+        this.allowMaintainerToPush = allowMaintainerToPush;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder reference(final String reference) {
+        this.reference = reference;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder squash(final Boolean squash) {
+        this.squash = squash;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder squashOnMerge(final Boolean squashOnMerge) {
+        this.squashOnMerge = squashOnMerge;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder hasConflicts(final Boolean hasConflicts) {
+        this.hasConflicts = hasConflicts;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder blockingDiscussionsResolved(final Boolean blockingDiscussionsResolved) {
+        this.blockingDiscussionsResolved = blockingDiscussionsResolved;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder approvalsBeforeMerge(final Integer approvalsBeforeMerge) {
+        this.approvalsBeforeMerge = approvalsBeforeMerge;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder expired(final Boolean expired) {
+        this.expired = expired;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder username(final String username) {
+        this.username = username;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder publicEmail(final String publicEmail) {
+        this.publicEmail = publicEmail;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder locked(final Boolean locked) {
+        this.locked = locked;
+        return this;
+    }
+
+    public GitLabGroupSearchListItemBuilder avatarPath(final String avatarPath) {
+        this.avatarPath = avatarPath;
+        return this;
+    }
+
+    public GitLabGroupSearchListItem build() {
+        return new GitLabGroupSearchListItem(basename, data, path, filename, id, ref, startline, projectId, groupId, shortId, createdAt, parentIds, title, message, authorName, authorEmail, authoredDate, committerName, committerEmail, committedDate, trailers, extendedTrailers, webUrl, stats, status, lastPipeline, type, body, author, updatedAt, system, noteableId, noteableType, commitId, position, resolvable, resolved, resolvedBy, resolvedAt, suggestions, confidential, internal, imported, importedFrom, noteableIid, commandsChanges, description, name, nameWithNamespace, pathWithNamespace, defaultBranch, tagList, topics, sshUrlToRepo, httpUrlToRepo, readmeUrl, forksCount, licenseUrl, license, avatarUrl, starCount, lastActivityAt, visibility, namespace, customAttributes, repositoryStorage, iid, state, closedAt, closedBy, labels, milestone, assignees, assignee, userNotesCount, mergeRequestsCount, upvotes, downvotes, startDate, dueDate, discussionLocked, issueType, timeStats, taskCompletionStatus, weight, blockingIssuesCount, hasTasks, taskStatus, links, references, severity, subscribed, movedToId, serviceDeskReplyTo, epicIid, epic, iteration, healthStatus, mergedBy, mergeUser, mergedAt, titleHtml, descriptionHtml, targetBranch, sourceBranch, reviewers, sourceProjectId, targetProjectId, draft, workInProgress, mergeWhenPipelineSucceeds, mergeStatus, detailedMergeStatus, mergeAfter, sha, mergeCommitSha, squashCommitSha, shouldRemoveSourceBranch, forceRemoveSourceBranch, preparedAt, allowCollaboration, allowMaintainerToPush, reference, squash, squashOnMerge, hasConflicts, blockingDiscussionsResolved, approvalsBeforeMerge, expired, username, publicEmail, locked, avatarPath);
+    }
+}

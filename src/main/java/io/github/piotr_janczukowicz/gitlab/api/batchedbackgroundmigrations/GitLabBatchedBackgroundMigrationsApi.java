@@ -3,7 +3,6 @@ package io.github.piotr_janczukowicz.gitlab.api.batchedbackgroundmigrations;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -11,10 +10,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of batched background migrations. */
 public final class GitLabBatchedBackgroundMigrationsApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_PAYLOAD = "payload";
@@ -35,12 +32,6 @@ public final class GitLabBatchedBackgroundMigrationsApi extends GitLabResourceAp
     private static final JsonType<List<GitLabBatchedBackgroundMigration>> BATCHED_BACKGROUND_MIGRATION_LIST_TYPE =
             JsonTypes.listOf(GitLabBatchedBackgroundMigration.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabBatchedBackgroundMigrationsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -68,10 +59,8 @@ public final class GitLabBatchedBackgroundMigrationsApi extends GitLabResourceAp
     public List<GitLabBatchedBackgroundOperation> listAdminBatchedBackgroundOperations(
             final GitLabBatchedMigrationListFilter filter) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
         return caller.fetch(
-                get(LIST_ADMIN_BATCHED_BACKGROUND_OPERATIONS).withQuery(queryParameters),
+                get(LIST_ADMIN_BATCHED_BACKGROUND_OPERATIONS).withQuery(filter.toQueryParameters()),
                 BATCHED_BACKGROUND_OPERATION_LIST_TYPE);
     }
 
@@ -101,10 +90,8 @@ public final class GitLabBatchedBackgroundMigrationsApi extends GitLabResourceAp
     public Optional<GitLabBatchedBackgroundOperation> getAdminBatchedBackgroundOperation(
             final long id, final GitLabBatchedMigrationGetFilter filter) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(
-                get(GET_ADMIN_BATCHED_BACKGROUND_OPERATION, id).withQuery(queryParameters),
+        return caller.find(
+                get(GET_ADMIN_BATCHED_BACKGROUND_OPERATION, id).withQuery(filter.toQueryParameters()),
                 GitLabBatchedBackgroundOperation.class);
     }
 
@@ -127,6 +114,18 @@ public final class GitLabBatchedBackgroundMigrationsApi extends GitLabResourceAp
     }
 
     /**
+     * Stop admin batched background operation ({@code PUT /admin/batched_background_operations/{id}/stop}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabBatchedBackgroundOperation stopAdminBatchedBackgroundOperation(final long id) throws IOException {
+        return caller.fetch(put(STOP_ADMIN_BATCHED_BACKGROUND_OPERATION, id), GitLabBatchedBackgroundOperation.class);
+    }
+
+    /**
      * Restart admin batched background operation ({@code PUT /admin/batched_background_operations/{id}/restart}).
      *
      * @param id the id
@@ -142,6 +141,18 @@ public final class GitLabBatchedBackgroundMigrationsApi extends GitLabResourceAp
         return caller.fetch(
                 caller.json(put(RESTART_ADMIN_BATCHED_BACKGROUND_OPERATI, id), payload),
                 GitLabBatchedBackgroundOperation.class);
+    }
+
+    /**
+     * Restart admin batched background operation ({@code PUT /admin/batched_background_operations/{id}/restart}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabBatchedBackgroundOperation restartAdminBatchedBackgroundOperation(final long id) throws IOException {
+        return caller.fetch(put(RESTART_ADMIN_BATCHED_BACKGROUND_OPERATI, id), GitLabBatchedBackgroundOperation.class);
     }
 
     /**
@@ -169,9 +180,7 @@ public final class GitLabBatchedBackgroundMigrationsApi extends GitLabResourceAp
     public Optional<GitLabBatchedBackgroundMigration> get(
             final long id, final GitLabBatchedBackgroundMigrationsGetFilter filter) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(get(GET, id).withQuery(queryParameters), GitLabBatchedBackgroundMigration.class);
+        return caller.find(get(GET, id).withQuery(filter.toQueryParameters()), GitLabBatchedBackgroundMigration.class);
     }
 
     /**
@@ -197,9 +206,7 @@ public final class GitLabBatchedBackgroundMigrationsApi extends GitLabResourceAp
     public List<GitLabBatchedBackgroundMigration> list(final GitLabBatchedBackgroundMigrationsListFilter filter)
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetch(get(LIST).withQuery(queryParameters), BATCHED_BACKGROUND_MIGRATION_LIST_TYPE);
+        return caller.fetch(get(LIST).withQuery(filter.toQueryParameters()), BATCHED_BACKGROUND_MIGRATION_LIST_TYPE);
     }
 
     /**
@@ -219,6 +226,18 @@ public final class GitLabBatchedBackgroundMigrationsApi extends GitLabResourceAp
     }
 
     /**
+     * Resume ({@code PUT /admin/batched_background_migrations/{id}/resume}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabBatchedBackgroundMigration resume(final long id) throws IOException {
+        return caller.fetch(put(RESUME, id), GitLabBatchedBackgroundMigration.class);
+    }
+
+    /**
      * Pause ({@code PUT /admin/batched_background_migrations/{id}/pause}).
      *
      * @param id the id
@@ -232,5 +251,17 @@ public final class GitLabBatchedBackgroundMigrationsApi extends GitLabResourceAp
             final long id, final GitLabBatchedBackgroundMigrationsPausePayload payload) throws IOException {
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(PAUSE, id), payload), GitLabBatchedBackgroundMigration.class);
+    }
+
+    /**
+     * Pause ({@code PUT /admin/batched_background_migrations/{id}/pause}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabBatchedBackgroundMigration pause(final long id) throws IOException {
+        return caller.fetch(put(PAUSE, id), GitLabBatchedBackgroundMigration.class);
     }
 }

@@ -1,32 +1,24 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4ProjectsIdIntegrationsDroneCi}.
- *
- * @param enableSslVerification the enable ssl verification
- * @param droneUrl the drone url
- * @param token the token
- * @param pushEvents the push events
- * @param mergeRequestsEvents the merge requests events
- * @param tagPushEvents the tag push events
- * @param useInheritedSettings the use inherited settings
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4ProjectsIdIntegrationsDroneCi/requestBody")
 public record GitLabProjectIntegrationsDroneCiPayload(
         @Nullable Boolean enableSslVerification,
-        @Nullable String droneUrl,
-        @Nullable String token,
+        String droneUrl,
+        String token,
         @Nullable Boolean pushEvents,
         @Nullable Boolean mergeRequestsEvents,
         @Nullable Boolean tagPushEvents,
         @Nullable Boolean useInheritedSettings) {
+    public GitLabProjectIntegrationsDroneCiPayload {
+        requireNonNull(droneUrl, "droneUrl");
+        requireNonNull(token, "token");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -34,9 +26,9 @@ public record GitLabProjectIntegrationsDroneCiPayload(
      */
     @Override
     public String toString() {
-        return "GitLabProjectIntegrationsDroneCiPayload[" + "enableSslVerification=" + enableSslVerification
-                + ", droneUrl=" + droneUrl + ", token=<redacted>" + ", pushEvents=" + pushEvents
-                + ", mergeRequestsEvents=" + mergeRequestsEvents + ", tagPushEvents=" + tagPushEvents
-                + ", useInheritedSettings=" + useInheritedSettings + "]";
+        return "GitLabProjectIntegrationsDroneCiPayload[enableSslVerification=" + enableSslVerification + ", droneUrl="
+                + droneUrl + ", token=<redacted>, pushEvents=" + pushEvents + ", mergeRequestsEvents="
+                + mergeRequestsEvents + ", tagPushEvents=" + tagPushEvents + ", useInheritedSettings="
+                + useInheritedSettings + "]";
     }
 }

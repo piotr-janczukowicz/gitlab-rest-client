@@ -4,10 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -15,10 +14,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project feature flags. */
 public final class GitLabProjectFeatureFlagsApi extends GitLabResourceApi {
     private static final String PARAM_FEATUREFLAGNAME = "featureFlagName";
     private static final String PARAM_ID = "id";
@@ -30,14 +27,8 @@ public final class GitLabProjectFeatureFlagsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabFeatureFlag>> FEATURE_FLAG_LIST_TYPE =
             JsonTypes.listOf(GitLabFeatureFlag.class);
     private static final GitLabListSpec<GitLabFeatureFlag> FEATURE_FLAG_SPEC =
-            GitLabListSpec.offset(FEATURE_FLAG_LIST_TYPE);
+            GitLabListSpec.pages(FEATURE_FLAG_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectFeatureFlagsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -104,9 +95,7 @@ public final class GitLabProjectFeatureFlagsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, FEATURE_FLAG_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, FEATURE_FLAG_SPEC, id);
     }
 
     /**
@@ -173,7 +162,7 @@ public final class GitLabProjectFeatureFlagsApi extends GitLabResourceApi {
     public Optional<GitLabFeatureFlag> get(final String id, final String featureFlagName) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(featureFlagName, PARAM_FEATUREFLAGNAME);
-        return caller.fetchOrEmpty(get(GET, id, featureFlagName), GitLabFeatureFlag.class);
+        return caller.find(get(GET, id, featureFlagName), GitLabFeatureFlag.class);
     }
 
     /**
@@ -198,11 +187,27 @@ public final class GitLabProjectFeatureFlagsApi extends GitLabResourceApi {
     }
 
     /**
+     * Update ({@code PUT /projects/{id}/feature_flags/{feature_flag_name}}).
+     *
+     * @param id the id
+     * @param featureFlagName the feature flag name
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code featureFlagName} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabFeatureFlag update(final String id, final String featureFlagName) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(featureFlagName, PARAM_FEATUREFLAGNAME);
+        return caller.fetch(put(GET, id, featureFlagName), GitLabFeatureFlag.class);
+    }
+
+    /**
      * Delete ({@code DELETE /projects/{id}/feature_flags/{feature_flag_name}}).
      *
      * @param id the id
      * @param featureFlagName the feature flag name
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code featureFlagName} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

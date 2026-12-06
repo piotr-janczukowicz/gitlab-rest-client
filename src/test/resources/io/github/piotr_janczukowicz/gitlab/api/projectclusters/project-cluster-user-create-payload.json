@@ -4,7 +4,7 @@
   "domain": "domain",
   "environment_scope": "environment_scope",
   "namespace_per_environment": true,
-  "management_project_id": 1,
+  "management_project_id": 3000000000,
   "managed": true,
   "platform_kubernetes_attributes": {
     "api_url": "api_url",

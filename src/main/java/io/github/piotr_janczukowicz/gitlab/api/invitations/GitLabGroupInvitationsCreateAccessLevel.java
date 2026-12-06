@@ -2,11 +2,8 @@ package io.github.piotr_janczukowicz.gitlab.api.invitations;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab group invitations create access level. */
-@CatalogSchema("operations/postApiV4GroupsIdInvitations/requestBody/properties/access_level")
 public enum GitLabGroupInvitationsCreateAccessLevel {
     GUEST(10),
     PLANNER(15),
@@ -17,36 +14,29 @@ public enum GitLabGroupInvitationsCreateAccessLevel {
     OWNER(50),
     MINIMAL_ACCESS(5);
 
-    private static final EnumUtils.WireIndex<GitLabGroupInvitationsCreateAccessLevel> WIRE_INDEX =
-            EnumUtils.index(GitLabGroupInvitationsCreateAccessLevel.class, value -> String.valueOf(value.wireValue()));
+    private static final EnumUtils.ValueIndex<GitLabGroupInvitationsCreateAccessLevel> VALUE_INDEX =
+            EnumUtils.index(GitLabGroupInvitationsCreateAccessLevel.class, constant -> String.valueOf(constant.value));
 
-    private final int wireValue;
+    private final int value;
 
-    GitLabGroupInvitationsCreateAccessLevel(final int wireValue) {
-        this.wireValue = wireValue;
+    GitLabGroupInvitationsCreateAccessLevel(final int value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public int wireValue() {
-        return wireValue;
+    public int value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @param value the value of a constant
+     * @return the matching constant
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabGroupInvitationsCreateAccessLevel fromWire(final int value) {
-        return WIRE_INDEX
-                .fromWire(String.valueOf(value))
-                .orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabGroupInvitationsCreateAccessLevel of(final int value) {
+        return VALUE_INDEX.require(String.valueOf(value), "group invitations create access level");
     }
 }

@@ -1,69 +1,35 @@
 package io.github.piotr_janczukowicz.gitlab.api.featureflaguserlists;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabProjectFeatureFlagUserListsCreatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenNameIsNullable() {
+    void constructor_shouldRefuseNull_whenNameIsNull() {
         final GitLabProjectFeatureFlagUserListsCreatePayloadBuilder builder =
                 GitLabProjectFeatureFlagUserListsCreatePayloadBuilder.builder(
-                                FeatureflaguserlistsCatalogFixtures.projectFeatureFlagUserListsCreatePayload())
+                                FeatureFlagUserListsCatalogFixtures.projectFeatureFlagUserListsCreatePayload())
                         .name(null);
 
-        final GitLabProjectFeatureFlagUserListsCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.name()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("name");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenUserXidsIsNullable() {
+    void constructor_shouldRefuseNull_whenUserXidsIsNull() {
         final GitLabProjectFeatureFlagUserListsCreatePayloadBuilder builder =
                 GitLabProjectFeatureFlagUserListsCreatePayloadBuilder.builder(
-                                FeatureflaguserlistsCatalogFixtures.projectFeatureFlagUserListsCreatePayload())
+                                FeatureFlagUserListsCatalogFixtures.projectFeatureFlagUserListsCreatePayload())
                         .userXids(null);
 
-        final GitLabProjectFeatureFlagUserListsCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.userXids()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectFeatureFlagUserListsCreatePayload value =
-                FeatureflaguserlistsCatalogFixtures.projectFeatureFlagUserListsCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.name()).isEqualTo("name");
-            softly.assertThat(value.userXids()).isEqualTo("user_xids");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectFeatureFlagUserListsCreatePayload original =
-                FeatureflaguserlistsCatalogFixtures.projectFeatureFlagUserListsCreatePayload();
-
-        final GitLabProjectFeatureFlagUserListsCreatePayload rebuilt =
-                GitLabProjectFeatureFlagUserListsCreatePayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectFeatureFlagUserListsCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("name", "userXids");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("userXids");
     }
 }

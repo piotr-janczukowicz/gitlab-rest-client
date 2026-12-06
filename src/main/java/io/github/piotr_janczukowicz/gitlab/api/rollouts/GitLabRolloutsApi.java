@@ -8,16 +8,9 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of rollouts. */
 public final class GitLabRolloutsApi extends GitLabResourceApi {
     private static final PathTemplate CREATE = PathTemplate.of("/rollouts/{id}");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabRolloutsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -35,5 +28,17 @@ public final class GitLabRolloutsApi extends GitLabResourceApi {
     public GitLabCdRollout create(final long id, final GitLabRolloutsCreatePayload payload) throws IOException {
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(post(CREATE, id), payload), GitLabCdRollout.class);
+    }
+
+    /**
+     * Create ({@code POST /rollouts/{id}}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabCdRollout create(final long id) throws IOException {
+        return caller.fetch(post(CREATE, id), GitLabCdRollout.class);
     }
 }

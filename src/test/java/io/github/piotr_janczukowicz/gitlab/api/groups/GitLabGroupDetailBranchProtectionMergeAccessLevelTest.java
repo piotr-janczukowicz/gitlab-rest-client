@@ -4,38 +4,26 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.util.Arrays;
+import io.github.piotr_janczukowicz.testsupport.enums.AbstractOpenEnumTest;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 @UnitTest
-class GitLabGroupDetailBranchProtectionMergeAccessLevelTest {
+class GitLabGroupDetailBranchProtectionMergeAccessLevelTest
+        extends AbstractOpenEnumTest<GitLabGroupDetailBranchProtectionMergeAccessLevel, Integer> {
 
-    @Test
-    void values_shouldMatchTheSpecEnum() {
-        final int[] wires = Arrays.stream(GitLabGroupDetailBranchProtectionMergeAccessLevel.values())
-                .mapToInt(GitLabGroupDetailBranchProtectionMergeAccessLevel::wireValue)
-                .toArray();
-
-        assertThat(wires).containsExactly(30, 40, 60, 0);
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = GitLabGroupDetailBranchProtectionMergeAccessLevel.class)
-    void fromWire_shouldReturnTheConstant_whenTheWireValueIsGiven(
-            final GitLabGroupDetailBranchProtectionMergeAccessLevel constant) {
-        final GitLabGroupDetailBranchProtectionMergeAccessLevel decoded =
-                GitLabGroupDetailBranchProtectionMergeAccessLevel.fromWire(constant.wireValue());
-
-        assertThat(decoded).isEqualTo(constant);
+    GitLabGroupDetailBranchProtectionMergeAccessLevelTest() {
+        super(
+                GitLabGroupDetailBranchProtectionMergeAccessLevel.class,
+                GitLabGroupDetailBranchProtectionMergeAccessLevel::of,
+                GitLabGroupDetailBranchProtectionMergeAccessLevel::value,
+                -12_345,
+                GitLabGroupDetailBranchProtectionMergeAccessLevel.UNRECOGNIZED);
     }
 
     @Test
-    void fromWire_shouldRefuse_whenTheValueIsUnknown() {
-        final Throwable thrown =
-                catchThrowable(() -> GitLabGroupDetailBranchProtectionMergeAccessLevel.fromWire(-12345));
+    void value_shouldRefuse_whenTheConstantIsUnrecognized() {
+        final Throwable thrown = catchThrowable(GitLabGroupDetailBranchProtectionMergeAccessLevel.UNRECOGNIZED::value);
 
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+        assertThat(thrown).isInstanceOf(IllegalStateException.class).hasMessage("UNRECOGNIZED has no value");
     }
 }

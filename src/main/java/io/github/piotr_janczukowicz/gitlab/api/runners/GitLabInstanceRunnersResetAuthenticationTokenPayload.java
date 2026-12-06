@@ -1,20 +1,15 @@
 package io.github.piotr_janczukowicz.gitlab.api.runners;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4RunnersResetAuthenticationToken}.
- *
- * @param token the token
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4RunnersResetAuthenticationToken/requestBody")
-public record GitLabInstanceRunnersResetAuthenticationTokenPayload(
-        @Nullable String token) {
+public record GitLabInstanceRunnersResetAuthenticationTokenPayload(String token) {
+    public GitLabInstanceRunnersResetAuthenticationTokenPayload {
+        requireNonNull(token, "token");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -22,6 +17,6 @@ public record GitLabInstanceRunnersResetAuthenticationTokenPayload(
      */
     @Override
     public String toString() {
-        return "GitLabInstanceRunnersResetAuthenticationTokenPayload[" + "token=<redacted>" + "]";
+        return "GitLabInstanceRunnersResetAuthenticationTokenPayload[token=<redacted>]";
     }
 }

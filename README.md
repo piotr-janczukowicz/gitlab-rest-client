@@ -10,7 +10,7 @@ GitLab Dedicated and self-managed GitLab, with pagination, rate-limit handling a
 [![Codacy Coverage](https://app.codacy.com/project/badge/Coverage/528ad5f63ffb41a18aceb341e2e605a8)](https://app.codacy.com/gh/piotr-janczukowicz/gitlab-rest-client/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_Coverage)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/528ad5f63ffb41a18aceb341e2e605a8)](https://app.codacy.com/gh/piotr-janczukowicz/gitlab-rest-client/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_Grade)
 
-**API version:** `19.6` (the version of GitLab's OpenAPI description)
+**API version:** `19.7`
 
 ## Why this library
 
@@ -61,7 +61,7 @@ A resource is reached through the `GitLab` facade: every page of GitLab's REST d
 exists for projects, groups and the instance is an aggregator with `project()`, `group()` and `instance()`, for example
 `gitLab.issues().project()`. The Javadoc of each method names the HTTP request it sends. Request bodies are `...Payload`
 records and query filters are `...Filter` records; both have a `...Builder`, and a filter has `empty()`. A lookup of one
-resource returns an `Optional` (a 404 is an empty result), and a list returns a `GitLabPage`.
+resource returns an `Optional` (a 404 is an empty result), and a list that GitLab pages returns a `GitLabPage`.
 
 A project or group is given as its numeric id or its URL-encoded path (`my-group/my-project`).
 
@@ -101,7 +101,7 @@ GitLab's rules are in its [authentication documentation](https://docs.gitlab.com
 | A personal, project or group access token | `GitLabAuthenticationProviders.personalToken(token)` |
 | An OAuth 2.0 token | `GitLabAuthenticationProviders.oauth(token)` |
 | The token of a CI/CD job | `GitLabAuthenticationProviders.jobToken(token)` |
-| A token that changes (refreshed OAuth, rotated access token) | `GitLabAuthenticationProviders.rotatingToken(identity, supplier)` |
+| A token that changes (refreshed OAuth, rotated access token) | `AuthenticationProviders.bearer(identity, supplier)` |
 
 ## User guide
 
@@ -113,7 +113,7 @@ The [user guide](docs/guide/README.md) has a chapter for each topic below.
 | [Pagination](docs/guide/pagination.md) | A `GitLabPage` per HTTP page; offset and keyset lists; `all()`, `stream()` and the page cap |
 | [Immutability](docs/guide/immutability.md) | Immutable records, absent fields are `null`, your inputs are copied |
 | [Good to know](docs/guide/good-to-know.md) | Names, `UNRECOGNIZED`, deprecated operations and the caveats of GitLab's description |
-| [Live smoke tests](docs/guide/smoke-tests.md) | Running the opt-in tests against a GitLab instance |
+| [Known issues](docs/guide/known-issues.md) | Where GitLab's API description is wrong or ambiguous, what this library does about it and what you see |
 
 ## Limitations
 
@@ -129,15 +129,14 @@ The [user guide](docs/guide/README.md) has a chapter for each topic below.
 This library follows the OpenAPI description that GitLab publishes, which GitLab generates from its code and which contains
 mistakes, and the caveats of that description apply here too (see [Good to know](docs/guide/good-to-know.md)). The
 description is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), copyright GitLab Inc. and
-contributors. This library copies none of its text.
+contributors. The library code copies none of its text; the example files of the tests copy its examples and stay under
+CC BY-SA 4.0 (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
 
 This is an independent project. It is not made, endorsed or sponsored by GitLab Inc.; "GitLab" is a trademark of GitLab
 Inc., used here only to say what the library talks to.
 
-**Only smoke tests have been run on the live GitLab environment, covering particular feature sets. Not every endpoint has
-been tested: administrator, licence-gated and organization endpoints in particular were not run live. This library is new and
-not yet proven in production. Verify the behavior of any endpoint you depend on before using it in production.**
+**gitlab-rest-client is tested with unit tests against recorded and mocked responses that follow the API description GitLab publishes. Verify the behavior of any endpoint you depend on before using it in production. This library is new and not yet proven in production.**
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), apart from the test example files named in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

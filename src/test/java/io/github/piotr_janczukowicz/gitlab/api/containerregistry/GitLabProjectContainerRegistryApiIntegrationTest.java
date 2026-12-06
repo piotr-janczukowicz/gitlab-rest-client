@@ -15,7 +15,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -27,9 +30,21 @@ class GitLabProjectContainerRegistryApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectContainerRegistryApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectContainerRegistryApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectContainerRegistryApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectContainerRegistryApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories",
@@ -46,12 +61,8 @@ class GitLabProjectContainerRegistryApiIntegrationTest {
                                 GitLabContainerRegistryRepository.class, "container-registry-repository.json")
                         + "]"));
 
-        final List<GitLabContainerRegistryRepository> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectContainerRegistryApi(GitLabCaller.of(client))
-                    .list("group/sub/project")
-                    .all();
-        }
+        final List<GitLabContainerRegistryRepository> items =
+                call(api -> api.list("group/sub/project").all());
 
         assertThat(items)
                 .containsExactly(
@@ -64,162 +75,159 @@ class GitLabProjectContainerRegistryApiIntegrationTest {
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectContainerRegistryApi(GitLabCaller.of(client)).delete("group/sub/project", 1L);
-        }
+        run(api -> api.delete("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectContainerRegistryApi> request =
+                api -> api.delete("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectContainerRegistryApi api =
-                    new GitLabProjectContainerRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000");
     }
 
     @Test
     void listTags_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags",
                 GitLabApiStubSupport.okJson("["
                                 + FileUtils.readString(GitLabContainerRegistryTag.class, "container-registry-tag.json")
                                 + "]")
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("["
                         + FileUtils.readString(GitLabContainerRegistryTag.class, "container-registry-tag.json") + "]"));
 
-        final List<GitLabContainerRegistryTag> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectContainerRegistryApi(GitLabCaller.of(client))
-                    .listTags("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabContainerRegistryTag> items =
+                call(api -> api.listTags("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items)
                 .containsExactly(
                         CommonCatalogFixtures.containerRegistryTag(), CommonCatalogFixtures.containerRegistryTag());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags", 2);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags", 2);
     }
 
     @Test
     void deleteTag_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectContainerRegistryApi(GitLabCaller.of(client)).deleteTag("group/sub/project", 1L);
-        }
+        run(api -> api.deleteTag("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags");
+        HTTP.verifyNoQueryParam(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags",
+                "name_regex_delete");
+        HTTP.verifyNoQueryParam(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags", "name_regex");
+        HTTP.verifyNoQueryParam(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags",
+                "name_regex_keep");
+        HTTP.verifyNoQueryParam(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags", "keep_n");
+        HTTP.verifyNoQueryParam(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags", "older_than");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags");
     }
 
     @Test
-    void deleteTag_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteTag_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectContainerRegistryApi> request =
+                api -> api.deleteTag("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectContainerRegistryApi api =
-                    new GitLabProjectContainerRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteTag("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags");
     }
 
     @Test
     void getTag_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags/tag_name",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags/tag_name",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabContainerRegistryTagDetails.class, "container-registry-tag-details.json")));
 
-        final Optional<GitLabContainerRegistryTagDetails> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectContainerRegistryApi(GitLabCaller.of(client))
-                    .getTag("group/sub/project", 1L, "tag_name");
-        }
+        final Optional<GitLabContainerRegistryTagDetails> result =
+                call(api -> api.getTag("group/sub/project", 3_000_000_000L, "tag_name"));
 
-        assertThat(result).contains(ContainerregistryCatalogFixtures.containerRegistryTagDetails());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags/tag_name");
+        assertThat(result).contains(ContainerRegistryCatalogFixtures.containerRegistryTagDetails());
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags/tag_name");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags/tag_name");
     }
 
     @Test
     void getTag_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags/tag_name",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags/tag_name",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectContainerRegistryApi(GitLabCaller.of(client))
-                    .getTag("group/sub/project", 1L, "tag_name")
-                    .isEmpty();
-        }
+        final Optional<GitLabContainerRegistryTagDetails> result =
+                call(api -> api.getTag("group/sub/project", 3_000_000_000L, "tag_name"));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags/tag_name");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags/tag_name");
     }
 
     @Test
     void deleteTagByTagName_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags/tag_name",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags/tag_name",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectContainerRegistryApi(GitLabCaller.of(client))
-                    .deleteTagByTagName("group/sub/project", 1L, "tag_name");
-        }
+        run(api -> api.deleteTagByTagName("group/sub/project", 3_000_000_000L, "tag_name"));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags/tag_name");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags/tag_name");
+        HTTP.verifyAbsentBody(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags/tag_name");
     }
 
     @Test
-    void deleteTagByTagName_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteTagByTagName_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags/tag_name",
+                "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags/tag_name",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectContainerRegistryApi> request =
+                api -> api.deleteTagByTagName("group/sub/project", 3_000_000_000L, "tag_name");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectContainerRegistryApi api =
-                    new GitLabProjectContainerRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteTagByTagName("group/sub/project", 1L, "tag_name"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/1/tags/tag_name");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/registry/repositories/3000000000/tags/tag_name");
     }
 
     @Test
@@ -230,27 +238,23 @@ class GitLabProjectContainerRegistryApiIntegrationTest {
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabContainerRegistryRepository.class, "container-registry-repository.json")));
 
-        final Optional<GitLabContainerRegistryRepository> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectContainerRegistryApi(GitLabCaller.of(client)).get("group/sub/project");
-        }
+        final Optional<GitLabContainerRegistryRepository> result = call(api -> api.get("group/sub/project"));
 
         assertThat(result).contains(CommonCatalogFixtures.containerRegistryRepository());
         HTTP.verifyRequested(GET, "/api/v4/registry/repositories/group%2Fsub%2Fproject");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/registry/repositories/group%2Fsub%2Fproject", "tags");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/registry/repositories/group%2Fsub%2Fproject", "tags_count");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/registry/repositories/group%2Fsub%2Fproject", "size");
+        HTTP.verifyAbsentBody(GET, "/api/v4/registry/repositories/group%2Fsub%2Fproject");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(GET, "/api/v4/registry/repositories/group%2Fsub%2Fproject", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectContainerRegistryApi(GitLabCaller.of(client))
-                    .get("group/sub/project")
-                    .isEmpty();
-        }
+        final Optional<GitLabContainerRegistryRepository> result = call(api -> api.get("group/sub/project"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/registry/repositories/group%2Fsub%2Fproject");
     }
 
@@ -258,23 +262,19 @@ class GitLabProjectContainerRegistryApiIntegrationTest {
     void createContainerRegistryEventEvent_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(POST, "/api/v4/container_registry_event/events", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectContainerRegistryApi(GitLabCaller.of(client)).createContainerRegistryEventEvent();
-        }
+        run(GitLabProjectContainerRegistryApi::createContainerRegistryEventEvent);
 
         HTTP.verifyRequested(POST, "/api/v4/container_registry_event/events");
+        HTTP.verifyAbsentBody(POST, "/api/v4/container_registry_event/events");
     }
 
     @Test
-    void createContainerRegistryEventEvent_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createContainerRegistryEventEvent_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/container_registry_event/events", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectContainerRegistryApi> request =
+                GitLabProjectContainerRegistryApi::createContainerRegistryEventEvent;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectContainerRegistryApi api =
-                    new GitLabProjectContainerRegistryApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createContainerRegistryEventEvent());
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/container_registry_event/events");

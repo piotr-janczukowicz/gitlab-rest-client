@@ -1,6 +1,6 @@
 {
-  "id": 1,
-  "project_id": 1,
+  "id": 3000000000,
+  "project_id": 3000000000,
   "created_at": "2026-01-01T00:00:00Z",
   "commit_message_regex": "Fixed \\d+\\..*",
   "commit_message_negative_regex": "ssh\\:\\/\\/",
@@ -10,7 +10,7 @@
   "prevent_secrets": true,
   "author_email_regex": "@my-company.com$",
   "file_name_regex": "(jar|exe)$",
-  "max_file_size": 1,
+  "max_file_size": 3000000000,
   "commit_committer_check": true,
   "commit_committer_name_check": true,
   "reject_unsigned_commits": true,

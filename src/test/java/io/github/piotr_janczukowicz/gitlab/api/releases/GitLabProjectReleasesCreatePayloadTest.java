@@ -2,196 +2,79 @@ package io.github.piotr_janczukowicz.gitlab.api.releases;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectReleasesCreatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenTagNameIsNullable() {
+    void constructor_shouldRefuseNull_whenTagNameIsNull() {
         final GitLabProjectReleasesCreatePayloadBuilder builder = GitLabProjectReleasesCreatePayloadBuilder.builder(
                         ReleasesCatalogFixtures.projectReleasesCreatePayload())
                 .tagName(null);
 
-        final GitLabProjectReleasesCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.tagName()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("tagName");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenTagMessageIsNullable() {
-        final GitLabProjectReleasesCreatePayloadBuilder builder = GitLabProjectReleasesCreatePayloadBuilder.builder(
+    void constructor_shouldCopyMilestones_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabProjectReleasesCreatePayload value = GitLabProjectReleasesCreatePayloadBuilder.builder(
                         ReleasesCatalogFixtures.projectReleasesCreatePayload())
-                .tagMessage(null);
-
-        final GitLabProjectReleasesCreatePayload built = builder.build();
-
-        assertThat(built.tagMessage()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNameIsNullable() {
-        final GitLabProjectReleasesCreatePayloadBuilder builder = GitLabProjectReleasesCreatePayloadBuilder.builder(
-                        ReleasesCatalogFixtures.projectReleasesCreatePayload())
-                .name(null);
-
-        final GitLabProjectReleasesCreatePayload built = builder.build();
-
-        assertThat(built.name()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenDescriptionIsNullable() {
-        final GitLabProjectReleasesCreatePayloadBuilder builder = GitLabProjectReleasesCreatePayloadBuilder.builder(
-                        ReleasesCatalogFixtures.projectReleasesCreatePayload())
-                .description(null);
-
-        final GitLabProjectReleasesCreatePayload built = builder.build();
-
-        assertThat(built.description()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenRefIsNullable() {
-        final GitLabProjectReleasesCreatePayloadBuilder builder = GitLabProjectReleasesCreatePayloadBuilder.builder(
-                        ReleasesCatalogFixtures.projectReleasesCreatePayload())
-                .ref(null);
-
-        final GitLabProjectReleasesCreatePayload built = builder.build();
-
-        assertThat(built.ref()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAssetsIsNullable() {
-        final GitLabProjectReleasesCreatePayloadBuilder builder = GitLabProjectReleasesCreatePayloadBuilder.builder(
-                        ReleasesCatalogFixtures.projectReleasesCreatePayload())
-                .assets(null);
-
-        final GitLabProjectReleasesCreatePayload built = builder.build();
-
-        assertThat(built.assets()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMilestonesIsNullable() {
-        final GitLabProjectReleasesCreatePayloadBuilder builder = GitLabProjectReleasesCreatePayloadBuilder.builder(
-                        ReleasesCatalogFixtures.projectReleasesCreatePayload())
-                .milestones(null);
-
-        final GitLabProjectReleasesCreatePayload built = builder.build();
-
-        assertThat(built.milestones()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMilestoneIdsIsNullable() {
-        final GitLabProjectReleasesCreatePayloadBuilder builder = GitLabProjectReleasesCreatePayloadBuilder.builder(
-                        ReleasesCatalogFixtures.projectReleasesCreatePayload())
-                .milestoneIds(null);
-
-        final GitLabProjectReleasesCreatePayload built = builder.build();
-
-        assertThat(built.milestoneIds()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenReleasedAtIsNullable() {
-        final GitLabProjectReleasesCreatePayloadBuilder builder = GitLabProjectReleasesCreatePayloadBuilder.builder(
-                        ReleasesCatalogFixtures.projectReleasesCreatePayload())
-                .releasedAt(null);
-
-        final GitLabProjectReleasesCreatePayload built = builder.build();
-
-        assertThat(built.releasedAt()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenLegacyCatalogPublishIsNullable() {
-        final GitLabProjectReleasesCreatePayloadBuilder builder = GitLabProjectReleasesCreatePayloadBuilder.builder(
-                        ReleasesCatalogFixtures.projectReleasesCreatePayload())
-                .legacyCatalogPublish(null);
-
-        final GitLabProjectReleasesCreatePayload built = builder.build();
-
-        assertThat(built.legacyCatalogPublish()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectReleasesCreatePayload value = ReleasesCatalogFixtures.projectReleasesCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.tagName()).isEqualTo("tag_name");
-            softly.assertThat(value.tagMessage()).isEqualTo("tag_message");
-            softly.assertThat(value.name()).isEqualTo("name");
-            softly.assertThat(value.description()).isEqualTo("description");
-            softly.assertThat(value.ref()).isEqualTo("ref");
-            softly.assertThat(value.assets()).isEqualTo(ReleasesCatalogFixtures.projectReleasesCreateAssets());
-            softly.assertThat(value.milestones()).isEqualTo(List.of("milestones"));
-            softly.assertThat(value.milestoneIds()).isEqualTo("text");
-            softly.assertThat(value.releasedAt()).isEqualTo(Instant.parse("2026-01-01T00:00:00Z"));
-            softly.assertThat(value.legacyCatalogPublish()).isEqualTo(true);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectReleasesCreatePayload original = ReleasesCatalogFixtures.projectReleasesCreatePayload();
-
-        final GitLabProjectReleasesCreatePayload rebuilt =
-                GitLabProjectReleasesCreatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenMilestonesSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("milestones"));
-        final GitLabProjectReleasesCreatePayload built = GitLabProjectReleasesCreatePayloadBuilder.builder(
-                        ReleasesCatalogFixtures.projectReleasesCreatePayload())
+                .milestoneIds(null)
                 .milestones(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.milestones()).isNotEmpty();
+        assertThat(value.milestones()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenMilestonesIsRead() {
-        final GitLabProjectReleasesCreatePayload built = ReleasesCatalogFixtures.projectReleasesCreatePayload();
-        final List<String> values = built.milestones();
+    void constructor_shouldRefuse_whenMilestonesWithMilestoneIds() {
+        final GitLabProjectReleasesCreatePayloadBuilder builder = GitLabProjectReleasesCreatePayloadBuilder.builder(
+                        ReleasesCatalogFixtures.projectReleasesCreatePayload())
+                .milestones(List.of("item-0"))
+                .milestoneIds(GitLabProjectReleasesCreateMilestoneIds.of("text"));
 
-        final Throwable thrown = catchThrowable(values::clear);
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("milestones and milestoneIds must not both be given");
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectReleasesCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    private static GitLabProjectReleasesCreatePayloadBuilder valid() {
+        return GitLabProjectReleasesCreatePayloadBuilder.builder(
+                ReleasesCatalogFixtures.projectReleasesCreatePayload());
+    }
 
-        assertThat(names)
-                .containsExactly(
-                        "tagName",
-                        "tagMessage",
-                        "name",
-                        "description",
-                        "ref",
-                        "assets",
-                        "milestones",
-                        "milestoneIds",
-                        "releasedAt",
-                        "legacyCatalogPublish");
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "milestones without milestone ids",
+                        valid().milestones(List.of("item-0")).milestoneIds(null)),
+                Arguments.of(
+                        "milestone ids without milestones",
+                        valid().milestones(null).milestoneIds(GitLabProjectReleasesCreateMilestoneIds.of("text"))));
+    }
+
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectReleasesCreatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 }

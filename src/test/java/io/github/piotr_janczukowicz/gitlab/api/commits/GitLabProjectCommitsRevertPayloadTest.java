@@ -1,64 +1,44 @@
 package io.github.piotr_janczukowicz.gitlab.api.commits;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabProjectCommitsRevertPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenBranchIsNullable() {
+    void constructor_shouldRefuseNull_whenBranchIsNull() {
         final GitLabProjectCommitsRevertPayloadBuilder builder = GitLabProjectCommitsRevertPayloadBuilder.builder(
                         CommitsCatalogFixtures.projectCommitsRevertPayload())
                 .branch(null);
 
-        final GitLabProjectCommitsRevertPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.branch()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("branch");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenDryRunIsNullable() {
+    void constructor_shouldRefuse_whenBranchIsTooShort() {
         final GitLabProjectCommitsRevertPayloadBuilder builder = GitLabProjectCommitsRevertPayloadBuilder.builder(
                         CommitsCatalogFixtures.projectCommitsRevertPayload())
-                .dryRun(null);
+                .branch("");
 
-        final GitLabProjectCommitsRevertPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.dryRun()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectCommitsRevertPayload value = CommitsCatalogFixtures.projectCommitsRevertPayload();
+    void constructor_shouldAccept_whenBranchHasTheMinimumLength() {
+        final GitLabProjectCommitsRevertPayloadBuilder builder = GitLabProjectCommitsRevertPayloadBuilder.builder(
+                        CommitsCatalogFixtures.projectCommitsRevertPayload())
+                .branch("x".repeat(1));
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.branch()).isEqualTo("master");
-            softly.assertThat(value.dryRun()).isEqualTo(true);
-        });
-    }
+        final Throwable thrown = catchThrowable(builder::build);
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectCommitsRevertPayload original = CommitsCatalogFixtures.projectCommitsRevertPayload();
-
-        final GitLabProjectCommitsRevertPayload rebuilt =
-                GitLabProjectCommitsRevertPayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectCommitsRevertPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("branch", "dryRun");
+        assertThat(thrown).isNull();
     }
 }

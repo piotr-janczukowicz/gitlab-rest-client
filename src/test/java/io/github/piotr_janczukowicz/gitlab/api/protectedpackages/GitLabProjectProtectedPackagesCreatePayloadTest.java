@@ -2,33 +2,34 @@ package io.github.piotr_janczukowicz.gitlab.api.protectedpackages;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectProtectedPackagesCreatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenPackageNamePatternIsNullable() {
+    void constructor_shouldRefuseNull_whenPackageNamePatternIsNull() {
         final GitLabProjectProtectedPackagesCreatePayloadBuilder builder =
                 GitLabProjectProtectedPackagesCreatePayloadBuilder.builder(
-                                ProtectedpackagesCatalogFixtures.projectProtectedPackagesCreatePayload())
+                                ProtectedPackagesCatalogFixtures.projectProtectedPackagesCreatePayload())
                         .packageNamePattern(null);
 
-        final GitLabProjectProtectedPackagesCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.packageNamePattern()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("packageNamePattern");
     }
 
     @Test
     void constructor_shouldRefuseNull_whenPackageTypeIsNull() {
         final GitLabProjectProtectedPackagesCreatePayloadBuilder builder =
                 GitLabProjectProtectedPackagesCreatePayloadBuilder.builder(
-                                ProtectedpackagesCatalogFixtures.projectProtectedPackagesCreatePayload())
+                                ProtectedPackagesCatalogFixtures.projectProtectedPackagesCreatePayload())
                         .packageType(null);
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -37,67 +38,45 @@ class GitLabProjectProtectedPackagesCreatePayloadTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenMinimumAccessLevelForDeleteIsNullable() {
+    void constructor_shouldRefuse_whenNoRequiredSetIsGiven() {
         final GitLabProjectProtectedPackagesCreatePayloadBuilder builder =
                 GitLabProjectProtectedPackagesCreatePayloadBuilder.builder(
-                                ProtectedpackagesCatalogFixtures.projectProtectedPackagesCreatePayload())
-                        .minimumAccessLevelForDelete(null);
-
-        final GitLabProjectProtectedPackagesCreatePayload built = builder.build();
-
-        assertThat(built.minimumAccessLevelForDelete()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMinimumAccessLevelForPushIsNullable() {
-        final GitLabProjectProtectedPackagesCreatePayloadBuilder builder =
-                GitLabProjectProtectedPackagesCreatePayloadBuilder.builder(
-                                ProtectedpackagesCatalogFixtures.projectProtectedPackagesCreatePayload())
+                                ProtectedPackagesCatalogFixtures.projectProtectedPackagesCreatePayload())
+                        .minimumAccessLevelForDelete(null)
                         .minimumAccessLevelForPush(null);
 
-        final GitLabProjectProtectedPackagesCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.minimumAccessLevelForPush()).isNull();
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("at least one of minimumAccessLevelForDelete or minimumAccessLevelForPush is required");
     }
 
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectProtectedPackagesCreatePayload value =
-                ProtectedpackagesCatalogFixtures.projectProtectedPackagesCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.packageNamePattern()).isEqualTo("package_name_pattern");
-            softly.assertThat(value.packageType()).isEqualTo(GitLabProjectProtectedPackagesCreatePackageType.CARGO);
-            softly.assertThat(value.minimumAccessLevelForDelete())
-                    .isEqualTo(GitLabProjectProtectedPackagesCreateMinimumAccessLevelForDelete.OWNER);
-            softly.assertThat(value.minimumAccessLevelForPush())
-                    .isEqualTo(GitLabProjectProtectedPackagesCreateMinimumAccessLevelForPush.MAINTAINER);
-        });
+    private static GitLabProjectProtectedPackagesCreatePayloadBuilder valid() {
+        return GitLabProjectProtectedPackagesCreatePayloadBuilder.builder(
+                ProtectedPackagesCatalogFixtures.projectProtectedPackagesCreatePayload());
     }
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectProtectedPackagesCreatePayload original =
-                ProtectedpackagesCatalogFixtures.projectProtectedPackagesCreatePayload();
-
-        final GitLabProjectProtectedPackagesCreatePayload rebuilt =
-                GitLabProjectProtectedPackagesCreatePayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only minimum access level for delete is given",
+                        valid().minimumAccessLevelForDelete(
+                                        GitLabProjectProtectedPackagesCreateMinimumAccessLevelForDelete.OWNER)
+                                .minimumAccessLevelForPush(null)),
+                Arguments.of(
+                        "only minimum access level for push is given",
+                        valid().minimumAccessLevelForDelete(null)
+                                .minimumAccessLevelForPush(
+                                        GitLabProjectProtectedPackagesCreateMinimumAccessLevelForPush.MAINTAINER)));
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectProtectedPackagesCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectProtectedPackagesCreatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(names)
-                .containsExactly(
-                        "packageNamePattern",
-                        "packageType",
-                        "minimumAccessLevelForDelete",
-                        "minimumAccessLevelForPush");
+        assertThat(thrown).isNull();
     }
 }

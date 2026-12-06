@@ -19,32 +19,28 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabGroupMemberRolesApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabGroupMemberRolesApi api() {
         return new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabGroupMemberRolesApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
     }
 
     @Test
-    void listGroup_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void listGroup_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
@@ -80,13 +76,24 @@ class GitLabGroupMemberRolesApiTest {
         });
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listGroup_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupMemberRolesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listGroup(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
-    void createGroup_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void createGroup_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown = catchThrowable(() -> lowTier.createGroup(
-                "group/sub/project", MemberrolesCatalogFixtures.groupMemberRolesCreateGroupPayload()));
+                "group/sub/project", MemberRolesCatalogFixtures.groupMemberRolesCreateGroupPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -97,7 +104,7 @@ class GitLabGroupMemberRolesApiTest {
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown = catchThrowable(() -> lowTier.createGroup(
-                "group/sub/project", MemberrolesCatalogFixtures.groupMemberRolesCreateGroupPayload()));
+                "group/sub/project", MemberRolesCatalogFixtures.groupMemberRolesCreateGroupPayload()));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -109,7 +116,7 @@ class GitLabGroupMemberRolesApiTest {
                 .thenReturn(response(200, FileUtils.readString(GitLabMemberRole.class, "member-role.json")));
 
         final GitLabMemberRole result =
-                api().createGroup("group/sub/project", MemberrolesCatalogFixtures.groupMemberRolesCreateGroupPayload());
+                api().createGroup("group/sub/project", MemberRolesCatalogFixtures.groupMemberRolesCreateGroupPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
@@ -117,6 +124,7 @@ class GitLabGroupMemberRolesApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/groups/group%2Fsub%2Fproject/member_roles");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"base_access_level\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -125,17 +133,40 @@ class GitLabGroupMemberRolesApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createGroup(
-                        "group/sub/project", MemberrolesCatalogFixtures.groupMemberRolesCreateGroupPayload()));
+                        "group/sub/project", MemberRolesCatalogFixtures.groupMemberRolesCreateGroupPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
     @Test
-    void deleteGroup_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void createGroup_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabGroupMemberRolesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createGroup("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void createGroup_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupMemberRolesApi api = api();
+        final GitLabGroupMemberRolesCreateGroupPayload payload =
+                MemberRolesCatalogFixtures.groupMemberRolesCreateGroupPayload();
+
+        final Throwable thrown = catchThrowable(() -> api.createGroup(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void deleteGroup_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.deleteGroup("group/sub/project", 1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.deleteGroup("group/sub/project", 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -145,7 +176,7 @@ class GitLabGroupMemberRolesApiTest {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.deleteGroup("group/sub/project", 1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.deleteGroup("group/sub/project", 3_000_000_000L));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -155,28 +186,42 @@ class GitLabGroupMemberRolesApiTest {
     void deleteGroup_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().deleteGroup("group/sub/project", 1L);
+        api().deleteGroup("group/sub/project", 3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("DELETE /api/v4/groups/group%2Fsub%2Fproject/member_roles/1");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("DELETE /api/v4/groups/group%2Fsub%2Fproject/member_roles/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void deleteGroup_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().deleteGroup("group/sub/project", 1L));
+        final Throwable thrown = catchThrowable(() -> api().deleteGroup("group/sub/project", 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void deleteGroup_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupMemberRolesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteGroup(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
-    void list_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void list_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.list());
+        final Throwable thrown = catchThrowable(lowTier::list);
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -186,7 +231,7 @@ class GitLabGroupMemberRolesApiTest {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.list());
+        final Throwable thrown = catchThrowable(lowTier::list);
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -208,12 +253,12 @@ class GitLabGroupMemberRolesApiTest {
     }
 
     @Test
-    void create_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void create_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown =
-                catchThrowable(() -> lowTier.create(MemberrolesCatalogFixtures.groupMemberRolesCreatePayload()));
+                catchThrowable(() -> lowTier.create(MemberRolesCatalogFixtures.groupMemberRolesCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -224,7 +269,7 @@ class GitLabGroupMemberRolesApiTest {
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown =
-                catchThrowable(() -> lowTier.create(MemberrolesCatalogFixtures.groupMemberRolesCreatePayload()));
+                catchThrowable(() -> lowTier.create(MemberRolesCatalogFixtures.groupMemberRolesCreatePayload()));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -235,13 +280,14 @@ class GitLabGroupMemberRolesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabMemberRole.class, "member-role.json")));
 
-        final GitLabMemberRole result = api().create(MemberrolesCatalogFixtures.groupMemberRolesCreatePayload());
+        final GitLabMemberRole result = api().create(MemberRolesCatalogFixtures.groupMemberRolesCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.memberRole());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/member_roles");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"base_access_level\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -250,17 +296,27 @@ class GitLabGroupMemberRolesApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown =
-                catchThrowable(() -> api().create(MemberrolesCatalogFixtures.groupMemberRolesCreatePayload()));
+                catchThrowable(() -> api().create(MemberRolesCatalogFixtures.groupMemberRolesCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
     @Test
-    void delete_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabGroupMemberRolesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void delete_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.delete(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -270,7 +326,7 @@ class GitLabGroupMemberRolesApiTest {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.delete(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.delete(3_000_000_000L));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -280,27 +336,30 @@ class GitLabGroupMemberRolesApiTest {
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().delete(1L);
+        api().delete(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/member_roles/1");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/member_roles/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void delete_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().delete(1L));
+        final Throwable thrown = catchThrowable(() -> api().delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
     @Test
-    void listAdminMemberRoles_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void listAdminMemberRoles_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.listAdminMemberRoles());
+        final Throwable thrown = catchThrowable(lowTier::listAdminMemberRoles);
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -310,7 +369,7 @@ class GitLabGroupMemberRolesApiTest {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.listAdminMemberRoles());
+        final Throwable thrown = catchThrowable(lowTier::listAdminMemberRoles);
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -332,12 +391,12 @@ class GitLabGroupMemberRolesApiTest {
     }
 
     @Test
-    void createAdminMemberRole_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void createAdminMemberRole_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown = catchThrowable(() -> lowTier.createAdminMemberRole(
-                MemberrolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload()));
+                MemberRolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -348,7 +407,7 @@ class GitLabGroupMemberRolesApiTest {
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown = catchThrowable(() -> lowTier.createAdminMemberRole(
-                MemberrolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload()));
+                MemberRolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload()));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -360,13 +419,14 @@ class GitLabGroupMemberRolesApiTest {
                 .thenReturn(response(200, FileUtils.readString(GitLabMemberRole.class, "member-role.json")));
 
         final GitLabMemberRole result =
-                api().createAdminMemberRole(MemberrolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload());
+                api().createAdminMemberRole(MemberRolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.memberRole());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/admin_member_roles");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -375,17 +435,72 @@ class GitLabGroupMemberRolesApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->
-                api().createAdminMemberRole(MemberrolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload()));
+                api().createAdminMemberRole(MemberRolesCatalogFixtures.groupMemberRolesCreateAdminMemberRolePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
     @Test
-    void deleteAdminMemberRole_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void createAdminMemberRole_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabGroupMemberRolesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createAdminMemberRole(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createAdminMemberRoleWithoutBody_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.deleteAdminMemberRole(1L));
+        final Throwable thrown = catchThrowable(lowTier::createAdminMemberRole);
+
+        assertThat(thrown).isInstanceOf(GitLabTierException.class);
+    }
+
+    @Test
+    void createAdminMemberRoleWithoutBody_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
+        final GitLabGroupMemberRolesApi lowTier =
+                new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown = catchThrowable(lowTier::createAdminMemberRole);
+
+        GitLabApiTestClients.verifyNoRequest(transport);
+        assertThat(thrown).isNotNull();
+    }
+
+    @Test
+    void createAdminMemberRoleWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabMemberRole.class, "member-role.json")));
+
+        final GitLabMemberRole result = api().createAdminMemberRole();
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.memberRole());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/admin_member_roles");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void createAdminMemberRoleWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().createAdminMemberRole());
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void deleteAdminMemberRole_shouldRefuse_whenTheTierIsTooLow() {
+        final GitLabGroupMemberRolesApi lowTier =
+                new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown = catchThrowable(() -> lowTier.deleteAdminMemberRole(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -395,7 +510,7 @@ class GitLabGroupMemberRolesApiTest {
         final GitLabGroupMemberRolesApi lowTier =
                 new GitLabGroupMemberRolesApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.deleteAdminMemberRole(1L));
+        final Throwable thrown = catchThrowable(() -> lowTier.deleteAdminMemberRole(3_000_000_000L));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -405,17 +520,21 @@ class GitLabGroupMemberRolesApiTest {
     void deleteAdminMemberRole_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().deleteAdminMemberRole(1L);
+        api().deleteAdminMemberRole(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/admin_member_roles/1");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("DELETE /api/v4/admin_member_roles/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void deleteAdminMemberRole_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().deleteAdminMemberRole(1L));
+        final Throwable thrown = catchThrowable(() -> api().deleteAdminMemberRole(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }

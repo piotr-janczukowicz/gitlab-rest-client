@@ -4,9 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of group discussions. */
 public final class GitLabGroupDiscussionsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/groups/{id}/epics/{noteable_id}/discussions");
@@ -25,14 +24,8 @@ public final class GitLabGroupDiscussionsApi extends GitLabResourceApi {
             PathTemplate.of("/groups/{id}/epics/{noteable_id}/discussions/{discussion_id}");
     private static final JsonType<List<GitLabDiscussion>> DISCUSSION_LIST_TYPE =
             JsonTypes.listOf(GitLabDiscussion.class);
-    private static final GitLabListSpec<GitLabDiscussion> DISCUSSION_SPEC = GitLabListSpec.offset(DISCUSSION_LIST_TYPE);
+    private static final GitLabListSpec<GitLabDiscussion> DISCUSSION_SPEC = GitLabListSpec.pages(DISCUSSION_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupDiscussionsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -67,7 +60,7 @@ public final class GitLabGroupDiscussionsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, DISCUSSION_SPEC, id, noteableId);
+        return list(LIST, Map.of(), request, DISCUSSION_SPEC, id, noteableId);
     }
 
     /**
@@ -105,7 +98,7 @@ public final class GitLabGroupDiscussionsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(discussionId, "discussionId");
-        return caller.fetchOrEmpty(get(GET, id, noteableId, discussionId), GitLabDiscussion.class);
+        return caller.find(get(GET, id, noteableId, discussionId), GitLabDiscussion.class);
     }
 
     /**

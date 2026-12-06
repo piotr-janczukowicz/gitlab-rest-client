@@ -15,8 +15,11 @@ import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -29,26 +32,34 @@ class GitLabProjectMarkdownUploadsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectMarkdownUploadsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectMarkdownUploadsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void authorize_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/uploads/authorize", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client)).authorize("group/sub/project");
-        }
+        run(api -> api.authorize("group/sub/project"));
 
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/uploads/authorize");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/uploads/authorize");
     }
 
     @Test
-    void authorize_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void authorize_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/uploads/authorize", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMarkdownUploadsApi> request = api -> api.authorize("group/sub/project");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMarkdownUploadsApi api = new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.authorize("group/sub/project"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/uploads/authorize");
@@ -56,7 +67,7 @@ class GitLabProjectMarkdownUploadsApiIntegrationTest {
 
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/uploads",
@@ -69,12 +80,8 @@ class GitLabProjectMarkdownUploadsApiIntegrationTest {
                 GitLabApiStubSupport.okJson("["
                         + FileUtils.readString(GitLabMarkdownUploadAdmin.class, "markdown-upload-admin.json") + "]"));
 
-        final List<GitLabMarkdownUploadAdmin> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client))
-                    .list("group/sub/project")
-                    .all();
-        }
+        final List<GitLabMarkdownUploadAdmin> items =
+                call(api -> api.list("group/sub/project").all());
 
         assertThat(items)
                 .containsExactly(
@@ -89,29 +96,22 @@ class GitLabProjectMarkdownUploadsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/uploads",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectUpload.class, "project-upload.json")));
 
-        final GitLabProjectUpload result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client))
-                    .create(
-                            "group/sub/project",
-                            MultipartFormData.builder().text("field", "value").build());
-        }
+        final GitLabProjectUpload result = call(api -> api.create(
+                "group/sub/project",
+                MultipartFormData.builder().text("field", "value").build()));
 
-        assertThat(result).isEqualTo(MarkdownuploadsCatalogFixtures.projectUpload());
+        assertThat(result).isEqualTo(MarkdownUploadsCatalogFixtures.projectUpload());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/uploads");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/uploads", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectMarkdownUploadsApi, Object> request = api -> api.create(
+                "group/sub/project",
+                MultipartFormData.builder().text("field", "value").build());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMarkdownUploadsApi api = new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.create(
-                    "group/sub/project",
-                    MultipartFormData.builder().text("field", "value").build()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/uploads");
@@ -121,14 +121,11 @@ class GitLabProjectMarkdownUploadsApiIntegrationTest {
     void getByUploadId_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/uploads/1",
-                io.github.piotr_janczukowicz.test.http.StubHttpServer.status(200)
-                        .body(new byte[] {1, 2, 3}));
-
+                "/api/v4/projects/group%2Fsub%2Fproject/uploads/3000000000",
+                StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client)).getByUploadId("group/sub/project", 1L, out);
-        }
+
+        run(api -> api.getByUploadId("group/sub/project", 3_000_000_000L, out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
     }
@@ -137,43 +134,36 @@ class GitLabProjectMarkdownUploadsApiIntegrationTest {
     void getByUploadId_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory) throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/uploads/1",
-                io.github.piotr_janczukowicz.test.http.StubHttpServer.status(200)
-                        .body(new byte[] {1, 2, 3}));
+                "/api/v4/projects/group%2Fsub%2Fproject/uploads/3000000000",
+                StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
         final Path target = directory.resolve("download.bin");
 
-        final Path written;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            written = new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client))
-                    .getByUploadId("group/sub/project", 1L, target);
-        }
+        final Path written = call(api -> api.getByUploadId("group/sub/project", 3_000_000_000L, target));
 
         assertThat(written).hasBinaryContent(new byte[] {1, 2, 3});
     }
 
     @Test
     void deleteByUploadId_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/uploads/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/uploads/3000000000", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client)).deleteByUploadId("group/sub/project", 1L);
-        }
+        run(api -> api.deleteByUploadId("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/uploads/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/uploads/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/uploads/3000000000");
     }
 
     @Test
-    void deleteByUploadId_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/uploads/1", GitLabApiStubSupport.notFound());
+    void deleteByUploadId_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/uploads/3000000000", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMarkdownUploadsApi> request =
+                api -> api.deleteByUploadId("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMarkdownUploadsApi api = new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteByUploadId("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/uploads/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/uploads/3000000000");
     }
 
     @Test
@@ -181,14 +171,10 @@ class GitLabProjectMarkdownUploadsApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/uploads/secret/filename",
-                io.github.piotr_janczukowicz.test.http.StubHttpServer.status(200)
-                        .body(new byte[] {1, 2, 3}));
-
+                StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client))
-                    .getBySecretAndFilename("group/sub/project", "secret", "filename", out);
-        }
+
+        run(api -> api.getBySecretAndFilename("group/sub/project", "secret", "filename", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
     }
@@ -199,15 +185,10 @@ class GitLabProjectMarkdownUploadsApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/uploads/secret/filename",
-                io.github.piotr_janczukowicz.test.http.StubHttpServer.status(200)
-                        .body(new byte[] {1, 2, 3}));
+                StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
         final Path target = directory.resolve("download.bin");
 
-        final Path written;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            written = new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client))
-                    .getBySecretAndFilename("group/sub/project", "secret", "filename", target);
-        }
+        final Path written = call(api -> api.getBySecretAndFilename("group/sub/project", "secret", "filename", target));
 
         assertThat(written).hasBinaryContent(new byte[] {1, 2, 3});
     }
@@ -219,26 +200,22 @@ class GitLabProjectMarkdownUploadsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/uploads/secret/filename",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client))
-                    .deleteBySecretAndFilename("group/sub/project", "secret", "filename");
-        }
+        run(api -> api.deleteBySecretAndFilename("group/sub/project", "secret", "filename"));
 
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/uploads/secret/filename");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/uploads/secret/filename");
     }
 
     @Test
-    void deleteBySecretAndFilename_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteBySecretAndFilename_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/uploads/secret/filename",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectMarkdownUploadsApi> request =
+                api -> api.deleteBySecretAndFilename("group/sub/project", "secret", "filename");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectMarkdownUploadsApi api = new GitLabProjectMarkdownUploadsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteBySecretAndFilename("group/sub/project", "secret", "filename"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/uploads/secret/filename");

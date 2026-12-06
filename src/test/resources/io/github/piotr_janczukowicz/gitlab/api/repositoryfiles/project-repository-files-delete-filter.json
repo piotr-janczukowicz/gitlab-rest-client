@@ -1,4 +1,6 @@
 {
+  "branch": "branch",
+  "commit_message": "commit_message",
   "start_branch": "start_branch",
   "author_email": "author_email",
   "author_name": "author_name",

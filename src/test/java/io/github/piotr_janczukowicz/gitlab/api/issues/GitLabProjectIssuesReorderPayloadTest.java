@@ -1,64 +1,52 @@
 package io.github.piotr_janczukowicz.gitlab.api.issues;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectIssuesReorderPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenMoveAfterIdIsNullable() {
+    void constructor_shouldRefuse_whenNoRequiredSetIsGiven() {
         final GitLabProjectIssuesReorderPayloadBuilder builder = GitLabProjectIssuesReorderPayloadBuilder.builder(
                         IssuesCatalogFixtures.projectIssuesReorderPayload())
-                .moveAfterId(null);
-
-        final GitLabProjectIssuesReorderPayload built = builder.build();
-
-        assertThat(built.moveAfterId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMoveBeforeIdIsNullable() {
-        final GitLabProjectIssuesReorderPayloadBuilder builder = GitLabProjectIssuesReorderPayloadBuilder.builder(
-                        IssuesCatalogFixtures.projectIssuesReorderPayload())
+                .moveAfterId(null)
                 .moveBeforeId(null);
 
-        final GitLabProjectIssuesReorderPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.moveBeforeId()).isNull();
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("at least one of moveAfterId or moveBeforeId is required");
     }
 
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectIssuesReorderPayload value = IssuesCatalogFixtures.projectIssuesReorderPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.moveAfterId()).isEqualTo(1L);
-            softly.assertThat(value.moveBeforeId()).isEqualTo(1L);
-        });
+    private static GitLabProjectIssuesReorderPayloadBuilder valid() {
+        return GitLabProjectIssuesReorderPayloadBuilder.builder(IssuesCatalogFixtures.projectIssuesReorderPayload());
     }
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectIssuesReorderPayload original = IssuesCatalogFixtures.projectIssuesReorderPayload();
-
-        final GitLabProjectIssuesReorderPayload rebuilt =
-                GitLabProjectIssuesReorderPayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only move after id is given",
+                        valid().moveAfterId(3_000_000_000L).moveBeforeId(null)),
+                Arguments.of(
+                        "only move before id is given",
+                        valid().moveAfterId(null).moveBeforeId(3_000_000_000L)));
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectIssuesReorderPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectIssuesReorderPayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(names).containsExactly("moveAfterId", "moveBeforeId");
+        assertThat(thrown).isNull();
     }
 }

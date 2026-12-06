@@ -1,0 +1,37 @@
+{
+  "examples": [
+    {
+      "from": "snippet-with-files",
+      "json": {
+        "id": 1,
+        "title": "test",
+        "file_name": "add.rb",
+        "description": "Ruby test snippet",
+        "visibility": "private",
+        "imported": false,
+        "imported_from": "none",
+        "project_id": 3,
+        "author": {
+          "id": 1,
+          "username": "john_smith",
+          "name": "John Smith",
+          "state": "active",
+          "avatar_url": "http://example.com/avatar.png",
+          "web_url": "http://example.com/john_smith"
+        },
+        "updated_at": "2026-11-13T10:00:00.000Z",
+        "created_at": "2026-11-13T09:00:00.000+01:00",
+        "web_url": "http://example.com/example/example/snippets/1",
+        "raw_url": "http://example.com/example/example/snippets/1/raw",
+        "ssh_url_to_repo": "ssh://git@example.com/snippets/1.git",
+        "http_url_to_repo": "https://example.com/snippets/1.git",
+        "files": [
+          {
+            "path": "add.rb",
+            "raw_url": "https://example.com/-/snippets/1/raw/main/add.rb"
+          }
+        ]
+      }
+    }
+  ]
+}

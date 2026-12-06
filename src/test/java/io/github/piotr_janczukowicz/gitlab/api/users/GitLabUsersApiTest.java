@@ -13,10 +13,11 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDeployKey;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEmail;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserPublic;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserWithAdmin;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
-import io.github.piotr_janczukowicz.gitlab.pagination.GitLabOffsetRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
@@ -24,29 +25,22 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.Map;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabUsersApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabUsersApi api() {
         return new GitLabUsersApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabUsersApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -57,12 +51,13 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabUserSupportPin.class, "user-support-pin.json")));
 
-        final Optional<GitLabUserSupportPin> result = api().getUsersSupportPin(1L);
+        final Optional<GitLabUserSupportPin> result = api().getUsersSupportPin(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(UsersCatalogFixtures.userSupportPin());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/support_pin");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/3000000000/support_pin");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -70,7 +65,7 @@ class GitLabUsersApiTest {
     void getUsersSupportPin_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabUserSupportPin> result = api().getUsersSupportPin(1L);
+        final Optional<GitLabUserSupportPin> result = api().getUsersSupportPin(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -79,17 +74,21 @@ class GitLabUsersApiTest {
     void revokeSupportPin_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().revokeSupportPin(1L);
+        api().revokeSupportPin(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/1/support_pin/revoke");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/users/3000000000/support_pin/revoke");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void revokeSupportPin_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().revokeSupportPin(1L));
+        final Throwable thrown = catchThrowable(() -> api().revokeSupportPin(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -105,6 +104,8 @@ class GitLabUsersApiTest {
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.userBasic());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -113,36 +114,14 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
 
-        final GitLabPage<GitLabUserBasic> page = api().list(GitLabUsersListFilterBuilder.builder()
-                .username("username")
-                .externUid("extern_uid")
-                .publicEmail("public_email")
-                .provider("provider")
-                .search("search")
-                .active(true)
-                .humans(true)
-                .external(true)
-                .blocked(true)
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .withoutProjects(true)
-                .withoutProjectBots(true)
-                .admins(true)
-                .twoFactor("two_factor")
-                .excludeActive(true)
-                .excludeExternal(true)
-                .excludeHumans(true)
-                .excludeInternal(true)
-                .withCustomAttributes(true)
-                .customAttributes(Map.of("key", "value"))
-                .skipLdap(true)
-                .auditors(true)
-                .build());
+        final GitLabPage<GitLabUserBasic> page = api().list(UsersCatalogFixtures.usersListFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.userBasic());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("username", "username");
         });
     }
@@ -152,12 +131,13 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
 
-        final GitLabPage<GitLabUserBasic> page = api().list(GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabUserBasic> page = api().list(GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.userBasic());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -167,41 +147,37 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
 
-        final GitLabPage<GitLabUserBasic> page = api().list(
-                        GitLabUsersListFilterBuilder.builder()
-                                .username("username")
-                                .externUid("extern_uid")
-                                .publicEmail("public_email")
-                                .provider("provider")
-                                .search("search")
-                                .active(true)
-                                .humans(true)
-                                .external(true)
-                                .blocked(true)
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .withoutProjects(true)
-                                .withoutProjectBots(true)
-                                .admins(true)
-                                .twoFactor("two_factor")
-                                .excludeActive(true)
-                                .excludeExternal(true)
-                                .excludeHumans(true)
-                                .excludeInternal(true)
-                                .withCustomAttributes(true)
-                                .customAttributes(Map.of("key", "value"))
-                                .skipLdap(true)
-                                .auditors(true)
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabUserBasic> page =
+                api().list(UsersCatalogFixtures.usersListFilter(), GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.userBasic());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("username", "username");
         });
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list((GitLabUsersListFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list((GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -214,8 +190,9 @@ class GitLabUsersApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.userWithAdmin());
+            softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userWithAdmin());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
         });
     }
 
@@ -234,12 +211,13 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabUserProfile.class, "user-profile.json")));
 
-        final Optional<GitLabUserProfile> result = api().get(1L);
+        final Optional<GitLabUserProfile> result = api().get(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(UsersCatalogFixtures.userProfile());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -247,7 +225,7 @@ class GitLabUsersApiTest {
     void get_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabUserProfile> result = api().get(1L);
+        final Optional<GitLabUserProfile> result = api().get(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -257,15 +235,20 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabUserProfile.class, "user-profile.json")));
 
-        api().get(
-                        1L,
-                        GitLabUsersGetFilterBuilder.builder()
-                                .withCustomAttributes(true)
-                                .customAttributes(Map.of("key", "value"))
-                                .build());
+        api().get(3_000_000_000L, UsersCatalogFixtures.usersGetFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertThat(request.uri()).hasParameter("with_custom_attributes", "true");
+    }
+
+    @Test
+    void get_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -274,12 +257,14 @@ class GitLabUsersApiTest {
                 .thenReturn(response(200, FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
 
         final GitLabUserWithAdmin result = api().update(
-                        1L, MultipartFormData.builder().text("field", "value").build());
+                        3_000_000_000L,
+                        MultipartFormData.builder().text("field", "value").build());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.userWithAdmin());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/users/1");
+            softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userWithAdmin());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/users/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
         });
     }
 
@@ -288,7 +273,32 @@ class GitLabUsersApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().update(
-                        1L, MultipartFormData.builder().text("field", "value").build()));
+                        3_000_000_000L,
+                        MultipartFormData.builder().text("field", "value").build()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
+
+        final GitLabUserWithAdmin result = api().update(3_000_000_000L);
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userWithAdmin());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/users/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updateWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().update(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -297,12 +307,13 @@ class GitLabUsersApiTest {
     void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabEmail.class, "email.json")));
 
-        final Optional<GitLabEmail> result = api().delete(1L);
+        final Optional<GitLabEmail> result = api().delete(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(CommonCatalogFixtures.email());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/users/1");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/users/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -310,7 +321,7 @@ class GitLabUsersApiTest {
     void delete_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().delete(1L));
+        final Throwable thrown = catchThrowable(() -> api().delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -319,7 +330,7 @@ class GitLabUsersApiTest {
     void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabEmail> result = api().delete(1L);
+        final Optional<GitLabEmail> result = api().delete(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -328,14 +339,20 @@ class GitLabUsersApiTest {
     void delete_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabEmail.class, "email.json")));
 
-        api().delete(
-                        1L,
-                        GitLabUsersDeleteFilterBuilder.builder()
-                                .hardDelete(true)
-                                .build());
+        api().delete(3_000_000_000L, UsersCatalogFixtures.usersDeleteFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertThat(request.uri()).hasParameter("hard_delete", "true");
+    }
+
+    @Test
+    void delete_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.delete(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -349,6 +366,7 @@ class GitLabUsersApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).contains(UsersCatalogFixtures.userStatus());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/user_id/status");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -361,17 +379,30 @@ class GitLabUsersApiTest {
         assertThat(result).isEmpty();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getUsersStatus_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getUsersStatus(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("userId");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void listFollowing_shouldReturnTheFirstPage_whenCalledWithTheDefaults() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
 
-        final GitLabPage<GitLabUserBasic> page = api().listFollowing(1L);
+        final GitLabPage<GitLabUserBasic> page = api().listFollowing(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.userBasic());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/following");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/3000000000/following");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -380,14 +411,38 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
 
-        final GitLabPage<GitLabUserBasic> page = api().listFollowing(1L, GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabUserBasic> page = api().listFollowing(3_000_000_000L, GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.userBasic());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/following");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/3000000000/following");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
+    }
+
+    @Test
+    void listFollowing_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listFollowing(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listFollowing_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabUsersApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listFollowing(3_000_000_000L, request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -395,12 +450,14 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
 
-        final GitLabPage<GitLabUserBasic> page = api().listFollowers(1L);
+        final GitLabPage<GitLabUserBasic> page = api().listFollowers(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.userBasic());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/followers");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/3000000000/followers");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -409,14 +466,38 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
 
-        final GitLabPage<GitLabUserBasic> page = api().listFollowers(1L, GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabUserBasic> page = api().listFollowers(3_000_000_000L, GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.userBasic());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/followers");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/3000000000/followers");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
+    }
+
+    @Test
+    void listFollowers_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listFollowers(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listFollowers_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabUsersApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listFollowers(3_000_000_000L, request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -424,12 +505,14 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
 
-        final GitLabUserWithAdmin result = api().disableTwoFactor(1L);
+        final GitLabUserWithAdmin result = api().disableTwoFactor(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.userWithAdmin());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PATCH /api/v4/users/1/disable_two_factor");
+            softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userWithAdmin());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("PATCH /api/v4/users/3000000000/disable_two_factor");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -437,7 +520,7 @@ class GitLabUsersApiTest {
     void disableTwoFactor_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().disableTwoFactor(1L));
+        final Throwable thrown = catchThrowable(() -> api().disableTwoFactor(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -447,13 +530,14 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
 
-        final Optional<GitLabUserWithAdmin> result = api().deleteIdentity(1L, "provider");
+        final Optional<GitLabUserWithAdmin> result = api().deleteIdentity(3_000_000_000L, "provider");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.userWithAdmin());
+            softly.assertThat(result).contains(UsersCatalogFixtures.userWithAdmin());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("DELETE /api/v4/users/1/identities/provider");
+                    .isEqualTo("DELETE /api/v4/users/3000000000/identities/provider");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -461,7 +545,7 @@ class GitLabUsersApiTest {
     void deleteIdentity_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().deleteIdentity(1L, "provider"));
+        final Throwable thrown = catchThrowable(() -> api().deleteIdentity(3_000_000_000L, "provider"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -470,9 +554,20 @@ class GitLabUsersApiTest {
     void deleteIdentity_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabUserWithAdmin> result = api().deleteIdentity(1L, "provider");
+        final Optional<GitLabUserWithAdmin> result = api().deleteIdentity(3_000_000_000L, "provider");
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void deleteIdentity_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteIdentity(3_000_000_000L, value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("provider");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -487,6 +582,8 @@ class GitLabUsersApiTest {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.deployKey());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/users/user_id/project_deploy_keys");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -495,15 +592,50 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabDeployKey.class, "deploy-key.json") + "]"));
 
-        final GitLabPage<GitLabDeployKey> page = api().listProjectDeployKeys("user_id", GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabDeployKey> page = api().listProjectDeployKeys("user_id", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.deployKey());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/users/user_id/project_deploy_keys");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
+    }
+
+    @Test
+    void listProjectDeployKeys_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listProjectDeployKeys("user_id", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listProjectDeployKeys_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabUsersApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listProjectDeployKeys("user_id", request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listProjectDeployKeys_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listProjectDeployKeys(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("userId");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -511,12 +643,14 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabEmail.class, "email.json") + "]"));
 
-        final GitLabPage<GitLabEmail> page = api().listEmails(1L);
+        final GitLabPage<GitLabEmail> page = api().listEmails(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.email());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/emails");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/3000000000/emails");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -525,27 +659,52 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabEmail.class, "email.json") + "]"));
 
-        final GitLabPage<GitLabEmail> page = api().listEmails(1L, GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabEmail> page = api().listEmails(3_000_000_000L, GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.email());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/emails");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/3000000000/emails");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
+    }
+
+    @Test
+    void listEmails_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listEmails(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listEmails_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabUsersApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listEmails(3_000_000_000L, request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void createEmail_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabEmail.class, "email.json")));
 
-        final GitLabEmail result = api().createEmail(1L, UsersCatalogFixtures.usersCreateEmailPayload());
+        final GitLabEmail result = api().createEmail(3_000_000_000L, UsersCatalogFixtures.usersCreateEmailPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.email());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/1/emails");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/3000000000/emails");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"email\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -554,21 +713,33 @@ class GitLabUsersApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown =
-                catchThrowable(() -> api().createEmail(1L, UsersCatalogFixtures.usersCreateEmailPayload()));
+                catchThrowable(() -> api().createEmail(3_000_000_000L, UsersCatalogFixtures.usersCreateEmailPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createEmail_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createEmail(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void deleteEmail_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabEmail.class, "email.json")));
 
-        final Optional<GitLabEmail> result = api().deleteEmail(1L, 1L);
+        final Optional<GitLabEmail> result = api().deleteEmail(3_000_000_000L, 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(CommonCatalogFixtures.email());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/users/1/emails/1");
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("DELETE /api/v4/users/3000000000/emails/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -576,7 +747,7 @@ class GitLabUsersApiTest {
     void deleteEmail_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().deleteEmail(1L, 1L));
+        final Throwable thrown = catchThrowable(() -> api().deleteEmail(3_000_000_000L, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -585,7 +756,7 @@ class GitLabUsersApiTest {
     void deleteEmail_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabEmail> result = api().deleteEmail(1L, 1L);
+        final Optional<GitLabEmail> result = api().deleteEmail(3_000_000_000L, 3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -594,17 +765,20 @@ class GitLabUsersApiTest {
     void activate_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().activate(1L);
+        api().activate(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/1/activate");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/3000000000/activate");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void activate_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().activate(1L));
+        final Throwable thrown = catchThrowable(() -> api().activate(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -613,17 +787,20 @@ class GitLabUsersApiTest {
     void deactivate_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().deactivate(1L);
+        api().deactivate(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/1/deactivate");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/3000000000/deactivate");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void deactivate_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().deactivate(1L));
+        final Throwable thrown = catchThrowable(() -> api().deactivate(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -632,17 +809,20 @@ class GitLabUsersApiTest {
     void block_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().block(1L);
+        api().block(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/1/block");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/3000000000/block");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void block_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().block(1L));
+        final Throwable thrown = catchThrowable(() -> api().block(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -651,17 +831,20 @@ class GitLabUsersApiTest {
     void unblock_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().unblock(1L);
+        api().unblock(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/1/unblock");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/3000000000/unblock");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void unblock_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().unblock(1L));
+        final Throwable thrown = catchThrowable(() -> api().unblock(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -670,17 +853,20 @@ class GitLabUsersApiTest {
     void ban_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().ban(1L);
+        api().ban(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/1/ban");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/3000000000/ban");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void ban_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().ban(1L));
+        final Throwable thrown = catchThrowable(() -> api().ban(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -689,17 +875,20 @@ class GitLabUsersApiTest {
     void unban_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().unban(1L);
+        api().unban(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/1/unban");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/3000000000/unban");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void unban_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().unban(1L));
+        final Throwable thrown = catchThrowable(() -> api().unban(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -709,12 +898,14 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabMembership.class, "membership.json") + "]"));
 
-        final GitLabPage<GitLabMembership> page = api().listMemberships(1L);
+        final GitLabPage<GitLabMembership> page = api().listMemberships(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(UsersCatalogFixtures.membership());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/memberships");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/3000000000/memberships");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -723,16 +914,15 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabMembership.class, "membership.json") + "]"));
 
-        final GitLabPage<GitLabMembership> page = api().listMemberships(
-                        1L,
-                        GitLabUsersListMembershipsFilterBuilder.builder()
-                                .type(GitLabUsersListMembershipsType.PROJECT)
-                                .build());
+        final GitLabPage<GitLabMembership> page =
+                api().listMemberships(3_000_000_000L, UsersCatalogFixtures.usersListMembershipsFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(UsersCatalogFixtures.membership());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/memberships");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/3000000000/memberships");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("type", "Project");
         });
     }
@@ -742,12 +932,13 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabMembership.class, "membership.json") + "]"));
 
-        final GitLabPage<GitLabMembership> page = api().listMemberships(1L, GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabMembership> page = api().listMemberships(3_000_000_000L, GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(UsersCatalogFixtures.membership());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/memberships");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/3000000000/memberships");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -758,19 +949,52 @@ class GitLabUsersApiTest {
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabMembership.class, "membership.json") + "]"));
 
         final GitLabPage<GitLabMembership> page = api().listMemberships(
-                        1L,
-                        GitLabUsersListMembershipsFilterBuilder.builder()
-                                .type(GitLabUsersListMembershipsType.PROJECT)
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+                        3_000_000_000L,
+                        UsersCatalogFixtures.usersListMembershipsFilter(),
+                        GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(UsersCatalogFixtures.membership());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/memberships");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/3000000000/memberships");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("type", "Project");
         });
+    }
+
+    @Test
+    void listMemberships_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.listMemberships(3_000_000_000L, (GitLabUsersListMembershipsFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listMemberships_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listMemberships(3_000_000_000L, (GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listMemberships_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabUsersApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listMemberships(3_000_000_000L, request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -779,12 +1003,14 @@ class GitLabUsersApiTest {
                 .thenReturn(response(
                         200, FileUtils.readString(GitLabUserAssociationsCount.class, "user-associations-count.json")));
 
-        final Optional<GitLabUserAssociationsCount> result = api().getAssociationsCount(1L);
+        final Optional<GitLabUserAssociationsCount> result = api().getAssociationsCount(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(UsersCatalogFixtures.userAssociationsCount());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/associations_count");
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/users/3000000000/associations_count");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -792,7 +1018,7 @@ class GitLabUsersApiTest {
     void getAssociationsCount_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabUserAssociationsCount> result = api().getAssociationsCount(1L);
+        final Optional<GitLabUserAssociationsCount> result = api().getAssociationsCount(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -804,12 +1030,15 @@ class GitLabUsersApiTest {
                         200,
                         "[" + FileUtils.readString(GitLabImpersonationToken.class, "impersonation-token.json") + "]"));
 
-        final GitLabPage<GitLabImpersonationToken> page = api().listImpersonationTokens(1L);
+        final GitLabPage<GitLabImpersonationToken> page = api().listImpersonationTokens(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(UsersCatalogFixtures.impersonationToken());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/impersonation_tokens");
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/users/3000000000/impersonation_tokens");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -821,24 +1050,15 @@ class GitLabUsersApiTest {
                         "[" + FileUtils.readString(GitLabImpersonationToken.class, "impersonation-token.json") + "]"));
 
         final GitLabPage<GitLabImpersonationToken> page = api().listImpersonationTokens(
-                        1L,
-                        GitLabUsersListImpersonationTokensFilterBuilder.builder()
-                                .revoked(true)
-                                .state(GitLabUsersListImpersonationTokensState.ALL)
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .lastUsedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .lastUsedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .expiresBefore(LocalDate.parse("2026-01-01"))
-                                .expiresAfter(LocalDate.parse("2026-01-01"))
-                                .search("search")
-                                .sort("sort")
-                                .build());
+                        3_000_000_000L, UsersCatalogFixtures.usersListImpersonationTokensFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(UsersCatalogFixtures.impersonationToken());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/impersonation_tokens");
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/users/3000000000/impersonation_tokens");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("revoked", "true");
         });
     }
@@ -850,12 +1070,15 @@ class GitLabUsersApiTest {
                         200,
                         "[" + FileUtils.readString(GitLabImpersonationToken.class, "impersonation-token.json") + "]"));
 
-        final GitLabPage<GitLabImpersonationToken> page = api().listImpersonationTokens(1L, GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabImpersonationToken> page =
+                api().listImpersonationTokens(3_000_000_000L, GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(UsersCatalogFixtures.impersonationToken());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/impersonation_tokens");
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/users/3000000000/impersonation_tokens");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -868,28 +1091,54 @@ class GitLabUsersApiTest {
                         "[" + FileUtils.readString(GitLabImpersonationToken.class, "impersonation-token.json") + "]"));
 
         final GitLabPage<GitLabImpersonationToken> page = api().listImpersonationTokens(
-                        1L,
-                        GitLabUsersListImpersonationTokensFilterBuilder.builder()
-                                .revoked(true)
-                                .state(GitLabUsersListImpersonationTokensState.ALL)
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .lastUsedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .lastUsedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .expiresBefore(LocalDate.parse("2026-01-01"))
-                                .expiresAfter(LocalDate.parse("2026-01-01"))
-                                .search("search")
-                                .sort("sort")
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+                        3_000_000_000L,
+                        UsersCatalogFixtures.usersListImpersonationTokensFilter(),
+                        GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(UsersCatalogFixtures.impersonationToken());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/users/1/impersonation_tokens");
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/users/3000000000/impersonation_tokens");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("revoked", "true");
         });
+    }
+
+    @Test
+    void listImpersonationTokens_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(
+                () -> api.listImpersonationTokens(3_000_000_000L, (GitLabUsersListImpersonationTokensFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listImpersonationTokens_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.listImpersonationTokens(3_000_000_000L, (GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listImpersonationTokens_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabUsersApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listImpersonationTokens(3_000_000_000L, request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -900,15 +1149,16 @@ class GitLabUsersApiTest {
                         FileUtils.readString(
                                 GitLabImpersonationTokenWithToken.class, "impersonation-token-with-token.json")));
 
-        final GitLabImpersonationTokenWithToken result =
-                api().createImpersonationToken(1L, UsersCatalogFixtures.usersCreateImpersonationTokenPayload());
+        final GitLabImpersonationTokenWithToken result = api().createImpersonationToken(
+                        3_000_000_000L, UsersCatalogFixtures.usersCreateImpersonationTokenPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(UsersCatalogFixtures.impersonationTokenWithToken());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("POST /api/v4/users/1/impersonation_tokens");
+                    .isEqualTo("POST /api/v4/users/3000000000/impersonation_tokens");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -916,10 +1166,20 @@ class GitLabUsersApiTest {
     void createImpersonationToken_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(
-                () -> api().createImpersonationToken(1L, UsersCatalogFixtures.usersCreateImpersonationTokenPayload()));
+        final Throwable thrown = catchThrowable(() -> api().createImpersonationToken(
+                        3_000_000_000L, UsersCatalogFixtures.usersCreateImpersonationTokenPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createImpersonationToken_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createImpersonationToken(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -928,13 +1188,14 @@ class GitLabUsersApiTest {
                 .thenReturn(response(
                         200, FileUtils.readString(GitLabImpersonationToken.class, "impersonation-token.json")));
 
-        final Optional<GitLabImpersonationToken> result = api().getImpersonationToken(1L, 1L);
+        final Optional<GitLabImpersonationToken> result = api().getImpersonationToken(3_000_000_000L, 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(UsersCatalogFixtures.impersonationToken());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/users/1/impersonation_tokens/1");
+                    .isEqualTo("GET /api/v4/users/3000000000/impersonation_tokens/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -942,7 +1203,7 @@ class GitLabUsersApiTest {
     void getImpersonationToken_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabImpersonationToken> result = api().getImpersonationToken(1L, 1L);
+        final Optional<GitLabImpersonationToken> result = api().getImpersonationToken(3_000_000_000L, 3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -951,17 +1212,21 @@ class GitLabUsersApiTest {
     void deleteImpersonationToken_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().deleteImpersonationToken(1L, 1L);
+        api().deleteImpersonationToken(3_000_000_000L, 3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/users/1/impersonation_tokens/1");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("DELETE /api/v4/users/3000000000/impersonation_tokens/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void deleteImpersonationToken_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().deleteImpersonationToken(1L, 1L));
+        final Throwable thrown = catchThrowable(() -> api().deleteImpersonationToken(3_000_000_000L, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -977,6 +1242,7 @@ class GitLabUsersApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.userPublic());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/user");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -1006,6 +1272,7 @@ class GitLabUsersApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/user/user_id/credit_card_validation");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"credit_card_validated_at\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -1020,6 +1287,28 @@ class GitLabUsersApiTest {
     }
 
     @Test
+    void creditCardValidation_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.creditCardValidation("user_id", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void creditCardValidation_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabUsersApi api = api();
+        final GitLabUsersCreditCardValidationPayload payload = UsersCatalogFixtures.usersCreditCardValidationPayload();
+
+        final Throwable thrown = catchThrowable(() -> api.creditCardValidation(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("userId");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void getUserSupportPin_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabUserSupportPin.class, "user-support-pin.json")));
@@ -1030,6 +1319,7 @@ class GitLabUsersApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userSupportPin());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/user/support_pin");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -1053,6 +1343,7 @@ class GitLabUsersApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userSupportPin());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/user/support_pin");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -1076,6 +1367,7 @@ class GitLabUsersApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userPreferences());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/user/preferences");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -1101,6 +1393,7 @@ class GitLabUsersApiTest {
             softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userPreferences());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/user/preferences");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"view_diffs_file_by_file\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -1110,6 +1403,40 @@ class GitLabUsersApiTest {
 
         final Throwable thrown =
                 catchThrowable(() -> api().updatePreference(UsersCatalogFixtures.usersUpdatePreferencePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void updatePreference_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.updatePreference(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updatePreferenceWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabUserPreferences.class, "user-preferences.json")));
+
+        final GitLabUserPreferences result = api().updatePreference();
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userPreferences());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/user/preferences");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updatePreferenceWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().updatePreference());
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -1126,6 +1453,8 @@ class GitLabUsersApiTest {
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(UsersCatalogFixtures.userActivity());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/user/activities");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -1135,15 +1464,15 @@ class GitLabUsersApiTest {
                 .thenReturn(response(
                         200, "[" + FileUtils.readString(GitLabUserActivity.class, "user-activity.json") + "]"));
 
-        final GitLabPage<GitLabUserActivity> page = api().listActivities(
-                        GitLabUsersListActivitiesFilterBuilder.builder()
-                                .fromValue(Instant.parse("2026-01-01T00:00:00Z"))
-                                .build());
+        final GitLabPage<GitLabUserActivity> page =
+                api().listActivities(UsersCatalogFixtures.usersListActivitiesFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(UsersCatalogFixtures.userActivity());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/user/activities");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("from", "2026-01-01T00:00:00Z");
         });
     }
@@ -1154,12 +1483,13 @@ class GitLabUsersApiTest {
                 .thenReturn(response(
                         200, "[" + FileUtils.readString(GitLabUserActivity.class, "user-activity.json") + "]"));
 
-        final GitLabPage<GitLabUserActivity> page = api().listActivities(GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabUserActivity> page = api().listActivities(GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(UsersCatalogFixtures.userActivity());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/user/activities");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -1170,19 +1500,50 @@ class GitLabUsersApiTest {
                 .thenReturn(response(
                         200, "[" + FileUtils.readString(GitLabUserActivity.class, "user-activity.json") + "]"));
 
-        final GitLabPage<GitLabUserActivity> page = api().listActivities(
-                        GitLabUsersListActivitiesFilterBuilder.builder()
-                                .fromValue(Instant.parse("2026-01-01T00:00:00Z"))
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabUserActivity> page =
+                api().listActivities(UsersCatalogFixtures.usersListActivitiesFilter(), GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(UsersCatalogFixtures.userActivity());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/user/activities");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("from", "2026-01-01T00:00:00Z");
         });
+    }
+
+    @Test
+    void listActivities_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listActivities((GitLabUsersListActivitiesFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listActivities_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listActivities((GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listActivities_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabUsersApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listActivities(request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -1196,6 +1557,7 @@ class GitLabUsersApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userStatus());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/user/status");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -1220,6 +1582,7 @@ class GitLabUsersApiTest {
             softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userStatus());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/user/status");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"emoji\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -1229,6 +1592,40 @@ class GitLabUsersApiTest {
 
         final Throwable thrown =
                 catchThrowable(() -> api().updateStatus(UsersCatalogFixtures.usersUpdateStatusPayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void updateStatus_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.updateStatus(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateStatusWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabUserStatus.class, "user-status.json")));
+
+        final GitLabUserStatus result = api().updateStatus();
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userStatus());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/user/status");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updateStatusWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().updateStatus());
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -1245,6 +1642,7 @@ class GitLabUsersApiTest {
             softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userStatus());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PATCH /api/v4/user/status");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"emoji\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -1254,6 +1652,63 @@ class GitLabUsersApiTest {
 
         final Throwable thrown =
                 catchThrowable(() -> api().patchStatus(UsersCatalogFixtures.usersPatchStatusPayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void patchStatus_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.patchStatus(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void patchStatusWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabUserStatus.class, "user-status.json")));
+
+        final GitLabUserStatus result = api().patchStatus();
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userStatus());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PATCH /api/v4/user/status");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void patchStatusWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().patchStatus());
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void deletePhoneNumber_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().deletePhoneNumber(3_000_000_000L);
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("DELETE /api/v4/users/3000000000/phone_number");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void deletePhoneNumber_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().deletePhoneNumber(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -1274,6 +1729,7 @@ class GitLabUsersApiTest {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.ciRunnerRegistrationDetails());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/user/runners");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"runner_type\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -1288,6 +1744,16 @@ class GitLabUsersApiTest {
     }
 
     @Test
+    void createRunner_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createRunner(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void getUserCounts_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabUserCounts.class, "user-counts.json")));
@@ -1298,6 +1764,7 @@ class GitLabUsersApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userCounts());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/user_counts");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 

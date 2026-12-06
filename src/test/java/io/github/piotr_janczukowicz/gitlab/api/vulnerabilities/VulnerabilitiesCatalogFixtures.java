@@ -8,13 +8,15 @@ import java.util.Map;
 
 public final class VulnerabilitiesCatalogFixtures {
 
-    private VulnerabilitiesCatalogFixtures() {}
+    private VulnerabilitiesCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabGroupVulnerabilityExportPayload groupVulnerabilityExportPayload() {
         return GitLabGroupVulnerabilityExportPayloadBuilder.builder()
                 .exportFormat(GitLabGroupVulnerabilityExportFormat.CSV)
                 .sendEmail(true)
-                .reportData(VulnerabilitiesCatalogFixtures.groupVulnerabilityExportReportData())
+                .reportData(groupVulnerabilityExportReportData())
                 .build();
     }
 
@@ -26,9 +28,7 @@ public final class VulnerabilitiesCatalogFixtures {
                 .totalRiskScore(Map.of("key", "value"))
                 .openVulnerabilitiesOverTime(Map.of("key", "value"))
                 .vulnerabilitiesByAge(Map.of("key", "value"))
-                .vulnerabilitiesBySeverityCount(
-                        VulnerabilitiesCatalogFixtures
-                                .groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCount())
+                .vulnerabilitiesBySeverityCount(groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCount())
                 .dashboardType(GitLabGroupVulnerabilityExportReportDataDashboardType.PROJECT)
                 .fullPath("full_path")
                 .build();
@@ -37,24 +37,12 @@ public final class VulnerabilitiesCatalogFixtures {
     public static GitLabGroupVulnerabilityExportReportDataVulnerabilitiesBySeverityCount
             groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCount() {
         return GitLabGroupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountBuilder.builder()
-                .critical(
-                        VulnerabilitiesCatalogFixtures
-                                .groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountCritical())
-                .high(
-                        VulnerabilitiesCatalogFixtures
-                                .groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountHigh())
-                .medium(
-                        VulnerabilitiesCatalogFixtures
-                                .groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountMedium())
-                .low(
-                        VulnerabilitiesCatalogFixtures
-                                .groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountLow())
-                .unknown(
-                        VulnerabilitiesCatalogFixtures
-                                .groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountUnknown())
-                .info(
-                        VulnerabilitiesCatalogFixtures
-                                .groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountInfo())
+                .critical(groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountCritical())
+                .high(groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountHigh())
+                .medium(groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountMedium())
+                .low(groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountLow())
+                .unknown(groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountUnknown())
+                .info(groupVulnerabilityExportReportDataVulnerabilitiesBySeverityCountInfo())
                 .build();
     }
 
@@ -112,40 +100,6 @@ public final class VulnerabilitiesCatalogFixtures {
                 .build();
     }
 
-    public static GitLabProjectVulnerabilitiesAiDetectionFlagPayload projectVulnerabilitiesAiDetectionFlagPayload() {
-        return GitLabProjectVulnerabilitiesAiDetectionFlagPayloadBuilder.builder()
-                .confidenceScore(1)
-                .description("description")
-                .origin("origin")
-                .build();
-    }
-
-    public static GitLabProjectVulnerabilitiesConfirmPayload projectVulnerabilitiesConfirmPayload() {
-        return GitLabProjectVulnerabilitiesConfirmPayloadBuilder.builder()
-                .comment("comment")
-                .build();
-    }
-
-    public static GitLabProjectVulnerabilitiesCreateIssueLinkPayload projectVulnerabilitiesCreateIssueLinkPayload() {
-        return GitLabProjectVulnerabilitiesCreateIssueLinkPayloadBuilder.builder()
-                .targetIssueIid(1L)
-                .targetProjectId("target_project_id")
-                .linkType("link_type")
-                .build();
-    }
-
-    public static GitLabProjectVulnerabilitiesResolvePayload projectVulnerabilitiesResolvePayload() {
-        return GitLabProjectVulnerabilitiesResolvePayloadBuilder.builder()
-                .comment("comment")
-                .build();
-    }
-
-    public static GitLabProjectVulnerabilitiesRevertPayload projectVulnerabilitiesRevertPayload() {
-        return GitLabProjectVulnerabilitiesRevertPayloadBuilder.builder()
-                .comment("comment")
-                .build();
-    }
-
     public static GitLabProjectVulnerabilityArchiveExportPayload projectVulnerabilityArchiveExportPayload() {
         return GitLabProjectVulnerabilityArchiveExportPayloadBuilder.builder()
                 .startDate(LocalDate.parse("2026-01-01"))
@@ -160,7 +114,7 @@ public final class VulnerabilitiesCatalogFixtures {
                 .state(List.of("state"))
                 .reportType(List.of("report_type"))
                 .scannerId(List.of("scanner_id"))
-                .projectId(List.of(1))
+                .projectId(List.of(3_000_000_000L))
                 .hasResolution(true)
                 .hasIssues(true)
                 .hasMergeRequest(true)
@@ -175,8 +129,8 @@ public final class VulnerabilitiesCatalogFixtures {
         return GitLabProjectVulnerabilityExportPayloadBuilder.builder()
                 .exportFormat(GitLabProjectVulnerabilityExportFormat.CSV)
                 .sendEmail(true)
-                .reportData(VulnerabilitiesCatalogFixtures.projectVulnerabilityExportReportData())
-                .filters(VulnerabilitiesCatalogFixtures.projectVulnerabilityExportFilters())
+                .reportData(projectVulnerabilityExportReportData())
+                .filters(projectVulnerabilityExportFilters())
                 .build();
     }
 
@@ -188,9 +142,7 @@ public final class VulnerabilitiesCatalogFixtures {
                 .totalRiskScore(Map.of("key", "value"))
                 .openVulnerabilitiesOverTime(Map.of("key", "value"))
                 .vulnerabilitiesByAge(Map.of("key", "value"))
-                .vulnerabilitiesBySeverityCount(
-                        VulnerabilitiesCatalogFixtures
-                                .projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCount())
+                .vulnerabilitiesBySeverityCount(projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCount())
                 .dashboardType(GitLabProjectVulnerabilityExportReportDataDashboardType.PROJECT)
                 .fullPath("full_path")
                 .build();
@@ -199,24 +151,12 @@ public final class VulnerabilitiesCatalogFixtures {
     public static GitLabProjectVulnerabilityExportReportDataVulnerabilitiesBySeverityCount
             projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCount() {
         return GitLabProjectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountBuilder.builder()
-                .critical(
-                        VulnerabilitiesCatalogFixtures
-                                .projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountCritical())
-                .high(
-                        VulnerabilitiesCatalogFixtures
-                                .projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountHigh())
-                .medium(
-                        VulnerabilitiesCatalogFixtures
-                                .projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountMedium())
-                .low(
-                        VulnerabilitiesCatalogFixtures
-                                .projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountLow())
-                .unknown(
-                        VulnerabilitiesCatalogFixtures
-                                .projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountUnknown())
-                .info(
-                        VulnerabilitiesCatalogFixtures
-                                .projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountInfo())
+                .critical(projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountCritical())
+                .high(projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountHigh())
+                .medium(projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountMedium())
+                .low(projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountLow())
+                .unknown(projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountUnknown())
+                .info(projectVulnerabilityExportReportDataVulnerabilitiesBySeverityCountInfo())
                 .build();
     }
 
@@ -274,16 +214,50 @@ public final class VulnerabilitiesCatalogFixtures {
                 .build();
     }
 
+    public static GitLabVulnerabilitiesAiDetectionFlagPayload vulnerabilitiesAiDetectionFlagPayload() {
+        return GitLabVulnerabilitiesAiDetectionFlagPayloadBuilder.builder()
+                .confidenceScore(1)
+                .description("description")
+                .origin("origin")
+                .build();
+    }
+
+    public static GitLabVulnerabilitiesConfirmPayload vulnerabilitiesConfirmPayload() {
+        return GitLabVulnerabilitiesConfirmPayloadBuilder.builder()
+                .comment("comment")
+                .build();
+    }
+
+    public static GitLabVulnerabilitiesCreateIssueLinkPayload vulnerabilitiesCreateIssueLinkPayload() {
+        return GitLabVulnerabilitiesCreateIssueLinkPayloadBuilder.builder()
+                .targetIssueIid(3_000_000_000L)
+                .targetProjectId("target_project_id")
+                .linkType("link_type")
+                .build();
+    }
+
+    public static GitLabVulnerabilitiesResolvePayload vulnerabilitiesResolvePayload() {
+        return GitLabVulnerabilitiesResolvePayloadBuilder.builder()
+                .comment("comment")
+                .build();
+    }
+
+    public static GitLabVulnerabilitiesRevertPayload vulnerabilitiesRevertPayload() {
+        return GitLabVulnerabilitiesRevertPayloadBuilder.builder()
+                .comment("comment")
+                .build();
+    }
+
     public static GitLabVulnerabilityArchiveExport vulnerabilityArchiveExport() {
         return GitLabVulnerabilityArchiveExportBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .projectId(1L)
+                .projectId(3_000_000_000L)
                 .format("format")
                 .status("status")
                 .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .finishedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .links(VulnerabilitiesCatalogFixtures.vulnerabilityArchiveExportLinks())
+                .links(vulnerabilityArchiveExportLinks())
                 .build();
     }
 
@@ -296,17 +270,17 @@ public final class VulnerabilitiesCatalogFixtures {
 
     public static GitLabVulnerabilityExport vulnerabilityExport() {
         return GitLabVulnerabilityExportBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .projectId(1L)
-                .groupId(1L)
+                .projectId(3_000_000_000L)
+                .groupId(3_000_000_000L)
                 .format("format")
                 .status("status")
                 .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .finishedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .sendEmail(true)
                 .expiresAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .links(VulnerabilitiesCatalogFixtures.vulnerabilityExportLinks())
+                .links(vulnerabilityExportLinks())
                 .build();
     }
 
@@ -326,7 +300,7 @@ public final class VulnerabilitiesCatalogFixtures {
 
     public static GitLabVulnerabilityIssueLink vulnerabilityIssueLink() {
         return GitLabVulnerabilityIssueLinkBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .vulnerability(CommonCatalogFixtures.vulnerability())
                 .issue(CommonCatalogFixtures.issueBasic())
                 .linkType("link_type")
@@ -335,9 +309,9 @@ public final class VulnerabilitiesCatalogFixtures {
 
     public static GitLabVulnerabilityRelatedIssue vulnerabilityRelatedIssue() {
         return GitLabVulnerabilityRelatedIssueBuilder.builder()
-                .id(1L)
-                .iid(1L)
-                .projectId(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .title("Impedit et ut et dolores vero provident ullam est")
                 .description("Repellendus impedit et vel velit dignissimos.")
                 .state("closed")
@@ -365,7 +339,7 @@ public final class VulnerabilitiesCatalogFixtures {
                 .taskCompletionStatus(CommonCatalogFixtures.taskCompletionStatus())
                 .weight(1)
                 .blockingIssuesCount(1)
-                .vulnerabilityLinkId(1L)
+                .vulnerabilityLinkId(3_000_000_000L)
                 .vulnerabilityLinkType("vulnerability_link_type")
                 .build();
     }

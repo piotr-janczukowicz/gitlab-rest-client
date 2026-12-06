@@ -1,12 +1,12 @@
 package io.github.piotr_janczukowicz.gitlab.api.organizations;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
@@ -15,28 +15,22 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
+import java.util.Optional;
 
-/** The GitLab operations of organizations. */
 public final class GitLabOrganizationsApi extends GitLabResourceApi {
     private static final String PARAM_PAYLOAD = "payload";
+    private static final String PARAM_USERID = "userId";
     private static final PathTemplate CREATE = PathTemplate.of("/organizations");
     private static final PathTemplate DELETE = PathTemplate.of("/organizations/{id}");
     private static final PathTemplate RESTORE = PathTemplate.of("/organizations/{id}/restore");
     private static final PathTemplate CREATE_TRANSFER_USER = PathTemplate.of("/organizations/{id}/transfer_users");
     private static final PathTemplate LIST_USERS = PathTemplate.of("/organizations/{id}/users");
-    private static final PathTemplate UPDATE_USER = PathTemplate.of("/organizations/{id}/users/{user_id}");
+    private static final PathTemplate GET_USER = PathTemplate.of("/organizations/{id}/users/{user_id}");
     private static final JsonType<List<GitLabOrganizationUser>> ORGANIZATION_USER_LIST_TYPE =
             JsonTypes.listOf(GitLabOrganizationUser.class);
     private static final GitLabListSpec<GitLabOrganizationUser> ORGANIZATION_USER_SPEC =
-            GitLabListSpec.offset(ORGANIZATION_USER_LIST_TYPE);
+            GitLabListSpec.pages(ORGANIZATION_USER_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabOrganizationsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -151,9 +145,7 @@ public final class GitLabOrganizationsApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_USERS, queryParameters, request, ORGANIZATION_USER_SPEC, id);
+        return list(LIST_USERS, filter.toQueryParameters(), request, ORGANIZATION_USER_SPEC, id);
     }
 
     /**
@@ -173,20 +165,49 @@ public final class GitLabOrganizationsApi extends GitLabResourceApi {
     }
 
     /**
+     * Create user ({@code POST /organizations/{id}/users}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabOrganizationUser createUser(final long id) throws IOException {
+        return caller.fetch(post(LIST_USERS, id), GitLabOrganizationUser.class);
+    }
+
+    /**
+     * Get user ({@code GET /organizations/{id}/users/{user_id}}).
+     *
+     * @param id the id
+     * @param userId the user id
+     * @return the resource, or empty when GitLab answers 404
+     * @throws IllegalArgumentException if {@code userId} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public Optional<GitLabOrganizationUser> getUser(final long id, final String userId) throws IOException {
+        requireNotBlank(userId, PARAM_USERID);
+        return caller.find(get(GET_USER, id, userId), GitLabOrganizationUser.class);
+    }
+
+    /**
      * Update user ({@code PUT /organizations/{id}/users/{user_id}}).
      *
      * @param id the id
      * @param userId the user id
      * @param payload the request body
      * @return the resource
+     * @throws IllegalArgumentException if {@code userId} is blank
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
     public GitLabOrganizationUser updateUser(
-            final long id, final long userId, final GitLabOrganizationsUpdateUserPayload payload) throws IOException {
+            final long id, final String userId, final GitLabOrganizationsUpdateUserPayload payload) throws IOException {
+        requireNotBlank(userId, PARAM_USERID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(UPDATE_USER, id, userId), payload), GitLabOrganizationUser.class);
+        return caller.fetch(caller.json(put(GET_USER, id, userId), payload), GitLabOrganizationUser.class);
     }
 
     /**
@@ -194,10 +215,12 @@ public final class GitLabOrganizationsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param userId the user id
+     * @throws IllegalArgumentException if {@code userId} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void deleteUser(final long id, final long userId) throws IOException {
-        caller.send(delete(UPDATE_USER, id, userId));
+    public void deleteUser(final long id, final String userId) throws IOException {
+        requireNotBlank(userId, PARAM_USERID);
+        caller.send(delete(GET_USER, id, userId));
     }
 }

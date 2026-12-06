@@ -5,8 +5,6 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -14,95 +12,61 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectJobsCallArtifactsRawFilterTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenJobTokenIsNullable() {
+    void constructor_shouldRefuseNull_whenJobIsNull() {
         final GitLabProjectJobsCallArtifactsRawFilterBuilder builder =
                 GitLabProjectJobsCallArtifactsRawFilterBuilder.builder(
                                 GitLabProjectJobsCallArtifactsRawFilterBuilder.builder()
+                                        .job("job")
                                         .jobToken("job_token")
                                         .searchRecentSuccessfulPipelines(true)
                                         .build())
-                        .jobToken(null);
+                        .job(null);
 
-        final GitLabProjectJobsCallArtifactsRawFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.jobToken()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("job");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenSearchRecentSuccessfulPipelinesIsNullable() {
+    void constructor_shouldRefuseBlank_whenJobIsBlank() {
         final GitLabProjectJobsCallArtifactsRawFilterBuilder builder =
                 GitLabProjectJobsCallArtifactsRawFilterBuilder.builder(
                                 GitLabProjectJobsCallArtifactsRawFilterBuilder.builder()
+                                        .job("job")
                                         .jobToken("job_token")
                                         .searchRecentSuccessfulPipelines(true)
                                         .build())
-                        .searchRecentSuccessfulPipelines(null);
+                        .job(" ");
 
-        final GitLabProjectJobsCallArtifactsRawFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.searchRecentSuccessfulPipelines()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectJobsCallArtifactsRawFilter value = GitLabProjectJobsCallArtifactsRawFilterBuilder.builder()
-                .jobToken("job_token")
-                .searchRecentSuccessfulPipelines(true)
-                .build();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.jobToken()).isEqualTo("job_token");
-            softly.assertThat(value.searchRecentSuccessfulPipelines()).isEqualTo(true);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectJobsCallArtifactsRawFilter original =
-                GitLabProjectJobsCallArtifactsRawFilterBuilder.builder()
-                        .jobToken("job_token")
-                        .searchRecentSuccessfulPipelines(true)
-                        .build();
-
-        final GitLabProjectJobsCallArtifactsRawFilter rebuilt =
-                GitLabProjectJobsCallArtifactsRawFilterBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("job");
     }
 
     @Test
     void toString_shouldMaskTheValue_whenJobTokenIsACredential() {
-        final GitLabProjectJobsCallArtifactsRawFilter value = GitLabProjectJobsCallArtifactsRawFilterBuilder.builder()
-                .jobToken("job_token")
-                .searchRecentSuccessfulPipelines(true)
+        final GitLabProjectJobsCallArtifactsRawFilter value = GitLabProjectJobsCallArtifactsRawFilterBuilder.builder(
+                        GitLabProjectJobsCallArtifactsRawFilterBuilder.builder()
+                                .job("job")
+                                .jobToken("job_token")
+                                .searchRecentSuccessfulPipelines(true)
+                                .build())
+                .jobToken("s3cr3t-pr0be")
                 .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectJobsCallArtifactsRawFilter.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("jobToken", "searchRecentSuccessfulPipelines");
-    }
-
-    @Test
-    void empty_shouldHaveNoParameters() {
-        final GitLabProjectJobsCallArtifactsRawFilter empty = GitLabProjectJobsCallArtifactsRawFilter.empty();
-
-        final Map<String, String> query = empty.toQueryParameters();
-
-        assertThat(query).isEmpty();
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("jobToken=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.jobToken()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 
     @Test
     void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
         final GitLabProjectJobsCallArtifactsRawFilter filter = GitLabProjectJobsCallArtifactsRawFilterBuilder.builder()
+                .job("job")
                 .jobToken("job_token")
                 .searchRecentSuccessfulPipelines(true)
                 .build();
@@ -111,30 +75,17 @@ class GitLabProjectJobsCallArtifactsRawFilterTest {
 
         assertThat(query)
                 .containsExactly(
-                        Map.entry("job_token", "job_token"), Map.entry("search_recent_successful_pipelines", "true"));
+                        Map.entry("job", "job"),
+                        Map.entry("job_token", "job_token"),
+                        Map.entry("search_recent_successful_pipelines", "true"));
     }
 
     @Test
-    void toQueryParameters_shouldSkipNull_whenOnlyOneParameterIsSet() {
-        final GitLabProjectJobsCallArtifactsRawFilter filter = GitLabProjectJobsCallArtifactsRawFilterBuilder.builder()
-                .jobToken("job_token")
-                .build();
+    void toQueryParameters_shouldHoldOnlyTheRequiredParameters_whenBuiltWithOf() {
+        final GitLabProjectJobsCallArtifactsRawFilter filter = GitLabProjectJobsCallArtifactsRawFilter.of("job");
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("job_token", "job_token"));
-    }
-
-    @Test
-    void toQueryParameters_shouldBeUnmodifiable_whenRead() {
-        final GitLabProjectJobsCallArtifactsRawFilter filter = GitLabProjectJobsCallArtifactsRawFilterBuilder.builder()
-                .jobToken("job_token")
-                .searchRecentSuccessfulPipelines(true)
-                .build();
-        final Map<String, String> query = filter.toQueryParameters();
-
-        final Throwable thrown = catchThrowable(() -> query.put("extra", "value"));
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(query).containsExactly(Map.entry("job", "job"));
     }
 }

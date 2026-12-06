@@ -1,26 +1,22 @@
 package io.github.piotr_janczukowicz.gitlab.api.offlinetransfers;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The git lab offline transfers create exports gcs hmac configuration of a GitLab resource.
- *
- * @param googleStorageAccessKeyId the google storage access key id
- * @param googleStorageSecretAccessKey the google storage secret access key
- * @param region the region
- * @param pathStyle the path style
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4OfflineExports/requestBody/properties/gcs_hmac_configuration")
 public record GitLabOfflineTransfersCreateExportsGcsHmacConfiguration(
-        @Nullable String googleStorageAccessKeyId,
-        @Nullable String googleStorageSecretAccessKey,
-        @Nullable String region,
+        String googleStorageAccessKeyId,
+        String googleStorageSecretAccessKey,
+        String region,
         @Nullable Boolean pathStyle) {
+    public GitLabOfflineTransfersCreateExportsGcsHmacConfiguration {
+        requireNonNull(googleStorageAccessKeyId, "googleStorageAccessKeyId");
+        requireNonNull(googleStorageSecretAccessKey, "googleStorageSecretAccessKey");
+        requireNonNull(region, "region");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -28,8 +24,8 @@ public record GitLabOfflineTransfersCreateExportsGcsHmacConfiguration(
      */
     @Override
     public String toString() {
-        return "GitLabOfflineTransfersCreateExportsGcsHmacConfiguration[" + "googleStorageAccessKeyId="
-                + googleStorageAccessKeyId + ", googleStorageSecretAccessKey=<redacted>" + ", region=" + region
+        return "GitLabOfflineTransfersCreateExportsGcsHmacConfiguration[googleStorageAccessKeyId="
+                + googleStorageAccessKeyId + ", googleStorageSecretAccessKey=<redacted>, region=" + region
                 + ", pathStyle=" + pathStyle + "]";
     }
 }

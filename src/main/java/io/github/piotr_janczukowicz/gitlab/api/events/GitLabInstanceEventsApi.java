@@ -4,10 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -15,21 +14,13 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 
-/** The GitLab operations of instance events. */
 public final class GitLabInstanceEventsApi extends GitLabResourceApi {
     private static final PathTemplate LIST_EVENTS = PathTemplate.of("/events");
     private static final PathTemplate LIST_USERS_EVENTS = PathTemplate.of("/users/{id}/events");
     private static final JsonType<List<GitLabEvent>> EVENT_LIST_TYPE = JsonTypes.listOf(GitLabEvent.class);
-    private static final GitLabListSpec<GitLabEvent> EVENT_SPEC = GitLabListSpec.offset(EVENT_LIST_TYPE);
+    private static final GitLabListSpec<GitLabEvent> EVENT_SPEC = GitLabListSpec.pages(EVENT_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabInstanceEventsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -85,9 +76,7 @@ public final class GitLabInstanceEventsApi extends GitLabResourceApi {
             final GitLabInstanceEventsListEventsFilter filter, final GitLabPageRequest request) throws IOException {
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_EVENTS, queryParameters, request, EVENT_SPEC);
+        return list(LIST_EVENTS, filter.toQueryParameters(), request, EVENT_SPEC);
     }
 
     /**
@@ -153,8 +142,6 @@ public final class GitLabInstanceEventsApi extends GitLabResourceApi {
         requireNotBlank(id, "id");
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_USERS_EVENTS, queryParameters, request, EVENT_SPEC, id);
+        return list(LIST_USERS_EVENTS, filter.toQueryParameters(), request, EVENT_SPEC, id);
     }
 }

@@ -6,13 +6,15 @@ import java.util.Map;
 
 public final class GeoCatalogFixtures {
 
-    private GeoCatalogFixtures() {}
+    private GeoCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
-    public static GitLabGeoCreateFailuresFailure geoCreateFailuresFailure() {
-        return GitLabGeoCreateFailuresFailureBuilder.builder()
+    public static GitLabGeoCreateFailure geoCreateFailure() {
+        return GitLabGeoCreateFailureBuilder.builder()
                 .errorType("checksum_mismatch")
                 .replicableName("upload")
-                .replicableId(1L)
+                .replicableId(3_000_000_000L)
                 .verificationRetryCount(1)
                 .context(Map.of("key", "value"))
                 .build();
@@ -20,27 +22,27 @@ public final class GeoCatalogFixtures {
 
     public static GitLabGeoCreateFailuresPayload geoCreateFailuresPayload() {
         return GitLabGeoCreateFailuresPayloadBuilder.builder()
-                .geoNodeId(1L)
-                .failures(List.of(GeoCatalogFixtures.geoCreateFailuresFailure()))
+                .geoNodeId(3_000_000_000L)
+                .failures(List.of(geoCreateFailure()))
                 .build();
     }
 
     public static GitLabGeoCreateStatusData geoCreateStatusData() {
         return GitLabGeoCreateStatusDataBuilder.builder()
-                .geoNodeId(1L)
+                .geoNodeId(3_000_000_000L)
                 .dbReplicationLagSeconds(1)
-                .lastEventId(1L)
+                .lastEventId(3_000_000_000L)
                 .lastEventDate(Instant.parse("2026-01-01T00:00:00Z"))
-                .cursorLastEventId(1L)
+                .cursorLastEventId(3_000_000_000L)
                 .cursorLastEventDate(Instant.parse("2026-01-01T00:00:00Z"))
                 .lastSuccessfulStatusCheckAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .statusMessage("status_message")
                 .replicationSlotsCount(1)
                 .replicationSlotsUsedCount(1)
-                .replicationSlotsMaxRetainedWalBytes(1L)
+                .replicationSlotsMaxRetainedWalBytes(3_000_000_000L)
                 .version("version")
                 .revision("revision")
-                .status(GeoCatalogFixtures.geoCreateStatusDataStatus())
+                .status(geoCreateStatusDataStatus())
                 .build();
     }
 
@@ -187,7 +189,7 @@ public final class GeoCatalogFixtures {
 
     public static GitLabGeoCreateStatusPayload geoCreateStatusPayload() {
         return GitLabGeoCreateStatusPayloadBuilder.builder()
-                .data(GeoCatalogFixtures.geoCreateStatusData())
+                .data(geoCreateStatusData())
                 .build();
     }
 
@@ -201,7 +203,7 @@ public final class GeoCatalogFixtures {
     public static GitLabGeoInfoRefsReceivePackPayload geoInfoRefsReceivePackPayload() {
         return GitLabGeoInfoRefsReceivePackPayloadBuilder.builder()
                 .secretToken("secret_token")
-                .data(GeoCatalogFixtures.geoInfoRefsReceivePackData())
+                .data(geoInfoRefsReceivePackData())
                 .build();
     }
 
@@ -215,7 +217,7 @@ public final class GeoCatalogFixtures {
     public static GitLabGeoInfoRefsUploadPackPayload geoInfoRefsUploadPackPayload() {
         return GitLabGeoInfoRefsUploadPackPayloadBuilder.builder()
                 .secretToken("secret_token")
-                .data(GeoCatalogFixtures.geoInfoRefsUploadPackData())
+                .data(geoInfoRefsUploadPackData())
                 .build();
     }
 
@@ -235,7 +237,7 @@ public final class GeoCatalogFixtures {
     public static GitLabGeoReceivePackPayload geoReceivePackPayload() {
         return GitLabGeoReceivePackPayloadBuilder.builder()
                 .secretToken("secret_token")
-                .data(GeoCatalogFixtures.geoReceivePackData())
+                .data(geoReceivePackData())
                 .output("output")
                 .build();
     }
@@ -250,7 +252,7 @@ public final class GeoCatalogFixtures {
     public static GitLabGeoUploadPackPayload geoUploadPackPayload() {
         return GitLabGeoUploadPackPayloadBuilder.builder()
                 .secretToken("secret_token")
-                .data(GeoCatalogFixtures.geoUploadPackData())
+                .data(geoUploadPackData())
                 .output("output")
                 .build();
     }

@@ -1,57 +1,30 @@
 package io.github.piotr_janczukowicz.gitlab.api.issues;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLengthIfPresent;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLength;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import io.github.piotr_janczukowicz.openapi.model.SuppressSchemaTypeMismatch;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4ProjectsIdIssuesIssueIid}.
- *
- * @param title the title
- * @param updatedAt the updated at
- * @param stateEvent the state event
- * @param description the description
- * @param assigneeIds the assignee ids
- * @param assigneeId the assignee id
- * @param milestoneId the milestone id
- * @param milestone the milestone
- * @param labels the labels
- * @param addLabels the add labels
- * @param removeLabels the remove labels
- * @param dueDate the due date
- * @param startDate the start date
- * @param confidential the confidential
- * @param discussionLocked the discussion locked
- * @param issueType the issue type
- * @param severity the severity
- * @param weight the weight
- * @param epicId the epic id
- * @param epicIid the epic iid
- * @param createdAt the created at
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4ProjectsIdIssuesIssueIid/requestBody")
 public record GitLabProjectIssuesUpdatePayload(
         @Nullable String title,
         @Nullable Instant updatedAt,
         @Nullable GitLabProjectIssuesUpdateStateEvent stateEvent,
         @Nullable String description,
         @Nullable List<Long> assigneeIds,
-        @Nullable Long assigneeId,
+        @Deprecated @Nullable Long assigneeId,
         @Nullable Long milestoneId,
         @Nullable String milestone,
         @Nullable List<String> labels,
         @Nullable List<String> addLabels,
         @Nullable List<String> removeLabels,
-        @Nullable String dueDate,
-        @Nullable String startDate,
+
+        @Nullable LocalDate dueDate,
+        @Nullable LocalDate startDate,
         @Nullable Boolean confidential,
         @Nullable Boolean discussionLocked,
         @Nullable GitLabProjectIssuesUpdateIssueType issueType,
@@ -60,21 +33,41 @@ public record GitLabProjectIssuesUpdatePayload(
         @Nullable Long epicId,
         @Nullable Long epicIid,
 
-        @Nullable @SuppressSchemaTypeMismatch("type rule: date-time (created_at)")
-        Instant createdAt) {
+        @Nullable Instant createdAt) {
     public GitLabProjectIssuesUpdatePayload {
-        if (assigneeIds != null) {
-            assigneeIds = List.copyOf(assigneeIds);
+        assigneeIds = ListUtils.copy(assigneeIds);
+        requireMaxLength(milestone, 255, "milestone");
+        labels = ListUtils.copy(labels);
+        addLabels = ListUtils.copy(addLabels);
+        removeLabels = ListUtils.copy(removeLabels);
+        if (title == null
+                && stateEvent == null
+                && description == null
+                && assigneeIds == null
+                && assigneeId == null
+                && milestoneId == null
+                && milestone == null
+                && labels == null
+                && addLabels == null
+                && removeLabels == null
+                && dueDate == null
+                && startDate == null
+                && confidential == null
+                && discussionLocked == null
+                && issueType == null
+                && severity == null
+                && weight == null
+                && epicId == null
+                && epicIid == null
+                && createdAt == null) {
+            throw new IllegalArgumentException(
+                    "at least one of title, stateEvent, description, assigneeIds, assigneeId, milestoneId, milestone, labels, addLabels, removeLabels, dueDate, startDate, confidential, discussionLocked, issueType, severity, weight, epicId, epicIid or createdAt is required");
         }
-        requireMaxLengthIfPresent(milestone, 255, "milestone");
-        if (labels != null) {
-            labels = List.copyOf(labels);
+        if (milestoneId != null && milestone != null) {
+            throw new IllegalArgumentException("milestoneId and milestone must not both be given");
         }
-        if (addLabels != null) {
-            addLabels = List.copyOf(addLabels);
-        }
-        if (removeLabels != null) {
-            removeLabels = List.copyOf(removeLabels);
+        if (epicId != null && epicIid != null) {
+            throw new IllegalArgumentException("epicId and epicIid must not both be given");
         }
     }
 }

@@ -1,72 +1,56 @@
 package io.github.piotr_janczukowicz.gitlab.api.jiraconnectsubscriptions;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabJiraConnectSubscriptionsCreateSubscriptionPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenJwtIsNullable() {
+    void constructor_shouldRefuseNull_whenJwtIsNull() {
         final GitLabJiraConnectSubscriptionsCreateSubscriptionPayloadBuilder builder =
                 GitLabJiraConnectSubscriptionsCreateSubscriptionPayloadBuilder.builder(
-                                JiraconnectsubscriptionsCatalogFixtures
+                                JiraConnectSubscriptionsCatalogFixtures
                                         .jiraConnectSubscriptionsCreateSubscriptionPayload())
                         .jwt(null);
 
-        final GitLabJiraConnectSubscriptionsCreateSubscriptionPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.jwt()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("jwt");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenNamespacePathIsNullable() {
+    void constructor_shouldRefuseNull_whenNamespacePathIsNull() {
         final GitLabJiraConnectSubscriptionsCreateSubscriptionPayloadBuilder builder =
                 GitLabJiraConnectSubscriptionsCreateSubscriptionPayloadBuilder.builder(
-                                JiraconnectsubscriptionsCatalogFixtures
+                                JiraConnectSubscriptionsCatalogFixtures
                                         .jiraConnectSubscriptionsCreateSubscriptionPayload())
                         .namespacePath(null);
 
-        final GitLabJiraConnectSubscriptionsCreateSubscriptionPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.namespacePath()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("namespacePath");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void toString_shouldMaskTheValue_whenJwtIsACredential() {
         final GitLabJiraConnectSubscriptionsCreateSubscriptionPayload value =
-                JiraconnectsubscriptionsCatalogFixtures.jiraConnectSubscriptionsCreateSubscriptionPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.jwt()).isEqualTo("jwt");
-            softly.assertThat(value.namespacePath()).isEqualTo("namespace_path");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabJiraConnectSubscriptionsCreateSubscriptionPayload original =
-                JiraconnectsubscriptionsCatalogFixtures.jiraConnectSubscriptionsCreateSubscriptionPayload();
-
-        final GitLabJiraConnectSubscriptionsCreateSubscriptionPayload rebuilt =
-                GitLabJiraConnectSubscriptionsCreateSubscriptionPayloadBuilder.builder(original)
+                GitLabJiraConnectSubscriptionsCreateSubscriptionPayloadBuilder.builder(
+                                JiraConnectSubscriptionsCatalogFixtures
+                                        .jiraConnectSubscriptionsCreateSubscriptionPayload())
+                        .jwt("s3cr3t-pr0be")
                         .build();
 
-        assertThat(rebuilt).isEqualTo(original);
-    }
+        final String text = value.toString();
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabJiraConnectSubscriptionsCreateSubscriptionPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("jwt", "namespacePath");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("jwt=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.jwt()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

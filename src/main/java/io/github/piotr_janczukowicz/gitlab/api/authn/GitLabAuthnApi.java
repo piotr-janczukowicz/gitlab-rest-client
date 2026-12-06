@@ -6,16 +6,9 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of authn. */
 public final class GitLabAuthnApi extends GitLabResourceApi {
     private static final PathTemplate CALL = PathTemplate.of("/iam/userinfo");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabAuthnApi(final GitLabCaller caller) {
         super(caller);
     }

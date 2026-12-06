@@ -2,16 +2,17 @@ package io.github.piotr_janczukowicz.gitlab.api.rollouts;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 
 public final class RolloutsCatalogFixtures {
 
-    private RolloutsCatalogFixtures() {}
+    private RolloutsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabCdRollout cdRollout() {
         return GitLabCdRolloutBuilder.builder()
-                .id(1L)
-                .iid(1L)
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
                 .state("in_progress")
                 .workflowRef("cd-rollout-1")
                 .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
@@ -43,9 +44,8 @@ public final class RolloutsCatalogFixtures {
         return GitLabRolloutsCreatePayloadBuilder.builder()
                 .topic("topic")
                 .type("type")
-                .data(RolloutsCatalogFixtures.rolloutsCreateData())
-                .value(Map.of("key", "value"))
-                .channelTokens(List.of(RolloutsCatalogFixtures.rolloutsCreateChannelToken()))
+                .data(rolloutsCreateData())
+                .channelTokens(List.of(rolloutsCreateChannelToken()))
                 .build();
     }
 }

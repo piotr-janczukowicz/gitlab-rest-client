@@ -1,14 +1,10 @@
 package io.github.piotr_janczukowicz.gitlab.api.jobs;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -17,89 +13,55 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectJobsPlayPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenJobVariablesAttributesIsNullable() {
-        final GitLabProjectJobsPlayPayloadBuilder builder = GitLabProjectJobsPlayPayloadBuilder.builder(
-                        JobsCatalogFixtures.projectJobsPlayPayload())
-                .jobVariablesAttributes(null);
-
-        final GitLabProjectJobsPlayPayload built = builder.build();
-
-        assertThat(built.jobVariablesAttributes()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenJobInputsIsNullable() {
-        final GitLabProjectJobsPlayPayloadBuilder builder = GitLabProjectJobsPlayPayloadBuilder.builder(
-                        JobsCatalogFixtures.projectJobsPlayPayload())
-                .jobInputs(null);
-
-        final GitLabProjectJobsPlayPayload built = builder.build();
-
-        assertThat(built.jobInputs()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectJobsPlayPayload value = JobsCatalogFixtures.projectJobsPlayPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.jobVariablesAttributes())
-                    .isEqualTo(List.of(JobsCatalogFixtures.projectJobsPlayJobVariablesAttribute()));
-            softly.assertThat(value.jobInputs()).isEqualTo(Map.of("key", "value"));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectJobsPlayPayload original = JobsCatalogFixtures.projectJobsPlayPayload();
-
-        final GitLabProjectJobsPlayPayload rebuilt =
-                GitLabProjectJobsPlayPayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenJobVariablesAttributesSourceChangesLater() {
+    void constructor_shouldCopyJobVariablesAttributes_whenSourceChanges() {
         final List<GitLabProjectJobsPlayJobVariablesAttribute> source =
                 new ArrayList<>(List.of(JobsCatalogFixtures.projectJobsPlayJobVariablesAttribute()));
-        final GitLabProjectJobsPlayPayload built = GitLabProjectJobsPlayPayloadBuilder.builder(
+        final GitLabProjectJobsPlayPayload value = GitLabProjectJobsPlayPayloadBuilder.builder(
                         JobsCatalogFixtures.projectJobsPlayPayload())
                 .jobVariablesAttributes(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.jobVariablesAttributes()).isNotEmpty();
+        assertThat(value.jobVariablesAttributes())
+                .isEqualTo(List.of(JobsCatalogFixtures.projectJobsPlayJobVariablesAttribute()));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenJobVariablesAttributesIsRead() {
-        final GitLabProjectJobsPlayPayload built = JobsCatalogFixtures.projectJobsPlayPayload();
-        final List<GitLabProjectJobsPlayJobVariablesAttribute> values = built.jobVariablesAttributes();
+    void constructor_shouldLeaveJobInputsNull_whenJobInputsIsNull() {
+        final GitLabProjectJobsPlayPayload value = GitLabProjectJobsPlayPayloadBuilder.builder(
+                        JobsCatalogFixtures.projectJobsPlayPayload())
+                .jobInputs(null)
+                .build();
 
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(value.jobInputs()).isNull();
     }
 
     @Test
-    void constructor_shouldCopyTheMap_whenJobInputsSourceChangesLater() {
-        final Map<String, Object> source = new LinkedHashMap<>(Map.of("key", "value"));
-        final GitLabProjectJobsPlayPayload built = GitLabProjectJobsPlayPayloadBuilder.builder(
+    void constructor_shouldKeepANullValue_whenJobInputsHasOne() {
+        final Map<String, Object> values = new HashMap<>();
+        values.put("k", null);
+
+        final GitLabProjectJobsPlayPayload value = GitLabProjectJobsPlayPayloadBuilder.builder(
+                        JobsCatalogFixtures.projectJobsPlayPayload())
+                .jobInputs(values)
+                .build();
+
+        assertThat(value.jobInputs()).containsEntry("k", null);
+    }
+
+    @Test
+    void constructor_shouldCopyJobInputs_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final Map<String, Object> source = new HashMap<>(Map.of("key", nested));
+        final GitLabProjectJobsPlayPayload value = GitLabProjectJobsPlayPayloadBuilder.builder(
                         JobsCatalogFixtures.projectJobsPlayPayload())
                 .jobInputs(source)
                 .build();
+
         source.clear();
+        nested.clear();
 
-        assertThat(built.jobInputs()).isNotEmpty();
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectJobsPlayPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("jobVariablesAttributes", "jobInputs");
+        assertThat(value.jobInputs()).isEqualTo(Map.of("key", Map.of("key", "value")));
     }
 }

@@ -5,9 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNote;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project discussions. */
 public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
     private static final String PARAM_DISCUSSIONID = "discussionId";
     private static final String PARAM_ID = "id";
@@ -48,14 +47,8 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabDiscussion>> DISCUSSION_LIST_TYPE =
             JsonTypes.listOf(GitLabDiscussion.class);
     private static final JsonType<List<GitLabNote>> NOTE_LIST_TYPE = JsonTypes.listOf(GitLabNote.class);
-    private static final GitLabListSpec<GitLabDiscussion> DISCUSSION_SPEC = GitLabListSpec.offset(DISCUSSION_LIST_TYPE);
+    private static final GitLabListSpec<GitLabDiscussion> DISCUSSION_SPEC = GitLabListSpec.pages(DISCUSSION_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectDiscussionsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -91,7 +84,7 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
             final String id, final long noteableId, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_ISSUES_DISCUSSIONS, Map.of(), request, DISCUSSION_SPEC, id, noteableId);
+        return list(LIST_ISSUES_DISCUSSIONS, Map.of(), request, DISCUSSION_SPEC, id, noteableId);
     }
 
     /**
@@ -132,7 +125,7 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
             final String id, final long noteableId, final String discussionId) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(discussionId, PARAM_DISCUSSIONID);
-        return caller.fetchOrEmpty(get(GET_ISSUES_DISCUSSIONS, id, noteableId, discussionId), GitLabDiscussion.class);
+        return caller.find(get(GET_ISSUES_DISCUSSIONS, id, noteableId, discussionId), GitLabDiscussion.class);
     }
 
     /**
@@ -193,7 +186,7 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
             final String id, final long noteableId, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_SNIPPETS_DISCUSSIONS, Map.of(), request, DISCUSSION_SPEC, id, noteableId);
+        return list(LIST_SNIPPETS_DISCUSSIONS, Map.of(), request, DISCUSSION_SPEC, id, noteableId);
     }
 
     /**
@@ -234,7 +227,7 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
             final String id, final long noteableId, final String discussionId) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(discussionId, PARAM_DISCUSSIONID);
-        return caller.fetchOrEmpty(get(GET_SNIPPETS_DISCUSSIONS, id, noteableId, discussionId), GitLabDiscussion.class);
+        return caller.find(get(GET_SNIPPETS_DISCUSSIONS, id, noteableId, discussionId), GitLabDiscussion.class);
     }
 
     /**
@@ -268,7 +261,7 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
             final String id, final long noteableId, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_REQUESTS_DISCUSSIONS, Map.of(), request, DISCUSSION_SPEC, id, noteableId);
+        return list(LIST_REQUESTS_DISCUSSIONS, Map.of(), request, DISCUSSION_SPEC, id, noteableId);
     }
 
     /**
@@ -309,7 +302,7 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
             final String id, final long noteableId, final String discussionId) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(discussionId, PARAM_DISCUSSIONID);
-        return caller.fetchOrEmpty(get(GET_REQUESTS_DISCUSSIONS, id, noteableId, discussionId), GitLabDiscussion.class);
+        return caller.find(get(GET_REQUESTS_DISCUSSIONS, id, noteableId, discussionId), GitLabDiscussion.class);
     }
 
     /**
@@ -372,7 +365,7 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(noteableId, PARAM_NOTEABLEID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_REPOSITORY_COMMITS_DISCUSSIONS, Map.of(), request, DISCUSSION_SPEC, id, noteableId);
+        return list(LIST_REPOSITORY_COMMITS_DISCUSSIONS, Map.of(), request, DISCUSSION_SPEC, id, noteableId);
     }
 
     /**
@@ -415,7 +408,7 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(noteableId, PARAM_NOTEABLEID);
         requireNotBlank(discussionId, PARAM_DISCUSSIONID);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_REPOSITORY_COMMITS_DISCUSSION, id, noteableId, discussionId), GitLabDiscussion.class);
     }
 
@@ -487,7 +480,7 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(noteableId, PARAM_NOTEABLEID);
         requireNotBlank(discussionId, PARAM_DISCUSSIONID);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_REPOSITORY_COMMITS_DISCUSSIONS_NOTE, id, noteableId, discussionId, noteId), GitLabNote.class);
     }
 
@@ -524,6 +517,28 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
     }
 
     /**
+     * Update repository commits discussions note ({@code PUT
+     * /projects/{id}/repository/commits/{noteable_id}/discussions/{discussion_id}/notes/{note_id}}).
+     *
+     * @param id the id
+     * @param noteableId the noteable id
+     * @param discussionId the discussion id
+     * @param noteId the note id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id}, {@code noteableId} or {@code discussionId} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabNote updateRepositoryCommitsDiscussionsNote(
+            final String id, final String noteableId, final String discussionId, final long noteId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(noteableId, PARAM_NOTEABLEID);
+        requireNotBlank(discussionId, PARAM_DISCUSSIONID);
+        return caller.fetch(
+                put(GET_REPOSITORY_COMMITS_DISCUSSIONS_NOTE, id, noteableId, discussionId, noteId), GitLabNote.class);
+    }
+
+    /**
      * Delete repository commits discussions note ({@code DELETE
      * /projects/{id}/repository/commits/{noteable_id}/discussions/{discussion_id}/notes/{note_id}}).
      *
@@ -531,7 +546,7 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
      * @param noteableId the noteable id
      * @param discussionId the discussion id
      * @param noteId the note id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id}, {@code noteableId} or {@code discussionId} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

@@ -3,14 +3,14 @@ package io.github.piotr_janczukowicz.gitlab.api.opensourcelicensetemplates;
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabLicense;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -22,9 +22,15 @@ class GitLabOpenSourceLicenseTemplatesApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabOpenSourceLicenseTemplatesApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabOpenSourceLicenseTemplatesApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/templates/licenses",
@@ -32,14 +38,12 @@ class GitLabOpenSourceLicenseTemplatesApiIntegrationTest {
                         .header("Link", "<" + base + "/api/v4/templates/licenses?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabLicense.class, "license.json") + "]"));
 
-        final List<GitLabLicense> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabOpenSourceLicenseTemplatesApi(GitLabCaller.of(client))
-                    .list()
-                    .all();
-        }
+        final List<GitLabLicense> items = call(api -> api.list().all());
 
-        assertThat(items).containsExactly(CommonCatalogFixtures.license(), CommonCatalogFixtures.license());
+        assertThat(items)
+                .containsExactly(
+                        OpenSourceLicenseTemplatesCatalogFixtures.license(),
+                        OpenSourceLicenseTemplatesCatalogFixtures.license());
         HTTP.verifyRequested(GET, "/api/v4/templates/licenses", 2);
     }
 
@@ -50,27 +54,22 @@ class GitLabOpenSourceLicenseTemplatesApiIntegrationTest {
                 "/api/v4/templates/licenses/name",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabLicense.class, "license.json")));
 
-        final Optional<GitLabLicense> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabOpenSourceLicenseTemplatesApi(GitLabCaller.of(client)).get("name");
-        }
+        final Optional<GitLabLicense> result = call(api -> api.get("name"));
 
-        assertThat(result).contains(CommonCatalogFixtures.license());
+        assertThat(result).contains(OpenSourceLicenseTemplatesCatalogFixtures.license());
         HTTP.verifyRequested(GET, "/api/v4/templates/licenses/name");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/templates/licenses/name", "project");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/templates/licenses/name", "fullname");
+        HTTP.verifyAbsentBody(GET, "/api/v4/templates/licenses/name");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(GET, "/api/v4/templates/licenses/name", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabOpenSourceLicenseTemplatesApi(GitLabCaller.of(client))
-                    .get("name")
-                    .isEmpty();
-        }
+        final Optional<GitLabLicense> result = call(api -> api.get("name"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/templates/licenses/name");
     }
 }

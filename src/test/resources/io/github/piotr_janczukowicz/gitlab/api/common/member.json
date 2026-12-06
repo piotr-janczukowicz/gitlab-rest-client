@@ -1,5 +1,5 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "username": "admin",
   "public_email": "john@example.com",
   "name": "Administrator",
@@ -14,10 +14,10 @@
     }
   ],
   "web_url": "https://gitlab.example.com/root",
-  "access_level": 1,
+  "access_level": 5,
   "created_at": "2026-01-01T00:00:00Z",
   "created_by": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",
@@ -33,16 +33,16 @@
     ],
     "web_url": "https://gitlab.example.com/root"
   },
-  "expires_at": "expires_at",
+  "expires_at": "2026-01-01",
   "two_factor_enabled": true,
   "group_saml_identity": {
     "provider": "provider",
     "extern_uid": "extern_uid",
-    "saml_provider_id": 1
+    "saml_provider_id": 3000000000
   },
   "group_scim_identity": {
     "extern_uid": "extern_uid",
-    "group_id": 1,
+    "group_id": 3000000000,
     "active": true
   },
   "email": "email",
@@ -50,8 +50,8 @@
   "override": "override",
   "membership_state": "membership_state",
   "member_role": {
-    "id": 1,
-    "group_id": 1,
+    "id": 3000000000,
+    "group_id": 3000000000,
     "name": "Custom guest",
     "description": "Guest user who can also read_code",
     "base_access_level": 5,

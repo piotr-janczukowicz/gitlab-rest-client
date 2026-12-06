@@ -1,24 +1,17 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4ProjectsIdServicesGitGuardian}.
- *
- * @param apiUrl the api url
- * @param token the token
- * @param useInheritedSettings the use inherited settings
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4ProjectsIdServicesGitGuardian/requestBody")
 public record GitLabProjectIntegrationsGitGuardianServicePayload(
-        @Nullable String apiUrl,
-        @Nullable String token,
-        @Nullable Boolean useInheritedSettings) {
+        @Nullable String apiUrl, String token, @Nullable Boolean useInheritedSettings) {
+    public GitLabProjectIntegrationsGitGuardianServicePayload {
+        requireNonNull(token, "token");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -26,7 +19,7 @@ public record GitLabProjectIntegrationsGitGuardianServicePayload(
      */
     @Override
     public String toString() {
-        return "GitLabProjectIntegrationsGitGuardianServicePayload[" + "apiUrl=" + apiUrl + ", token=<redacted>"
-                + ", useInheritedSettings=" + useInheritedSettings + "]";
+        return "GitLabProjectIntegrationsGitGuardianServicePayload[apiUrl=" + apiUrl
+                + ", token=<redacted>, useInheritedSettings=" + useInheritedSettings + "]";
     }
 }

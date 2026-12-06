@@ -15,7 +15,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -27,32 +30,39 @@ class GitLabLicenseApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabLicenseApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabLicenseApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabLicenseApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabLicenseApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
                 "/api/v4/license",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
-                        GitLabGitlabLicenseWithActiveUsers.class, "gitlab-license-with-active-users.json")));
+                        GitLabInstanceLicenseWithActiveUsers.class, "instance-license-with-active-users.json")));
 
-        final GitLabGitlabLicenseWithActiveUsers result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabLicenseApi(GitLabCaller.of(client)).get();
-        }
+        final GitLabInstanceLicenseWithActiveUsers result = call(GitLabLicenseApi::get);
 
-        assertThat(result).isEqualTo(LicenseCatalogFixtures.gitlabLicenseWithActiveUsers());
+        assertThat(result).isEqualTo(LicenseCatalogFixtures.instanceLicenseWithActiveUsers());
         HTTP.verifyRequested(GET, "/api/v4/license");
+        HTTP.verifyAbsentBody(GET, "/api/v4/license");
     }
 
     @Test
-    void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void get_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/license", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabLicenseApi, Object> request = GitLabLicenseApi::get;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabLicenseApi api = new GitLabLicenseApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.get());
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/license");
@@ -64,27 +74,25 @@ class GitLabLicenseApiIntegrationTest {
                 POST,
                 "/api/v4/license",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
-                        GitLabGitlabLicenseWithActiveUsers.class, "gitlab-license-with-active-users.json")));
+                        GitLabInstanceLicenseWithActiveUsers.class, "instance-license-with-active-users.json")));
 
-        final GitLabGitlabLicenseWithActiveUsers result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result =
-                    new GitLabLicenseApi(GitLabCaller.of(client)).create(LicenseCatalogFixtures.licenseCreatePayload());
-        }
+        final GitLabInstanceLicenseWithActiveUsers result =
+                call(api -> api.create(LicenseCatalogFixtures.licenseCreatePayload()));
 
-        assertThat(result).isEqualTo(LicenseCatalogFixtures.gitlabLicenseWithActiveUsers());
+        assertThat(result).isEqualTo(LicenseCatalogFixtures.instanceLicenseWithActiveUsers());
         HTTP.verifyRequested(POST, "/api/v4/license");
+        HTTP.verifyBody(
+                POST, "/api/v4/license", GitLabApiStubSupport.json(LicenseCatalogFixtures.licenseCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/license", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/license", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabLicenseApi, Object> request =
+                api -> api.create(LicenseCatalogFixtures.licenseCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabLicenseApi api = new GitLabLicenseApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.create(LicenseCatalogFixtures.licenseCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/license");
@@ -94,22 +102,18 @@ class GitLabLicenseApiIntegrationTest {
     void callUsageExport_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(GET, "/api/v4/license/usage_export", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabLicenseApi(GitLabCaller.of(client)).callUsageExport();
-        }
+        run(GitLabLicenseApi::callUsageExport);
 
         HTTP.verifyRequested(GET, "/api/v4/license/usage_export");
+        HTTP.verifyAbsentBody(GET, "/api/v4/license/usage_export");
     }
 
     @Test
-    void callUsageExport_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callUsageExport_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/license/usage_export", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabLicenseApi> request = GitLabLicenseApi::callUsageExport;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabLicenseApi api = new GitLabLicenseApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callUsageExport());
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/license/usage_export");
@@ -119,85 +123,71 @@ class GitLabLicenseApiIntegrationTest {
     void getById_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/license/1",
+                "/api/v4/license/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
-                        GitLabGitlabLicenseWithActiveUsers.class, "gitlab-license-with-active-users.json")));
+                        GitLabInstanceLicenseWithActiveUsers.class, "instance-license-with-active-users.json")));
 
-        final Optional<GitLabGitlabLicenseWithActiveUsers> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabLicenseApi(GitLabCaller.of(client)).getById(1L);
-        }
+        final Optional<GitLabInstanceLicenseWithActiveUsers> result = call(api -> api.getById(3_000_000_000L));
 
-        assertThat(result).contains(LicenseCatalogFixtures.gitlabLicenseWithActiveUsers());
-        HTTP.verifyRequested(GET, "/api/v4/license/1");
+        assertThat(result).contains(LicenseCatalogFixtures.instanceLicenseWithActiveUsers());
+        HTTP.verifyRequested(GET, "/api/v4/license/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/license/3000000000");
     }
 
     @Test
     void getById_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/license/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(GET, "/api/v4/license/3000000000", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabLicenseApi(GitLabCaller.of(client)).getById(1L).isEmpty();
-        }
+        final Optional<GitLabInstanceLicenseWithActiveUsers> result = call(api -> api.getById(3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/license/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/license/3000000000");
     }
 
     @Test
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/license/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(DELETE, "/api/v4/license/3000000000", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabLicenseApi(GitLabCaller.of(client)).delete(1L);
-        }
+        run(api -> api.delete(3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/license/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/license/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/license/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/license/1", GitLabApiStubSupport.notFound());
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(DELETE, "/api/v4/license/3000000000", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabLicenseApi> request = api -> api.delete(3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabLicenseApi api = new GitLabLicenseApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete(1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/license/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/license/3000000000");
     }
 
     @Test
     void updateRefreshBillableUser_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/license/1/refresh_billable_users",
+                "/api/v4/license/3000000000/refresh_billable_users",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabBasicSuccess.class, "basic-success.json")));
 
-        final GitLabBasicSuccess result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabLicenseApi(GitLabCaller.of(client)).updateRefreshBillableUser(1L);
-        }
+        final GitLabBasicSuccess result = call(api -> api.updateRefreshBillableUser(3_000_000_000L));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.basicSuccess());
-        HTTP.verifyRequested(PUT, "/api/v4/license/1/refresh_billable_users");
+        HTTP.verifyRequested(PUT, "/api/v4/license/3000000000/refresh_billable_users");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/license/3000000000/refresh_billable_users");
     }
 
     @Test
-    void updateRefreshBillableUser_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/license/1/refresh_billable_users", GitLabApiStubSupport.notFound());
+    void updateRefreshBillableUser_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/license/3000000000/refresh_billable_users", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabLicenseApi, Object> request = api -> api.updateRefreshBillableUser(3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabLicenseApi api = new GitLabLicenseApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateRefreshBillableUser(1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/license/1/refresh_billable_users");
+        HTTP.verifyRequested(PUT, "/api/v4/license/3000000000/refresh_billable_users");
     }
 
     @Test
@@ -206,14 +196,12 @@ class GitLabLicenseApiIntegrationTest {
                 GET,
                 "/api/v4/licenses",
                 GitLabApiStubSupport.okJson(
-                        "[" + FileUtils.readString(GitLabGitlabLicense.class, "gitlab-license.json") + "]"));
+                        "[" + FileUtils.readString(GitLabInstanceLicense.class, "instance-license.json") + "]"));
 
-        final List<GitLabGitlabLicense> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabLicenseApi(GitLabCaller.of(client)).listLicenses();
-        }
+        final List<GitLabInstanceLicense> result = call(GitLabLicenseApi::listLicenses);
 
-        assertThat(result).containsExactly(LicenseCatalogFixtures.gitlabLicense());
+        assertThat(result).containsExactly(LicenseCatalogFixtures.instanceLicense());
         HTTP.verifyRequested(GET, "/api/v4/licenses");
+        HTTP.verifyAbsentBody(GET, "/api/v4/licenses");
     }
 }

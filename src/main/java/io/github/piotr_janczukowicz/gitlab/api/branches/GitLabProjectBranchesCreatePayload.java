@@ -1,18 +1,16 @@
 package io.github.piotr_janczukowicz.gitlab.api.branches;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMinLength;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdRepositoryBranches}.
- *
- * @param branch the branch
- * @param ref the ref
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdRepositoryBranches/requestBody")
-public record GitLabProjectBranchesCreatePayload(
-        @Nullable String branch, @Nullable String ref) {}
+public record GitLabProjectBranchesCreatePayload(String branch, String ref) {
+    public GitLabProjectBranchesCreatePayload {
+        requireNonNull(branch, "branch");
+        requireMinLength(branch, 1, "branch");
+        requireNonNull(ref, "ref");
+        requireMinLength(ref, 1, "ref");
+    }
+}

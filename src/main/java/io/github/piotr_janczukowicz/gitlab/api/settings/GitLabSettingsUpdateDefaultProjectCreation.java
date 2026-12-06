@@ -2,11 +2,8 @@ package io.github.piotr_janczukowicz.gitlab.api.settings;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab settings update default project creation. */
-@CatalogSchema("operations/putApiV4ApplicationSettings/requestBody/properties/default_project_creation")
 public enum GitLabSettingsUpdateDefaultProjectCreation {
     N_0(0),
     N_3(3),
@@ -14,36 +11,29 @@ public enum GitLabSettingsUpdateDefaultProjectCreation {
     N_1(1),
     N_2(2);
 
-    private static final EnumUtils.WireIndex<GitLabSettingsUpdateDefaultProjectCreation> WIRE_INDEX = EnumUtils.index(
-            GitLabSettingsUpdateDefaultProjectCreation.class, value -> String.valueOf(value.wireValue()));
+    private static final EnumUtils.ValueIndex<GitLabSettingsUpdateDefaultProjectCreation> VALUE_INDEX = EnumUtils.index(
+            GitLabSettingsUpdateDefaultProjectCreation.class, constant -> String.valueOf(constant.value));
 
-    private final int wireValue;
+    private final int value;
 
-    GitLabSettingsUpdateDefaultProjectCreation(final int wireValue) {
-        this.wireValue = wireValue;
+    GitLabSettingsUpdateDefaultProjectCreation(final int value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public int wireValue() {
-        return wireValue;
+    public int value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @param value the value of a constant
+     * @return the matching constant
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabSettingsUpdateDefaultProjectCreation fromWire(final int value) {
-        return WIRE_INDEX
-                .fromWire(String.valueOf(value))
-                .orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabSettingsUpdateDefaultProjectCreation of(final int value) {
+        return VALUE_INDEX.require(String.valueOf(value), "settings update default project creation");
     }
 }

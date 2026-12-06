@@ -4,42 +4,44 @@ import java.time.Instant;
 
 public final class AgentsCatalogFixtures {
 
-    private AgentsCatalogFixtures() {}
+    private AgentsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabClusterAgentToken clusterAgentToken() {
         return GitLabClusterAgentTokenBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("name")
                 .description("description")
-                .agentId(1L)
+                .agentId(3_000_000_000L)
                 .status("status")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdByUserId(1L)
+                .createdByUserId(3_000_000_000L)
                 .lastUsedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
 
     public static GitLabClusterAgentTokenBasic clusterAgentTokenBasic() {
         return GitLabClusterAgentTokenBasicBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("name")
                 .description("description")
-                .agentId(1L)
+                .agentId(3_000_000_000L)
                 .status("status")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdByUserId(1L)
+                .createdByUserId(3_000_000_000L)
                 .build();
     }
 
     public static GitLabClusterAgentTokenWithToken clusterAgentTokenWithToken() {
         return GitLabClusterAgentTokenWithTokenBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("name")
                 .description("description")
-                .agentId(1L)
+                .agentId(3_000_000_000L)
                 .status("status")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdByUserId(1L)
+                .createdByUserId(3_000_000_000L)
                 .lastUsedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .token("token")
                 .build();
@@ -47,8 +49,8 @@ public final class AgentsCatalogFixtures {
 
     public static GitLabClusterAgentUrlConfiguration clusterAgentUrlConfiguration() {
         return GitLabClusterAgentUrlConfigurationBuilder.builder()
-                .id(1L)
-                .agentId(1L)
+                .id(3_000_000_000L)
+                .agentId(3_000_000_000L)
                 .url("url")
                 .publicKey("public_key")
                 .clientCert("client_cert")

@@ -1,49 +1,17 @@
 package io.github.piotr_janczukowicz.gitlab.api.groupandprojectmigrationbydirecttransfer;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.util.Arrays;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import io.github.piotr_janczukowicz.testsupport.enums.AbstractClosedStringEnumTest;
 
 @UnitTest
-class GitLabGroupAndProjectMigrationByDirectTransferListSortTest {
+class GitLabGroupAndProjectMigrationByDirectTransferListSortTest
+        extends AbstractClosedStringEnumTest<GitLabGroupAndProjectMigrationByDirectTransferListSort> {
 
-    @Test
-    void values_shouldMatchTheSpecEnum() {
-        final String[] wires = Arrays.stream(GitLabGroupAndProjectMigrationByDirectTransferListSort.values())
-                .map(GitLabGroupAndProjectMigrationByDirectTransferListSort::wireValue)
-                .toArray(String[]::new);
-
-        assertThat(wires).containsExactly("asc", "desc");
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = GitLabGroupAndProjectMigrationByDirectTransferListSort.class)
-    void fromWire_shouldReturnTheConstant_whenTheWireValueIsGiven(
-            final GitLabGroupAndProjectMigrationByDirectTransferListSort constant) {
-        final GitLabGroupAndProjectMigrationByDirectTransferListSort decoded =
-                GitLabGroupAndProjectMigrationByDirectTransferListSort.fromWire(constant.wireValue());
-
-        assertThat(decoded).isEqualTo(constant);
-    }
-
-    @Test
-    void fromWire_shouldRefuseNull_whenTheValueIsNull() {
-        final Throwable thrown =
-                catchThrowable(() -> GitLabGroupAndProjectMigrationByDirectTransferListSort.fromWire(null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
-    }
-
-    @Test
-    void fromWire_shouldRefuse_whenTheValueIsUnknown() {
-        final Throwable thrown =
-                catchThrowable(() -> GitLabGroupAndProjectMigrationByDirectTransferListSort.fromWire("unknown-value"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    GitLabGroupAndProjectMigrationByDirectTransferListSortTest() {
+        super(
+                GitLabGroupAndProjectMigrationByDirectTransferListSort.class,
+                GitLabGroupAndProjectMigrationByDirectTransferListSort::of,
+                GitLabGroupAndProjectMigrationByDirectTransferListSort::value,
+                "unknown-value");
     }
 }

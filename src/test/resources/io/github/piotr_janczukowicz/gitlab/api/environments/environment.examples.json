@@ -1,0 +1,179 @@
+{
+  "examples": [
+    {
+      "from": "environment-with-deployment",
+      "json": {
+        "id": 1,
+        "name": "review/fix-foo",
+        "slug": "review-fix-foo-dfjre3",
+        "external_url": null,
+        "created_at": "2026-11-13T10:00:00.000Z",
+        "updated_at": "2026-11-13T10:00:00.000+01:00",
+        "tier": "development",
+        "project": {
+          "id": 1,
+          "description": null,
+          "name": "awesome-project",
+          "name_with_namespace": "Administrator / awesome-project",
+          "path": "awesome-project",
+          "path_with_namespace": "root/awesome-project",
+          "created_at": "2026-11-13T10:00:00.000Z",
+          "default_branch": "main",
+          "tag_list": [],
+          "topics": [
+            "ci"
+          ],
+          "ssh_url_to_repo": "ssh://git@localhost/root/awesome-project.git",
+          "http_url_to_repo": "http://localhost/root/awesome-project.git",
+          "web_url": "http://localhost/root/awesome-project",
+          "readme_url": null,
+          "forks_count": 0,
+          "license_url": null,
+          "license": null,
+          "avatar_url": null,
+          "star_count": 0,
+          "last_activity_at": "2026-11-13T10:00:00.000Z",
+          "visibility": "private",
+          "namespace": {
+            "id": 1,
+            "name": "root",
+            "path": "root",
+            "kind": "user",
+            "full_path": "root",
+            "parent_id": null,
+            "avatar_url": null,
+            "web_url": "http://localhost/root"
+          },
+          "custom_attributes": [
+            {
+              "key": "location",
+              "value": "Antarctica"
+            }
+          ],
+          "repository_storage": "default"
+        },
+        "last_deployment": {
+          "id": 100,
+          "iid": 34,
+          "ref": "fdroid",
+          "sha": "416d8ea1",
+          "created_at": "2026-11-13T10:00:00.000Z",
+          "updated_at": null,
+          "status": "success",
+          "user": {
+            "id": 1,
+            "username": "john_smith",
+            "name": "John Smith",
+            "state": "active",
+            "locked": false,
+            "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+            "web_url": "http://localhost:3000/john_smith"
+          },
+          "environment": null,
+          "deployable": {
+            "id": 5000000000,
+            "status": "success",
+            "stage": "deploy",
+            "name": "deploy",
+            "ref": "main",
+            "tag": false,
+            "coverage": null,
+            "allow_failure": false,
+            "created_at": "2026-11-13T10:00:00.000Z",
+            "started_at": "2026-11-13T10:00:01.000Z",
+            "finished_at": "2026-11-13T10:02:00.123+01:00",
+            "erased_at": null,
+            "duration": 119.877,
+            "queued_duration": 0.01,
+            "user": {
+              "id": 1,
+              "username": "john_smith",
+              "name": "John Smith",
+              "state": "active",
+              "created_at": "2026-01-01T00:00:00.000Z",
+              "bio": "",
+              "bot": false
+            },
+            "commit": {
+              "id": "a91957a858320c0e17f3a0eca7cfacbff50ea29a",
+              "short_id": "a91957a8",
+              "created_at": "2026-11-13T09:00:00.000+02:00",
+              "parent_ids": [
+                "fa1e"
+              ],
+              "title": "Merge",
+              "message": "Merge branch",
+              "author_name": "Administrator",
+              "author_email": "admin@example.com",
+              "authored_date": "2026-11-13T09:00:00.000+02:00",
+              "committer_name": "Administrator",
+              "committer_email": "admin@example.com",
+              "committed_date": "2026-11-13T09:00:00.000+02:00",
+              "trailers": {},
+              "extended_trailers": {},
+              "web_url": "http://localhost:3000/p/-/commit/a91957a8"
+            },
+            "pipeline": {
+              "id": 4,
+              "iid": 2,
+              "project_id": 3,
+              "sha": "a91957a8",
+              "ref": "main",
+              "status": "success",
+              "source": "push",
+              "created_at": "2026-11-13T10:00:00.000Z",
+              "updated_at": "2026-11-13T10:02:00.000Z",
+              "web_url": "http://localhost:3000/p/-/pipelines/4"
+            },
+            "failure_reason": null,
+            "web_url": "http://localhost:3000/p/-/jobs/9",
+            "project": {
+              "ci_job_token_scope_enabled": false
+            },
+            "artifacts_file": {
+              "filename": "artifacts.zip",
+              "size": 1000000
+            },
+            "artifacts": [
+              {
+                "file_type": "archive",
+                "size": 1000,
+                "filename": "artifacts.zip",
+                "file_format": "zip"
+              }
+            ],
+            "runner": null,
+            "runner_manager": null,
+            "artifacts_expire_at": "2026-12-13T10:00:00.000Z",
+            "archived": false,
+            "tag_list": [
+              "docker",
+              "linux"
+            ]
+          }
+        },
+        "state": "available",
+        "auto_stop_at": "2026-11-20T10:00:00.000Z",
+        "cluster_agent": {
+          "id": 1,
+          "name": "agent-1",
+          "config_project": {
+            "id": 20,
+            "description": "",
+            "name": "test",
+            "name_with_namespace": "Administrator / test",
+            "path": "test",
+            "path_with_namespace": "root/test",
+            "created_at": "2026-11-13T10:00:00.000Z"
+          },
+          "created_at": "2026-11-13T10:00:00.000Z",
+          "created_by_user_id": 42
+        },
+        "kubernetes_namespace": "flux-system",
+        "flux_resource_path": "HelmRelease/flux-system",
+        "description": "Review env",
+        "auto_stop_setting": "always"
+      }
+    }
+  ]
+}

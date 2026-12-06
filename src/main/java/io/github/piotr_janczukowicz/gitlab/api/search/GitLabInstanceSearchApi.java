@@ -1,66 +1,59 @@
 package io.github.piotr_janczukowicz.gitlab.api.search;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabInstanceSearchListItem;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
+import io.github.piotr_janczukowicz.json.JsonType;
+import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
-import java.util.Map;
+import java.util.List;
 
-/** The GitLab operations of instance search. */
 public final class GitLabInstanceSearchApi extends GitLabResourceApi {
-    private static final PathTemplate CALL = PathTemplate.of("/search");
+    private static final PathTemplate LIST = PathTemplate.of("/search");
+    private static final JsonType<List<GitLabInstanceSearchListItem>> INSTANCE_SEARCH_LIST_ITEM_LIST_TYPE =
+            JsonTypes.listOf(GitLabInstanceSearchListItem.class);
+    private static final GitLabListSpec<GitLabInstanceSearchListItem> INSTANCE_SEARCH_LIST_ITEM_SPEC =
+            GitLabListSpec.pages(INSTANCE_SEARCH_LIST_ITEM_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabInstanceSearchApi(final GitLabCaller caller) {
         super(caller);
     }
 
     /**
-     * Call ({@code GET /search}).
+     * List ({@code GET /search}).
      *
-     * @param search the search
-     * @param scope the scope
-     * @throws IllegalArgumentException if {@code search} is blank
-     * @throws NullPointerException if {@code scope} is {@code null}
+     * @param filter the query parameters
+     * @return the first page; the others are requested when they are asked for
+     * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void call(final String search, final GitLabInstanceSearchCallScope scope) throws IOException {
-        call(search, scope, GitLabInstanceSearchCallFilter.empty());
+    public GitLabPage<GitLabInstanceSearchListItem> list(final GitLabInstanceSearchListFilter filter)
+            throws IOException {
+        return list(filter, GitLabPageRequest.byPage());
     }
 
     /**
-     * Call ({@code GET /search}).
+     * List ({@code GET /search}).
      *
-     * @param search the search
-     * @param scope the scope
-     * @param filter the optional query parameters
-     * @throws IllegalArgumentException if {@code search} is blank
-     * @throws NullPointerException if {@code scope} or {@code filter} is {@code null}
+     * @param filter the query parameters
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws NullPointerException if {@code filter} or {@code request} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void call(
-            final String search, final GitLabInstanceSearchCallScope scope, final GitLabInstanceSearchCallFilter filter)
-            throws IOException {
-        requireNotBlank(search, "search");
-        requireNonNull(scope, "scope");
+    public GitLabPage<GitLabInstanceSearchListItem> list(
+            final GitLabInstanceSearchListFilter filter, final GitLabPageRequest request) throws IOException {
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters = GitLabQueryParameters.builder()
-                .all(filter.toQueryParameters())
-                .text("search", search)
-                .wire("scope", scope, GitLabInstanceSearchCallScope::wireValue)
-                .build();
-        caller.send(get(CALL).withQuery(queryParameters));
+        requireNonNull(request, "request");
+        return list(LIST, filter.toQueryParameters(), request, INSTANCE_SEARCH_LIST_ITEM_SPEC);
     }
 }

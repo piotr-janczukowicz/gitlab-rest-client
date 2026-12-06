@@ -1,5 +1,5 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "description": "desc",
   "name": "project1",
   "name_with_namespace": "John Doe / project1",
@@ -29,24 +29,26 @@
   "avatar_url": "http://example.com/uploads/project/avatar/3/uploads/avatar.png",
   "star_count": 1,
   "last_activity_at": "2026-01-01T00:00:00Z",
-  "visibility": "public",
+  "visibility": "private",
   "namespace": {
-    "id": 1,
+    "id": 3000000000,
     "name": "project",
     "path": "my_project",
     "kind": "project",
     "full_path": "group/my_project",
-    "parent_id": 1,
+    "parent_id": 3000000000,
     "avatar_url": "https://example.com/avatar/12345",
     "web_url": "https://example.com/group/my_project"
   },
-  "custom_attributes": {
-    "key": "foo",
-    "value": "bar"
-  },
+  "custom_attributes": [
+    {
+      "key": "foo",
+      "value": "bar"
+    }
+  ],
   "repository_storage": "default",
   "forked_from_project": {
-    "id": 1,
+    "id": 3000000000,
     "description": "desc",
     "name": "project1",
     "name_with_namespace": "John Doe / project1",
@@ -76,21 +78,23 @@
     "avatar_url": "http://example.com/uploads/project/avatar/3/uploads/avatar.png",
     "star_count": 1,
     "last_activity_at": "2026-01-01T00:00:00Z",
-    "visibility": "public",
+    "visibility": "private",
     "namespace": {
-      "id": 1,
+      "id": 3000000000,
       "name": "project",
       "path": "my_project",
       "kind": "project",
       "full_path": "group/my_project",
-      "parent_id": 1,
+      "parent_id": 3000000000,
       "avatar_url": "https://example.com/avatar/12345",
       "web_url": "https://example.com/group/my_project"
     },
-    "custom_attributes": {
-      "key": "foo",
-      "value": "bar"
-    },
+    "custom_attributes": [
+      {
+        "key": "foo",
+        "value": "bar"
+      }
+    ],
     "repository_storage": "default"
   },
   "container_registry_image_prefix": "registry.gitlab.example.com/gitlab/gitlab-client",
@@ -110,7 +114,7 @@
   "empty_repo": true,
   "archived": true,
   "owner": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",
@@ -170,7 +174,7 @@
   "show_diff_preview_in_email": true,
   "shared_runners_enabled": true,
   "lfs_enabled": true,
-  "creator_id": 1,
+  "creator_id": 3000000000,
   "mr_default_target_self": true,
   "import_url": "https://gitlab.com/gitlab/gitlab.git",
   "import_type": "git",
@@ -187,7 +191,7 @@
   "ci_separated_caches": true,
   "ci_allow_fork_pipelines_to_run_in_parent_project": true,
   "ci_id_token_sub_claim_components": [
-    "ci_id_token_sub_claim_components"
+    "ci_id_token_sub_claim_component"
   ],
   "build_git_strategy": "fetch",
   "keep_latest_artifact": true,
@@ -229,23 +233,23 @@
   "issue_branch_template": "%(title)",
   "statistics": {
     "commit_count": 1,
-    "storage_size": 1,
-    "repository_size": 1,
-    "wiki_size": 1,
-    "lfs_objects_size": 1,
-    "job_artifacts_size": 1,
-    "pipeline_artifacts_size": 1,
-    "packages_size": 1,
-    "snippets_size": 1,
-    "uploads_size": 1,
-    "container_registry_size": 1
+    "storage_size": 3000000000,
+    "repository_size": 3000000000,
+    "wiki_size": 3000000000,
+    "lfs_objects_size": 3000000000,
+    "job_artifacts_size": 3000000000,
+    "pipeline_artifacts_size": 3000000000,
+    "packages_size": 3000000000,
+    "snippets_size": 3000000000,
+    "uploads_size": 3000000000,
+    "container_registry_size": 3000000000
   },
   "warn_about_potentially_unwanted_characters": true,
   "autoclose_referenced_issues": true,
-  "max_artifacts_size": 1,
+  "max_artifacts_size": 3000000000,
   "approvals_before_merge": 1,
   "mirror": true,
-  "mirror_user_id": 1,
+  "mirror_user_id": 3000000000,
   "mirror_trigger_builds": true,
   "only_mirror_protected_branches": true,
   "mirror_overwrites_diverged_branches": true,
@@ -256,7 +260,7 @@
   "secret_push_protection_enabled": true,
   "pre_receive_secret_detection_enabled": true,
   "compliance_frameworks": [
-    "compliance_frameworks"
+    "compliance_framework"
   ],
   "issues_template": "issues_template",
   "merge_requests_template": "merge_requests_template",
@@ -265,23 +269,23 @@
   "merge_trains_enabled": true,
   "merge_trains_skip_train_allowed": true,
   "merge_train_enforcement": "merge_train_enforcement",
-  "max_pipelines_per_merge_train": "max_pipelines_per_merge_train",
+  "max_pipelines_per_merge_train": 1,
   "only_allow_merge_if_all_status_checks_passed": true,
   "allow_pipeline_trigger_approve_deployment": true,
   "prevent_merge_without_jira_issue": true,
   "auto_duo_code_review_enabled": true,
   "duo_code_review_decisions_enabled": true,
-  "duo_code_review_depth_allowed": true,
-  "duo_code_review_default_depth": "standard",
+  "duo_code_review_level_allowed": true,
+  "duo_code_review_default_level": "lite",
   "reviewer_assignment_strategy": "code_owners",
   "duo_remote_flows_enabled": true,
   "duo_foundational_flows_enabled": true,
-  "duo_scheduled_automations_enabled": "duo_scheduled_automations_enabled",
+  "duo_scheduled_automations_enabled": true,
   "duo_sast_fp_detection_enabled": true,
   "duo_secret_detection_fp_enabled": true,
   "duo_dependency_bump_breaking_changes_enabled": true,
   "duo_sast_vr_workflow_enabled": true,
-  "web_based_commit_signing_enabled": "web_based_commit_signing_enabled",
+  "web_based_commit_signing_enabled": true,
   "spp_repository_pipeline_access": true,
   "security_policy_pipeline_must_succeed": true,
   "merge_request_title_regex": "/Title of merge request/",

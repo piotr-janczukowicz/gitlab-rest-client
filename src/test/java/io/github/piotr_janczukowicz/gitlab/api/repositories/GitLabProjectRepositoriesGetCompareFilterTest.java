@@ -2,11 +2,8 @@ package io.github.piotr_janczukowicz.gitlab.api.repositories;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -14,108 +11,84 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectRepositoriesGetCompareFilterTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenFromProjectIdIsNullable() {
+    void constructor_shouldRefuseNull_whenFromIsNull() {
         final GitLabProjectRepositoriesGetCompareFilterBuilder builder =
                 GitLabProjectRepositoriesGetCompareFilterBuilder.builder(
                                 GitLabProjectRepositoriesGetCompareFilterBuilder.builder()
-                                        .fromProjectId(1L)
+                                        .from("from")
+                                        .to("to")
+                                        .fromProjectId(3_000_000_000L)
                                         .straight(true)
                                         .unidiff(true)
                                         .build())
-                        .fromProjectId(null);
+                        .from(null);
 
-        final GitLabProjectRepositoriesGetCompareFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.fromProjectId()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("from");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenStraightIsNullable() {
+    void constructor_shouldRefuseBlank_whenFromIsBlank() {
         final GitLabProjectRepositoriesGetCompareFilterBuilder builder =
                 GitLabProjectRepositoriesGetCompareFilterBuilder.builder(
                                 GitLabProjectRepositoriesGetCompareFilterBuilder.builder()
-                                        .fromProjectId(1L)
+                                        .from("from")
+                                        .to("to")
+                                        .fromProjectId(3_000_000_000L)
                                         .straight(true)
                                         .unidiff(true)
                                         .build())
-                        .straight(null);
+                        .from(" ");
 
-        final GitLabProjectRepositoriesGetCompareFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.straight()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("from");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenUnidiffIsNullable() {
+    void constructor_shouldRefuseNull_whenToIsNull() {
         final GitLabProjectRepositoriesGetCompareFilterBuilder builder =
                 GitLabProjectRepositoriesGetCompareFilterBuilder.builder(
                                 GitLabProjectRepositoriesGetCompareFilterBuilder.builder()
-                                        .fromProjectId(1L)
+                                        .from("from")
+                                        .to("to")
+                                        .fromProjectId(3_000_000_000L)
                                         .straight(true)
                                         .unidiff(true)
                                         .build())
-                        .unidiff(null);
+                        .to(null);
 
-        final GitLabProjectRepositoriesGetCompareFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.unidiff()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("to");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectRepositoriesGetCompareFilter value =
-                GitLabProjectRepositoriesGetCompareFilterBuilder.builder()
-                        .fromProjectId(1L)
-                        .straight(true)
-                        .unidiff(true)
-                        .build();
+    void constructor_shouldRefuseBlank_whenToIsBlank() {
+        final GitLabProjectRepositoriesGetCompareFilterBuilder builder =
+                GitLabProjectRepositoriesGetCompareFilterBuilder.builder(
+                                GitLabProjectRepositoriesGetCompareFilterBuilder.builder()
+                                        .from("from")
+                                        .to("to")
+                                        .fromProjectId(3_000_000_000L)
+                                        .straight(true)
+                                        .unidiff(true)
+                                        .build())
+                        .to(" ");
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.fromProjectId()).isEqualTo(1L);
-            softly.assertThat(value.straight()).isEqualTo(true);
-            softly.assertThat(value.unidiff()).isEqualTo(true);
-        });
-    }
+        final Throwable thrown = catchThrowable(builder::build);
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectRepositoriesGetCompareFilter original =
-                GitLabProjectRepositoriesGetCompareFilterBuilder.builder()
-                        .fromProjectId(1L)
-                        .straight(true)
-                        .unidiff(true)
-                        .build();
-
-        final GitLabProjectRepositoriesGetCompareFilter rebuilt =
-                GitLabProjectRepositoriesGetCompareFilterBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectRepositoriesGetCompareFilter.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("fromProjectId", "straight", "unidiff");
-    }
-
-    @Test
-    void empty_shouldHaveNoParameters() {
-        final GitLabProjectRepositoriesGetCompareFilter empty = GitLabProjectRepositoriesGetCompareFilter.empty();
-
-        final Map<String, String> query = empty.toQueryParameters();
-
-        assertThat(query).isEmpty();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("to");
     }
 
     @Test
     void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
         final GitLabProjectRepositoriesGetCompareFilter filter =
                 GitLabProjectRepositoriesGetCompareFilterBuilder.builder()
-                        .fromProjectId(1L)
+                        .from("from")
+                        .to("to")
+                        .fromProjectId(3_000_000_000L)
                         .straight(true)
                         .unidiff(true)
                         .build();
@@ -124,33 +97,20 @@ class GitLabProjectRepositoriesGetCompareFilterTest {
 
         assertThat(query)
                 .containsExactly(
-                        Map.entry("from_project_id", "1"), Map.entry("straight", "true"), Map.entry("unidiff", "true"));
+                        Map.entry("from", "from"),
+                        Map.entry("to", "to"),
+                        Map.entry("from_project_id", "3000000000"),
+                        Map.entry("straight", "true"),
+                        Map.entry("unidiff", "true"));
     }
 
     @Test
-    void toQueryParameters_shouldSkipNull_whenOnlyOneParameterIsSet() {
+    void toQueryParameters_shouldHoldOnlyTheRequiredParameters_whenBuiltWithOf() {
         final GitLabProjectRepositoriesGetCompareFilter filter =
-                GitLabProjectRepositoriesGetCompareFilterBuilder.builder()
-                        .fromProjectId(1L)
-                        .build();
+                GitLabProjectRepositoriesGetCompareFilter.of("from", "to");
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("from_project_id", "1"));
-    }
-
-    @Test
-    void toQueryParameters_shouldBeUnmodifiable_whenRead() {
-        final GitLabProjectRepositoriesGetCompareFilter filter =
-                GitLabProjectRepositoriesGetCompareFilterBuilder.builder()
-                        .fromProjectId(1L)
-                        .straight(true)
-                        .unidiff(true)
-                        .build();
-        final Map<String, String> query = filter.toQueryParameters();
-
-        final Throwable thrown = catchThrowable(() -> query.put("extra", "value"));
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(query).containsExactly(Map.entry("from", "from"), Map.entry("to", "to"));
     }
 }

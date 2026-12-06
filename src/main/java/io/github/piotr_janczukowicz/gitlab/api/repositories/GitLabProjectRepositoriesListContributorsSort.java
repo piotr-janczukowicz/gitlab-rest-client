@@ -1,51 +1,39 @@
 package io.github.piotr_janczukowicz.gitlab.api.repositories;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab project repositories list contributors sort. */
-@CatalogSchema("operations/getApiV4ProjectsIdRepositoryContributors/parameters/sort/schema")
 public enum GitLabProjectRepositoriesListContributorsSort {
     ASC("asc"),
     DESC("desc");
 
-    private static final EnumUtils.WireIndex<GitLabProjectRepositoriesListContributorsSort> WIRE_INDEX =
+    private static final EnumUtils.ValueIndex<GitLabProjectRepositoriesListContributorsSort> VALUE_INDEX =
             EnumUtils.index(
                     GitLabProjectRepositoriesListContributorsSort.class,
-                    GitLabProjectRepositoriesListContributorsSort::wireValue);
+                    GitLabProjectRepositoriesListContributorsSort::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabProjectRepositoriesListContributorsSort(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabProjectRepositoriesListContributorsSort(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabProjectRepositoriesListContributorsSort fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabProjectRepositoriesListContributorsSort of(final String value) {
+        return VALUE_INDEX.require(value, "project repositories list contributors sort");
     }
 }

@@ -1,0 +1,31 @@
+{
+  "examples": [
+    {
+      "from": "runner-listed",
+      "json": {
+        "id": 6,
+        "description": "test-1-20150125",
+        "ip_address": null,
+        "active": true,
+        "paused": false,
+        "is_shared": false,
+        "runner_type": "project_type",
+        "name": null,
+        "online": true,
+        "created_by": {
+          "id": 1,
+          "username": "john_smith",
+          "name": "John Smith",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+          "web_url": "http://localhost:3000/john_smith"
+        },
+        "created_at": "2026-11-13T10:00:00.000Z",
+        "status": "online",
+        "job_execution_status": "idle",
+        "uuid": null
+      }
+    }
+  ]
+}

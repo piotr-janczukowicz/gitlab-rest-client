@@ -1,17 +1,12 @@
 package io.github.piotr_janczukowicz.gitlab.api.emojireactions;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdIssuesIssueIidNotesNoteIdAwardEmoji}.
- *
- * @param name the name
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdIssuesIssueIidNotesNoteIdAwardEmoji/requestBody")
-public record GitLabProjectEmojiReactionsCreateIssuesNotesAwardEmojiPayload(
-        @Nullable String name) {}
+public record GitLabProjectEmojiReactionsCreateIssuesNotesAwardEmojiPayload(String name) {
+    public GitLabProjectEmojiReactionsCreateIssuesNotesAwardEmojiPayload {
+        requireNonNull(name, "name");
+    }
+}

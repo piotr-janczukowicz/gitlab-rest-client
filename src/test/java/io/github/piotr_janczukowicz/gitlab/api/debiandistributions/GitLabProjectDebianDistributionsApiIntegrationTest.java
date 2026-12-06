@@ -15,7 +15,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -27,9 +30,21 @@ class GitLabProjectDebianDistributionsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectDebianDistributionsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectDebianDistributionsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions",
@@ -46,12 +61,8 @@ class GitLabProjectDebianDistributionsApiIntegrationTest {
                                 GitLabPackageDebianDistribution.class, "package-debian-distribution.json")
                         + "]"));
 
-        final List<GitLabPackageDebianDistribution> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client))
-                    .list("group/sub/project")
-                    .all();
-        }
+        final List<GitLabPackageDebianDistribution> items =
+                call(api -> api.list("group/sub/project").all());
 
         assertThat(items)
                 .containsExactly(
@@ -68,29 +79,30 @@ class GitLabProjectDebianDistributionsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabPackageDebianDistribution.class, "package-debian-distribution.json")));
 
-        final GitLabPackageDebianDistribution result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client))
-                    .create(
-                            "group/sub/project",
-                            DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload());
-        }
+        final GitLabPackageDebianDistribution result = call(api -> api.create(
+                "group/sub/project", DebianDistributionsCatalogFixtures.projectDebianDistributionsCreatePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.packageDebianDistribution());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions",
+                GitLabApiStubSupport.json(
+                        DebianDistributionsCatalogFixtures.projectDebianDistributionsCreatePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectDebianDistributionsApi, Object> request = api -> api.create(
+                "group/sub/project", DebianDistributionsCatalogFixtures.projectDebianDistributionsCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectDebianDistributionsApi api =
-                    new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.create(
-                    "group/sub/project", DebiandistributionsCatalogFixtures.projectDebianDistributionsCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions");
@@ -104,14 +116,11 @@ class GitLabProjectDebianDistributionsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabPackageDebianDistribution.class, "package-debian-distribution.json")));
 
-        final Optional<GitLabPackageDebianDistribution> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client))
-                    .get("group/sub/project", "codename");
-        }
+        final Optional<GitLabPackageDebianDistribution> result = call(api -> api.get("group/sub/project", "codename"));
 
         assertThat(result).contains(CommonCatalogFixtures.packageDebianDistribution());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename");
     }
 
     @Test
@@ -121,14 +130,9 @@ class GitLabProjectDebianDistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client))
-                    .get("group/sub/project", "codename")
-                    .isEmpty();
-        }
+        final Optional<GitLabPackageDebianDistribution> result = call(api -> api.get("group/sub/project", "codename"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename");
     }
 
@@ -140,35 +144,67 @@ class GitLabProjectDebianDistributionsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabPackageDebianDistribution.class, "package-debian-distribution.json")));
 
-        final GitLabPackageDebianDistribution result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client))
-                    .update(
-                            "group/sub/project",
-                            "codename",
-                            DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload());
-        }
+        final GitLabPackageDebianDistribution result = call(api -> api.update(
+                "group/sub/project",
+                "codename",
+                DebianDistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.packageDebianDistribution());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename",
+                GitLabApiStubSupport.json(
+                        DebianDistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectDebianDistributionsApi, Object> request = api -> api.update(
+                "group/sub/project",
+                "codename",
+                DebianDistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectDebianDistributionsApi api =
-                    new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.update(
-                    "group/sub/project",
-                    "codename",
-                    DebiandistributionsCatalogFixtures.projectDebianDistributionsUpdatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename");
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename",
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabPackageDebianDistribution.class, "package-debian-distribution.json")));
+
+        final GitLabPackageDebianDistribution result = call(api -> api.update("group/sub/project", "codename"));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.packageDebianDistribution());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename");
+    }
+
+    @Test
+    void updateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectDebianDistributionsApi, Object> request =
+                api -> api.update("group/sub/project", "codename");
+
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename");
@@ -181,26 +217,40 @@ class GitLabProjectDebianDistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client)).delete("group/sub/project", "codename");
-        }
+        run(api -> api.delete("group/sub/project", "codename"));
 
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename");
+        HTTP.verifyNoQueryParam(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename", "suite");
+        HTTP.verifyNoQueryParam(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename", "origin");
+        HTTP.verifyNoQueryParam(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename", "label");
+        HTTP.verifyNoQueryParam(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename", "version");
+        HTTP.verifyNoQueryParam(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename", "description");
+        HTTP.verifyNoQueryParam(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename",
+                "valid_time_duration_seconds");
+        HTTP.verifyNoQueryParam(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename", "components");
+        HTTP.verifyNoQueryParam(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename", "architectures");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectDebianDistributionsApi> request =
+                api -> api.delete("group/sub/project", "codename");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectDebianDistributionsApi api =
-                    new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete("group/sub/project", "codename"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename");
@@ -214,14 +264,12 @@ class GitLabProjectDebianDistributionsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabPackageDebianDistribution.class, "package-debian-distribution.json")));
 
-        final Optional<GitLabPackageDebianDistribution> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client))
-                    .getKeyAsc("group/sub/project", "codename");
-        }
+        final Optional<GitLabPackageDebianDistribution> result =
+                call(api -> api.getKeyAsc("group/sub/project", "codename"));
 
         assertThat(result).contains(CommonCatalogFixtures.packageDebianDistribution());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename/key.asc");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename/key.asc");
     }
 
     @Test
@@ -231,14 +279,10 @@ class GitLabProjectDebianDistributionsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename/key.asc",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectDebianDistributionsApi(GitLabCaller.of(client))
-                    .getKeyAsc("group/sub/project", "codename")
-                    .isEmpty();
-        }
+        final Optional<GitLabPackageDebianDistribution> result =
+                call(api -> api.getKeyAsc("group/sub/project", "codename"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/debian_distributions/codename/key.asc");
     }
 }

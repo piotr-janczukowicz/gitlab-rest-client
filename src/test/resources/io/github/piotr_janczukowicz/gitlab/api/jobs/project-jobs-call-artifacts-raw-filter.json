@@ -1,4 +1,5 @@
 {
+  "job": "job",
   "job_token": "job_token",
   "search_recent_successful_pipelines": true
 }

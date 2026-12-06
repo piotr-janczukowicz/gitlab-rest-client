@@ -17,25 +17,21 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabInstanceFeatureFlagsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabInstanceFeatureFlagsApi api() {
         return new GitLabInstanceFeatureFlagsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabInstanceFeatureFlagsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -50,7 +46,7 @@ class GitLabInstanceFeatureFlagsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).containsExactly(FeatureflagsCatalogFixtures.feature());
+            softly.assertThat(result).containsExactly(FeatureFlagsCatalogFixtures.feature());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/features");
         });
     }
@@ -77,13 +73,14 @@ class GitLabInstanceFeatureFlagsApiTest {
                 .thenReturn(response(200, FileUtils.readString(GitLabFeature.class, "feature.json")));
 
         final GitLabFeature result =
-                api().create("name", FeatureflagsCatalogFixtures.instanceFeatureFlagsCreatePayload());
+                api().create("name", FeatureFlagsCatalogFixtures.instanceFeatureFlagsCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(FeatureflagsCatalogFixtures.feature());
+            softly.assertThat(result).isEqualTo(FeatureFlagsCatalogFixtures.feature());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/features/name");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"value\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -92,9 +89,32 @@ class GitLabInstanceFeatureFlagsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(
-                () -> api().create("name", FeatureflagsCatalogFixtures.instanceFeatureFlagsCreatePayload()));
+                () -> api().create("name", FeatureFlagsCatalogFixtures.instanceFeatureFlagsCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabInstanceFeatureFlagsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create("name", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void create_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabInstanceFeatureFlagsApi api = api();
+        final GitLabInstanceFeatureFlagsCreatePayload payload =
+                FeatureFlagsCatalogFixtures.instanceFeatureFlagsCreatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.create(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -104,7 +124,10 @@ class GitLabInstanceFeatureFlagsApiTest {
         api().delete("name");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/features/name");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/features/name");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -114,5 +137,16 @@ class GitLabInstanceFeatureFlagsApiTest {
         final Throwable thrown = catchThrowable(() -> api().delete("name"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void delete_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabInstanceFeatureFlagsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.delete(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

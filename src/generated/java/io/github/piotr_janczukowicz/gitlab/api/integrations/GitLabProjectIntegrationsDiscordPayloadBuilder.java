@@ -1,0 +1,232 @@
+package io.github.piotr_janczukowicz.gitlab.api.integrations;
+
+import io.github.piotr_janczukowicz.annotation.Generated;
+
+@Generated
+public final class GitLabProjectIntegrationsDiscordPayloadBuilder {
+
+    private String webhook;
+    private Boolean notifyOnlyBrokenPipelines;
+    private Boolean notifyOnlyWhenPipelineStatusChanges;
+    private String branchesToBeNotified;
+    private String pushChannel;
+    private String issueChannel;
+    private String incidentChannel;
+    private String alertChannel;
+    private String confidentialIssueChannel;
+    private String mergeRequestChannel;
+    private String noteChannel;
+    private String confidentialNoteChannel;
+    private String tagPushChannel;
+    private String deploymentChannel;
+    private String pipelineChannel;
+    private String wikiPageChannel;
+    private String vulnerabilityChannel;
+    private Boolean pushEvents;
+    private Boolean issuesEvents;
+    private Boolean confidentialIssuesEvents;
+    private Boolean workItemEvents;
+    private Boolean confidentialWorkItemEvents;
+    private Boolean mergeRequestsEvents;
+    private Boolean noteEvents;
+    private Boolean confidentialNoteEvents;
+    private Boolean tagPushEvents;
+    private Boolean pipelineEvents;
+    private Boolean wikiPageEvents;
+    private Boolean deploymentEvents;
+    private Boolean useInheritedSettings;
+
+    private GitLabProjectIntegrationsDiscordPayloadBuilder() {}
+
+    public static GitLabProjectIntegrationsDiscordPayloadBuilder builder() {
+        return new GitLabProjectIntegrationsDiscordPayloadBuilder();
+    }
+
+    public static GitLabProjectIntegrationsDiscordPayloadBuilder builder(final GitLabProjectIntegrationsDiscordPayload from) {
+        return new GitLabProjectIntegrationsDiscordPayloadBuilder()
+                .webhook(from.webhook())
+                .notifyOnlyBrokenPipelines(from.notifyOnlyBrokenPipelines())
+                .notifyOnlyWhenPipelineStatusChanges(from.notifyOnlyWhenPipelineStatusChanges())
+                .branchesToBeNotified(from.branchesToBeNotified())
+                .pushChannel(from.pushChannel())
+                .issueChannel(from.issueChannel())
+                .incidentChannel(from.incidentChannel())
+                .alertChannel(from.alertChannel())
+                .confidentialIssueChannel(from.confidentialIssueChannel())
+                .mergeRequestChannel(from.mergeRequestChannel())
+                .noteChannel(from.noteChannel())
+                .confidentialNoteChannel(from.confidentialNoteChannel())
+                .tagPushChannel(from.tagPushChannel())
+                .deploymentChannel(from.deploymentChannel())
+                .pipelineChannel(from.pipelineChannel())
+                .wikiPageChannel(from.wikiPageChannel())
+                .vulnerabilityChannel(from.vulnerabilityChannel())
+                .pushEvents(from.pushEvents())
+                .issuesEvents(from.issuesEvents())
+                .confidentialIssuesEvents(from.confidentialIssuesEvents())
+                .workItemEvents(from.workItemEvents())
+                .confidentialWorkItemEvents(from.confidentialWorkItemEvents())
+                .mergeRequestsEvents(from.mergeRequestsEvents())
+                .noteEvents(from.noteEvents())
+                .confidentialNoteEvents(from.confidentialNoteEvents())
+                .tagPushEvents(from.tagPushEvents())
+                .pipelineEvents(from.pipelineEvents())
+                .wikiPageEvents(from.wikiPageEvents())
+                .deploymentEvents(from.deploymentEvents())
+                .useInheritedSettings(from.useInheritedSettings());
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder webhook(final String webhook) {
+        this.webhook = webhook;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder notifyOnlyBrokenPipelines(final Boolean notifyOnlyBrokenPipelines) {
+        this.notifyOnlyBrokenPipelines = notifyOnlyBrokenPipelines;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder notifyOnlyWhenPipelineStatusChanges(final Boolean notifyOnlyWhenPipelineStatusChanges) {
+        this.notifyOnlyWhenPipelineStatusChanges = notifyOnlyWhenPipelineStatusChanges;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder branchesToBeNotified(final String branchesToBeNotified) {
+        this.branchesToBeNotified = branchesToBeNotified;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder pushChannel(final String pushChannel) {
+        this.pushChannel = pushChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder issueChannel(final String issueChannel) {
+        this.issueChannel = issueChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder incidentChannel(final String incidentChannel) {
+        this.incidentChannel = incidentChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder alertChannel(final String alertChannel) {
+        this.alertChannel = alertChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder confidentialIssueChannel(final String confidentialIssueChannel) {
+        this.confidentialIssueChannel = confidentialIssueChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder mergeRequestChannel(final String mergeRequestChannel) {
+        this.mergeRequestChannel = mergeRequestChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder noteChannel(final String noteChannel) {
+        this.noteChannel = noteChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder confidentialNoteChannel(final String confidentialNoteChannel) {
+        this.confidentialNoteChannel = confidentialNoteChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder tagPushChannel(final String tagPushChannel) {
+        this.tagPushChannel = tagPushChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder deploymentChannel(final String deploymentChannel) {
+        this.deploymentChannel = deploymentChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder pipelineChannel(final String pipelineChannel) {
+        this.pipelineChannel = pipelineChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder wikiPageChannel(final String wikiPageChannel) {
+        this.wikiPageChannel = wikiPageChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder vulnerabilityChannel(final String vulnerabilityChannel) {
+        this.vulnerabilityChannel = vulnerabilityChannel;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder pushEvents(final Boolean pushEvents) {
+        this.pushEvents = pushEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder issuesEvents(final Boolean issuesEvents) {
+        this.issuesEvents = issuesEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder confidentialIssuesEvents(final Boolean confidentialIssuesEvents) {
+        this.confidentialIssuesEvents = confidentialIssuesEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder workItemEvents(final Boolean workItemEvents) {
+        this.workItemEvents = workItemEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder confidentialWorkItemEvents(final Boolean confidentialWorkItemEvents) {
+        this.confidentialWorkItemEvents = confidentialWorkItemEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder mergeRequestsEvents(final Boolean mergeRequestsEvents) {
+        this.mergeRequestsEvents = mergeRequestsEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder noteEvents(final Boolean noteEvents) {
+        this.noteEvents = noteEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder confidentialNoteEvents(final Boolean confidentialNoteEvents) {
+        this.confidentialNoteEvents = confidentialNoteEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder tagPushEvents(final Boolean tagPushEvents) {
+        this.tagPushEvents = tagPushEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder pipelineEvents(final Boolean pipelineEvents) {
+        this.pipelineEvents = pipelineEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder wikiPageEvents(final Boolean wikiPageEvents) {
+        this.wikiPageEvents = wikiPageEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder deploymentEvents(final Boolean deploymentEvents) {
+        this.deploymentEvents = deploymentEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayloadBuilder useInheritedSettings(final Boolean useInheritedSettings) {
+        this.useInheritedSettings = useInheritedSettings;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDiscordPayload build() {
+        return new GitLabProjectIntegrationsDiscordPayload(webhook, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, pushChannel, issueChannel, incidentChannel, alertChannel, confidentialIssueChannel, mergeRequestChannel, noteChannel, confidentialNoteChannel, tagPushChannel, deploymentChannel, pipelineChannel, wikiPageChannel, vulnerabilityChannel, pushEvents, issuesEvents, confidentialIssuesEvents, workItemEvents, confidentialWorkItemEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, deploymentEvents, useInheritedSettings);
+    }
+}

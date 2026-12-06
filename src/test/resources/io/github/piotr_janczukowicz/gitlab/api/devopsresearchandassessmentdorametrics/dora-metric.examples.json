@@ -1,0 +1,60 @@
+{
+  "examples": [
+    {
+      "from": "gitlab#/paths/~1api~1v4~1projects~1{id}~1dora~1metrics/get/responses/200/content/application~1json/examples/successfull_response/value[0]",
+      "json": {
+        "date": "2021-03-01",
+        "value": 3
+      }
+    },
+    {
+      "from": "gitlab#/paths/~1api~1v4~1projects~1{id}~1dora~1metrics/get/responses/200/content/application~1json/examples/successfull_response/value[1]",
+      "json": {
+        "date": "2021-03-02",
+        "value": 6
+      }
+    },
+    {
+      "from": "gitlab#/paths/~1api~1v4~1projects~1{id}~1dora~1metrics/get/responses/200/content/application~1json/examples/successfull_response/value[2]",
+      "json": {
+        "date": "2021-03-03",
+        "value": 0
+      }
+    },
+    {
+      "from": "gitlab#/paths/~1api~1v4~1projects~1{id}~1dora~1metrics/get/responses/200/content/application~1json/examples/successfull_response/value[3]",
+      "json": {
+        "date": "2021-03-04",
+        "value": 0
+      }
+    },
+    {
+      "from": "gitlab#/paths/~1api~1v4~1projects~1{id}~1dora~1metrics/get/responses/200/content/application~1json/examples/successfull_response/value[4]",
+      "json": {
+        "date": "2021-03-05",
+        "value": 0
+      }
+    },
+    {
+      "from": "gitlab#/paths/~1api~1v4~1projects~1{id}~1dora~1metrics/get/responses/200/content/application~1json/examples/successfull_response/value[5]",
+      "json": {
+        "date": "2021-03-06",
+        "value": 0
+      }
+    },
+    {
+      "from": "gitlab#/paths/~1api~1v4~1projects~1{id}~1dora~1metrics/get/responses/200/content/application~1json/examples/successfull_response/value[6]",
+      "json": {
+        "date": "2021-03-07",
+        "value": 0
+      }
+    },
+    {
+      "from": "gitlab#/paths/~1api~1v4~1projects~1{id}~1dora~1metrics/get/responses/200/content/application~1json/examples/successfull_response/value[7]",
+      "json": {
+        "date": "2021-03-08",
+        "value": 4
+      }
+    }
+  ]
+}

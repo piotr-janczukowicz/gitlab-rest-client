@@ -1,18 +1,24 @@
 package io.github.piotr_janczukowicz.gitlab.api.offlinetransfers;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * The git lab offline transfers create imports gcs configuration of a GitLab resource.
- *
- * @param googleProject the google project
- * @param googleJsonKeyString the google json key string
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4OfflineImports/requestBody/properties/gcs_configuration")
-public record GitLabOfflineTransfersCreateImportsGcsConfiguration(
-        @Nullable String googleProject, @Nullable String googleJsonKeyString) {}
+public record GitLabOfflineTransfersCreateImportsGcsConfiguration(String googleProject, String googleJsonKeyString) {
+    public GitLabOfflineTransfersCreateImportsGcsConfiguration {
+        requireNonNull(googleProject, "googleProject");
+        requireNonNull(googleJsonKeyString, "googleJsonKeyString");
+    }
+
+    /**
+     * Describes this record without its secret.
+     *
+     * @return text with {@code googleJsonKeyString} redacted
+     */
+    @Override
+    public String toString() {
+        return "GitLabOfflineTransfersCreateImportsGcsConfiguration[googleProject=" + googleProject
+                + ", googleJsonKeyString=<redacted>]";
+    }
+}

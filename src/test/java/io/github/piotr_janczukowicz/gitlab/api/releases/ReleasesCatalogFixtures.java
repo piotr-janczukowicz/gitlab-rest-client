@@ -1,15 +1,18 @@
 package io.github.piotr_janczukowicz.gitlab.api.releases;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabReleaseLinkType;
 import java.time.Instant;
 import java.util.List;
 
 public final class ReleasesCatalogFixtures {
 
-    private ReleasesCatalogFixtures() {}
+    private ReleasesCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabProjectReleasesCreateAssets projectReleasesCreateAssets() {
         return GitLabProjectReleasesCreateAssetsBuilder.builder()
-                .links(List.of(ReleasesCatalogFixtures.projectReleasesCreateAssetsLink()))
+                .links(List.of(projectReleasesCreateAssetsLink()))
                 .build();
     }
 
@@ -19,7 +22,7 @@ public final class ReleasesCatalogFixtures {
                 .url("url")
                 .directAssetPath("direct_asset_path")
                 .filepath("filepath")
-                .linkType(GitLabProjectReleasesCreateAssetsLinkType.OTHER)
+                .linkType(GitLabReleaseLinkType.OTHER)
                 .build();
     }
 
@@ -30,11 +33,26 @@ public final class ReleasesCatalogFixtures {
                 .name("name")
                 .description("description")
                 .ref("ref")
-                .assets(ReleasesCatalogFixtures.projectReleasesCreateAssets())
-                .milestones(List.of("milestones"))
-                .milestoneIds("text")
+                .assets(projectReleasesCreateAssets())
+                .milestones(List.of("milestone"))
                 .releasedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .legacyCatalogPublish(true)
+                .build();
+    }
+
+    public static GitLabProjectReleasesGetFilter projectReleasesGetFilter() {
+        return GitLabProjectReleasesGetFilterBuilder.builder()
+                .includeHtmlDescription(true)
+                .build();
+    }
+
+    public static GitLabProjectReleasesListFilter projectReleasesListFilter() {
+        return GitLabProjectReleasesListFilterBuilder.builder()
+                .orderBy(GitLabProjectReleasesListOrderBy.RELEASED_AT)
+                .sort(GitLabProjectReleasesListSort.ASC)
+                .includeHtmlDescription(true)
+                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
 
@@ -43,8 +61,7 @@ public final class ReleasesCatalogFixtures {
                 .name("name")
                 .description("description")
                 .releasedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .milestones(List.of("milestones"))
-                .milestoneIds("text")
+                .milestones(List.of("milestone"))
                 .build();
     }
 }

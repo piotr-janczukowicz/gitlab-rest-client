@@ -3,5 +3,6 @@
   "issued_token_type": "urn:ietf:params:oauth:token-type:jwt",
   "token_type": "Bearer",
   "expires_in": 1,
+  "scope": "read write",
   "token": "eyJhbGciOiJSUzI1NiJ9..."
 }

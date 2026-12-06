@@ -3,7 +3,7 @@
   "name": "Security Reports can create an auto-remediation MR",
   "classname": "vulnerability_management_spec",
   "file": "./spec/test_spec.rb",
-  "execution_time": 1,
+  "execution_time": 1.5,
   "system_output": "Failure/Error: is_expected.to eq(3)",
   "stack_trace": "Failure/Error: is_expected.to eq(3)",
   "recent_failures": {

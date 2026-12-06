@@ -15,27 +15,22 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabExperimentsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabExperimentsApi api() {
         return new GitLabExperimentsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabExperimentsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -62,7 +57,10 @@ class GitLabExperimentsApiTest {
         api().deleteCache("name");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/experiments/name/cache");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/experiments/name/cache");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -72,6 +70,17 @@ class GitLabExperimentsApiTest {
         final Throwable thrown = catchThrowable(() -> api().deleteCache("name"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void deleteCache_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabExperimentsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteCache(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -87,6 +96,7 @@ class GitLabExperimentsApiTest {
             softly.assertThat(result).contains(ExperimentsCatalogFixtures.experimentAssignment());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/experiments/experiment_name/assignments");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -105,14 +115,31 @@ class GitLabExperimentsApiTest {
                 .thenReturn(response(
                         200, FileUtils.readString(GitLabExperimentAssignment.class, "experiment-assignment.json")));
 
-        api().getAssignments(
-                        "experiment_name",
-                        GitLabExperimentsGetAssignmentsFilterBuilder.builder()
-                                .context(Map.of("key", "value"))
-                                .build());
+        api().getAssignments("experiment_name", ExperimentsCatalogFixtures.experimentsGetAssignmentsFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertThat(request.uri()).hasParameter("context[key]", "value");
+    }
+
+    @Test
+    void getAssignments_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabExperimentsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getAssignments("experiment_name", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getAssignments_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabExperimentsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getAssignments(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("experimentName");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -130,6 +157,7 @@ class GitLabExperimentsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/experiments/experiment_name/assignments");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"variant\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -144,14 +172,40 @@ class GitLabExperimentsApiTest {
     }
 
     @Test
+    void createAssignment_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabExperimentsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createAssignment("experiment_name", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void createAssignment_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabExperimentsApi api = api();
+        final GitLabExperimentsCreateAssignmentPayload payload =
+                ExperimentsCatalogFixtures.experimentsCreateAssignmentPayload();
+
+        final Throwable thrown = catchThrowable(() -> api.createAssignment(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("experimentName");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void deleteAssignment_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
         api().deleteAssignment("experiment_name");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("DELETE /api/v4/experiments/experiment_name/assignments");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("DELETE /api/v4/experiments/experiment_name/assignments");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -167,13 +221,30 @@ class GitLabExperimentsApiTest {
     void deleteAssignment_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().deleteAssignment(
-                        "experiment_name",
-                        GitLabExperimentsDeleteAssignmentFilterBuilder.builder()
-                                .context(Map.of("key", "value"))
-                                .build());
+        api().deleteAssignment("experiment_name", ExperimentsCatalogFixtures.experimentsDeleteAssignmentFilter());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertThat(request.uri()).hasParameter("context[key]", "value");
+    }
+
+    @Test
+    void deleteAssignment_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabExperimentsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteAssignment("experiment_name", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void deleteAssignment_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabExperimentsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteAssignment(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("experimentName");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

@@ -5,9 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDeployKey;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project deploy keys. */
 public final class GitLabProjectDeployKeysApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/deploy_keys");
@@ -27,14 +26,8 @@ public final class GitLabProjectDeployKeysApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabDeployKeysProject>> DEPLOY_KEYS_PROJECT_LIST_TYPE =
             JsonTypes.listOf(GitLabDeployKeysProject.class);
     private static final GitLabListSpec<GitLabDeployKeysProject> DEPLOY_KEYS_PROJECT_SPEC =
-            GitLabListSpec.offset(DEPLOY_KEYS_PROJECT_LIST_TYPE);
+            GitLabListSpec.pages(DEPLOY_KEYS_PROJECT_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectDeployKeysApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -67,7 +60,7 @@ public final class GitLabProjectDeployKeysApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, DEPLOY_KEYS_PROJECT_SPEC, id);
+        return list(LIST, Map.of(), request, DEPLOY_KEYS_PROJECT_SPEC, id);
     }
 
     /**
@@ -100,7 +93,7 @@ public final class GitLabProjectDeployKeysApi extends GitLabResourceApi {
      */
     public Optional<GitLabDeployKeysProject> get(final String id, final long keyId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, keyId), GitLabDeployKeysProject.class);
+        return caller.find(get(GET, id, keyId), GitLabDeployKeysProject.class);
     }
 
     /**
@@ -120,6 +113,21 @@ public final class GitLabProjectDeployKeysApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(GET, id, keyId), payload), GitLabDeployKey.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/deploy_keys/{key_id}}).
+     *
+     * @param id the id
+     * @param keyId the key id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabDeployKey update(final String id, final long keyId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET, id, keyId), GitLabDeployKey.class);
     }
 
     /**

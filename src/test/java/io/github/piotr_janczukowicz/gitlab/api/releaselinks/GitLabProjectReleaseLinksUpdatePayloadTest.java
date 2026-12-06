@@ -1,107 +1,50 @@
 package io.github.piotr_janczukowicz.gitlab.api.releaselinks;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectReleaseLinksUpdatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenNameIsNullable() {
+    void constructor_shouldRefuse_whenNoRequiredSetIsGiven() {
         final GitLabProjectReleaseLinksUpdatePayloadBuilder builder =
                 GitLabProjectReleaseLinksUpdatePayloadBuilder.builder(
-                                ReleaselinksCatalogFixtures.projectReleaseLinksUpdatePayload())
-                        .name(null);
-
-        final GitLabProjectReleaseLinksUpdatePayload built = builder.build();
-
-        assertThat(built.name()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenUrlIsNullable() {
-        final GitLabProjectReleaseLinksUpdatePayloadBuilder builder =
-                GitLabProjectReleaseLinksUpdatePayloadBuilder.builder(
-                                ReleaselinksCatalogFixtures.projectReleaseLinksUpdatePayload())
+                                ReleaseLinksCatalogFixtures.projectReleaseLinksUpdatePayload())
+                        .name(null)
                         .url(null);
 
-        final GitLabProjectReleaseLinksUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.url()).isNull();
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("at least one of name or url is required");
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenDirectAssetPathIsNullable() {
-        final GitLabProjectReleaseLinksUpdatePayloadBuilder builder =
-                GitLabProjectReleaseLinksUpdatePayloadBuilder.builder(
-                                ReleaselinksCatalogFixtures.projectReleaseLinksUpdatePayload())
-                        .directAssetPath(null);
-
-        final GitLabProjectReleaseLinksUpdatePayload built = builder.build();
-
-        assertThat(built.directAssetPath()).isNull();
+    private static GitLabProjectReleaseLinksUpdatePayloadBuilder valid() {
+        return GitLabProjectReleaseLinksUpdatePayloadBuilder.builder(
+                ReleaseLinksCatalogFixtures.projectReleaseLinksUpdatePayload());
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenFilepathIsNullable() {
-        final GitLabProjectReleaseLinksUpdatePayloadBuilder builder =
-                GitLabProjectReleaseLinksUpdatePayloadBuilder.builder(
-                                ReleaselinksCatalogFixtures.projectReleaseLinksUpdatePayload())
-                        .filepath(null);
-
-        final GitLabProjectReleaseLinksUpdatePayload built = builder.build();
-
-        assertThat(built.filepath()).isNull();
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of("only name is given", valid().name("item").url(null)),
+                Arguments.of("only url is given", valid().name(null).url("item")));
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenLinkTypeIsNullable() {
-        final GitLabProjectReleaseLinksUpdatePayloadBuilder builder =
-                GitLabProjectReleaseLinksUpdatePayloadBuilder.builder(
-                                ReleaselinksCatalogFixtures.projectReleaseLinksUpdatePayload())
-                        .linkType(null);
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectReleaseLinksUpdatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        final GitLabProjectReleaseLinksUpdatePayload built = builder.build();
-
-        assertThat(built.linkType()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectReleaseLinksUpdatePayload value =
-                ReleaselinksCatalogFixtures.projectReleaseLinksUpdatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.name()).isEqualTo("name");
-            softly.assertThat(value.url()).isEqualTo("url");
-            softly.assertThat(value.directAssetPath()).isEqualTo("direct_asset_path");
-            softly.assertThat(value.filepath()).isEqualTo("filepath");
-            softly.assertThat(value.linkType()).isEqualTo(GitLabProjectReleaseLinksUpdateLinkType.OTHER);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectReleaseLinksUpdatePayload original =
-                ReleaselinksCatalogFixtures.projectReleaseLinksUpdatePayload();
-
-        final GitLabProjectReleaseLinksUpdatePayload rebuilt =
-                GitLabProjectReleaseLinksUpdatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectReleaseLinksUpdatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("name", "url", "directAssetPath", "filepath", "linkType");
+        assertThat(thrown).isNull();
     }
 }

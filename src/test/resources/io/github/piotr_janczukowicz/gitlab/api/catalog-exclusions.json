@@ -1,0 +1,5 @@
+[
+  "components/schemas/APIEntitiesFeatureFlag/properties/scopes",
+  "components/schemas/APIEntitiesGlqlData/properties/nodes/items",
+  "components/schemas/postApiV4JobsIdSbomScansSbomDigestRequest/properties/purl_types"
+]

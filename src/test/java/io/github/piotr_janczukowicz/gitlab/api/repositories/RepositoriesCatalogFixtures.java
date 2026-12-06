@@ -7,13 +7,15 @@ import java.util.Map;
 
 public final class RepositoriesCatalogFixtures {
 
-    private RepositoriesCatalogFixtures() {}
+    private RepositoriesCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabBatchBlob batchBlob() {
         return GitLabBatchBlobBuilder.builder()
                 .path("app/models/user.rb")
                 .ref("main")
-                .size(1L)
+                .size(3_000_000_000L)
                 .truncated(true)
                 .encoding("base64")
                 .content("VGhpcyBpcyBhIGZpbGU=")
@@ -77,13 +79,24 @@ public final class RepositoriesCatalogFixtures {
 
     public static GitLabProjectRepositoriesBatchBlobPayload projectRepositoriesBatchBlobPayload() {
         return GitLabProjectRepositoriesBatchBlobPayloadBuilder.builder()
-                .files(List.of(RepositoriesCatalogFixtures.projectRepositoriesBatchBlobFile()))
+                .files(List.of(projectRepositoriesBatchBlobFile()))
+                .build();
+    }
+
+    public static GitLabProjectRepositoriesCallArchiveFilter projectRepositoriesCallArchiveFilter() {
+        return GitLabProjectRepositoriesCallArchiveFilterBuilder.builder()
+                .sha("sha")
+                .refType(GitLabProjectRepositoriesCallArchiveRefType.HEADS)
+                .format("format")
+                .path("path")
+                .includeLfsBlobs(true)
+                .excludePaths(List.of("exclude_path"))
                 .build();
     }
 
     public static GitLabProjectRepositoriesCreateChangelogPayload projectRepositoriesCreateChangelogPayload() {
         return GitLabProjectRepositoriesCreateChangelogPayloadBuilder.builder()
-                .fromValue("ed899a2f4b50b4370feeea94676502b42383c746")
+                .from("ed899a2f4b50b4370feeea94676502b42383c746")
                 .to("6104942438c14ec7bd21c6cd5bd995272b3faff6")
                 .date(Instant.parse("2026-01-01T00:00:00Z"))
                 .trailer("Changelog")
@@ -95,18 +108,93 @@ public final class RepositoriesCatalogFixtures {
                 .build();
     }
 
+    public static GitLabProjectRepositoriesGetChangelogFilter projectRepositoriesGetChangelogFilter() {
+        return GitLabProjectRepositoriesGetChangelogFilterBuilder.builder()
+                .version("1.2.3")
+                .from("from")
+                .to("to")
+                .date(Instant.parse("2026-01-01T00:00:00Z"))
+                .trailer("trailer")
+                .configFile("config_file")
+                .configFileRef("config_file_ref")
+                .build();
+    }
+
+    public static GitLabProjectRepositoriesGetCompareFilter projectRepositoriesGetCompareFilter() {
+        return GitLabProjectRepositoriesGetCompareFilterBuilder.builder()
+                .from("from")
+                .to("to")
+                .fromProjectId(3_000_000_000L)
+                .straight(true)
+                .unidiff(true)
+                .build();
+    }
+
+    public static GitLabProjectRepositoriesGetDivergingCommitsFilter projectRepositoriesGetDivergingCommitsFilter() {
+        return GitLabProjectRepositoriesGetDivergingCommitsFilterBuilder.builder()
+                .from("from")
+                .to("to")
+                .maxCount(1)
+                .build();
+    }
+
+    public static GitLabProjectRepositoriesGetHealthFilter projectRepositoriesGetHealthFilter() {
+        return GitLabProjectRepositoriesGetHealthFilterBuilder.builder()
+                .generate(true)
+                .build();
+    }
+
+    public static GitLabProjectRepositoriesGetMergeBaseFilter projectRepositoriesGetMergeBaseFilter() {
+        return GitLabProjectRepositoriesGetMergeBaseFilterBuilder.builder()
+                .refs(List.of("ref"))
+                .build();
+    }
+
+    public static GitLabProjectRepositoriesListChangedPathsFilter projectRepositoriesListChangedPathsFilter() {
+        return GitLabProjectRepositoriesListChangedPathsFilterBuilder.builder()
+                .from("from")
+                .to("to")
+                .findRenames(true)
+                .build();
+    }
+
+    public static GitLabProjectRepositoriesListContributorsFilter projectRepositoriesListContributorsFilter() {
+        return GitLabProjectRepositoriesListContributorsFilterBuilder.builder()
+                .ref("ref")
+                .orderBy(GitLabProjectRepositoriesListContributorsOrderBy.EMAIL)
+                .sort(GitLabProjectRepositoriesListContributorsSort.ASC)
+                .build();
+    }
+
+    public static GitLabProjectRepositoriesListDiffStatsFilter projectRepositoriesListDiffStatsFilter() {
+        return GitLabProjectRepositoriesListDiffStatsFilterBuilder.builder()
+                .from("from")
+                .to("to")
+                .build();
+    }
+
+    public static GitLabProjectRepositoriesListTreeFilter projectRepositoriesListTreeFilter() {
+        return GitLabProjectRepositoriesListTreeFilterBuilder.builder()
+                .ref("ref")
+                .path("path")
+                .recursive(true)
+                .withLastCommit(true)
+                .pageToken("page_token")
+                .build();
+    }
+
     public static GitLabRepositoryHealth repositoryHealth() {
         return GitLabRepositoryHealthBuilder.builder()
-                .size(1L)
-                .references(RepositoriesCatalogFixtures.repositoryHealthReferences())
-                .objects(RepositoriesCatalogFixtures.repositoryHealthObjects())
-                .commitGraph(RepositoriesCatalogFixtures.repositoryHealthCommitGraph())
-                .bitmap(RepositoriesCatalogFixtures.repositoryHealthBitmap())
-                .multiPackIndex(RepositoriesCatalogFixtures.repositoryHealthMultiPackIndex())
-                .multiPackIndexBitmap(RepositoriesCatalogFixtures.repositoryHealthBitmap())
+                .size(3_000_000_000L)
+                .references(repositoryHealthReferences())
+                .objects(repositoryHealthObjects())
+                .commitGraph(repositoryHealthCommitGraph())
+                .bitmap(repositoryHealthBitmap())
+                .multiPackIndex(repositoryHealthMultiPackIndex())
+                .multiPackIndexBitmap(repositoryHealthBitmap())
                 .alternates(Map.of("key", "value"))
                 .isObjectPool(true)
-                .lastFullRepack(RepositoriesCatalogFixtures.repositoryHealthLastFullRepack())
+                .lastFullRepack(repositoryHealthLastFullRepack())
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
@@ -144,10 +232,10 @@ public final class RepositoriesCatalogFixtures {
 
     public static GitLabRepositoryHealthObjects repositoryHealthObjects() {
         return GitLabRepositoryHealthObjectsBuilder.builder()
-                .size(1L)
-                .recentSize(1L)
-                .staleSize(1L)
-                .keepSize(1L)
+                .size(3_000_000_000L)
+                .recentSize(3_000_000_000L)
+                .staleSize(3_000_000_000L)
+                .keepSize(3_000_000_000L)
                 .packfileCount(1)
                 .reverseIndexCount(1)
                 .cruftCount(1)
@@ -161,7 +249,7 @@ public final class RepositoriesCatalogFixtures {
     public static GitLabRepositoryHealthReferences repositoryHealthReferences() {
         return GitLabRepositoryHealthReferencesBuilder.builder()
                 .looseCount(1)
-                .packedSize(1L)
+                .packedSize(3_000_000_000L)
                 .referenceBackend("reference_backend")
                 .build();
     }

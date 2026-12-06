@@ -13,7 +13,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -25,9 +28,21 @@ class GitLabProjectFeatureFlagUserListsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectFeatureFlagUserListsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectFeatureFlagUserListsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectFeatureFlagUserListsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectFeatureFlagUserListsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists",
@@ -41,17 +56,13 @@ class GitLabProjectFeatureFlagUserListsApiIntegrationTest {
                 GitLabApiStubSupport.okJson("["
                         + FileUtils.readString(GitLabFeatureFlagUserList.class, "feature-flag-user-list.json") + "]"));
 
-        final List<GitLabFeatureFlagUserList> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectFeatureFlagUserListsApi(GitLabCaller.of(client))
-                    .list("group/sub/project")
-                    .all();
-        }
+        final List<GitLabFeatureFlagUserList> items =
+                call(api -> api.list("group/sub/project").all());
 
         assertThat(items)
                 .containsExactly(
-                        FeatureflaguserlistsCatalogFixtures.featureFlagUserList(),
-                        FeatureflaguserlistsCatalogFixtures.featureFlagUserList());
+                        FeatureFlagUserListsCatalogFixtures.featureFlagUserList(),
+                        FeatureFlagUserListsCatalogFixtures.featureFlagUserList());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists", 2);
     }
 
@@ -63,33 +74,33 @@ class GitLabProjectFeatureFlagUserListsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabFeatureFlagUserList.class, "feature-flag-user-list.json")));
 
-        final GitLabFeatureFlagUserList result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectFeatureFlagUserListsApi(GitLabCaller.of(client))
-                    .create(
-                            "group/sub/project",
-                            FeatureflaguserlistsCatalogFixtures.projectFeatureFlagUserListsCreatePayload());
-        }
+        final GitLabFeatureFlagUserList result = call(api -> api.create(
+                "group/sub/project", FeatureFlagUserListsCatalogFixtures.projectFeatureFlagUserListsCreatePayload()));
 
-        assertThat(result).isEqualTo(FeatureflaguserlistsCatalogFixtures.featureFlagUserList());
+        assertThat(result).isEqualTo(FeatureFlagUserListsCatalogFixtures.featureFlagUserList());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists",
+                GitLabApiStubSupport.json(
+                        FeatureFlagUserListsCatalogFixtures.projectFeatureFlagUserListsCreatePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectFeatureFlagUserListsApi, Object> request = api -> api.create(
+                "group/sub/project", FeatureFlagUserListsCatalogFixtures.projectFeatureFlagUserListsCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectFeatureFlagUserListsApi api =
-                    new GitLabProjectFeatureFlagUserListsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.create(
-                    "group/sub/project",
-                    FeatureflaguserlistsCatalogFixtures.projectFeatureFlagUserListsCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists");
@@ -103,13 +114,11 @@ class GitLabProjectFeatureFlagUserListsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabFeatureFlagUserList.class, "feature-flag-user-list.json")));
 
-        final Optional<GitLabFeatureFlagUserList> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectFeatureFlagUserListsApi(GitLabCaller.of(client)).get("group/sub/project", "iid");
-        }
+        final Optional<GitLabFeatureFlagUserList> result = call(api -> api.get("group/sub/project", "iid"));
 
-        assertThat(result).contains(FeatureflaguserlistsCatalogFixtures.featureFlagUserList());
+        assertThat(result).contains(FeatureFlagUserListsCatalogFixtures.featureFlagUserList());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid");
     }
 
     @Test
@@ -119,14 +128,9 @@ class GitLabProjectFeatureFlagUserListsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectFeatureFlagUserListsApi(GitLabCaller.of(client))
-                    .get("group/sub/project", "iid")
-                    .isEmpty();
-        }
+        final Optional<GitLabFeatureFlagUserList> result = call(api -> api.get("group/sub/project", "iid"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid");
     }
 
@@ -138,35 +142,67 @@ class GitLabProjectFeatureFlagUserListsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabFeatureFlagUserList.class, "feature-flag-user-list.json")));
 
-        final GitLabFeatureFlagUserList result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectFeatureFlagUserListsApi(GitLabCaller.of(client))
-                    .update(
-                            "group/sub/project",
-                            "iid",
-                            FeatureflaguserlistsCatalogFixtures.projectFeatureFlagUserListsUpdatePayload());
-        }
+        final GitLabFeatureFlagUserList result = call(api -> api.update(
+                "group/sub/project",
+                "iid",
+                FeatureFlagUserListsCatalogFixtures.projectFeatureFlagUserListsUpdatePayload()));
 
-        assertThat(result).isEqualTo(FeatureflaguserlistsCatalogFixtures.featureFlagUserList());
+        assertThat(result).isEqualTo(FeatureFlagUserListsCatalogFixtures.featureFlagUserList());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid",
+                GitLabApiStubSupport.json(
+                        FeatureFlagUserListsCatalogFixtures.projectFeatureFlagUserListsUpdatePayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectFeatureFlagUserListsApi, Object> request = api -> api.update(
+                "group/sub/project",
+                "iid",
+                FeatureFlagUserListsCatalogFixtures.projectFeatureFlagUserListsUpdatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectFeatureFlagUserListsApi api =
-                    new GitLabProjectFeatureFlagUserListsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.update(
-                    "group/sub/project",
-                    "iid",
-                    FeatureflaguserlistsCatalogFixtures.projectFeatureFlagUserListsUpdatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid");
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabFeatureFlagUserList.class, "feature-flag-user-list.json")));
+
+        final GitLabFeatureFlagUserList result = call(api -> api.update("group/sub/project", "iid"));
+
+        assertThat(result).isEqualTo(FeatureFlagUserListsCatalogFixtures.featureFlagUserList());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid");
+    }
+
+    @Test
+    void updateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectFeatureFlagUserListsApi, Object> request =
+                api -> api.update("group/sub/project", "iid");
+
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid");
@@ -179,26 +215,21 @@ class GitLabProjectFeatureFlagUserListsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectFeatureFlagUserListsApi(GitLabCaller.of(client)).delete("group/sub/project", "iid");
-        }
+        run(api -> api.delete("group/sub/project", "iid"));
 
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectFeatureFlagUserListsApi> request = api -> api.delete("group/sub/project", "iid");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectFeatureFlagUserListsApi api =
-                    new GitLabProjectFeatureFlagUserListsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete("group/sub/project", "iid"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/feature_flags_user_lists/iid");

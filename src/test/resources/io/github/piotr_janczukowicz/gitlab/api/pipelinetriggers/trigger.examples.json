@@ -1,0 +1,25 @@
+{
+  "examples": [
+    {
+      "from": "trigger-never-used",
+      "json": {
+        "id": 10,
+        "description": "my trigger",
+        "created_at": "2026-11-13T10:00:00.000Z",
+        "expires_at": "2027-01-01T00:00:00.000Z",
+        "last_used": null,
+        "token": "glptt-6d056f63",
+        "updated_at": "2026-11-13T10:00:00.000Z",
+        "owner": {
+          "id": 1,
+          "username": "john_smith",
+          "name": "John Smith",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "http://localhost:3000/uploads/user/avatar/1/cd8.jpeg",
+          "web_url": "http://localhost:3000/john_smith"
+        }
+      }
+    }
+  ]
+}

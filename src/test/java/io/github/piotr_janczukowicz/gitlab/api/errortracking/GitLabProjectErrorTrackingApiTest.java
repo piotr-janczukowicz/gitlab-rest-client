@@ -16,25 +16,21 @@ import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectErrorTrackingApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectErrorTrackingApi api() {
         return new GitLabProjectErrorTrackingApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectErrorTrackingApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -52,9 +48,10 @@ class GitLabProjectErrorTrackingApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ErrortrackingCatalogFixtures.errorTrackingProjectSetting());
+            softly.assertThat(result).isEqualTo(ErrorTrackingCatalogFixtures.errorTrackingProjectSetting());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/error_tracking/settings");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -67,6 +64,17 @@ class GitLabProjectErrorTrackingApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectErrorTrackingApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
@@ -76,14 +84,15 @@ class GitLabProjectErrorTrackingApiTest {
                                 GitLabErrorTrackingProjectSetting.class, "error-tracking-project-setting.json")));
 
         final GitLabErrorTrackingProjectSetting result =
-                api().update("group/sub/project", ErrortrackingCatalogFixtures.projectErrorTrackingUpdatePayload());
+                api().update("group/sub/project", ErrorTrackingCatalogFixtures.projectErrorTrackingUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ErrortrackingCatalogFixtures.errorTrackingProjectSetting());
+            softly.assertThat(result).isEqualTo(ErrorTrackingCatalogFixtures.errorTrackingProjectSetting());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/error_tracking/settings");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"active\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -92,9 +101,32 @@ class GitLabProjectErrorTrackingApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->
-                api().update("group/sub/project", ErrortrackingCatalogFixtures.projectErrorTrackingUpdatePayload()));
+                api().update("group/sub/project", ErrorTrackingCatalogFixtures.projectErrorTrackingUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectErrorTrackingApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectErrorTrackingApi api = api();
+        final GitLabProjectErrorTrackingUpdatePayload payload =
+                ErrorTrackingCatalogFixtures.projectErrorTrackingUpdatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -106,14 +138,15 @@ class GitLabProjectErrorTrackingApiTest {
                                 GitLabErrorTrackingProjectSetting.class, "error-tracking-project-setting.json")));
 
         final GitLabErrorTrackingProjectSetting result =
-                api().patch("group/sub/project", ErrortrackingCatalogFixtures.projectErrorTrackingPatchPayload());
+                api().patch("group/sub/project", ErrorTrackingCatalogFixtures.projectErrorTrackingPatchPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ErrortrackingCatalogFixtures.errorTrackingProjectSetting());
+            softly.assertThat(result).isEqualTo(ErrorTrackingCatalogFixtures.errorTrackingProjectSetting());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PATCH /api/v4/projects/group%2Fsub%2Fproject/error_tracking/settings");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"active\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -122,9 +155,32 @@ class GitLabProjectErrorTrackingApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->
-                api().patch("group/sub/project", ErrortrackingCatalogFixtures.projectErrorTrackingPatchPayload()));
+                api().patch("group/sub/project", ErrorTrackingCatalogFixtures.projectErrorTrackingPatchPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void patch_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectErrorTrackingApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.patch("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void patch_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectErrorTrackingApi api = api();
+        final GitLabProjectErrorTrackingPatchPayload payload =
+                ErrorTrackingCatalogFixtures.projectErrorTrackingPatchPayload();
+
+        final Throwable thrown = catchThrowable(() -> api.patch(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -139,10 +195,21 @@ class GitLabProjectErrorTrackingApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).containsExactly(ErrortrackingCatalogFixtures.errorTrackingClientKey());
+            softly.assertThat(result).containsExactly(ErrorTrackingCatalogFixtures.errorTrackingClientKey());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/error_tracking/client_keys");
         });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listClientKeys_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectErrorTrackingApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listClientKeys(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -156,9 +223,10 @@ class GitLabProjectErrorTrackingApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ErrortrackingCatalogFixtures.errorTrackingClientKey());
+            softly.assertThat(result).isEqualTo(ErrorTrackingCatalogFixtures.errorTrackingClientKey());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/error_tracking/client_keys");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -171,6 +239,17 @@ class GitLabProjectErrorTrackingApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void createClientKey_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectErrorTrackingApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createClientKey(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void deleteClientKey_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
@@ -178,13 +257,15 @@ class GitLabProjectErrorTrackingApiTest {
                         200,
                         FileUtils.readString(GitLabErrorTrackingClientKey.class, "error-tracking-client-key.json")));
 
-        final Optional<GitLabErrorTrackingClientKey> result = api().deleteClientKey("group/sub/project", 1L);
+        final Optional<GitLabErrorTrackingClientKey> result =
+                api().deleteClientKey("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(ErrortrackingCatalogFixtures.errorTrackingClientKey());
+            softly.assertThat(result).contains(ErrorTrackingCatalogFixtures.errorTrackingClientKey());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/error_tracking/client_keys/1");
+                    .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/error_tracking/client_keys/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -192,7 +273,7 @@ class GitLabProjectErrorTrackingApiTest {
     void deleteClientKey_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().deleteClientKey("group/sub/project", 1L));
+        final Throwable thrown = catchThrowable(() -> api().deleteClientKey("group/sub/project", 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -201,8 +282,20 @@ class GitLabProjectErrorTrackingApiTest {
     void deleteClientKey_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabErrorTrackingClientKey> result = api().deleteClientKey("group/sub/project", 1L);
+        final Optional<GitLabErrorTrackingClientKey> result =
+                api().deleteClientKey("group/sub/project", 3_000_000_000L);
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void deleteClientKey_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectErrorTrackingApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteClientKey(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

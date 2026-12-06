@@ -1,17 +1,12 @@
 package io.github.piotr_janczukowicz.gitlab.api.namespaces;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4NamespacesIdStorageLimitExclusion}.
- *
- * @param reason the reason
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4NamespacesIdStorageLimitExclusion/requestBody")
-public record GitLabNamespacesCreateStorageLimitExclusionPayload(
-        @Nullable String reason) {}
+public record GitLabNamespacesCreateStorageLimitExclusionPayload(String reason) {
+    public GitLabNamespacesCreateStorageLimitExclusionPayload {
+        requireNonNull(reason, "reason");
+    }
+}

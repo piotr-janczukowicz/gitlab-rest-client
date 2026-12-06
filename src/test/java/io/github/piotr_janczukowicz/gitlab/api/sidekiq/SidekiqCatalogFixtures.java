@@ -2,7 +2,9 @@ package io.github.piotr_janczukowicz.gitlab.api.sidekiq;
 
 public final class SidekiqCatalogFixtures {
 
-    private SidekiqCatalogFixtures() {}
+    private SidekiqCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabSidekiqConcurrencyLimit sidekiqConcurrencyLimit() {
         return GitLabSidekiqConcurrencyLimitBuilder.builder()

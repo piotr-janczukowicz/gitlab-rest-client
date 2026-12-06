@@ -14,25 +14,19 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabPlanLimitsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabPlanLimitsApi api() {
         return new GitLabPlanLimitsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabPlanLimitsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -47,8 +41,9 @@ class GitLabPlanLimitsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(PlanlimitsCatalogFixtures.planLimit());
+            softly.assertThat(result).isEqualTo(PlanLimitsCatalogFixtures.planLimit());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/application/plan_limits");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -66,12 +61,20 @@ class GitLabPlanLimitsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabPlanLimit.class, "plan-limit.json")));
 
-        api().get(GitLabPlanLimitsGetFilterBuilder.builder()
-                .planName(GitLabPlanLimitsGetPlanName.DEFAULT)
-                .build());
+        api().get(PlanLimitsCatalogFixtures.planLimitsGetFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertThat(request.uri()).hasParameter("plan_name", "default");
+    }
+
+    @Test
+    void get_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabPlanLimitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -79,13 +82,14 @@ class GitLabPlanLimitsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabPlanLimit.class, "plan-limit.json")));
 
-        final GitLabPlanLimit result = api().update(PlanlimitsCatalogFixtures.planLimitsUpdatePayload());
+        final GitLabPlanLimit result = api().update(PlanLimitsCatalogFixtures.planLimitsUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(PlanlimitsCatalogFixtures.planLimit());
+            softly.assertThat(result).isEqualTo(PlanLimitsCatalogFixtures.planLimit());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/application/plan_limits");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"plan_name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -94,8 +98,18 @@ class GitLabPlanLimitsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown =
-                catchThrowable(() -> api().update(PlanlimitsCatalogFixtures.planLimitsUpdatePayload()));
+                catchThrowable(() -> api().update(PlanLimitsCatalogFixtures.planLimitsUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabPlanLimitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

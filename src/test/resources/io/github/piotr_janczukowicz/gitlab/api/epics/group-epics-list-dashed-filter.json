@@ -3,10 +3,10 @@
   "sort": "asc",
   "search": "search",
   "state": "opened",
-  "author_id": 1,
+  "author_id": 3000000000,
   "author_username": "author_username",
   "labels": [
-    "labels"
+    "label"
   ],
   "with_labels_details": true,
   "created_after": "2026-01-01T00:00:00Z",
@@ -20,6 +20,6 @@
   "not[labels]": [
     "not[labels]"
   ],
-  "not[author_id]": 1,
+  "not[author_id]": 3000000000,
   "not[author_username]": "not[author_username]"
 }

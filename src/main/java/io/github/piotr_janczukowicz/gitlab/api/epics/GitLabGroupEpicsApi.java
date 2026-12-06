@@ -9,13 +9,12 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEpicIssue;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -26,7 +25,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of group epics. */
 public final class GitLabGroupEpicsApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_ID = "id";
@@ -49,18 +47,12 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabAwardEmoji>> AWARD_EMOJI_LIST_TYPE =
             JsonTypes.listOf(GitLabAwardEmoji.class);
     private static final GitLabListSpec<GitLabRelatedEpic> RELATED_EPIC_SPEC =
-            GitLabListSpec.offset(RELATED_EPIC_LIST_TYPE);
-    private static final GitLabListSpec<GitLabEpic> EPIC_SPEC = GitLabListSpec.offset(EPIC_LIST_TYPE);
-    private static final GitLabListSpec<GitLabEpicIssue> EPIC_ISSUE_SPEC = GitLabListSpec.offset(EPIC_ISSUE_LIST_TYPE);
+            GitLabListSpec.pages(RELATED_EPIC_LIST_TYPE);
+    private static final GitLabListSpec<GitLabEpic> EPIC_SPEC = GitLabListSpec.pages(EPIC_LIST_TYPE);
+    private static final GitLabListSpec<GitLabEpicIssue> EPIC_ISSUE_SPEC = GitLabListSpec.pages(EPIC_ISSUE_LIST_TYPE);
     private static final GitLabListSpec<GitLabAwardEmoji> AWARD_EMOJI_SPEC =
-            GitLabListSpec.offset(AWARD_EMOJI_LIST_TYPE);
+            GitLabListSpec.pages(AWARD_EMOJI_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupEpicsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -133,13 +125,11 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
     public GitLabPage<GitLabRelatedEpic> listRelatedEpicLinks(
             final String id, final GitLabGroupEpicsListRelatedEpicLinksFilter filter, final GitLabPageRequest request)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdRelatedEpicLinks");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdRelatedEpicLinks");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_RELATED_EPIC_LINKS, queryParameters, request, RELATED_EPIC_SPEC, id);
+        return list(LIST_RELATED_EPIC_LINKS, filter.toQueryParameters(), request, RELATED_EPIC_SPEC, id);
     }
 
     /**
@@ -208,13 +198,11 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
     public GitLabPage<GitLabEpic> list(
             final String id, final GitLabGroupEpicsListFilter filter, final GitLabPageRequest request)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpics");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpics");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, EPIC_SPEC, id);
+        return listValues(LIST, filter.toQueryValues(), request, EPIC_SPEC, id);
     }
 
     /**
@@ -284,13 +272,11 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
     public GitLabPage<GitLabEpic> listDashed(
             final String id, final GitLabGroupEpicsListDashedFilter filter, final GitLabPageRequest request)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdDashEpics");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdDashEpics");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_DASHED, queryParameters, request, EPIC_SPEC, id);
+        return listValues(LIST_DASHED, filter.toQueryValues(), request, EPIC_SPEC, id);
     }
 
     /**
@@ -306,9 +292,9 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabEpic> get(final String id, final long epicIid) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicsEpicIid");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicsEpicIid");
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, epicIid), GitLabEpic.class);
+        return caller.find(get(GET, id, epicIid), GitLabEpic.class);
     }
 
     /**
@@ -324,9 +310,9 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabEpic> getDashed(final String id, final long epicIid) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdDashEpicsEpicIid");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdDashEpicsEpicIid");
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_DASHED, id, epicIid), GitLabEpic.class);
+        return caller.find(get(GET_DASHED, id, epicIid), GitLabEpic.class);
     }
 
     /**
@@ -343,7 +329,7 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabEpic create(final String id, final GitLabGroupEpicsCreatePayload payload) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4GroupsIdDashEpics");
+        requireTier(GitLabTier.PREMIUM, "postApiV4GroupsIdDashEpics");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(post(LIST, id), payload), GitLabEpic.class);
@@ -365,10 +351,28 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabEpic update(final String id, final long epicIid, final GitLabGroupEpicsUpdatePayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "putApiV4GroupsIdDashEpicsEpicIid");
+        requireTier(GitLabTier.PREMIUM, "putApiV4GroupsIdDashEpicsEpicIid");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(GET, id, epicIid), payload), GitLabEpic.class);
+    }
+
+    /**
+     * Update ({@code PUT /groups/{id}/(-/)epics/{epic_iid}}).
+     *
+     * @param id the id
+     * @param epicIid the epic iid
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public GitLabEpic update(final String id, final long epicIid) throws IOException {
+        requireTier(GitLabTier.PREMIUM, "putApiV4GroupsIdDashEpicsEpicIid");
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET, id, epicIid), GitLabEpic.class);
     }
 
     /**
@@ -383,7 +387,7 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public void delete(final String id, final long epicIid) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "deleteApiV4GroupsIdDashEpicsEpicIid");
+        requireTier(GitLabTier.PREMIUM, "deleteApiV4GroupsIdDashEpicsEpicIid");
         requireNotBlank(id, PARAM_ID);
         caller.send(delete(GET, id, epicIid));
     }
@@ -420,11 +424,11 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabPage<GitLabEpicIssue> listIssues(
             final String id, final String epicIid, final GitLabPageRequest request) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdDashEpicsEpicIidIssues");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdDashEpicsEpicIidIssues");
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(epicIid, "epicIid");
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_ISSUES, Map.of(), request, EPIC_ISSUE_SPEC, id, epicIid);
+        return list(LIST_ISSUES, Map.of(), request, EPIC_ISSUE_SPEC, id, epicIid);
     }
 
     /**
@@ -440,7 +444,7 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabTodo todo(final String id, final long epicIid) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4GroupsIdEpicsEpicIidTodo");
+        requireTier(GitLabTier.PREMIUM, "postApiV4GroupsIdEpicsEpicIidTodo");
         requireNotBlank(id, PARAM_ID);
         return caller.fetch(post(TODO, id, epicIid), GitLabTodo.class);
     }
@@ -477,10 +481,10 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabPage<GitLabAwardEmoji> listAwardEmoji(
             final String id, final long epicIid, final GitLabPageRequest request) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicsEpicIidAwardEmoji");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicsEpicIidAwardEmoji");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, epicIid);
+        return list(LIST_AWARD_EMOJI, Map.of(), request, AWARD_EMOJI_SPEC, id, epicIid);
     }
 
     /**
@@ -500,7 +504,7 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
     public GitLabAwardEmoji createAwardEmoji(
             final String id, final long epicIid, final GitLabGroupEpicsCreateAwardEmojiPayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4GroupsIdEpicsEpicIidAwardEmoji");
+        requireTier(GitLabTier.PREMIUM, "postApiV4GroupsIdEpicsEpicIidAwardEmoji");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(post(LIST_AWARD_EMOJI, id, epicIid), payload), GitLabAwardEmoji.class);
@@ -521,9 +525,9 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabAwardEmoji> getAwardEmoji(final String id, final long epicIid, final long awardId)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicsEpicIidAwardEmojiAwardId");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicsEpicIidAwardEmojiAwardId");
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_AWARD_EMOJI, id, epicIid, awardId), GitLabAwardEmoji.class);
+        return caller.find(get(GET_AWARD_EMOJI, id, epicIid, awardId), GitLabAwardEmoji.class);
     }
 
     /**
@@ -539,7 +543,7 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public void deleteAwardEmoji(final String id, final long epicIid, final long awardId) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "deleteApiV4GroupsIdEpicsEpicIidAwardEmojiAwardId");
+        requireTier(GitLabTier.PREMIUM, "deleteApiV4GroupsIdEpicsEpicIidAwardEmojiAwardId");
         requireNotBlank(id, PARAM_ID);
         caller.send(delete(GET_AWARD_EMOJI, id, epicIid, awardId));
     }

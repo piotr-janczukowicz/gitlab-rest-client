@@ -2,8 +2,8 @@
   "registered_models": [
     {
       "name": "name",
-      "creation_timestamp": 1,
-      "last_updated_timestamp": 1,
+      "creation_timestamp": 3000000000,
+      "last_updated_timestamp": 3000000000,
       "description": "description",
       "user_id": "user_id",
       "tags": [
@@ -16,8 +16,8 @@
         {
           "name": "name",
           "version": "version",
-          "creation_timestamp": 1,
-          "last_updated_timestamp": 1,
+          "creation_timestamp": 3000000000,
+          "last_updated_timestamp": 3000000000,
           "user_id": "user_id",
           "current_stage": "development",
           "description": "description",
@@ -33,7 +33,7 @@
           ],
           "run_link": "run_link",
           "aliases": [
-            "aliases"
+            "alias"
           ]
         }
       ]

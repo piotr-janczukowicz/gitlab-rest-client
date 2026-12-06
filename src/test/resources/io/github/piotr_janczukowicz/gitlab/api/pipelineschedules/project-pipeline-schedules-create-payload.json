@@ -7,9 +7,7 @@
   "inputs": [
     {
       "name": "deploy_strategy",
-      "value": [
-        "value"
-      ]
+      "value": "text"
     }
   ]
 }

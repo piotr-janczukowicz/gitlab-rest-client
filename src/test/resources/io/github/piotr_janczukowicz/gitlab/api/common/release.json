@@ -7,7 +7,7 @@
   "upcoming_release": true,
   "description_html": "description_html",
   "author": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",
@@ -48,17 +48,17 @@
   },
   "milestones": [
     {
-      "id": 1,
-      "iid": 1,
-      "project_id": 1,
+      "id": 3000000000,
+      "iid": 3000000000,
+      "project_id": 3000000000,
       "group_id": "group_id",
       "title": "title",
       "description": "description",
-      "state": "state",
+      "state": "active",
       "created_at": "2026-01-01T00:00:00Z",
       "updated_at": "2026-01-01T00:00:00Z",
-      "due_date": "due_date",
-      "start_date": "start_date",
+      "due_date": "2026-01-01",
+      "start_date": "2026-01-01",
       "expired": true,
       "web_url": "web_url",
       "issue_stats": {
@@ -79,7 +79,7 @@
     ],
     "links": [
       {
-        "id": 1,
+        "id": 3000000000,
         "name": "app-v1.0.dmg",
         "url": "https://gitlab.example.com/root/app/-/jobs/688/artifacts/raw/bin/app-v1.0.dmg",
         "direct_asset_url": "https://gitlab.example.com/root/app/-/releases/v1.0/downloads/app-v1.0.dmg",
@@ -102,5 +102,8 @@
     "opened_issues_url": "opened_issues_url",
     "opened_merge_requests_url": "opened_merge_requests_url",
     "self": "self"
-  }
+  },
+  "warnings": [
+    "No evidence was collected for this release."
+  ]
 }

@@ -1,51 +1,39 @@
 package io.github.piotr_janczukowicz.gitlab.api.issues;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab instance issues list not milestone id. */
-@CatalogSchema("operations/getApiV4Issues/parameters/not[milestone_id]/schema")
 public enum GitLabInstanceIssuesListNotMilestoneId {
     ANY("Any"),
     NONE("None"),
     UPCOMING("Upcoming"),
     STARTED("Started");
 
-    private static final EnumUtils.WireIndex<GitLabInstanceIssuesListNotMilestoneId> WIRE_INDEX = EnumUtils.index(
-            GitLabInstanceIssuesListNotMilestoneId.class, GitLabInstanceIssuesListNotMilestoneId::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabInstanceIssuesListNotMilestoneId> VALUE_INDEX = EnumUtils.index(
+            GitLabInstanceIssuesListNotMilestoneId.class, GitLabInstanceIssuesListNotMilestoneId::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabInstanceIssuesListNotMilestoneId(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabInstanceIssuesListNotMilestoneId(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabInstanceIssuesListNotMilestoneId fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabInstanceIssuesListNotMilestoneId of(final String value) {
+        return VALUE_INDEX.require(value, "instance issues list not milestone id");
     }
 }

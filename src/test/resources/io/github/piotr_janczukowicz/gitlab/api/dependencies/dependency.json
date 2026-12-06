@@ -3,16 +3,20 @@
   "version": "version",
   "package_manager": "package_manager",
   "dependency_file_path": "dependency_file_path",
-  "vulnerabilities": {
-    "severity": "severity",
-    "id": "id",
-    "name": "name",
-    "url": "url"
-  },
-  "licenses": {
-    "spdx_identifier": "spdx_identifier",
-    "name": "name",
-    "url": "url"
-  },
+  "vulnerabilities": [
+    {
+      "severity": "severity",
+      "id": 3000000000,
+      "name": "name",
+      "url": "url"
+    }
+  ],
+  "licenses": [
+    {
+      "spdx_identifier": "spdx_identifier",
+      "name": "name",
+      "url": "url"
+    }
+  ],
   "malware": true
 }

@@ -4,7 +4,9 @@ import java.util.List;
 
 public final class SuggestionsCatalogFixtures {
 
-    private SuggestionsCatalogFixtures() {}
+    private SuggestionsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabSuggestionsApplyPayload suggestionsApplyPayload() {
         return GitLabSuggestionsApplyPayloadBuilder.builder()
@@ -14,7 +16,7 @@ public final class SuggestionsCatalogFixtures {
 
     public static GitLabSuggestionsBatchApplyPayload suggestionsBatchApplyPayload() {
         return GitLabSuggestionsBatchApplyPayloadBuilder.builder()
-                .ids(List.of(1))
+                .ids(List.of(3_000_000_000L))
                 .commitMessage("commit_message")
                 .build();
     }

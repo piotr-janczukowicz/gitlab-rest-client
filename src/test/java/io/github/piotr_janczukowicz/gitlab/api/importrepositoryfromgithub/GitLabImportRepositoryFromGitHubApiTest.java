@@ -17,25 +17,19 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabImportRepositoryFromGitHubApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabImportRepositoryFromGitHubApi api() {
         return new GitLabImportRepositoryFromGitHubApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabImportRepositoryFromGitHubApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -47,13 +41,14 @@ class GitLabImportRepositoryFromGitHubApiTest {
                 .thenReturn(response(200, FileUtils.readString(GitLabProjectEntity.class, "project-entity.json")));
 
         final GitLabProjectEntity result =
-                api().create(ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload());
+                api().create(ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.projectEntity());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/import/github");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"personal_access_token\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -62,9 +57,19 @@ class GitLabImportRepositoryFromGitHubApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->
-                api().create(ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreatePayload()));
+                api().create(ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabImportRepositoryFromGitHubApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -74,13 +79,14 @@ class GitLabImportRepositoryFromGitHubApiTest {
                         200, FileUtils.readString(GitLabProjectImportEntity.class, "project-import-entity.json")));
 
         final GitLabProjectImportEntity result =
-                api().cancel(ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCancelPayload());
+                api().cancel(ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCancelPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.projectImportEntity());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/import/github/cancel");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_id\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -89,21 +95,32 @@ class GitLabImportRepositoryFromGitHubApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->
-                api().cancel(ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCancelPayload()));
+                api().cancel(ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCancelPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void cancel_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabImportRepositoryFromGitHubApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.cancel(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void createGist_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().createGist(ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreateGistPayload());
+        api().createGist(ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreateGistPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/import/github/gists");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"personal_access_token\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -112,8 +129,18 @@ class GitLabImportRepositoryFromGitHubApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createGist(
-                        ImportrepositoryfromgithubCatalogFixtures.importRepositoryFromGitHubCreateGistPayload()));
+                        ImportRepositoryFromGitHubCatalogFixtures.importRepositoryFromGitHubCreateGistPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createGist_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabImportRepositoryFromGitHubApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createGist(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

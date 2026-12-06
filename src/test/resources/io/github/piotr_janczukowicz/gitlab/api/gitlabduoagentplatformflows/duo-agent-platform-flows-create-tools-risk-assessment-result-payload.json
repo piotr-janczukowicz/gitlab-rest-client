@@ -1,14 +1,13 @@
 {
   "project_id": "project_id",
-  "merge_request_iid": 1,
+  "merge_request_iid": 3000000000,
+  "workflow_id": 3000000000,
   "diff_sha": "0123456789abcdef0123456789abcdef01234567",
-  "workflow_id": 1,
-  "claims": [
+  "areas": [
     {
       "name": "name",
-      "value": "value",
-      "evidence": "evidence"
+      "level": "low",
+      "reason": "reason"
     }
-  ],
-  "summary": "summary"
+  ]
 }

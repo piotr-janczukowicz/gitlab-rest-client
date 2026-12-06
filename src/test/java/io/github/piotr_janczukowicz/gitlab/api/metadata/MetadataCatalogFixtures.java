@@ -2,13 +2,15 @@ package io.github.piotr_janczukowicz.gitlab.api.metadata;
 
 public final class MetadataCatalogFixtures {
 
-    private MetadataCatalogFixtures() {}
+    private MetadataCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabMetadata metadata() {
         return GitLabMetadataBuilder.builder()
                 .version("15.2-pre")
                 .revision("c401a659d0c")
-                .kas(MetadataCatalogFixtures.metadataKas())
+                .kas(metadataKas())
                 .enterprise(true)
                 .plan("ultimate")
                 .build();

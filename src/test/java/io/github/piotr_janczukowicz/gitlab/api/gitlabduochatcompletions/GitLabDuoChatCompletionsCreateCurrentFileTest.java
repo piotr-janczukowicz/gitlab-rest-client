@@ -2,33 +2,18 @@ package io.github.piotr_janczukowicz.gitlab.api.gitlabduochatcompletions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabDuoChatCompletionsCreateCurrentFileTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenFileNameIsNullable() {
-        final GitLabDuoChatCompletionsCreateCurrentFileBuilder builder =
-                GitLabDuoChatCompletionsCreateCurrentFileBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
-                        .fileName(null);
-
-        final GitLabDuoChatCompletionsCreateCurrentFile built = builder.build();
-
-        assertThat(built.fileName()).isNull();
-    }
-
-    @Test
     void constructor_shouldRefuse_whenFileNameIsTooLong() {
         final GitLabDuoChatCompletionsCreateCurrentFileBuilder builder =
                 GitLabDuoChatCompletionsCreateCurrentFileBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
                         .fileName("x".repeat(1001));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -40,7 +25,7 @@ class GitLabDuoChatCompletionsCreateCurrentFileTest {
     void constructor_shouldAccept_whenFileNameHasTheMaximumLength() {
         final GitLabDuoChatCompletionsCreateCurrentFileBuilder builder =
                 GitLabDuoChatCompletionsCreateCurrentFileBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
                         .fileName("x".repeat(1000));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -49,72 +34,74 @@ class GitLabDuoChatCompletionsCreateCurrentFileTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenContentAboveCursorIsNullable() {
+    void constructor_shouldRefuse_whenContentAboveCursorIsTooLong() {
         final GitLabDuoChatCompletionsCreateCurrentFileBuilder builder =
                 GitLabDuoChatCompletionsCreateCurrentFileBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
-                        .contentAboveCursor(null);
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
+                        .contentAboveCursor("x".repeat(400_001));
 
-        final GitLabDuoChatCompletionsCreateCurrentFile built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.contentAboveCursor()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenContentBelowCursorIsNullable() {
+    void constructor_shouldAccept_whenContentAboveCursorHasTheMaximumLength() {
         final GitLabDuoChatCompletionsCreateCurrentFileBuilder builder =
                 GitLabDuoChatCompletionsCreateCurrentFileBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
-                        .contentBelowCursor(null);
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
+                        .contentAboveCursor("x".repeat(400_000));
 
-        final GitLabDuoChatCompletionsCreateCurrentFile built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.contentBelowCursor()).isNull();
+        assertThat(thrown).isNull();
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenSelectedTextIsNullable() {
+    void constructor_shouldRefuse_whenContentBelowCursorIsTooLong() {
         final GitLabDuoChatCompletionsCreateCurrentFileBuilder builder =
                 GitLabDuoChatCompletionsCreateCurrentFileBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
-                        .selectedText(null);
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
+                        .contentBelowCursor("x".repeat(400_001));
 
-        final GitLabDuoChatCompletionsCreateCurrentFile built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.selectedText()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabDuoChatCompletionsCreateCurrentFile value =
-                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile();
+    void constructor_shouldAccept_whenContentBelowCursorHasTheMaximumLength() {
+        final GitLabDuoChatCompletionsCreateCurrentFileBuilder builder =
+                GitLabDuoChatCompletionsCreateCurrentFileBuilder.builder(
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
+                        .contentBelowCursor("x".repeat(400_000));
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.fileName()).isEqualTo("file_name");
-            softly.assertThat(value.contentAboveCursor()).isEqualTo("content_above_cursor");
-            softly.assertThat(value.contentBelowCursor()).isEqualTo("content_below_cursor");
-            softly.assertThat(value.selectedText()).isEqualTo("selected_text");
-        });
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 
     @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabDuoChatCompletionsCreateCurrentFile original =
-                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile();
+    void constructor_shouldRefuse_whenSelectedTextIsTooLong() {
+        final GitLabDuoChatCompletionsCreateCurrentFileBuilder builder =
+                GitLabDuoChatCompletionsCreateCurrentFileBuilder.builder(
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
+                        .selectedText("x".repeat(400_001));
 
-        final GitLabDuoChatCompletionsCreateCurrentFile rebuilt =
-                GitLabDuoChatCompletionsCreateCurrentFileBuilder.builder(original)
-                        .build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabDuoChatCompletionsCreateCurrentFile.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    void constructor_shouldAccept_whenSelectedTextHasTheMaximumLength() {
+        final GitLabDuoChatCompletionsCreateCurrentFileBuilder builder =
+                GitLabDuoChatCompletionsCreateCurrentFileBuilder.builder(
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateCurrentFile())
+                        .selectedText("x".repeat(400_000));
 
-        assertThat(names).containsExactly("fileName", "contentAboveCursor", "contentBelowCursor", "selectedText");
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 }

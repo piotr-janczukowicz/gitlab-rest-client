@@ -6,13 +6,15 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
+import io.github.piotr_janczukowicz.json.JsonType;
+import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
+import java.util.List;
 
-/** The GitLab operations of active context. */
 public final class GitLabActiveContextApi extends GitLabResourceApi {
     private static final String PARAM_PAYLOAD = "payload";
-    private static final PathTemplate GET_CONNECTIONS = PathTemplate.of("/admin/active_context/connections");
+    private static final PathTemplate LIST_CONNECTIONS = PathTemplate.of("/admin/active_context/connections");
     private static final PathTemplate ACTIVATE_CONNECTION =
             PathTemplate.of("/admin/active_context/connections/activate");
     private static final PathTemplate DEACTIVATE_CONNECTION =
@@ -22,26 +24,22 @@ public final class GitLabActiveContextApi extends GitLabResourceApi {
     private static final PathTemplate REPLAY_DEAD_QUEUE = PathTemplate.of("/admin/active_context/dead_queue/replay");
     private static final PathTemplate UPDATE_CODE_ENABLED_NAMESPACE =
             PathTemplate.of("/admin/active_context/code/enabled_namespaces");
+    private static final JsonType<List<GitLabAiActiveContextConnection>> AI_ACTIVE_CONTEXT_CONNECTION_LIST_TYPE =
+            JsonTypes.listOf(GitLabAiActiveContextConnection.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabActiveContextApi(final GitLabCaller caller) {
         super(caller);
     }
 
     /**
-     * Get connections ({@code GET /admin/active_context/connections}).
+     * List connections ({@code GET /admin/active_context/connections}).
      *
-     * @return the resource
+     * @return the items
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabAiActiveContextConnection getConnections() throws IOException {
-        return caller.fetch(get(GET_CONNECTIONS), GitLabAiActiveContextConnection.class);
+    public List<GitLabAiActiveContextConnection> listConnections() throws IOException {
+        return caller.fetch(get(LIST_CONNECTIONS), AI_ACTIVE_CONTEXT_CONNECTION_LIST_TYPE);
     }
 
     /**
@@ -75,6 +73,17 @@ public final class GitLabActiveContextApi extends GitLabResourceApi {
     }
 
     /**
+     * Deactivate connection ({@code PUT /admin/active_context/connections/deactivate}).
+     *
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabAiActiveContextConnection deactivateConnection() throws IOException {
+        return caller.fetch(put(DEACTIVATE_CONNECTION), GitLabAiActiveContextConnection.class);
+    }
+
+    /**
      * Update collection ({@code PUT /admin/active_context/collections/{id}}).
      *
      * @param id the id
@@ -90,6 +99,20 @@ public final class GitLabActiveContextApi extends GitLabResourceApi {
         requireNotBlank(id, "id");
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(UPDATE_COLLECTION, id), payload), GitLabAiActiveContextCollection.class);
+    }
+
+    /**
+     * Update collection ({@code PUT /admin/active_context/collections/{id}}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabAiActiveContextCollection updateCollection(final String id) throws IOException {
+        requireNotBlank(id, "id");
+        return caller.fetch(put(UPDATE_COLLECTION, id), GitLabAiActiveContextCollection.class);
     }
 
     /**

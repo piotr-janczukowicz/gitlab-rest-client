@@ -1,165 +1,136 @@
 package io.github.piotr_janczukowicz.gitlab.api.mergerequestapprovals;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenApprovalsBeforeMergeIsNullable() {
+    void constructor_shouldRefuse_whenNoRequiredSetIsGiven() {
         final GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder builder =
                 GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder.builder(
-                                MergerequestapprovalsCatalogFixtures
+                                MergeRequestApprovalsCatalogFixtures
                                         .projectMergeRequestApprovalsCreateApprovalsPayload())
-                        .approvalsBeforeMerge(null);
-
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayload built = builder.build();
-
-        assertThat(built.approvalsBeforeMerge()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenResetApprovalsOnPushIsNullable() {
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder builder =
-                GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder.builder(
-                                MergerequestapprovalsCatalogFixtures
-                                        .projectMergeRequestApprovalsCreateApprovalsPayload())
-                        .resetApprovalsOnPush(null);
-
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayload built = builder.build();
-
-        assertThat(built.resetApprovalsOnPush()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenSelectiveCodeOwnerRemovalsIsNullable() {
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder builder =
-                GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder.builder(
-                                MergerequestapprovalsCatalogFixtures
-                                        .projectMergeRequestApprovalsCreateApprovalsPayload())
-                        .selectiveCodeOwnerRemovals(null);
-
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayload built = builder.build();
-
-        assertThat(built.selectiveCodeOwnerRemovals()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenDisableOverridingApproversPerMergeRequestIsNullable() {
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder builder =
-                GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder.builder(
-                                MergerequestapprovalsCatalogFixtures
-                                        .projectMergeRequestApprovalsCreateApprovalsPayload())
-                        .disableOverridingApproversPerMergeRequest(null);
-
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayload built = builder.build();
-
-        assertThat(built.disableOverridingApproversPerMergeRequest()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMergeRequestsAuthorApprovalIsNullable() {
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder builder =
-                GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder.builder(
-                                MergerequestapprovalsCatalogFixtures
-                                        .projectMergeRequestApprovalsCreateApprovalsPayload())
-                        .mergeRequestsAuthorApproval(null);
-
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayload built = builder.build();
-
-        assertThat(built.mergeRequestsAuthorApproval()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMergeRequestsDisableCommittersApprovalIsNullable() {
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder builder =
-                GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder.builder(
-                                MergerequestapprovalsCatalogFixtures
-                                        .projectMergeRequestApprovalsCreateApprovalsPayload())
-                        .mergeRequestsDisableCommittersApproval(null);
-
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayload built = builder.build();
-
-        assertThat(built.mergeRequestsDisableCommittersApproval()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenRequirePasswordToApproveIsNullable() {
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder builder =
-                GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder.builder(
-                                MergerequestapprovalsCatalogFixtures
-                                        .projectMergeRequestApprovalsCreateApprovalsPayload())
-                        .requirePasswordToApprove(null);
-
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayload built = builder.build();
-
-        assertThat(built.requirePasswordToApprove()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenRequireReauthenticationToApproveIsNullable() {
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder builder =
-                GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder.builder(
-                                MergerequestapprovalsCatalogFixtures
-                                        .projectMergeRequestApprovalsCreateApprovalsPayload())
+                        .approvalsBeforeMerge(null)
+                        .resetApprovalsOnPush(null)
+                        .selectiveCodeOwnerRemovals(null)
+                        .disableOverridingApproversPerMergeRequest(null)
+                        .mergeRequestsAuthorApproval(null)
+                        .mergeRequestsDisableCommittersApproval(null)
+                        .requirePasswordToApprove(null)
                         .requireReauthenticationToApprove(null);
 
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.requireReauthenticationToApprove()).isNull();
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(
+                        "at least one of approvalsBeforeMerge, resetApprovalsOnPush, selectiveCodeOwnerRemovals, disableOverridingApproversPerMergeRequest, mergeRequestsAuthorApproval, mergeRequestsDisableCommittersApproval, requirePasswordToApprove or requireReauthenticationToApprove is required");
     }
 
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayload value =
-                MergerequestapprovalsCatalogFixtures.projectMergeRequestApprovalsCreateApprovalsPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.approvalsBeforeMerge()).isEqualTo(1);
-            softly.assertThat(value.resetApprovalsOnPush()).isEqualTo(true);
-            softly.assertThat(value.selectiveCodeOwnerRemovals()).isEqualTo(true);
-            softly.assertThat(value.disableOverridingApproversPerMergeRequest()).isEqualTo(true);
-            softly.assertThat(value.mergeRequestsAuthorApproval()).isEqualTo(true);
-            softly.assertThat(value.mergeRequestsDisableCommittersApproval()).isEqualTo(true);
-            softly.assertThat(value.requirePasswordToApprove()).isEqualTo(true);
-            softly.assertThat(value.requireReauthenticationToApprove()).isEqualTo(true);
-        });
+    private static GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder valid() {
+        return GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder.builder(
+                MergeRequestApprovalsCatalogFixtures.projectMergeRequestApprovalsCreateApprovalsPayload());
     }
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayload original =
-                MergerequestapprovalsCatalogFixtures.projectMergeRequestApprovalsCreateApprovalsPayload();
-
-        final GitLabProjectMergeRequestApprovalsCreateApprovalsPayload rebuilt =
-                GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only approvals before merge is given",
+                        valid().approvalsBeforeMerge(1)
+                                .resetApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(null)
+                                .disableOverridingApproversPerMergeRequest(null)
+                                .mergeRequestsAuthorApproval(null)
+                                .mergeRequestsDisableCommittersApproval(null)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only reset approvals on push is given",
+                        valid().approvalsBeforeMerge(null)
+                                .resetApprovalsOnPush(true)
+                                .selectiveCodeOwnerRemovals(null)
+                                .disableOverridingApproversPerMergeRequest(null)
+                                .mergeRequestsAuthorApproval(null)
+                                .mergeRequestsDisableCommittersApproval(null)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only selective code owner removals is given",
+                        valid().approvalsBeforeMerge(null)
+                                .resetApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(true)
+                                .disableOverridingApproversPerMergeRequest(null)
+                                .mergeRequestsAuthorApproval(null)
+                                .mergeRequestsDisableCommittersApproval(null)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only disable overriding approvers per merge request is given",
+                        valid().approvalsBeforeMerge(null)
+                                .resetApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(null)
+                                .disableOverridingApproversPerMergeRequest(true)
+                                .mergeRequestsAuthorApproval(null)
+                                .mergeRequestsDisableCommittersApproval(null)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only merge requests author approval is given",
+                        valid().approvalsBeforeMerge(null)
+                                .resetApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(null)
+                                .disableOverridingApproversPerMergeRequest(null)
+                                .mergeRequestsAuthorApproval(true)
+                                .mergeRequestsDisableCommittersApproval(null)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only merge requests disable committers approval is given",
+                        valid().approvalsBeforeMerge(null)
+                                .resetApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(null)
+                                .disableOverridingApproversPerMergeRequest(null)
+                                .mergeRequestsAuthorApproval(null)
+                                .mergeRequestsDisableCommittersApproval(true)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only require password to approve is given",
+                        valid().approvalsBeforeMerge(null)
+                                .resetApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(null)
+                                .disableOverridingApproversPerMergeRequest(null)
+                                .mergeRequestsAuthorApproval(null)
+                                .mergeRequestsDisableCommittersApproval(null)
+                                .requirePasswordToApprove(true)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only require reauthentication to approve is given",
+                        valid().approvalsBeforeMerge(null)
+                                .resetApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(null)
+                                .disableOverridingApproversPerMergeRequest(null)
+                                .mergeRequestsAuthorApproval(null)
+                                .mergeRequestsDisableCommittersApproval(null)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(true)));
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabProjectMergeRequestApprovalsCreateApprovalsPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectMergeRequestApprovalsCreateApprovalsPayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(names)
-                .containsExactly(
-                        "approvalsBeforeMerge",
-                        "resetApprovalsOnPush",
-                        "selectiveCodeOwnerRemovals",
-                        "disableOverridingApproversPerMergeRequest",
-                        "mergeRequestsAuthorApproval",
-                        "mergeRequestsDisableCommittersApproval",
-                        "requirePasswordToApprove",
-                        "requireReauthenticationToApprove");
+        assertThat(thrown).isNull();
     }
 }

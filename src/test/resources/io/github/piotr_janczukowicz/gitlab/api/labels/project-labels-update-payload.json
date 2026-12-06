@@ -1,9 +1,4 @@
 {
-  "label_id": 1,
-  "name": "name",
-  "new_name": "new_name",
-  "color": "color",
-  "description": "description",
-  "archived": true,
-  "priority": 1
+  "label_id": 3000000000,
+  "new_name": "new_name"
 }

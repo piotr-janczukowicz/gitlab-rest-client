@@ -14,8 +14,11 @@ import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -28,19 +31,27 @@ class GitLabProjectTerraformStateApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabProjectTerraformStateApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabProjectTerraformStateApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectTerraformStateApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectTerraformStateApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void getStateVersion_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/1",
-                io.github.piotr_janczukowicz.test.http.StubHttpServer.status(200)
-                        .body(new byte[] {1, 2, 3}));
-
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/3000000000",
+                StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectTerraformStateApi(GitLabCaller.of(client))
-                    .getStateVersion("group/sub/project", "name", 1, out);
-        }
+
+        run(api -> api.getStateVersion("group/sub/project", "name", 3_000_000_000L, out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
     }
@@ -49,16 +60,11 @@ class GitLabProjectTerraformStateApiIntegrationTest {
     void getStateVersion_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory) throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/1",
-                io.github.piotr_janczukowicz.test.http.StubHttpServer.status(200)
-                        .body(new byte[] {1, 2, 3}));
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/3000000000",
+                StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
         final Path target = directory.resolve("download.bin");
 
-        final Path written;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            written = new GitLabProjectTerraformStateApi(GitLabCaller.of(client))
-                    .getStateVersion("group/sub/project", "name", 1, target);
-        }
+        final Path written = call(api -> api.getStateVersion("group/sub/project", "name", 3_000_000_000L, target));
 
         assertThat(written).hasBinaryContent(new byte[] {1, 2, 3});
     }
@@ -67,32 +73,29 @@ class GitLabProjectTerraformStateApiIntegrationTest {
     void deleteStateVersion_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectTerraformStateApi(GitLabCaller.of(client))
-                    .deleteStateVersion("group/sub/project", "name", 1);
-        }
+        run(api -> api.deleteStateVersion("group/sub/project", "name", 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/3000000000");
     }
 
     @Test
-    void deleteStateVersion_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteStateVersion_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectTerraformStateApi> request =
+                api -> api.deleteStateVersion("group/sub/project", "name", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectTerraformStateApi api = new GitLabProjectTerraformStateApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteStateVersion("group/sub/project", "name", 1));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/versions/3000000000");
     }
 
     @Test
@@ -105,14 +108,12 @@ class GitLabProjectTerraformStateApiIntegrationTest {
                                 GitLabTerraformStateProtectionRule.class, "terraform-state-protection-rule.json")
                         + "]"));
 
-        final List<GitLabTerraformStateProtectionRule> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectTerraformStateApi(GitLabCaller.of(client))
-                    .listStateProtectionRules("group/sub/project");
-        }
+        final List<GitLabTerraformStateProtectionRule> result =
+                call(api -> api.listStateProtectionRules("group/sub/project"));
 
-        assertThat(result).containsExactly(TerraformstateCatalogFixtures.terraformStateProtectionRule());
+        assertThat(result).containsExactly(TerraformStateCatalogFixtures.terraformStateProtectionRule());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules");
     }
 
     @Test
@@ -123,31 +124,32 @@ class GitLabProjectTerraformStateApiIntegrationTest {
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabTerraformStateProtectionRule.class, "terraform-state-protection-rule.json")));
 
-        final GitLabTerraformStateProtectionRule result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectTerraformStateApi(GitLabCaller.of(client))
-                    .createStateProtectionRule(
-                            "group/sub/project",
-                            TerraformstateCatalogFixtures.projectTerraformStateRuleCreatePayload());
-        }
+        final GitLabTerraformStateProtectionRule result = call(api -> api.createStateProtectionRule(
+                "group/sub/project", TerraformStateCatalogFixtures.projectTerraformStateRuleCreatePayload()));
 
-        assertThat(result).isEqualTo(TerraformstateCatalogFixtures.terraformStateProtectionRule());
+        assertThat(result).isEqualTo(TerraformStateCatalogFixtures.terraformStateProtectionRule());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules",
+                GitLabApiStubSupport.json(TerraformStateCatalogFixtures.projectTerraformStateRuleCreatePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createStateProtectionRule_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createStateProtectionRule_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectTerraformStateApi, Object> request = api -> api.createStateProtectionRule(
+                "group/sub/project", TerraformStateCatalogFixtures.projectTerraformStateRuleCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectTerraformStateApi api = new GitLabProjectTerraformStateApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createStateProtectionRule(
-                    "group/sub/project", TerraformstateCatalogFixtures.projectTerraformStateRuleCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules");
@@ -157,93 +159,129 @@ class GitLabProjectTerraformStateApiIntegrationTest {
     void updateStateProtectionRule_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PATCH,
-                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabTerraformStateProtectionRule.class, "terraform-state-protection-rule.json")));
 
-        final GitLabTerraformStateProtectionRule result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectTerraformStateApi(GitLabCaller.of(client))
-                    .updateStateProtectionRule(
-                            "group/sub/project",
-                            1L,
-                            TerraformstateCatalogFixtures.projectTerraformStateRuleUpdatePayload());
-        }
+        final GitLabTerraformStateProtectionRule result = call(api -> api.updateStateProtectionRule(
+                "group/sub/project",
+                3_000_000_000L,
+                TerraformStateCatalogFixtures.projectTerraformStateRuleUpdatePayload()));
 
-        assertThat(result).isEqualTo(TerraformstateCatalogFixtures.terraformStateProtectionRule());
-        HTTP.verifyRequested(PATCH, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/1");
+        assertThat(result).isEqualTo(TerraformStateCatalogFixtures.terraformStateProtectionRule());
+        HTTP.verifyRequested(
+                PATCH, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000");
+        HTTP.verifyBody(
+                PATCH,
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000",
+                GitLabApiStubSupport.json(TerraformStateCatalogFixtures.projectTerraformStateRuleUpdatePayload()));
+        HTTP.verifyHeader(
+                PATCH,
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void updateStateProtectionRule_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void updateStateProtectionRule_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 PATCH,
-                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectTerraformStateApi, Object> request = api -> api.updateStateProtectionRule(
+                "group/sub/project",
+                3_000_000_000L,
+                TerraformStateCatalogFixtures.projectTerraformStateRuleUpdatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectTerraformStateApi api = new GitLabProjectTerraformStateApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.updateStateProtectionRule(
-                    "group/sub/project", 1L, TerraformstateCatalogFixtures.projectTerraformStateRuleUpdatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PATCH, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/1");
+        HTTP.verifyRequested(
+                PATCH, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000");
+    }
+
+    @Test
+    void updateStateProtectionRuleWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PATCH,
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabTerraformStateProtectionRule.class, "terraform-state-protection-rule.json")));
+
+        final GitLabTerraformStateProtectionRule result =
+                call(api -> api.updateStateProtectionRule("group/sub/project", 3_000_000_000L));
+
+        assertThat(result).isEqualTo(TerraformStateCatalogFixtures.terraformStateProtectionRule());
+        HTTP.verifyRequested(
+                PATCH, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000");
+        HTTP.verifyAbsentBody(
+                PATCH, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000");
+    }
+
+    @Test
+    void updateStateProtectionRuleWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PATCH,
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectTerraformStateApi, Object> request =
+                api -> api.updateStateProtectionRule("group/sub/project", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(
+                PATCH, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000");
     }
 
     @Test
     void deleteStateProtectionRule_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectTerraformStateApi(GitLabCaller.of(client))
-                    .deleteStateProtectionRule("group/sub/project", 1L);
-        }
+        run(api -> api.deleteStateProtectionRule("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000");
     }
 
     @Test
-    void deleteStateProtectionRule_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteStateProtectionRule_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectTerraformStateApi> request =
+                api -> api.deleteStateProtectionRule("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectTerraformStateApi api = new GitLabProjectTerraformStateApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteStateProtectionRule("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state_protection_rules/3000000000");
     }
 
     @Test
     void callState_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectTerraformStateApi(GitLabCaller.of(client)).callState("group/sub/project", "name");
-        }
+        run(api -> api.callState("group/sub/project", "name"));
 
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name", "ID");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name");
     }
 
     @Test
-    void callState_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callState_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectTerraformStateApi> request = api -> api.callState("group/sub/project", "name");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectTerraformStateApi api = new GitLabProjectTerraformStateApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callState("group/sub/project", "name"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name");
@@ -254,29 +292,23 @@ class GitLabProjectTerraformStateApiIntegrationTest {
         HTTP.stub(
                 POST, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectTerraformStateApi(GitLabCaller.of(client))
-                    .createState(
-                            "group/sub/project",
-                            "name",
-                            MultipartFormData.builder().text("field", "value").build());
-        }
+        run(api -> api.createState(
+                "group/sub/project",
+                "name",
+                MultipartFormData.builder().text("field", "value").build()));
 
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name");
     }
 
     @Test
-    void createState_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createState_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectTerraformStateApi> request = api -> api.createState(
+                "group/sub/project",
+                "name",
+                MultipartFormData.builder().text("field", "value").build());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectTerraformStateApi api = new GitLabProjectTerraformStateApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createState(
-                    "group/sub/project",
-                    "name",
-                    MultipartFormData.builder().text("field", "value").build()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name");
@@ -289,23 +321,19 @@ class GitLabProjectTerraformStateApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectTerraformStateApi(GitLabCaller.of(client)).deleteState("group/sub/project", "name");
-        }
+        run(api -> api.deleteState("group/sub/project", "name"));
 
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name");
     }
 
     @Test
-    void deleteState_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteState_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectTerraformStateApi> request = api -> api.deleteState("group/sub/project", "name");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectTerraformStateApi api = new GitLabProjectTerraformStateApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteState("group/sub/project", "name"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name");
@@ -318,25 +346,22 @@ class GitLabProjectTerraformStateApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/authorize",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectTerraformStateApi(GitLabCaller.of(client)).authorizeState("group/sub/project", "name");
-        }
+        run(api -> api.authorizeState("group/sub/project", "name"));
 
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/authorize");
+        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/authorize");
     }
 
     @Test
-    void authorizeState_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void authorizeState_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/authorize",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectTerraformStateApi> request =
+                api -> api.authorizeState("group/sub/project", "name");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectTerraformStateApi api = new GitLabProjectTerraformStateApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.authorizeState("group/sub/project", "name"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/authorize");
@@ -349,32 +374,35 @@ class GitLabProjectTerraformStateApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/lock",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectTerraformStateApi(GitLabCaller.of(client))
-                    .createStateLock(
-                            "group/sub/project",
-                            "name",
-                            TerraformstateCatalogFixtures.projectTerraformStateCreateStateLockPayload());
-        }
+        run(api -> api.createStateLock(
+                "group/sub/project",
+                "name",
+                TerraformStateCatalogFixtures.projectTerraformStateCreateStateLockPayload()));
 
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/lock");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/lock",
+                GitLabApiStubSupport.json(TerraformStateCatalogFixtures.projectTerraformStateCreateStateLockPayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/lock",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createStateLock_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createStateLock_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/lock",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectTerraformStateApi> request = api -> api.createStateLock(
+                "group/sub/project",
+                "name",
+                TerraformStateCatalogFixtures.projectTerraformStateCreateStateLockPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectTerraformStateApi api = new GitLabProjectTerraformStateApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createStateLock(
-                    "group/sub/project",
-                    "name",
-                    TerraformstateCatalogFixtures.projectTerraformStateCreateStateLockPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/lock");
@@ -387,25 +415,23 @@ class GitLabProjectTerraformStateApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/lock",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectTerraformStateApi(GitLabCaller.of(client)).deleteStateLock("group/sub/project", "name");
-        }
+        run(api -> api.deleteStateLock("group/sub/project", "name"));
 
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/lock");
+        HTTP.verifyNoQueryParam(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/lock", "ID");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/lock");
     }
 
     @Test
-    void deleteStateLock_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteStateLock_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/lock",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectTerraformStateApi> request =
+                api -> api.deleteStateLock("group/sub/project", "name");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectTerraformStateApi api = new GitLabProjectTerraformStateApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteStateLock("group/sub/project", "name"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/terraform/state/name/lock");

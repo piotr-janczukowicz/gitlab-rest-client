@@ -18,25 +18,19 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabApplicationsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabApplicationsApi api() {
         return new GitLabApplicationsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabApplicationsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -71,6 +65,7 @@ class GitLabApplicationsApiTest {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.applicationWithSecret());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/applications");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -85,20 +80,33 @@ class GitLabApplicationsApiTest {
     }
 
     @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabApplicationsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().delete(1L);
+        api().delete(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/applications/1");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/applications/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void delete_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().delete(1L));
+        final Throwable thrown = catchThrowable(() -> api().delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -109,12 +117,14 @@ class GitLabApplicationsApiTest {
                 .thenReturn(response(
                         200, FileUtils.readString(GitLabApplicationWithSecret.class, "application-with-secret.json")));
 
-        final GitLabApplicationWithSecret result = api().renewSecret(1L);
+        final GitLabApplicationWithSecret result = api().renewSecret(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.applicationWithSecret());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/applications/1/renew-secret");
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/applications/3000000000/renew-secret");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -122,7 +132,7 @@ class GitLabApplicationsApiTest {
     void renewSecret_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().renewSecret(1L));
+        final Throwable thrown = catchThrowable(() -> api().renewSecret(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }

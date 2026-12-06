@@ -2,7 +2,6 @@
   "token": "token",
   "description": "description",
   "maintainer_note": "maintainer_note",
-  "maintenance_note": "maintenance_note",
   "info": {
     "name": "name",
     "version": "version",
@@ -11,7 +10,6 @@
     "architecture": "architecture"
   },
   "active": true,
-  "paused": true,
   "locked": true,
   "access_level": "not_protected",
   "run_untagged": true,

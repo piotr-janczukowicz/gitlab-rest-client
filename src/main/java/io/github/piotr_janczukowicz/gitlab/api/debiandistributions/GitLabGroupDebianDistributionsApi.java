@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Path;
 
-/** The GitLab operations of group debian distributions. */
 public final class GitLabGroupDebianDistributionsApi extends GitLabResourceApi {
     private static final String PARAM_ARCHITECTURE = "architecture";
     private static final String PARAM_BINARY = "binary-";
@@ -40,12 +39,6 @@ public final class GitLabGroupDebianDistributionsApi extends GitLabResourceApi {
     private static final PathTemplate GET_PACKAGES_DEBIAN_POOL = PathTemplate.of(
             "/groups/{id}/-/packages/debian/pool/{distribution}/{project_id}/{letter}/{package_name}/{package_version}/{file_name}");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupDebianDistributionsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -267,9 +260,11 @@ public final class GitLabGroupDebianDistributionsApi extends GitLabResourceApi {
      * @param packageName the package name
      * @param packageVersion the package version
      * @param fileName the file name
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id}, {@code distribution}, {@code letter}, {@code packageName},
      *     {@code packageVersion} or {@code fileName} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -314,9 +309,11 @@ public final class GitLabGroupDebianDistributionsApi extends GitLabResourceApi {
      * @param packageName the package name
      * @param packageVersion the package version
      * @param fileName the file name
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id}, {@code distribution}, {@code letter}, {@code packageName},
      *     {@code packageVersion} or {@code fileName} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */

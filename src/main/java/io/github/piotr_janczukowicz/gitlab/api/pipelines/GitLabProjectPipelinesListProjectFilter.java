@@ -1,37 +1,18 @@
 package io.github.piotr_janczukowicz.gitlab.api.pipelines;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabPipelineStatus;
+import io.github.piotr_janczukowicz.http.uri.QueryParameters;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Optional query parameters of the operation {@code getApiV4ProjectsIdPipelines}, without paging.
- *
- * @param scope the scope
- * @param status the status
- * @param ref the ref
- * @param sha the sha
- * @param yamlErrors the yaml errors
- * @param username the username
- * @param updatedBefore the updated before
- * @param updatedAfter the updated after
- * @param createdBefore the created before
- * @param createdAfter the created after
- * @param orderBy the order by
- * @param sort the sort
- * @param source the source
- * @param name the name
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/getApiV4ProjectsIdPipelines/parameters")
 public record GitLabProjectPipelinesListProjectFilter(
         @Nullable GitLabProjectPipelinesListProjectScope scope,
-        @Nullable GitLabProjectPipelinesListProjectStatus status,
+        @Nullable GitLabPipelineStatus status,
         @Nullable String ref,
         @Nullable String sha,
         @Nullable Boolean yamlErrors,
@@ -43,25 +24,22 @@ public record GitLabProjectPipelinesListProjectFilter(
         @Nullable GitLabProjectPipelinesListProjectOrderBy orderBy,
         @Nullable GitLabProjectPipelinesListProjectSort sort,
         @Nullable GitLabProjectPipelinesListProjectSource source,
-        @Nullable String name) {
-    /**
-     * A filter with no parameter set.
-     *
-     * @return the empty filter
-     */
+        @Nullable String name,
+        @Nullable List<Long> iids,
+        @Nullable List<Long> ids) {
+    public GitLabProjectPipelinesListProjectFilter {
+        iids = ListUtils.copy(iids);
+        ids = ListUtils.copy(ids);
+    }
+
     public static GitLabProjectPipelinesListProjectFilter empty() {
         return GitLabProjectPipelinesListProjectFilterBuilder.builder().build();
     }
 
-    /**
-     * The query parameters that are set, in declaration order.
-     *
-     * @return an unmodifiable map
-     */
     public Map<String, String> toQueryParameters() {
-        return GitLabQueryParameters.builder()
-                .wire("scope", scope, GitLabProjectPipelinesListProjectScope::wireValue)
-                .wire("status", status, GitLabProjectPipelinesListProjectStatus::wireValue)
+        return QueryParameters.builder()
+                .value("scope", scope, GitLabProjectPipelinesListProjectScope::value)
+                .value("status", status, GitLabPipelineStatus::value)
                 .text("ref", ref)
                 .text("sha", sha)
                 .value("yaml_errors", yamlErrors)
@@ -70,10 +48,12 @@ public record GitLabProjectPipelinesListProjectFilter(
                 .value("updated_after", updatedAfter)
                 .value("created_before", createdBefore)
                 .value("created_after", createdAfter)
-                .wire("order_by", orderBy, GitLabProjectPipelinesListProjectOrderBy::wireValue)
-                .wire("sort", sort, GitLabProjectPipelinesListProjectSort::wireValue)
-                .wire("source", source, GitLabProjectPipelinesListProjectSource::wireValue)
+                .value("order_by", orderBy, GitLabProjectPipelinesListProjectOrderBy::value)
+                .value("sort", sort, GitLabProjectPipelinesListProjectSort::value)
+                .value("source", source, GitLabProjectPipelinesListProjectSource::value)
                 .text("name", name)
+                .list("iids", iids)
+                .list("ids", ids)
                 .build();
     }
 }

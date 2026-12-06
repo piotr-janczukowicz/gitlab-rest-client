@@ -13,19 +13,12 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-/** The GitLab operations of instance clusters. */
 public final class GitLabInstanceClustersApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/admin/clusters");
     private static final PathTemplate GET = PathTemplate.of("/admin/clusters/{cluster_id}");
     private static final PathTemplate ADD = PathTemplate.of("/admin/clusters/add");
     private static final JsonType<List<GitLabCluster>> CLUSTER_LIST_TYPE = JsonTypes.listOf(GitLabCluster.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabInstanceClustersApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -50,7 +43,7 @@ public final class GitLabInstanceClustersApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabCluster> get(final long clusterId) throws IOException {
-        return caller.fetchOrEmpty(get(GET, clusterId), GitLabCluster.class);
+        return caller.find(get(GET, clusterId), GitLabCluster.class);
     }
 
     /**
@@ -70,10 +63,22 @@ public final class GitLabInstanceClustersApi extends GitLabResourceApi {
     }
 
     /**
+     * Update ({@code PUT /admin/clusters/{cluster_id}}).
+     *
+     * @param clusterId the cluster id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabCluster update(final long clusterId) throws IOException {
+        return caller.fetch(put(GET, clusterId), GitLabCluster.class);
+    }
+
+    /**
      * Delete ({@code DELETE /admin/clusters/{cluster_id}}).
      *
      * @param clusterId the cluster id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */

@@ -11,8 +11,10 @@ import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabBoard;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabList;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
-import io.github.piotr_janczukowicz.gitlab.pagination.GitLabOffsetRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
@@ -20,25 +22,21 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectIssueBoardsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectIssueBoardsApi api() {
         return new GitLabProjectIssueBoardsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectIssueBoardsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -56,6 +54,8 @@ class GitLabProjectIssueBoardsApiTest {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.board());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/boards");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -64,15 +64,50 @@ class GitLabProjectIssueBoardsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabBoard.class, "board.json") + "]"));
 
-        final GitLabPage<GitLabBoard> page = api().list("group/sub/project", GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabBoard> page = api().list("group/sub/project", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.board());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/boards");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.list("group/sub/project", request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void list_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -80,7 +115,7 @@ class GitLabProjectIssueBoardsApiTest {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabBoard.class, "board.json")));
 
         final GitLabBoard result =
-                api().create("group/sub/project", IssueboardsCatalogFixtures.projectIssueBoardsCreatePayload());
+                api().create("group/sub/project", IssueBoardsCatalogFixtures.projectIssueBoardsCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
@@ -88,6 +123,7 @@ class GitLabProjectIssueBoardsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/boards");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -96,22 +132,46 @@ class GitLabProjectIssueBoardsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(
-                () -> api().create("group/sub/project", IssueboardsCatalogFixtures.projectIssueBoardsCreatePayload()));
+                () -> api().create("group/sub/project", IssueBoardsCatalogFixtures.projectIssueBoardsCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void create_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+        final GitLabProjectIssueBoardsCreatePayload payload =
+                IssueBoardsCatalogFixtures.projectIssueBoardsCreatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.create(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabBoard.class, "board.json")));
 
-        final Optional<GitLabBoard> result = api().get("group/sub/project", 1L);
+        final Optional<GitLabBoard> result = api().get("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(CommonCatalogFixtures.board());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/boards/1");
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -119,24 +179,38 @@ class GitLabProjectIssueBoardsApiTest {
     void get_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabBoard> result = api().get("group/sub/project", 1L);
+        final Optional<GitLabBoard> result = api().get("group/sub/project", 3_000_000_000L);
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabBoard.class, "board.json")));
 
-        final GitLabBoard result =
-                api().update("group/sub/project", 1L, IssueboardsCatalogFixtures.projectIssueBoardsUpdatePayload());
+        final GitLabBoard result = api().update(
+                        "group/sub/project",
+                        3_000_000_000L,
+                        IssueBoardsCatalogFixtures.projectIssueBoardsUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.board());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/boards/1");
+                    .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -144,23 +218,84 @@ class GitLabProjectIssueBoardsApiTest {
     void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() ->
-                api().update("group/sub/project", 1L, IssueboardsCatalogFixtures.projectIssueBoardsUpdatePayload()));
+        final Throwable thrown = catchThrowable(() -> api().update(
+                        "group/sub/project",
+                        3_000_000_000L,
+                        IssueBoardsCatalogFixtures.projectIssueBoardsUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update("group/sub/project", 3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+        final GitLabProjectIssueBoardsUpdatePayload payload =
+                IssueBoardsCatalogFixtures.projectIssueBoardsUpdatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, 3_000_000_000L, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabBoard.class, "board.json")));
+
+        final GitLabBoard result = api().update("group/sub/project", 3_000_000_000L);
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.board());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updateWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().update("group/sub/project", 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateWithoutBody_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabBoard.class, "board.json")));
 
-        final Optional<GitLabBoard> result = api().delete("group/sub/project", 1L);
+        final Optional<GitLabBoard> result = api().delete("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(CommonCatalogFixtures.board());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/boards/1");
+                    .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -168,7 +303,7 @@ class GitLabProjectIssueBoardsApiTest {
     void delete_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().delete("group/sub/project", 1L));
+        final Throwable thrown = catchThrowable(() -> api().delete("group/sub/project", 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -177,9 +312,20 @@ class GitLabProjectIssueBoardsApiTest {
     void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabBoard> result = api().delete("group/sub/project", 1L);
+        final Optional<GitLabBoard> result = api().delete("group/sub/project", 3_000_000_000L);
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void delete_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.delete(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -187,13 +333,15 @@ class GitLabProjectIssueBoardsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabList.class, "list.json") + "]"));
 
-        final GitLabPage<GitLabList> page = api().listLists("group/sub/project", 1L);
+        final GitLabPage<GitLabList> page = api().listLists("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.list());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/boards/1/lists");
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000/lists");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -202,15 +350,51 @@ class GitLabProjectIssueBoardsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabList.class, "list.json") + "]"));
 
-        final GitLabPage<GitLabList> page = api().listLists("group/sub/project", 1L, GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabList> page =
+                api().listLists("group/sub/project", 3_000_000_000L, GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.list());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/boards/1/lists");
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000/lists");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
+    }
+
+    @Test
+    void listLists_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listLists("group/sub/project", 3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listLists_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listLists("group/sub/project", 3_000_000_000L, request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listLists_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listLists(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -218,14 +402,17 @@ class GitLabProjectIssueBoardsApiTest {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabList.class, "list.json")));
 
         final GitLabList result = api().createList(
-                        "group/sub/project", 1L, IssueboardsCatalogFixtures.projectIssueBoardsCreateListPayload());
+                        "group/sub/project",
+                        3_000_000_000L,
+                        IssueBoardsCatalogFixtures.projectIssueBoardsCreateListPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.list());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/boards/1/lists");
+                    .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000/lists");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"label_id\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -234,22 +421,83 @@ class GitLabProjectIssueBoardsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createList(
-                        "group/sub/project", 1L, IssueboardsCatalogFixtures.projectIssueBoardsCreateListPayload()));
+                        "group/sub/project",
+                        3_000_000_000L,
+                        IssueBoardsCatalogFixtures.projectIssueBoardsCreateListPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createList_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createList("group/sub/project", 3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void createList_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+        final GitLabProjectIssueBoardsCreateListPayload payload =
+                IssueBoardsCatalogFixtures.projectIssueBoardsCreateListPayload();
+
+        final Throwable thrown = catchThrowable(() -> api.createList(value, 3_000_000_000L, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createListWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabList.class, "list.json")));
+
+        final GitLabList result = api().createList("group/sub/project", 3_000_000_000L);
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.list());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000/lists");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void createListWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().createList("group/sub/project", 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void createListWithoutBody_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createList(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void getList_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabList.class, "list.json")));
 
-        final Optional<GitLabList> result = api().getList("group/sub/project", 1L, 1L);
+        final Optional<GitLabList> result = api().getList("group/sub/project", 3_000_000_000L, 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(CommonCatalogFixtures.list());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/boards/1/lists/1");
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000/lists/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -257,9 +505,20 @@ class GitLabProjectIssueBoardsApiTest {
     void getList_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabList> result = api().getList("group/sub/project", 1L, 1L);
+        final Optional<GitLabList> result = api().getList("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getList_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getList(value, 3_000_000_000L, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -267,14 +526,18 @@ class GitLabProjectIssueBoardsApiTest {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabList.class, "list.json")));
 
         final GitLabList result = api().updateList(
-                        "group/sub/project", 1L, 1L, IssueboardsCatalogFixtures.projectIssueBoardsUpdateListPayload());
+                        "group/sub/project",
+                        3_000_000_000L,
+                        3_000_000_000L,
+                        IssueBoardsCatalogFixtures.projectIssueBoardsUpdateListPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.list());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/boards/1/lists/1");
+                    .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000/lists/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"position\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -283,22 +546,50 @@ class GitLabProjectIssueBoardsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().updateList(
-                        "group/sub/project", 1L, 1L, IssueboardsCatalogFixtures.projectIssueBoardsUpdateListPayload()));
+                        "group/sub/project",
+                        3_000_000_000L,
+                        3_000_000_000L,
+                        IssueBoardsCatalogFixtures.projectIssueBoardsUpdateListPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void updateList_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.updateList("group/sub/project", 3_000_000_000L, 3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateList_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+        final GitLabProjectIssueBoardsUpdateListPayload payload =
+                IssueBoardsCatalogFixtures.projectIssueBoardsUpdateListPayload();
+
+        final Throwable thrown = catchThrowable(() -> api.updateList(value, 3_000_000_000L, 3_000_000_000L, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void deleteList_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabList.class, "list.json")));
 
-        final Optional<GitLabList> result = api().deleteList("group/sub/project", 1L, 1L);
+        final Optional<GitLabList> result = api().deleteList("group/sub/project", 3_000_000_000L, 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(CommonCatalogFixtures.list());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/boards/1/lists/1");
+                    .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000/lists/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -306,7 +597,8 @@ class GitLabProjectIssueBoardsApiTest {
     void deleteList_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().deleteList("group/sub/project", 1L, 1L));
+        final Throwable thrown =
+                catchThrowable(() -> api().deleteList("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -315,8 +607,19 @@ class GitLabProjectIssueBoardsApiTest {
     void deleteList_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabList> result = api().deleteList("group/sub/project", 1L, 1L);
+        final Optional<GitLabList> result = api().deleteList("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void deleteList_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueBoardsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteList(value, 3_000_000_000L, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

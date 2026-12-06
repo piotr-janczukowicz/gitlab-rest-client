@@ -4,12 +4,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -19,7 +19,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
-/** The GitLab operations of project external status checks. */
 public final class GitLabProjectExternalStatusChecksApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/external_status_checks");
@@ -33,14 +32,8 @@ public final class GitLabProjectExternalStatusChecksApi extends GitLabResourceAp
     private static final JsonType<List<GitLabMergeRequestsStatusCheck>> MERGE_REQUESTS_STATUS_CHECK_LIST_TYPE =
             JsonTypes.listOf(GitLabMergeRequestsStatusCheck.class);
     private static final GitLabListSpec<GitLabExternalStatusCheck> EXTERNAL_STATUS_CHECK_SPEC =
-            GitLabListSpec.offset(EXTERNAL_STATUS_CHECK_LIST_TYPE);
+            GitLabListSpec.pages(EXTERNAL_STATUS_CHECK_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectExternalStatusChecksApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -75,10 +68,10 @@ public final class GitLabProjectExternalStatusChecksApi extends GitLabResourceAp
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabPage<GitLabExternalStatusCheck> list(final String id, final GitLabPageRequest request)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4ProjectsIdExternalStatusChecks");
+        requireTier(GitLabTier.ULTIMATE, "getApiV4ProjectsIdExternalStatusChecks");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, EXTERNAL_STATUS_CHECK_SPEC, id);
+        return list(LIST, Map.of(), request, EXTERNAL_STATUS_CHECK_SPEC, id);
     }
 
     /**
@@ -96,7 +89,7 @@ public final class GitLabProjectExternalStatusChecksApi extends GitLabResourceAp
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabExternalStatusCheck create(
             final String id, final GitLabProjectExternalStatusChecksCreatePayload payload) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4ProjectsIdExternalStatusChecks");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4ProjectsIdExternalStatusChecks");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(post(LIST, id), payload), GitLabExternalStatusCheck.class);
@@ -119,10 +112,28 @@ public final class GitLabProjectExternalStatusChecksApi extends GitLabResourceAp
     public GitLabExternalStatusCheck update(
             final String id, final long checkId, final GitLabProjectExternalStatusChecksUpdatePayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "putApiV4ProjectsIdExternalStatusChecksCheckId");
+        requireTier(GitLabTier.ULTIMATE, "putApiV4ProjectsIdExternalStatusChecksCheckId");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(UPDATE, id, checkId), payload), GitLabExternalStatusCheck.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/external_status_checks/{check_id}}).
+     *
+     * @param id the id
+     * @param checkId the check id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than ultimate
+     */
+    @RequiresTier(GitLabTier.ULTIMATE)
+    public GitLabExternalStatusCheck update(final String id, final long checkId) throws IOException {
+        requireTier(GitLabTier.ULTIMATE, "putApiV4ProjectsIdExternalStatusChecksCheckId");
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(UPDATE, id, checkId), GitLabExternalStatusCheck.class);
     }
 
     /**
@@ -137,7 +148,7 @@ public final class GitLabProjectExternalStatusChecksApi extends GitLabResourceAp
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public void delete(final String id, final long checkId) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "deleteApiV4ProjectsIdExternalStatusChecksCheckId");
+        requireTier(GitLabTier.ULTIMATE, "deleteApiV4ProjectsIdExternalStatusChecksCheckId");
         requireNotBlank(id, PARAM_ID);
         caller.send(delete(UPDATE, id, checkId));
     }
@@ -156,7 +167,7 @@ public final class GitLabProjectExternalStatusChecksApi extends GitLabResourceAp
     @RequiresTier(GitLabTier.ULTIMATE)
     public List<GitLabMergeRequestsStatusCheck> listMergeRequestsStatusChecks(
             final String id, final long mergeRequestIid) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4ProjectsIdMergeRequestsMergeRequestIidStatusChecks");
+        requireTier(GitLabTier.ULTIMATE, "getApiV4ProjectsIdMergeRequestsMergeRequestIidStatusChecks");
         requireNotBlank(id, PARAM_ID);
         return caller.fetch(
                 get(LIST_MERGE_REQUESTS_STATUS_CHECKS, id, mergeRequestIid), MERGE_REQUESTS_STATUS_CHECK_LIST_TYPE);
@@ -177,7 +188,7 @@ public final class GitLabProjectExternalStatusChecksApi extends GitLabResourceAp
     @RequiresTier(GitLabTier.ULTIMATE)
     public void retryMergeRequestsStatusCheck(
             final String id, final long mergeRequestIid, final long externalStatusCheckId) throws IOException {
-        caller.requireTier(
+        requireTier(
                 GitLabTier.ULTIMATE,
                 "postApiV4ProjectsIdMergeRequestsMergeRequestIidStatusChecksExternalStatusCheckIdRetry");
         requireNotBlank(id, PARAM_ID);

@@ -1,0 +1,14 @@
+{
+  "examples": [
+    {
+      "from": "gitlab#/paths/~1api~1v4~1groups~1{id}~1access_requests/post/responses/200/content/application~1json/example",
+      "json": {
+        "id": 1,
+        "username": "raymond_smith",
+        "name": "Raymond Smith",
+        "state": "active",
+        "requested_at": "2012-10-22T14:13:35Z"
+      }
+    }
+  ]
+}

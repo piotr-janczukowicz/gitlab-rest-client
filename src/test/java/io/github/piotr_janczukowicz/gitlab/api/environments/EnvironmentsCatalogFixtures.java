@@ -1,21 +1,25 @@
 package io.github.piotr_janczukowicz.gitlab.api.environments;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEnvironmentTier;
+import io.github.piotr_janczukowicz.json.OptionalNull;
 import java.time.Instant;
 
 public final class EnvironmentsCatalogFixtures {
 
-    private EnvironmentsCatalogFixtures() {}
+    private EnvironmentsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabEnvironment environment() {
         return GitLabEnvironmentBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("deploy")
                 .slug("deploy")
                 .externalUrl("https://deploy.gitlab.example.com")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .tier("development")
+                .tier(GitLabEnvironmentTier.PRODUCTION)
                 .project(CommonCatalogFixtures.basicProjectDetails())
                 .lastDeployment(CommonCatalogFixtures.deployment())
                 .state("available")
@@ -32,12 +36,28 @@ public final class EnvironmentsCatalogFixtures {
         return GitLabProjectEnvironmentsCreatePayloadBuilder.builder()
                 .name("name")
                 .externalUrl("external_url")
-                .tier(GitLabProjectEnvironmentsCreateTier.PRODUCTION)
-                .clusterAgentId(1L)
+                .tier(GitLabEnvironmentTier.PRODUCTION)
+                .clusterAgentId(3_000_000_000L)
                 .kubernetesNamespace("kubernetes_namespace")
                 .fluxResourcePath("flux_resource_path")
                 .description("description")
                 .autoStopSetting(GitLabProjectEnvironmentsCreateAutoStopSetting.ALWAYS)
+                .build();
+    }
+
+    public static GitLabProjectEnvironmentsDeleteReviewAppFilter projectEnvironmentsDeleteReviewAppFilter() {
+        return GitLabProjectEnvironmentsDeleteReviewAppFilterBuilder.builder()
+                .before(Instant.parse("2026-01-01T00:00:00Z"))
+                .limit(1)
+                .dryRun(true)
+                .build();
+    }
+
+    public static GitLabProjectEnvironmentsListFilter projectEnvironmentsListFilter() {
+        return GitLabProjectEnvironmentsListFilterBuilder.builder()
+                .name("name")
+                .search("search")
+                .states(GitLabProjectEnvironmentsListStates.STOPPED)
                 .build();
     }
 
@@ -54,10 +74,10 @@ public final class EnvironmentsCatalogFixtures {
     public static GitLabProjectEnvironmentsUpdatePayload projectEnvironmentsUpdatePayload() {
         return GitLabProjectEnvironmentsUpdatePayloadBuilder.builder()
                 .externalUrl("external_url")
-                .tier(GitLabProjectEnvironmentsUpdateTier.PRODUCTION)
-                .clusterAgentId(1L)
-                .kubernetesNamespace("kubernetes_namespace")
-                .fluxResourcePath("flux_resource_path")
+                .tier(GitLabEnvironmentTier.PRODUCTION)
+                .clusterAgentId(OptionalNull.of(3_000_000_000L))
+                .kubernetesNamespace(OptionalNull.of("kubernetes_namespace"))
+                .fluxResourcePath(OptionalNull.of("flux_resource_path"))
                 .description("description")
                 .autoStopSetting(GitLabProjectEnvironmentsUpdateAutoStopSetting.ALWAYS)
                 .build();

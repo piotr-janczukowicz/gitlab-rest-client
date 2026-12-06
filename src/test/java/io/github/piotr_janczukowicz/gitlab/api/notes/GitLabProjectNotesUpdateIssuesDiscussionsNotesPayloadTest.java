@@ -1,70 +1,57 @@
 package io.github.piotr_janczukowicz.gitlab.api.notes;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
-import org.junit.jupiter.api.Test;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectNotesUpdateIssuesDiscussionsNotesPayloadTest {
 
-    @Test
-    void constructor_shouldAcceptNull_whenBodyIsNullable() {
-        final GitLabProjectNotesUpdateIssuesDiscussionsNotesPayloadBuilder builder =
-                GitLabProjectNotesUpdateIssuesDiscussionsNotesPayloadBuilder.builder(
-                                NotesCatalogFixtures.projectNotesUpdateIssuesDiscussionsNotesPayload())
-                        .body(null);
-
-        final GitLabProjectNotesUpdateIssuesDiscussionsNotesPayload built = builder.build();
-
-        assertThat(built.body()).isNull();
+    private static GitLabProjectNotesUpdateIssuesDiscussionsNotesPayloadBuilder valid() {
+        return GitLabProjectNotesUpdateIssuesDiscussionsNotesPayloadBuilder.builder(
+                NotesCatalogFixtures.projectNotesUpdateIssuesDiscussionsNotesPayload());
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenResolvedIsNullable() {
-        final GitLabProjectNotesUpdateIssuesDiscussionsNotesPayloadBuilder builder =
-                GitLabProjectNotesUpdateIssuesDiscussionsNotesPayloadBuilder.builder(
-                                NotesCatalogFixtures.projectNotesUpdateIssuesDiscussionsNotesPayload())
-                        .resolved(null);
-
-        final GitLabProjectNotesUpdateIssuesDiscussionsNotesPayload built = builder.build();
-
-        assertThat(built.resolved()).isNull();
+    private static Stream<Arguments> unmetRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "no required set is given",
+                        valid().body(null).resolved(null),
+                        "exactly one of body or resolved is required"),
+                Arguments.of(
+                        "body and resolved are given",
+                        valid().body("item").resolved(true),
+                        "exactly one of body or resolved is required"));
     }
 
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectNotesUpdateIssuesDiscussionsNotesPayload value =
-                NotesCatalogFixtures.projectNotesUpdateIssuesDiscussionsNotesPayload();
+    @MethodSource("unmetRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuse_whenARequirementIsNotMet(
+            final String name,
+            final GitLabProjectNotesUpdateIssuesDiscussionsNotesPayloadBuilder builder,
+            final String message) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.body()).isEqualTo("body");
-            softly.assertThat(value.resolved()).isEqualTo(true);
-        });
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessage(message);
     }
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectNotesUpdateIssuesDiscussionsNotesPayload original =
-                NotesCatalogFixtures.projectNotesUpdateIssuesDiscussionsNotesPayload();
-
-        final GitLabProjectNotesUpdateIssuesDiscussionsNotesPayload rebuilt =
-                GitLabProjectNotesUpdateIssuesDiscussionsNotesPayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of("only body is given", valid().body("item").resolved(null)),
+                Arguments.of("only resolved is given", valid().body(null).resolved(true)));
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabProjectNotesUpdateIssuesDiscussionsNotesPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectNotesUpdateIssuesDiscussionsNotesPayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(names).containsExactly("body", "resolved");
+        assertThat(thrown).isNull();
     }
 }

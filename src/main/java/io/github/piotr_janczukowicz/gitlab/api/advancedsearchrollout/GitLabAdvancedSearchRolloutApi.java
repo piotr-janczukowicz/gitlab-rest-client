@@ -8,17 +8,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of advanced search rollout. */
 public final class GitLabAdvancedSearchRolloutApi extends GitLabResourceApi {
     private static final PathTemplate UPDATE_ROLLOUT = PathTemplate.of("/elasticsearch_indexed_namespaces/rollout");
     private static final PathTemplate UPDATE_ROLLBACK = PathTemplate.of("/elasticsearch_indexed_namespaces/rollback");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabAdvancedSearchRolloutApi(final GitLabCaller caller) {
         super(caller);
     }

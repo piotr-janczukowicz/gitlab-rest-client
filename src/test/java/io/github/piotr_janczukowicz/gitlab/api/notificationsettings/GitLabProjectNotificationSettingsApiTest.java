@@ -14,25 +14,21 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectNotificationSettingsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectNotificationSettingsApi api() {
         return new GitLabProjectNotificationSettingsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectNotificationSettingsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -48,9 +44,10 @@ class GitLabProjectNotificationSettingsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(NotificationsettingsCatalogFixtures.notificationSetting());
+            softly.assertThat(result).isEqualTo(NotificationSettingsCatalogFixtures.notificationSetting());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/notification_settings");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -63,6 +60,17 @@ class GitLabProjectNotificationSettingsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectNotificationSettingsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
@@ -71,14 +79,15 @@ class GitLabProjectNotificationSettingsApiTest {
 
         final GitLabNotificationSetting result = api().update(
                         "group/sub/project",
-                        NotificationsettingsCatalogFixtures.projectNotificationSettingsUpdatePayload());
+                        NotificationSettingsCatalogFixtures.projectNotificationSettingsUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(NotificationsettingsCatalogFixtures.notificationSetting());
+            softly.assertThat(result).isEqualTo(NotificationSettingsCatalogFixtures.notificationSetting());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/notification_settings");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"level\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -88,8 +97,68 @@ class GitLabProjectNotificationSettingsApiTest {
 
         final Throwable thrown = catchThrowable(() -> api().update(
                         "group/sub/project",
-                        NotificationsettingsCatalogFixtures.projectNotificationSettingsUpdatePayload()));
+                        NotificationSettingsCatalogFixtures.projectNotificationSettingsUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectNotificationSettingsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectNotificationSettingsApi api = api();
+        final GitLabProjectNotificationSettingsUpdatePayload payload =
+                NotificationSettingsCatalogFixtures.projectNotificationSettingsUpdatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200, FileUtils.readString(GitLabNotificationSetting.class, "notification-setting.json")));
+
+        final GitLabNotificationSetting result = api().update("group/sub/project");
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(NotificationSettingsCatalogFixtures.notificationSetting());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/notification_settings");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updateWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().update("group/sub/project"));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateWithoutBody_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectNotificationSettingsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

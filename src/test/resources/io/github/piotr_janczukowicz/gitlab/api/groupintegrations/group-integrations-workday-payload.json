@@ -1,0 +1,9 @@
+{
+  "people_report_url": "people_report_url",
+  "workforce_units_report_url": "workforce_units_report_url",
+  "token_url": "token_url",
+  "client_id": "client_id",
+  "client_secret": "client_secret",
+  "refresh_token": "refresh_token",
+  "use_inherited_settings": true
+}

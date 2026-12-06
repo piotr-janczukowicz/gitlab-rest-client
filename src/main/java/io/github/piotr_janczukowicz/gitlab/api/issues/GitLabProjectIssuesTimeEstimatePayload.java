@@ -1,17 +1,12 @@
 package io.github.piotr_janczukowicz.gitlab.api.issues;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdIssuesIssueIidTimeEstimate}.
- *
- * @param duration the duration
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdIssuesIssueIidTimeEstimate/requestBody")
-public record GitLabProjectIssuesTimeEstimatePayload(
-        @Nullable String duration) {}
+public record GitLabProjectIssuesTimeEstimatePayload(String duration) {
+    public GitLabProjectIssuesTimeEstimatePayload {
+        requireNonNull(duration, "duration");
+    }
+}

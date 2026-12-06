@@ -4,7 +4,6 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
@@ -12,9 +11,7 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Path;
-import java.util.Map;
 
-/** The GitLab operations of project ruby gems. */
 public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
     private static final String PARAM_FILENAME = "fileName";
     private static final String PARAM_ID = "id";
@@ -31,12 +28,6 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
     private static final PathTemplate GET_API_V1_DEPENDENCIES =
             PathTemplate.of("/projects/{id}/packages/rubygems/api/v1/dependencies");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectRubyGemsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -46,9 +37,10 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param fileName the file name
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id} is blank
-     * @throws NullPointerException if {@code fileName} is {@code null}
+     * @throws NullPointerException if {@code fileName} or {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -57,7 +49,7 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(fileName, PARAM_FILENAME);
         requireNonNull(out, PARAM_OUT);
-        return caller.download(get(GET, id, fileName.wireValue()), out);
+        return caller.download(get(GET, id, fileName.value()), out);
     }
 
     /**
@@ -65,9 +57,10 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param fileName the file name
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id} is blank
-     * @throws NullPointerException if {@code fileName} is {@code null}
+     * @throws NullPointerException if {@code fileName} or {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -76,7 +69,7 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(fileName, PARAM_FILENAME);
         requireNonNull(target, PARAM_TARGET);
-        return caller.download(get(GET, id, fileName.wireValue()), target);
+        return caller.download(get(GET, id, fileName.value()), target);
     }
 
     /**
@@ -84,8 +77,10 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param fileName the file name
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id} or {@code fileName} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -101,8 +96,10 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param fileName the file name
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id} or {@code fileName} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -118,8 +115,10 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param fileName the file name
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id} or {@code fileName} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -135,8 +134,10 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param fileName the file name
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id} or {@code fileName} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -180,8 +181,10 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
      * Get api v1 dependencies ({@code GET /projects/{id}/packages/rubygems/api/v1/dependencies}).
      *
      * @param id the id
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -193,8 +196,10 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
      * Get api v1 dependencies ({@code GET /projects/{id}/packages/rubygems/api/v1/dependencies}).
      *
      * @param id the id
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -207,9 +212,10 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param filter the optional query parameters
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id} is blank
-     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws NullPointerException if {@code filter} or {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -219,9 +225,7 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(out, PARAM_OUT);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.download(get(GET_API_V1_DEPENDENCIES, id).withQuery(queryParameters), out);
+        return caller.download(get(GET_API_V1_DEPENDENCIES, id).withQuery(filter.toQueryParameters()), out);
     }
 
     /**
@@ -229,9 +233,10 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param filter the optional query parameters
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id} is blank
-     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws NullPointerException if {@code filter} or {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -241,8 +246,6 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(target, PARAM_TARGET);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.download(get(GET_API_V1_DEPENDENCIES, id).withQuery(queryParameters), target);
+        return caller.download(get(GET_API_V1_DEPENDENCIES, id).withQuery(filter.toQueryParameters()), target);
     }
 }

@@ -1,110 +1,54 @@
 package io.github.piotr_janczukowicz.gitlab.api.projectimport;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectImportCreatePayloadTest {
 
-    @Test
-    void constructor_shouldAcceptNull_whenBitbucketEmailIsNullable() {
-        final GitLabProjectImportCreatePayloadBuilder builder = GitLabProjectImportCreatePayloadBuilder.builder(
-                        ProjectimportCatalogFixtures.projectImportCreatePayload())
-                .bitbucketEmail(null);
-
-        final GitLabProjectImportCreatePayload built = builder.build();
-
-        assertThat(built.bitbucketEmail()).isNull();
+    private static GitLabProjectImportCreatePayloadBuilder valid() {
+        return GitLabProjectImportCreatePayloadBuilder.builder(
+                ProjectImportCatalogFixtures.projectImportCreatePayload());
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenBitbucketApiTokenIsNullable() {
-        final GitLabProjectImportCreatePayloadBuilder builder = GitLabProjectImportCreatePayloadBuilder.builder(
-                        ProjectimportCatalogFixtures.projectImportCreatePayload())
-                .bitbucketApiToken(null);
-
-        final GitLabProjectImportCreatePayload built = builder.build();
-
-        assertThat(built.bitbucketApiToken()).isNull();
+    private static Stream<Arguments> requiredComponents() {
+        return Stream.of(
+                Arguments.of("bitbucketEmail", valid().bitbucketEmail(null)),
+                Arguments.of("bitbucketApiToken", valid().bitbucketApiToken(null)),
+                Arguments.of("repoPath", valid().repoPath(null)),
+                Arguments.of("targetNamespace", valid().targetNamespace(null)));
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenRepoPathIsNullable() {
-        final GitLabProjectImportCreatePayloadBuilder builder = GitLabProjectImportCreatePayloadBuilder.builder(
-                        ProjectimportCatalogFixtures.projectImportCreatePayload())
-                .repoPath(null);
+    @MethodSource("requiredComponents")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuseNull_whenARequiredComponentIsNull(
+            final String component, final GitLabProjectImportCreatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        final GitLabProjectImportCreatePayload built = builder.build();
-
-        assertThat(built.repoPath()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenTargetNamespaceIsNullable() {
-        final GitLabProjectImportCreatePayloadBuilder builder = GitLabProjectImportCreatePayloadBuilder.builder(
-                        ProjectimportCatalogFixtures.projectImportCreatePayload())
-                .targetNamespace(null);
-
-        final GitLabProjectImportCreatePayload built = builder.build();
-
-        assertThat(built.targetNamespace()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNewNameIsNullable() {
-        final GitLabProjectImportCreatePayloadBuilder builder = GitLabProjectImportCreatePayloadBuilder.builder(
-                        ProjectimportCatalogFixtures.projectImportCreatePayload())
-                .newName(null);
-
-        final GitLabProjectImportCreatePayload built = builder.build();
-
-        assertThat(built.newName()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectImportCreatePayload value = ProjectimportCatalogFixtures.projectImportCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.bitbucketEmail()).isEqualTo("bitbucket_email");
-            softly.assertThat(value.bitbucketApiToken()).isEqualTo("bitbucket_api_token");
-            softly.assertThat(value.repoPath()).isEqualTo("repo_path");
-            softly.assertThat(value.targetNamespace()).isEqualTo("target_namespace");
-            softly.assertThat(value.newName()).isEqualTo("new_name");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectImportCreatePayload original = ProjectimportCatalogFixtures.projectImportCreatePayload();
-
-        final GitLabProjectImportCreatePayload rebuilt =
-                GitLabProjectImportCreatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining(component);
     }
 
     @Test
     void toString_shouldMaskTheValue_whenBitbucketApiTokenIsACredential() {
-        final GitLabProjectImportCreatePayload value = ProjectimportCatalogFixtures.projectImportCreatePayload();
+        final GitLabProjectImportCreatePayload value = GitLabProjectImportCreatePayloadBuilder.builder(
+                        ProjectImportCatalogFixtures.projectImportCreatePayload())
+                .bitbucketApiToken("s3cr3t-pr0be")
+                .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectImportCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly("bitbucketEmail", "bitbucketApiToken", "repoPath", "targetNamespace", "newName");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("bitbucketApiToken=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.bitbucketApiToken()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

@@ -1,0 +1,10 @@
+{
+  "name": "name",
+  "tags": [
+    {
+      "key": "key",
+      "value": "value"
+    }
+  ],
+  "artifact_location": "artifact_location"
+}

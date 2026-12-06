@@ -4,10 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabBulkImport;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -15,9 +14,7 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 
-/** The GitLab operations of offline transfers. */
 public final class GitLabOfflineTransfersApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/offline_exports");
     private static final PathTemplate CALL = PathTemplate.of("/offline_exports/{id}");
@@ -25,14 +22,8 @@ public final class GitLabOfflineTransfersApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabImportOfflineExport>> IMPORT_OFFLINE_EXPORT_LIST_TYPE =
             JsonTypes.listOf(GitLabImportOfflineExport.class);
     private static final GitLabListSpec<GitLabImportOfflineExport> IMPORT_OFFLINE_EXPORT_SPEC =
-            GitLabListSpec.offset(IMPORT_OFFLINE_EXPORT_LIST_TYPE);
+            GitLabListSpec.pages(IMPORT_OFFLINE_EXPORT_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabOfflineTransfersApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -89,9 +80,7 @@ public final class GitLabOfflineTransfersApi extends GitLabResourceApi {
             final GitLabOfflineTransfersListFilter filter, final GitLabPageRequest request) throws IOException {
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, IMPORT_OFFLINE_EXPORT_SPEC);
+        return list(LIST, filter.toQueryParameters(), request, IMPORT_OFFLINE_EXPORT_SPEC);
     }
 
     /**

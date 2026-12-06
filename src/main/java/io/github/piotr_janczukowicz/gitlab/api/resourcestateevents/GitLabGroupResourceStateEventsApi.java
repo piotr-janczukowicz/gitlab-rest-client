@@ -4,12 +4,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of group resource state events. */
 public final class GitLabGroupResourceStateEventsApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/groups/{id}/epics/{eventable_id}/resource_state_events");
     private static final PathTemplate GET =
@@ -28,14 +27,8 @@ public final class GitLabGroupResourceStateEventsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabResourceStateEvent>> RESOURCE_STATE_EVENT_LIST_TYPE =
             JsonTypes.listOf(GitLabResourceStateEvent.class);
     private static final GitLabListSpec<GitLabResourceStateEvent> RESOURCE_STATE_EVENT_SPEC =
-            GitLabListSpec.offset(RESOURCE_STATE_EVENT_LIST_TYPE);
+            GitLabListSpec.pages(RESOURCE_STATE_EVENT_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupResourceStateEventsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -72,10 +65,10 @@ public final class GitLabGroupResourceStateEventsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabPage<GitLabResourceStateEvent> list(
             final String id, final long eventableId, final GitLabPageRequest request) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicsEventableIdResourceStateEvents");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicsEventableIdResourceStateEvents");
         requireNotBlank(id, "id");
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, RESOURCE_STATE_EVENT_SPEC, id, eventableId);
+        return list(LIST, Map.of(), request, RESOURCE_STATE_EVENT_SPEC, id, eventableId);
     }
 
     /**
@@ -93,8 +86,8 @@ public final class GitLabGroupResourceStateEventsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabResourceStateEvent> get(final String id, final long eventableId, final long eventId)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicsEventableIdResourceStateEventsEventId");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicsEventableIdResourceStateEventsEventId");
         requireNotBlank(id, "id");
-        return caller.fetchOrEmpty(get(GET, id, eventableId, eventId), GitLabResourceStateEvent.class);
+        return caller.find(get(GET, id, eventableId, eventId), GitLabResourceStateEvent.class);
     }
 }

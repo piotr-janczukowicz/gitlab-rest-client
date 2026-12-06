@@ -1,26 +1,17 @@
 package io.github.piotr_janczukowicz.gitlab.api.groupandprojectmigrationbydirecttransfer;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import java.util.List;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4BulkImports}.
- *
- * @param configuration the configuration
- * @param entities the entities
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+import io.github.piotr_janczukowicz.util.ListUtils;
+import java.util.List;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4BulkImports/requestBody")
 public record GitLabGroupAndProjectMigrationByDirectTransferCreatePayload(
-        @Nullable GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration configuration,
-        @Nullable List<GitLabGroupAndProjectMigrationByDirectTransferCreateEntity> entities) {
+        GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration configuration,
+        List<GitLabGroupAndProjectMigrationByDirectTransferCreateEntity> entities) {
     public GitLabGroupAndProjectMigrationByDirectTransferCreatePayload {
-        if (entities != null) {
-            entities = List.copyOf(entities);
-        }
+        requireNonNull(configuration, "configuration");
+        entities = ListUtils.copyOf(entities, "entities");
     }
 }

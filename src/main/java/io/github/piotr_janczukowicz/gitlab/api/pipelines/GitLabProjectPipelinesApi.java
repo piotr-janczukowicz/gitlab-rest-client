@@ -7,10 +7,9 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipeline;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipelineBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiVariable;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -18,10 +17,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project pipelines. */
 public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_ID = "id";
@@ -51,17 +48,11 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabCiVariable>> CI_VARIABLE_LIST_TYPE =
             JsonTypes.listOf(GitLabCiVariable.class);
     private static final GitLabListSpec<GitLabCiUserPipeline> CI_USER_PIPELINE_SPEC =
-            GitLabListSpec.offset(CI_USER_PIPELINE_LIST_TYPE);
+            GitLabListSpec.pages(CI_USER_PIPELINE_LIST_TYPE);
     private static final GitLabListSpec<GitLabCiPipelineBasic> CI_PIPELINE_BASIC_SPEC =
-            GitLabListSpec.offset(CI_PIPELINE_BASIC_LIST_TYPE);
-    private static final GitLabListSpec<GitLabCiBridge> CI_BRIDGE_SPEC = GitLabListSpec.offset(CI_BRIDGE_LIST_TYPE);
+            GitLabListSpec.pages(CI_PIPELINE_BASIC_LIST_TYPE);
+    private static final GitLabListSpec<GitLabCiBridge> CI_BRIDGE_SPEC = GitLabListSpec.pages(CI_BRIDGE_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectPipelinesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -117,9 +108,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
             final GitLabProjectPipelinesListFilter filter, final GitLabPageRequest request) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, CI_USER_PIPELINE_SPEC);
+        return list(LIST, filter.toQueryParameters(), request, CI_USER_PIPELINE_SPEC);
     }
 
     /**
@@ -185,9 +174,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_PROJECT, queryParameters, request, CI_PIPELINE_BASIC_SPEC, id);
+        return list(LIST_PROJECT, filter.toQueryParameters(), request, CI_PIPELINE_BASIC_SPEC, id);
     }
 
     /**
@@ -236,9 +223,8 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetch(get(GET_LATEST, id).withQuery(queryParameters), GitLabCiPipelineWithMetadata.class);
+        return caller.fetch(
+                get(GET_LATEST, id).withQuery(filter.toQueryParameters()), GitLabCiPipelineWithMetadata.class);
     }
 
     /**
@@ -253,7 +239,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
      */
     public Optional<GitLabCiPipelineWithMetadata> get(final String id, final long pipelineId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, pipelineId), GitLabCiPipelineWithMetadata.class);
+        return caller.find(get(GET, id, pipelineId), GitLabCiPipelineWithMetadata.class);
     }
 
     /**
@@ -279,7 +265,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
-     * @deprecated GitLab marks this operation as deprecated
+     * @deprecated Deprecated in the API description.
      */
     @Deprecated
     public GitLabPage<GitLabCiBridge> listBridges(final String id, final long pipelineId) throws IOException {
@@ -297,7 +283,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
      * @throws NullPointerException if {@code request} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
-     * @deprecated GitLab marks this operation as deprecated
+     * @deprecated Deprecated in the API description.
      */
     @Deprecated
     public GitLabPage<GitLabCiBridge> listBridges(
@@ -316,7 +302,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
-     * @deprecated GitLab marks this operation as deprecated
+     * @deprecated Deprecated in the API description.
      */
     @Deprecated
     public GitLabPage<GitLabCiBridge> listBridges(
@@ -337,7 +323,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
      * @throws NullPointerException if {@code filter} or {@code request} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
-     * @deprecated GitLab marks this operation as deprecated
+     * @deprecated Deprecated in the API description.
      */
     @Deprecated
     public GitLabPage<GitLabCiBridge> listBridges(
@@ -349,9 +335,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_BRIDGES, queryParameters, request, CI_BRIDGE_SPEC, id, pipelineId);
+        return listValues(LIST_BRIDGES, filter.toQueryValues(), request, CI_BRIDGE_SPEC, id, pipelineId);
     }
 
     /**
@@ -426,9 +410,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_TRIGGER_JOBS, queryParameters, request, CI_BRIDGE_SPEC, id, pipelineId);
+        return listValues(LIST_TRIGGER_JOBS, filter.toQueryValues(), request, CI_BRIDGE_SPEC, id, pipelineId);
     }
 
     /**
@@ -458,7 +440,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
      */
     public Optional<GitLabTestReportEntity> getTestReport(final String id, final long pipelineId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_TEST_REPORT, id, pipelineId), GitLabTestReportEntity.class);
+        return caller.find(get(GET_TEST_REPORT, id, pipelineId), GitLabTestReportEntity.class);
     }
 
     /**
@@ -474,7 +456,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
     public Optional<GitLabTestReportSummaryEntity> getTestReportSummary(final String id, final long pipelineId)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_TEST_REPORT_SUMMARY, id, pipelineId), GitLabTestReportSummaryEntity.class);
+        return caller.find(get(GET_TEST_REPORT_SUMMARY, id, pipelineId), GitLabTestReportSummaryEntity.class);
     }
 
     /**

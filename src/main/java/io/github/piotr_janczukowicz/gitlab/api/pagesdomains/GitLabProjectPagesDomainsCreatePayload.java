@@ -1,34 +1,32 @@
 package io.github.piotr_janczukowicz.gitlab.api.pagesdomains;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.api.GitLabAnnotationValues;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSimpleXor;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdPagesDomains}.
- *
- * @param domain the domain
- * @param certificate the certificate
- * @param key the key
- * @param autoSslEnabled the auto ssl enabled
- * @param userProvidedCertificate the user provided certificate
- * @param userProvidedKey the user provided key
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdPagesDomains/requestBody")
 public record GitLabProjectPagesDomainsCreatePayload(
-        @Nullable String domain,
+        String domain,
 
-        @Nullable @CatalogSimpleXor(GitLabAnnotationValues.XOR_STRING_STRING)
-        String certificate,
-
-        @Nullable @CatalogSimpleXor(GitLabAnnotationValues.XOR_STRING_STRING)
-        String key,
-
+        @Nullable String certificate,
+        @Nullable String key,
         @Nullable Boolean autoSslEnabled,
         @Nullable String userProvidedCertificate,
-        @Nullable String userProvidedKey) {}
+        @Nullable String userProvidedKey) {
+    public GitLabProjectPagesDomainsCreatePayload {
+        requireNonNull(domain, "domain");
+    }
+
+    /**
+     * Describes this record without its secret.
+     *
+     * @return text with {@code key}, {@code userProvidedKey} redacted
+     */
+    @Override
+    public String toString() {
+        return "GitLabProjectPagesDomainsCreatePayload[domain=" + domain + ", certificate=" + certificate
+                + ", key=<redacted>, autoSslEnabled=" + autoSslEnabled + ", userProvidedCertificate="
+                + userProvidedCertificate + ", userProvidedKey=<redacted>]";
+    }
+}

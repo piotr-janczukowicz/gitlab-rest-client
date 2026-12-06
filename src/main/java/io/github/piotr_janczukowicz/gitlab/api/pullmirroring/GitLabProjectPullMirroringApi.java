@@ -12,17 +12,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of project pull mirroring. */
 public final class GitLabProjectPullMirroringApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate GET = PathTemplate.of("/projects/{id}/mirror/pull");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectPullMirroringApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -39,7 +32,7 @@ public final class GitLabProjectPullMirroringApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabPullMirror get(final String id) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMirrorPull");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdMirrorPull");
         requireNotBlank(id, PARAM_ID);
         return caller.fetch(get(GET, id), GitLabPullMirror.class);
     }
@@ -57,10 +50,26 @@ public final class GitLabProjectPullMirroringApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public void create(final String id, final GitLabProjectPullMirroringCreatePayload payload) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdMirrorPull");
+        requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdMirrorPull");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
         caller.send(caller.json(post(GET, id), payload));
+    }
+
+    /**
+     * Create ({@code POST /projects/{id}/mirror/pull}).
+     *
+     * @param id the id
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public void create(final String id) throws IOException {
+        requireTier(GitLabTier.PREMIUM, "postApiV4ProjectsIdMirrorPull");
+        requireNotBlank(id, PARAM_ID);
+        caller.send(post(GET, id));
     }
 
     /**
@@ -78,9 +87,26 @@ public final class GitLabProjectPullMirroringApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabPullMirror update(final String id, final GitLabProjectPullMirroringUpdatePayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "putApiV4ProjectsIdMirrorPull");
+        requireTier(GitLabTier.PREMIUM, "putApiV4ProjectsIdMirrorPull");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(GET, id), payload), GitLabPullMirror.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/mirror/pull}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public GitLabPullMirror update(final String id) throws IOException {
+        requireTier(GitLabTier.PREMIUM, "putApiV4ProjectsIdMirrorPull");
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET, id), GitLabPullMirror.class);
     }
 }

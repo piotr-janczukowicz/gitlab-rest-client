@@ -1,7 +1,3 @@
 {
-  "new_name": "new_name",
-  "color": "color",
-  "description": "description",
-  "archived": true,
-  "priority": 1
+  "new_name": "new_name"
 }

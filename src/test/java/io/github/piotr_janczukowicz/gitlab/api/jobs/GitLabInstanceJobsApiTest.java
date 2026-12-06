@@ -19,28 +19,24 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
 import java.nio.file.Path;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+@SuppressWarnings("PMD.GuardLogStatement")
 @UnitTest
 class GitLabInstanceJobsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabInstanceJobsApi api() {
         return new GitLabInstanceJobsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabInstanceJobsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -52,13 +48,15 @@ class GitLabInstanceJobsApiTest {
                 .thenReturn(response(
                         200, FileUtils.readString(GitLabCiJobRequestResponse.class, "ci-job-request-response.json")));
 
-        final GitLabCiJobRequestResponse result = api().request(JobsCatalogFixtures.instanceJobsRequestPayload());
+        final Optional<GitLabCiJobRequestResponse> result =
+                api().request(JobsCatalogFixtures.instanceJobsRequestPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(JobsCatalogFixtures.ciJobRequestResponse());
+            softly.assertThat(result).contains(JobsCatalogFixtures.ciJobRequestResponse());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/jobs/request");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -72,15 +70,36 @@ class GitLabInstanceJobsApiTest {
     }
 
     @Test
+    void request_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        final Optional<GitLabCiJobRequestResponse> result =
+                api().request(JobsCatalogFixtures.instanceJobsRequestPayload());
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void request_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabInstanceJobsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.request(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void update_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().update(1L, JobsCatalogFixtures.instanceJobsUpdatePayload());
+        api().update(3_000_000_000L, JobsCatalogFixtures.instanceJobsUpdatePayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/jobs/1");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/jobs/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -89,9 +108,19 @@ class GitLabInstanceJobsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown =
-                catchThrowable(() -> api().update(1L, JobsCatalogFixtures.instanceJobsUpdatePayload()));
+                catchThrowable(() -> api().update(3_000_000_000L, JobsCatalogFixtures.instanceJobsUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabInstanceJobsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -101,13 +130,14 @@ class GitLabInstanceJobsApiTest {
                         200,
                         FileUtils.readString(GitLabCiRuntimeEnvironmentKey.class, "ci-runtime-environment-key.json")));
 
-        final Optional<GitLabCiRuntimeEnvironmentKey> result = api().getRuntimeEnvironmentKey(1L);
+        final Optional<GitLabCiRuntimeEnvironmentKey> result = api().getRuntimeEnvironmentKey(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(JobsCatalogFixtures.ciRuntimeEnvironmentKey());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/jobs/1/runtime_environment_key");
+                    .isEqualTo("GET /api/v4/jobs/3000000000/runtime_environment_key");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -115,7 +145,7 @@ class GitLabInstanceJobsApiTest {
     void getRuntimeEnvironmentKey_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabCiRuntimeEnvironmentKey> result = api().getRuntimeEnvironmentKey(1L);
+        final Optional<GitLabCiRuntimeEnvironmentKey> result = api().getRuntimeEnvironmentKey(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -128,25 +158,33 @@ class GitLabInstanceJobsApiTest {
                         FileUtils.readString(GitLabCiRuntimeEnvironmentKey.class, "ci-runtime-environment-key.json")));
 
         api().getRuntimeEnvironmentKey(
-                        1L,
-                        GitLabInstanceJobsGetRuntimeEnvironmentKeyFilterBuilder.builder()
-                                .token("token")
-                                .build());
+                        3_000_000_000L, JobsCatalogFixtures.instanceJobsGetRuntimeEnvironmentKeyFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertThat(request.uri()).hasParameter("token", "token");
     }
 
     @Test
+    void getRuntimeEnvironmentKey_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabInstanceJobsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getRuntimeEnvironmentKey(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void trace_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().trace(1L, JobsCatalogFixtures.instanceJobsTracePayload());
+        api().trace(3_000_000_000L, JobsCatalogFixtures.instanceJobsTracePayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PATCH /api/v4/jobs/1/trace");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PATCH /api/v4/jobs/3000000000/trace");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -154,7 +192,40 @@ class GitLabInstanceJobsApiTest {
     void trace_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().trace(1L, JobsCatalogFixtures.instanceJobsTracePayload()));
+        final Throwable thrown =
+                catchThrowable(() -> api().trace(3_000_000_000L, JobsCatalogFixtures.instanceJobsTracePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void trace_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabInstanceJobsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.trace(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void traceWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().trace(3_000_000_000L);
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PATCH /api/v4/jobs/3000000000/trace");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void traceWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().trace(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -163,12 +234,14 @@ class GitLabInstanceJobsApiTest {
     void authorizeArtifact_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().authorizeArtifact(1L, JobsCatalogFixtures.instanceJobsAuthorizeArtifactPayload());
+        api().authorizeArtifact(3_000_000_000L, JobsCatalogFixtures.instanceJobsAuthorizeArtifactPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/jobs/1/artifacts/authorize");
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/jobs/3000000000/artifacts/authorize");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -176,8 +249,41 @@ class GitLabInstanceJobsApiTest {
     void authorizeArtifact_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(
-                () -> api().authorizeArtifact(1L, JobsCatalogFixtures.instanceJobsAuthorizeArtifactPayload()));
+        final Throwable thrown = catchThrowable(() ->
+                api().authorizeArtifact(3_000_000_000L, JobsCatalogFixtures.instanceJobsAuthorizeArtifactPayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void authorizeArtifact_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabInstanceJobsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.authorizeArtifact(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void authorizeArtifactWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().authorizeArtifact(3_000_000_000L);
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/jobs/3000000000/artifacts/authorize");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void authorizeArtifactWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().authorizeArtifact(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -187,7 +293,7 @@ class GitLabInstanceJobsApiTest {
         when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        final long written = api().getArtifacts(1L, out);
+        final long written = api().getArtifacts(3_000_000_000L, out);
 
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
@@ -200,9 +306,20 @@ class GitLabInstanceJobsApiTest {
         when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
         final Path target = directory.resolve("download.bin");
 
-        final Path written = api().getArtifacts(1L, target);
+        final Path written = api().getArtifacts(3_000_000_000L, target);
 
         assertThat(written).hasContent("abc");
+    }
+
+    @Test
+    void getArtifacts_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabInstanceJobsApi api = api();
+        final OutputStream out = OutputStream.nullOutputStream();
+
+        final Throwable thrown = catchThrowable(() -> api.getArtifacts(3_000_000_000L, null, out));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -210,10 +327,14 @@ class GitLabInstanceJobsApiTest {
         when(transport.execute(any())).thenReturn(response(204, null));
 
         api().createArtifact(
-                        1L, MultipartFormData.builder().text("field", "value").build());
+                        3_000_000_000L,
+                        MultipartFormData.builder().text("field", "value").build());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/jobs/1/artifacts");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/jobs/3000000000/artifacts");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
+        });
     }
 
     @Test
@@ -221,7 +342,8 @@ class GitLabInstanceJobsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createArtifact(
-                        1L, MultipartFormData.builder().text("field", "value").build()));
+                        3_000_000_000L,
+                        MultipartFormData.builder().text("field", "value").build()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -237,6 +359,7 @@ class GitLabInstanceJobsApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.ciJob());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/job");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -252,14 +375,15 @@ class GitLabInstanceJobsApiTest {
     @Test
     void getAllowedAgents_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabCiJob.class, "ci-job.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabCiAllowedAgents.class, "ci-allowed-agents.json")));
 
-        final GitLabCiJob result = api().getAllowedAgents();
+        final GitLabCiAllowedAgents result = api().getAllowedAgents();
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.ciJob());
+            softly.assertThat(result).isEqualTo(JobsCatalogFixtures.ciAllowedAgents());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/job/allowed_agents");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 

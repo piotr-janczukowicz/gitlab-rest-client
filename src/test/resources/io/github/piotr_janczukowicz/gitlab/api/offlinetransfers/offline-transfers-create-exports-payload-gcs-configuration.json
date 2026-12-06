@@ -1,0 +1,12 @@
+{
+  "bucket": "bucket",
+  "gcs_configuration": {
+    "google_project": "google_project",
+    "google_json_key_string": "google_json_key_string"
+  },
+  "entities": [
+    {
+      "full_path": "'source/full/path' not 'https://example.com/source/full/path'"
+    }
+  ]
+}

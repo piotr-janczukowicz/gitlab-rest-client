@@ -1,66 +1,33 @@
 package io.github.piotr_janczukowicz.gitlab.api.userapplications;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabUserApplicationsUpdatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenNameIsNullable() {
+    void constructor_shouldRefuse_whenScopesIsTooShort() {
         final GitLabUserApplicationsUpdatePayloadBuilder builder = GitLabUserApplicationsUpdatePayloadBuilder.builder(
-                        UserapplicationsCatalogFixtures.userApplicationsUpdatePayload())
-                .name(null);
+                        UserApplicationsCatalogFixtures.userApplicationsUpdatePayload())
+                .scopes("");
 
-        final GitLabUserApplicationsUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.name()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenScopesIsNullable() {
+    void constructor_shouldAccept_whenScopesHasTheMinimumLength() {
         final GitLabUserApplicationsUpdatePayloadBuilder builder = GitLabUserApplicationsUpdatePayloadBuilder.builder(
-                        UserapplicationsCatalogFixtures.userApplicationsUpdatePayload())
-                .scopes(null);
+                        UserApplicationsCatalogFixtures.userApplicationsUpdatePayload())
+                .scopes("x".repeat(1));
 
-        final GitLabUserApplicationsUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.scopes()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabUserApplicationsUpdatePayload value =
-                UserapplicationsCatalogFixtures.userApplicationsUpdatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.name()).isEqualTo("name");
-            softly.assertThat(value.scopes()).isEqualTo("scopes");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabUserApplicationsUpdatePayload original =
-                UserapplicationsCatalogFixtures.userApplicationsUpdatePayload();
-
-        final GitLabUserApplicationsUpdatePayload rebuilt =
-                GitLabUserApplicationsUpdatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabUserApplicationsUpdatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("name", "scopes");
+        assertThat(thrown).isNull();
     }
 }

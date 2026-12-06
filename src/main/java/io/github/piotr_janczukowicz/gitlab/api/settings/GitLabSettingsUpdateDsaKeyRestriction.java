@@ -2,11 +2,8 @@ package io.github.piotr_janczukowicz.gitlab.api.settings;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab settings update dsa key restriction. */
-@CatalogSchema("operations/putApiV4ApplicationSettings/requestBody/properties/dsa_key_restriction")
 public enum GitLabSettingsUpdateDsaKeyRestriction {
     N_0(0),
     N_1024(1024),
@@ -14,36 +11,29 @@ public enum GitLabSettingsUpdateDsaKeyRestriction {
     N_3072(3072),
     MINUS_ONE(-1);
 
-    private static final EnumUtils.WireIndex<GitLabSettingsUpdateDsaKeyRestriction> WIRE_INDEX =
-            EnumUtils.index(GitLabSettingsUpdateDsaKeyRestriction.class, value -> String.valueOf(value.wireValue()));
+    private static final EnumUtils.ValueIndex<GitLabSettingsUpdateDsaKeyRestriction> VALUE_INDEX =
+            EnumUtils.index(GitLabSettingsUpdateDsaKeyRestriction.class, constant -> String.valueOf(constant.value));
 
-    private final int wireValue;
+    private final int value;
 
-    GitLabSettingsUpdateDsaKeyRestriction(final int wireValue) {
-        this.wireValue = wireValue;
+    GitLabSettingsUpdateDsaKeyRestriction(final int value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public int wireValue() {
-        return wireValue;
+    public int value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @param value the value of a constant
+     * @return the matching constant
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabSettingsUpdateDsaKeyRestriction fromWire(final int value) {
-        return WIRE_INDEX
-                .fromWire(String.valueOf(value))
-                .orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabSettingsUpdateDsaKeyRestriction of(final int value) {
+        return VALUE_INDEX.require(String.valueOf(value), "settings update dsa key restriction");
     }
 }

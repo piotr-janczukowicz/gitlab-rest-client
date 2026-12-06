@@ -1,14 +1,9 @@
 package io.github.piotr_janczukowicz.gitlab.api.mergerequests;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab instance merge requests list state. */
-@CatalogSchema("operations/getApiV4MergeRequests/parameters/state/schema")
 public enum GitLabInstanceMergeRequestsListState {
     OPENED("opened"),
     CLOSED("closed"),
@@ -16,37 +11,30 @@ public enum GitLabInstanceMergeRequestsListState {
     MERGED("merged"),
     ALL("all");
 
-    private static final EnumUtils.WireIndex<GitLabInstanceMergeRequestsListState> WIRE_INDEX = EnumUtils.index(
-            GitLabInstanceMergeRequestsListState.class, GitLabInstanceMergeRequestsListState::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabInstanceMergeRequestsListState> VALUE_INDEX =
+            EnumUtils.index(GitLabInstanceMergeRequestsListState.class, GitLabInstanceMergeRequestsListState::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabInstanceMergeRequestsListState(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabInstanceMergeRequestsListState(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabInstanceMergeRequestsListState fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabInstanceMergeRequestsListState of(final String value) {
+        return VALUE_INDEX.require(value, "instance merge requests list state");
     }
 }

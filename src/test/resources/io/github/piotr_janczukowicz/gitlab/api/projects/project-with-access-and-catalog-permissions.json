@@ -1,10 +1,10 @@
 {
   "project_access": {
-    "access_level": "access_level",
-    "notification_level": "notification_level"
+    "access_level": 1,
+    "notification_level": 1
   },
   "group_access": {
-    "access_level": "access_level",
-    "notification_level": "notification_level"
+    "access_level": 1,
+    "notification_level": 1
   }
 }

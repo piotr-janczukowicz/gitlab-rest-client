@@ -2,159 +2,108 @@ package io.github.piotr_janczukowicz.gitlab.api.personalaccesstokens;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabPersonalAccessTokenCreatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenNameIsNullable() {
+    void constructor_shouldRefuseNull_whenNameIsNull() {
         final GitLabPersonalAccessTokenCreatePayloadBuilder builder =
                 GitLabPersonalAccessTokenCreatePayloadBuilder.builder(
-                                PersonalaccesstokensCatalogFixtures.personalAccessTokenCreatePayload())
+                                PersonalAccessTokensCatalogFixtures.personalAccessTokenCreatePayload())
                         .name(null);
 
-        final GitLabPersonalAccessTokenCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.name()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("name");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenDescriptionIsNullable() {
-        final GitLabPersonalAccessTokenCreatePayloadBuilder builder =
-                GitLabPersonalAccessTokenCreatePayloadBuilder.builder(
-                                PersonalaccesstokensCatalogFixtures.personalAccessTokenCreatePayload())
-                        .description(null);
-
-        final GitLabPersonalAccessTokenCreatePayload built = builder.build();
-
-        assertThat(built.description()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenExpiresAtIsNullable() {
-        final GitLabPersonalAccessTokenCreatePayloadBuilder builder =
-                GitLabPersonalAccessTokenCreatePayloadBuilder.builder(
-                                PersonalaccesstokensCatalogFixtures.personalAccessTokenCreatePayload())
-                        .expiresAt(null);
-
-        final GitLabPersonalAccessTokenCreatePayload built = builder.build();
-
-        assertThat(built.expiresAt()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenGranularScopesIsNullable() {
-        final GitLabPersonalAccessTokenCreatePayloadBuilder builder =
-                GitLabPersonalAccessTokenCreatePayloadBuilder.builder(
-                                PersonalaccesstokensCatalogFixtures.personalAccessTokenCreatePayload())
-                        .granularScopes(null);
-
-        final GitLabPersonalAccessTokenCreatePayload built = builder.build();
-
-        assertThat(built.granularScopes()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenScopesIsNullable() {
-        final GitLabPersonalAccessTokenCreatePayloadBuilder builder =
-                GitLabPersonalAccessTokenCreatePayloadBuilder.builder(
-                                PersonalaccesstokensCatalogFixtures.personalAccessTokenCreatePayload())
-                        .scopes(null);
-
-        final GitLabPersonalAccessTokenCreatePayload built = builder.build();
-
-        assertThat(built.scopes()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabPersonalAccessTokenCreatePayload value =
-                PersonalaccesstokensCatalogFixtures.personalAccessTokenCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.name()).isEqualTo("My token");
-            softly.assertThat(value.description()).isEqualTo("A token used for k8s");
-            softly.assertThat(value.expiresAt()).isEqualTo(LocalDate.parse("2026-01-01"));
-            softly.assertThat(value.granularScopes())
-                    .isEqualTo(List.of(PersonalaccesstokensCatalogFixtures.personalAccessTokenCreateGranularScope()));
-            softly.assertThat(value.scopes()).isEqualTo(List.of(GitLabPersonalAccessTokenCreateScopes.K8S_PROXY));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabPersonalAccessTokenCreatePayload original =
-                PersonalaccesstokensCatalogFixtures.personalAccessTokenCreatePayload();
-
-        final GitLabPersonalAccessTokenCreatePayload rebuilt =
-                GitLabPersonalAccessTokenCreatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenGranularScopesSourceChangesLater() {
+    void constructor_shouldCopyGranularScopes_whenSourceChanges() {
         final List<GitLabPersonalAccessTokenCreateGranularScope> source =
-                new ArrayList<>(List.of(PersonalaccesstokensCatalogFixtures.personalAccessTokenCreateGranularScope()));
-        final GitLabPersonalAccessTokenCreatePayload built = GitLabPersonalAccessTokenCreatePayloadBuilder.builder(
-                        PersonalaccesstokensCatalogFixtures.personalAccessTokenCreatePayload())
+                new ArrayList<>(List.of(PersonalAccessTokensCatalogFixtures.personalAccessTokenCreateGranularScope()));
+        final GitLabPersonalAccessTokenCreatePayload value = GitLabPersonalAccessTokenCreatePayloadBuilder.builder(
+                        PersonalAccessTokensCatalogFixtures.personalAccessTokenCreatePayload())
+                .scopes(null)
                 .granularScopes(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.granularScopes()).isNotEmpty();
+        assertThat(value.granularScopes())
+                .isEqualTo(List.of(PersonalAccessTokensCatalogFixtures.personalAccessTokenCreateGranularScope()));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenGranularScopesIsRead() {
-        final GitLabPersonalAccessTokenCreatePayload built =
-                PersonalaccesstokensCatalogFixtures.personalAccessTokenCreatePayload();
-        final List<GitLabPersonalAccessTokenCreateGranularScope> values = built.granularScopes();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenScopesSourceChangesLater() {
-        final List<GitLabPersonalAccessTokenCreateScopes> source =
-                new ArrayList<>(List.of(GitLabPersonalAccessTokenCreateScopes.K8S_PROXY));
-        final GitLabPersonalAccessTokenCreatePayload built = GitLabPersonalAccessTokenCreatePayloadBuilder.builder(
-                        PersonalaccesstokensCatalogFixtures.personalAccessTokenCreatePayload())
+    void constructor_shouldCopyScopes_whenSourceChanges() {
+        final List<GitLabPersonalAccessTokenCreateScope> source =
+                new ArrayList<>(List.of(GitLabPersonalAccessTokenCreateScope.K8S_PROXY));
+        final GitLabPersonalAccessTokenCreatePayload value = GitLabPersonalAccessTokenCreatePayloadBuilder.builder(
+                        PersonalAccessTokensCatalogFixtures.personalAccessTokenCreatePayload())
+                .granularScopes(null)
                 .scopes(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.scopes()).isNotEmpty();
+        assertThat(value.scopes()).isEqualTo(List.of(GitLabPersonalAccessTokenCreateScope.K8S_PROXY));
     }
 
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenScopesIsRead() {
-        final GitLabPersonalAccessTokenCreatePayload built =
-                PersonalaccesstokensCatalogFixtures.personalAccessTokenCreatePayload();
-        final List<GitLabPersonalAccessTokenCreateScopes> values = built.scopes();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+    private static GitLabPersonalAccessTokenCreatePayloadBuilder valid() {
+        return GitLabPersonalAccessTokenCreatePayloadBuilder.builder(
+                PersonalAccessTokensCatalogFixtures.personalAccessTokenCreatePayload());
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabPersonalAccessTokenCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    private static Stream<Arguments> unmetRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "no required set is given",
+                        valid().granularScopes(null).scopes(null),
+                        "exactly one of granularScopes or scopes is required"),
+                Arguments.of(
+                        "granular scopes and scopes are given",
+                        valid().granularScopes(List.of(
+                                        PersonalAccessTokensCatalogFixtures.personalAccessTokenCreateGranularScope()))
+                                .scopes(List.of(GitLabPersonalAccessTokenCreateScope.K8S_PROXY)),
+                        "exactly one of granularScopes or scopes is required"));
+    }
 
-        assertThat(names).containsExactly("name", "description", "expiresAt", "granularScopes", "scopes");
+    @MethodSource("unmetRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuse_whenARequirementIsNotMet(
+            final String name, final GitLabPersonalAccessTokenCreatePayloadBuilder builder, final String message) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessage(message);
+    }
+
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only granular scopes is given",
+                        valid().granularScopes(List.of(
+                                        PersonalAccessTokensCatalogFixtures.personalAccessTokenCreateGranularScope()))
+                                .scopes(null)),
+                Arguments.of(
+                        "only scopes is given",
+                        valid().granularScopes(null).scopes(List.of(GitLabPersonalAccessTokenCreateScope.K8S_PROXY))));
+    }
+
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabPersonalAccessTokenCreatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 }

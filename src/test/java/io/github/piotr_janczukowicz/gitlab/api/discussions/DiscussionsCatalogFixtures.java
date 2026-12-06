@@ -6,7 +6,9 @@ import java.util.List;
 
 public final class DiscussionsCatalogFixtures {
 
-    private DiscussionsCatalogFixtures() {}
+    private DiscussionsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabDiscussion discussion() {
         return GitLabDiscussionBuilder.builder()
@@ -35,7 +37,7 @@ public final class DiscussionsCatalogFixtures {
         return GitLabProjectCommitDiscussionCreatePayloadBuilder.builder()
                 .body("body")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .position(DiscussionsCatalogFixtures.projectCommitDiscussionCreatePosition())
+                .position(projectCommitDiscussionCreatePosition())
                 .build();
     }
 
@@ -53,15 +55,15 @@ public final class DiscussionsCatalogFixtures {
                 .height(1)
                 .x(1)
                 .y(1)
-                .lineRange(DiscussionsCatalogFixtures.projectCommitDiscussionCreatePositionLineRange())
+                .lineRange(projectCommitDiscussionCreatePositionLineRange())
                 .build();
     }
 
     public static GitLabProjectCommitDiscussionCreatePositionLineRange
             projectCommitDiscussionCreatePositionLineRange() {
         return GitLabProjectCommitDiscussionCreatePositionLineRangeBuilder.builder()
-                .start(DiscussionsCatalogFixtures.projectCommitDiscussionCreatePositionLineRangeStart())
-                .end(DiscussionsCatalogFixtures.projectCommitDiscussionCreatePositionLineRangeEnd())
+                .start(projectCommitDiscussionCreatePositionLineRangeStart())
+                .end(projectCommitDiscussionCreatePositionLineRangeEnd())
                 .build();
     }
 
@@ -106,7 +108,7 @@ public final class DiscussionsCatalogFixtures {
         return GitLabProjectDiscussionsCreateRequestsDiscussionsPayloadBuilder.builder()
                 .body("body")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .position(DiscussionsCatalogFixtures.projectDiscussionsCreateRequestsDiscussionsPosition())
+                .position(projectDiscussionsCreateRequestsDiscussionsPosition())
                 .build();
     }
 
@@ -125,15 +127,15 @@ public final class DiscussionsCatalogFixtures {
                 .height(1)
                 .x(1)
                 .y(1)
-                .lineRange(DiscussionsCatalogFixtures.projectDiscussionsCreateRequestsDiscussionsPositionLineRange())
+                .lineRange(projectDiscussionsCreateRequestsDiscussionsPositionLineRange())
                 .build();
     }
 
     public static GitLabProjectDiscussionsCreateRequestsDiscussionsPositionLineRange
             projectDiscussionsCreateRequestsDiscussionsPositionLineRange() {
         return GitLabProjectDiscussionsCreateRequestsDiscussionsPositionLineRangeBuilder.builder()
-                .start(DiscussionsCatalogFixtures.projectDiscussionsCreateRequestsDiscussionsPositionLineRangeStart())
-                .end(DiscussionsCatalogFixtures.projectDiscussionsCreateRequestsDiscussionsPositionLineRangeEnd())
+                .start(projectDiscussionsCreateRequestsDiscussionsPositionLineRangeStart())
+                .end(projectDiscussionsCreateRequestsDiscussionsPositionLineRangeEnd())
                 .build();
     }
 
@@ -176,7 +178,6 @@ public final class DiscussionsCatalogFixtures {
             projectDiscussionsUpdateRepositoryCommitsDiscussionsNotePayload() {
         return GitLabProjectDiscussionsUpdateRepositoryCommitsDiscussionsNotePayloadBuilder.builder()
                 .body("body")
-                .resolved(true)
                 .build();
     }
 

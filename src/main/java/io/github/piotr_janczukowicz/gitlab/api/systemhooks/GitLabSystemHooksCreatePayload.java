@@ -1,35 +1,15 @@
 package io.github.piotr_janczukowicz.gitlab.api.systemhooks;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code postApiV4Hooks}.
- *
- * @param url the url
- * @param name the name
- * @param description the description
- * @param token the token
- * @param signingToken the signing token
- * @param pushEvents the push events
- * @param tagPushEvents the tag push events
- * @param mergeRequestsEvents the merge requests events
- * @param repositoryUpdateEvents the repository update events
- * @param enableSslVerification the enable ssl verification
- * @param pushEventsBranchFilter the push events branch filter
- * @param branchFilterStrategy the branch filter strategy
- * @param customWebhookTemplate the custom webhook template
- * @param urlVariables the url variables
- * @param customHeaders the custom headers
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4Hooks/requestBody")
 public record GitLabSystemHooksCreatePayload(
-        @Nullable String url,
+        String url,
         @Nullable String name,
         @Nullable String description,
         @Nullable String token,
@@ -45,12 +25,9 @@ public record GitLabSystemHooksCreatePayload(
         @Nullable List<GitLabSystemHooksCreateUrlVariable> urlVariables,
         @Nullable List<GitLabSystemHooksCreateCustomHeader> customHeaders) {
     public GitLabSystemHooksCreatePayload {
-        if (urlVariables != null) {
-            urlVariables = List.copyOf(urlVariables);
-        }
-        if (customHeaders != null) {
-            customHeaders = List.copyOf(customHeaders);
-        }
+        requireNonNull(url, "url");
+        urlVariables = ListUtils.copy(urlVariables);
+        customHeaders = ListUtils.copy(customHeaders);
     }
 
     /**
@@ -60,8 +37,8 @@ public record GitLabSystemHooksCreatePayload(
      */
     @Override
     public String toString() {
-        return "GitLabSystemHooksCreatePayload[" + "url=" + url + ", name=" + name + ", description=" + description
-                + ", token=<redacted>" + ", signingToken=<redacted>" + ", pushEvents=" + pushEvents + ", tagPushEvents="
+        return "GitLabSystemHooksCreatePayload[url=" + url + ", name=" + name + ", description=" + description
+                + ", token=<redacted>, signingToken=<redacted>, pushEvents=" + pushEvents + ", tagPushEvents="
                 + tagPushEvents + ", mergeRequestsEvents=" + mergeRequestsEvents + ", repositoryUpdateEvents="
                 + repositoryUpdateEvents + ", enableSslVerification=" + enableSslVerification
                 + ", pushEventsBranchFilter=" + pushEventsBranchFilter + ", branchFilterStrategy="

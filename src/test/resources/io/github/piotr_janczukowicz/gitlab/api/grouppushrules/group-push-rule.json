@@ -1,5 +1,5 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "created_at": "2026-01-01T00:00:00Z",
   "commit_message_regex": "[a-zA-Z]",
   "commit_message_negative_regex": "[x+]",
@@ -9,7 +9,7 @@
   "deny_delete_tag": true,
   "member_check": true,
   "prevent_secrets": true,
-  "max_file_size": 1,
+  "max_file_size": 3000000000,
   "commit_committer_check": true,
   "commit_committer_name_check": true,
   "reject_unsigned_commits": true,

@@ -5,7 +5,6 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCommit;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -13,9 +12,7 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 
-/** The GitLab operations of project merge request context commits. */
 public final class GitLabProjectMergeRequestContextCommitsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST =
@@ -24,12 +21,6 @@ public final class GitLabProjectMergeRequestContextCommitsApi extends GitLabReso
             JsonTypes.listOf(GitLabCommitWithLink.class);
     private static final JsonType<List<GitLabCommit>> COMMIT_LIST_TYPE = JsonTypes.listOf(GitLabCommit.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectMergeRequestContextCommitsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -76,17 +67,19 @@ public final class GitLabProjectMergeRequestContextCommitsApi extends GitLabReso
      *
      * @param id the id
      * @param mergeRequestIid the merge request iid
-     * @param commits the commits
+     * @param filter the query parameters
      * @throws IllegalArgumentException if {@code id} is blank
-     * @throws NullPointerException if {@code commits} is {@code null}
+     * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void delete(final String id, final long mergeRequestIid, final List<String> commits) throws IOException {
+    public void delete(
+            final String id,
+            final long mergeRequestIid,
+            final GitLabProjectMergeRequestContextCommitsDeleteFilter filter)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
-        requireNonNull(commits, "commits");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().list("commits", commits).build();
-        caller.send(delete(LIST, id, mergeRequestIid).withQuery(queryParameters));
+        requireNonNull(filter, "filter");
+        caller.send(delete(LIST, id, mergeRequestIid).withQuery(filter.toQueryParameters()));
     }
 }

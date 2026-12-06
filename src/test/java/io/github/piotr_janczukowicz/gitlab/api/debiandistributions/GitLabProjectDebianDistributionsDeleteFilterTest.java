@@ -2,12 +2,9 @@ package io.github.piotr_janczukowicz.gitlab.api.debiandistributions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -16,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectDebianDistributionsDeleteFilterTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenSuiteIsNullable() {
+    void constructor_shouldRefuse_whenSuiteDoesNotMatchThePattern() {
         final GitLabProjectDebianDistributionsDeleteFilterBuilder builder =
                 GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(
                                 GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
@@ -26,18 +23,18 @@ class GitLabProjectDebianDistributionsDeleteFilterTest {
                                         .version("1.0-1")
                                         .description("description")
                                         .validTimeDurationSeconds(1)
-                                        .components(List.of("components"))
-                                        .architectures(List.of("architectures"))
+                                        .components(List.of("component"))
+                                        .architectures(List.of("architecture"))
                                         .build())
-                        .suite(null);
+                        .suite("!");
 
-        final GitLabProjectDebianDistributionsDeleteFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.suite()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("suite");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenOriginIsNullable() {
+    void constructor_shouldRefuse_whenOriginDoesNotMatchThePattern() {
         final GitLabProjectDebianDistributionsDeleteFilterBuilder builder =
                 GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(
                                 GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
@@ -47,18 +44,18 @@ class GitLabProjectDebianDistributionsDeleteFilterTest {
                                         .version("1.0-1")
                                         .description("description")
                                         .validTimeDurationSeconds(1)
-                                        .components(List.of("components"))
-                                        .architectures(List.of("architectures"))
+                                        .components(List.of("component"))
+                                        .architectures(List.of("architecture"))
                                         .build())
-                        .origin(null);
+                        .origin("!");
 
-        final GitLabProjectDebianDistributionsDeleteFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.origin()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("origin");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenLabelIsNullable() {
+    void constructor_shouldRefuse_whenLabelDoesNotMatchThePattern() {
         final GitLabProjectDebianDistributionsDeleteFilterBuilder builder =
                 GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(
                                 GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
@@ -68,18 +65,18 @@ class GitLabProjectDebianDistributionsDeleteFilterTest {
                                         .version("1.0-1")
                                         .description("description")
                                         .validTimeDurationSeconds(1)
-                                        .components(List.of("components"))
-                                        .architectures(List.of("architectures"))
+                                        .components(List.of("component"))
+                                        .architectures(List.of("architecture"))
                                         .build())
-                        .label(null);
+                        .label("!");
 
-        final GitLabProjectDebianDistributionsDeleteFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.label()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("label");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenVersionIsNullable() {
+    void constructor_shouldRefuse_whenVersionDoesNotMatchThePattern() {
         final GitLabProjectDebianDistributionsDeleteFilterBuilder builder =
                 GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(
                                 GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
@@ -89,151 +86,20 @@ class GitLabProjectDebianDistributionsDeleteFilterTest {
                                         .version("1.0-1")
                                         .description("description")
                                         .validTimeDurationSeconds(1)
-                                        .components(List.of("components"))
-                                        .architectures(List.of("architectures"))
+                                        .components(List.of("component"))
+                                        .architectures(List.of("architecture"))
                                         .build())
-                        .version(null);
+                        .version("x");
 
-        final GitLabProjectDebianDistributionsDeleteFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.version()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("version");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenDescriptionIsNullable() {
-        final GitLabProjectDebianDistributionsDeleteFilterBuilder builder =
-                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(
-                                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
-                                        .suite("suite")
-                                        .origin("origin")
-                                        .label("label")
-                                        .version("1.0-1")
-                                        .description("description")
-                                        .validTimeDurationSeconds(1)
-                                        .components(List.of("components"))
-                                        .architectures(List.of("architectures"))
-                                        .build())
-                        .description(null);
-
-        final GitLabProjectDebianDistributionsDeleteFilter built = builder.build();
-
-        assertThat(built.description()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenValidTimeDurationSecondsIsNullable() {
-        final GitLabProjectDebianDistributionsDeleteFilterBuilder builder =
-                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(
-                                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
-                                        .suite("suite")
-                                        .origin("origin")
-                                        .label("label")
-                                        .version("1.0-1")
-                                        .description("description")
-                                        .validTimeDurationSeconds(1)
-                                        .components(List.of("components"))
-                                        .architectures(List.of("architectures"))
-                                        .build())
-                        .validTimeDurationSeconds(null);
-
-        final GitLabProjectDebianDistributionsDeleteFilter built = builder.build();
-
-        assertThat(built.validTimeDurationSeconds()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenComponentsIsNullable() {
-        final GitLabProjectDebianDistributionsDeleteFilterBuilder builder =
-                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(
-                                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
-                                        .suite("suite")
-                                        .origin("origin")
-                                        .label("label")
-                                        .version("1.0-1")
-                                        .description("description")
-                                        .validTimeDurationSeconds(1)
-                                        .components(List.of("components"))
-                                        .architectures(List.of("architectures"))
-                                        .build())
-                        .components(null);
-
-        final GitLabProjectDebianDistributionsDeleteFilter built = builder.build();
-
-        assertThat(built.components()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenArchitecturesIsNullable() {
-        final GitLabProjectDebianDistributionsDeleteFilterBuilder builder =
-                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(
-                                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
-                                        .suite("suite")
-                                        .origin("origin")
-                                        .label("label")
-                                        .version("1.0-1")
-                                        .description("description")
-                                        .validTimeDurationSeconds(1)
-                                        .components(List.of("components"))
-                                        .architectures(List.of("architectures"))
-                                        .build())
-                        .architectures(null);
-
-        final GitLabProjectDebianDistributionsDeleteFilter built = builder.build();
-
-        assertThat(built.architectures()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void constructor_shouldCopyComponents_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
         final GitLabProjectDebianDistributionsDeleteFilter value =
-                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
-                        .suite("suite")
-                        .origin("origin")
-                        .label("label")
-                        .version("1.0-1")
-                        .description("description")
-                        .validTimeDurationSeconds(1)
-                        .components(List.of("components"))
-                        .architectures(List.of("architectures"))
-                        .build();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.suite()).isEqualTo("suite");
-            softly.assertThat(value.origin()).isEqualTo("origin");
-            softly.assertThat(value.label()).isEqualTo("label");
-            softly.assertThat(value.version()).isEqualTo("1.0-1");
-            softly.assertThat(value.description()).isEqualTo("description");
-            softly.assertThat(value.validTimeDurationSeconds()).isEqualTo(1);
-            softly.assertThat(value.components()).isEqualTo(List.of("components"));
-            softly.assertThat(value.architectures()).isEqualTo(List.of("architectures"));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectDebianDistributionsDeleteFilter original =
-                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
-                        .suite("suite")
-                        .origin("origin")
-                        .label("label")
-                        .version("1.0-1")
-                        .description("description")
-                        .validTimeDurationSeconds(1)
-                        .components(List.of("components"))
-                        .architectures(List.of("architectures"))
-                        .build();
-
-        final GitLabProjectDebianDistributionsDeleteFilter rebuilt =
-                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenComponentsSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("components"));
-        final GitLabProjectDebianDistributionsDeleteFilter built =
                 GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(
                                 GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
                                         .suite("suite")
@@ -242,40 +108,21 @@ class GitLabProjectDebianDistributionsDeleteFilterTest {
                                         .version("1.0-1")
                                         .description("description")
                                         .validTimeDurationSeconds(1)
-                                        .components(List.of("components"))
-                                        .architectures(List.of("architectures"))
+                                        .components(List.of("component"))
+                                        .architectures(List.of("architecture"))
                                         .build())
                         .components(source)
                         .build();
+
         source.clear();
 
-        assertThat(built.components()).isNotEmpty();
+        assertThat(value.components()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenComponentsIsRead() {
-        final GitLabProjectDebianDistributionsDeleteFilter built =
-                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
-                        .suite("suite")
-                        .origin("origin")
-                        .label("label")
-                        .version("1.0-1")
-                        .description("description")
-                        .validTimeDurationSeconds(1)
-                        .components(List.of("components"))
-                        .architectures(List.of("architectures"))
-                        .build();
-        final List<String> values = built.components();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenArchitecturesSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("architectures"));
-        final GitLabProjectDebianDistributionsDeleteFilter built =
+    void constructor_shouldCopyArchitectures_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabProjectDebianDistributionsDeleteFilter value =
                 GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(
                                 GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
                                         .suite("suite")
@@ -284,61 +131,15 @@ class GitLabProjectDebianDistributionsDeleteFilterTest {
                                         .version("1.0-1")
                                         .description("description")
                                         .validTimeDurationSeconds(1)
-                                        .components(List.of("components"))
-                                        .architectures(List.of("architectures"))
+                                        .components(List.of("component"))
+                                        .architectures(List.of("architecture"))
                                         .build())
                         .architectures(source)
                         .build();
+
         source.clear();
 
-        assertThat(built.architectures()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenArchitecturesIsRead() {
-        final GitLabProjectDebianDistributionsDeleteFilter built =
-                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
-                        .suite("suite")
-                        .origin("origin")
-                        .label("label")
-                        .version("1.0-1")
-                        .description("description")
-                        .validTimeDurationSeconds(1)
-                        .components(List.of("components"))
-                        .architectures(List.of("architectures"))
-                        .build();
-        final List<String> values = built.architectures();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectDebianDistributionsDeleteFilter.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly(
-                        "suite",
-                        "origin",
-                        "label",
-                        "version",
-                        "description",
-                        "validTimeDurationSeconds",
-                        "components",
-                        "architectures");
-    }
-
-    @Test
-    void empty_shouldHaveNoParameters() {
-        final GitLabProjectDebianDistributionsDeleteFilter empty = GitLabProjectDebianDistributionsDeleteFilter.empty();
-
-        final Map<String, String> query = empty.toQueryParameters();
-
-        assertThat(query).isEmpty();
+        assertThat(value.architectures()).isEqualTo(List.of("item-0"));
     }
 
     @Test
@@ -351,8 +152,8 @@ class GitLabProjectDebianDistributionsDeleteFilterTest {
                         .version("1.0-1")
                         .description("description")
                         .validTimeDurationSeconds(1)
-                        .components(List.of("components"))
-                        .architectures(List.of("architectures"))
+                        .components(List.of("component"))
+                        .architectures(List.of("architecture"))
                         .build();
 
         final Map<String, String> query = filter.toQueryParameters();
@@ -365,8 +166,8 @@ class GitLabProjectDebianDistributionsDeleteFilterTest {
                         Map.entry("version", "1.0-1"),
                         Map.entry("description", "description"),
                         Map.entry("valid_time_duration_seconds", "1"),
-                        Map.entry("components", "components"),
-                        Map.entry("architectures", "architectures"));
+                        Map.entry("components", "component"),
+                        Map.entry("architectures", "architecture"));
     }
 
     @Test
@@ -382,22 +183,38 @@ class GitLabProjectDebianDistributionsDeleteFilterTest {
     }
 
     @Test
-    void toQueryParameters_shouldBeUnmodifiable_whenRead() {
+    void toQueryParameters_shouldBeEmpty_whenNoParameterIsSet() {
         final GitLabProjectDebianDistributionsDeleteFilter filter =
-                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder()
-                        .suite("suite")
-                        .origin("origin")
-                        .label("label")
-                        .version("1.0-1")
-                        .description("description")
-                        .validTimeDurationSeconds(1)
-                        .components(List.of("components"))
-                        .architectures(List.of("architectures"))
-                        .build();
+                GitLabProjectDebianDistributionsDeleteFilter.empty();
+
         final Map<String, String> query = filter.toQueryParameters();
 
-        final Throwable thrown = catchThrowable(() -> query.put("extra", "value"));
+        assertThat(query).isEmpty();
+    }
 
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+    @Test
+    void toQueryParameters_shouldJoinTheValues_whenComponentsHasTwo() {
+        final GitLabProjectDebianDistributionsDeleteFilter filter =
+                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(
+                                GitLabProjectDebianDistributionsDeleteFilter.empty())
+                        .components(List.of("a", "b"))
+                        .build();
+
+        final Map<String, String> query = filter.toQueryParameters();
+
+        assertThat(query).containsEntry("components", "a,b");
+    }
+
+    @Test
+    void toQueryParameters_shouldJoinTheValues_whenArchitecturesHasTwo() {
+        final GitLabProjectDebianDistributionsDeleteFilter filter =
+                GitLabProjectDebianDistributionsDeleteFilterBuilder.builder(
+                                GitLabProjectDebianDistributionsDeleteFilter.empty())
+                        .architectures(List.of("a", "b"))
+                        .build();
+
+        final Map<String, String> query = filter.toQueryParameters();
+
+        assertThat(query).containsEntry("architectures", "a,b");
     }
 }

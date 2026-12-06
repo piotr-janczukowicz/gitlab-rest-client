@@ -1,11 +1,11 @@
 {
   "group": {
-    "id": 1,
+    "id": 3000000000,
     "web_url": "http://gitlab.example.com/groups/diaspora",
     "name": "Diaspora",
     "path": "path",
     "description": "description",
-    "visibility": "visibility",
+    "visibility": "private",
     "share_with_group_lock": true,
     "require_two_factor_authentication": true,
     "two_factor_grace_period": 1,
@@ -45,10 +45,10 @@
     "full_name": "full_name",
     "full_path": "full_path",
     "created_at": "2026-01-01T00:00:00Z",
-    "parent_id": 1,
-    "organization_id": 1,
+    "parent_id": 3000000000,
+    "organization_id": 3000000000,
     "shared_runners_setting": "shared_runners_setting",
-    "max_artifacts_size": 1,
+    "max_artifacts_size": 3000000000,
     "custom_attributes": [
       {
         "key": "foo",
@@ -66,45 +66,51 @@
       "snippets_size": "snippets_size",
       "uploads_size": "uploads_size"
     },
-    "marked_for_deletion_on": "marked_for_deletion_on",
+    "marked_for_deletion_on": "2026-01-01",
     "root_storage_statistics": {
-      "build_artifacts_size": 1,
-      "container_registry_size": 1,
+      "build_artifacts_size": 3000000000,
+      "container_registry_size": 3000000000,
       "container_registry_size_is_estimated": true,
-      "dependency_proxy_size": 1,
-      "lfs_objects_size": 1,
-      "packages_size": 1,
-      "pipeline_artifacts_size": 1,
-      "repository_size": 1,
-      "snippets_size": 1,
-      "storage_size": 1,
-      "uploads_size": 1,
-      "wiki_size": 1
+      "dependency_proxy_size": 3000000000,
+      "lfs_objects_size": 3000000000,
+      "packages_size": 3000000000,
+      "pipeline_artifacts_size": 3000000000,
+      "repository_size": 3000000000,
+      "snippets_size": 3000000000,
+      "storage_size": 3000000000,
+      "uploads_size": 3000000000,
+      "wiki_size": 3000000000
     },
     "ldap_cn": "ldap_cn",
     "ldap_access": "ldap_access",
-    "ldap_group_links": {
-      "cn": "ldap-group-1",
-      "group_access": 1,
-      "provider": "ldapmain",
-      "filter": "id >= 500",
-      "member_role_id": 1
-    },
-    "saml_group_links": {
-      "name": "saml-group-1",
-      "access_level": 1,
-      "member_role_id": 1,
-      "provider": "saml"
-    },
-    "file_template_project_id": 1,
+    "ldap_group_links": [
+      {
+        "cn": "ldap-group-1",
+        "group_access": 5,
+        "provider": "ldapmain",
+        "filter": "id >= 500",
+        "member_role_id": 3000000000
+      }
+    ],
+    "saml_group_links": [
+      {
+        "name": "saml-group-1",
+        "access_level": 5,
+        "member_role_id": 3000000000,
+        "provider": "saml"
+      }
+    ],
+    "file_template_project_id": 3000000000,
     "wiki_access_level": "wiki_access_level",
     "repository_storage": "repository_storage",
     "duo_core_features_enabled": true,
     "duo_features_enabled": true,
     "lock_duo_features_enabled": true,
+    "duo_code_suggestions_enabled": true,
+    "lock_duo_code_suggestions_enabled": true,
     "auto_duo_code_review_enabled": "auto_duo_code_review_enabled",
-    "duo_code_review_depth_allowed": true,
-    "duo_code_review_default_depth": "standard",
+    "duo_code_review_level_allowed": true,
+    "duo_code_review_default_level": "lite",
     "duo_code_review_decisions_enabled": "duo_code_review_decisions_enabled",
     "web_based_commit_signing_enabled": true,
     "allow_personal_snippets": "allow_personal_snippets",

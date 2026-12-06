@@ -5,28 +5,27 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabPersonalAccessToken;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabPersonalAccessTokenWithToken;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequestKind;
 import io.github.piotr_janczukowicz.json.JsonType;
 import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
-/** The GitLab operations of personal access tokens. */
 public final class GitLabPersonalAccessTokensApi extends GitLabResourceApi {
     private static final String PARAM_PAYLOAD = "payload";
     private static final PathTemplate CREATE_USER_PERSONAL_ACCESS_TOKEN =
             PathTemplate.of("/user/personal_access_tokens");
     private static final PathTemplate ROTATE_SELF = PathTemplate.of("/personal_access_tokens/self/rotate");
     private static final PathTemplate GET_SELF = PathTemplate.of("/personal_access_tokens/self");
-    private static final PathTemplate LIST_SELF_ASSOCIATIONS =
+    private static final PathTemplate GET_SELF_ASSOCIATIONS =
             PathTemplate.of("/personal_access_tokens/self/associations");
     private static final PathTemplate LIST = PathTemplate.of("/personal_access_tokens");
     private static final PathTemplate GET = PathTemplate.of("/personal_access_tokens/{id}");
@@ -34,14 +33,8 @@ public final class GitLabPersonalAccessTokensApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabPersonalAccessToken>> PERSONAL_ACCESS_TOKEN_LIST_TYPE =
             JsonTypes.listOf(GitLabPersonalAccessToken.class);
     private static final GitLabListSpec<GitLabPersonalAccessToken> PERSONAL_ACCESS_TOKEN_SPEC =
-            GitLabListSpec.offset(PERSONAL_ACCESS_TOKEN_LIST_TYPE);
+            GitLabListSpec.pages(PERSONAL_ACCESS_TOKEN_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabPersonalAccessTokensApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -79,6 +72,17 @@ public final class GitLabPersonalAccessTokensApi extends GitLabResourceApi {
     }
 
     /**
+     * Rotate self ({@code POST /personal_access_tokens/self/rotate}).
+     *
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPersonalAccessTokenWithToken rotateSelf() throws IOException {
+        return caller.fetch(post(ROTATE_SELF), GitLabPersonalAccessTokenWithToken.class);
+    }
+
+    /**
      * Get self ({@code GET /personal_access_tokens/self}).
      *
      * @return the resource
@@ -100,63 +104,66 @@ public final class GitLabPersonalAccessTokensApi extends GitLabResourceApi {
     }
 
     /**
-     * List self associations ({@code GET /personal_access_tokens/self/associations}).
+     * Get self associations ({@code GET /personal_access_tokens/self/associations}).
      *
-     * @return the first page; the others are requested when they are asked for
+     * @return the resource
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabPersonalAccessToken> listSelfAssociations() throws IOException {
-        return listSelfAssociations(
-                GitLabPersonalAccessTokensListSelfAssociationsFilter.empty(), GitLabPageRequest.byPage());
+    public GitLabPersonalAccessTokenAssociations getSelfAssociations() throws IOException {
+        return getSelfAssociations(
+                GitLabPersonalAccessTokensGetSelfAssociationsFilter.empty(), GitLabPageRequest.none());
     }
 
     /**
-     * List self associations ({@code GET /personal_access_tokens/self/associations}).
+     * Get self associations ({@code GET /personal_access_tokens/self/associations}).
      *
      * @param request the page to start at
-     * @return the first page; the others are requested when they are asked for
+     * @return the resource
      * @throws NullPointerException if {@code request} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabPersonalAccessToken> listSelfAssociations(final GitLabPageRequest request)
+    public GitLabPersonalAccessTokenAssociations getSelfAssociations(final GitLabPageRequest request)
             throws IOException {
-        return listSelfAssociations(GitLabPersonalAccessTokensListSelfAssociationsFilter.empty(), request);
+        return getSelfAssociations(GitLabPersonalAccessTokensGetSelfAssociationsFilter.empty(), request);
     }
 
     /**
-     * List self associations ({@code GET /personal_access_tokens/self/associations}).
+     * Get self associations ({@code GET /personal_access_tokens/self/associations}).
      *
      * @param filter the optional query parameters
-     * @return the first page; the others are requested when they are asked for
+     * @return the resource
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabPersonalAccessToken> listSelfAssociations(
-            final GitLabPersonalAccessTokensListSelfAssociationsFilter filter) throws IOException {
-        return listSelfAssociations(filter, GitLabPageRequest.byPage());
+    public GitLabPersonalAccessTokenAssociations getSelfAssociations(
+            final GitLabPersonalAccessTokensGetSelfAssociationsFilter filter) throws IOException {
+        return getSelfAssociations(filter, GitLabPageRequest.none());
     }
 
     /**
-     * List self associations ({@code GET /personal_access_tokens/self/associations}).
+     * Get self associations ({@code GET /personal_access_tokens/self/associations}).
      *
      * @param filter the optional query parameters
      * @param request the page to start at
-     * @return the first page; the others are requested when they are asked for
+     * @return the resource
      * @throws NullPointerException if {@code filter} or {@code request} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabPersonalAccessToken> listSelfAssociations(
-            final GitLabPersonalAccessTokensListSelfAssociationsFilter filter, final GitLabPageRequest request)
+    public GitLabPersonalAccessTokenAssociations getSelfAssociations(
+            final GitLabPersonalAccessTokensGetSelfAssociationsFilter filter, final GitLabPageRequest request)
             throws IOException {
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_SELF_ASSOCIATIONS, queryParameters, request, PERSONAL_ACCESS_TOKEN_SPEC);
+        return caller.fetch(
+                caller.pageParameters(
+                        get(GET_SELF_ASSOCIATIONS).withQuery(filter.toQueryParameters()),
+                        request,
+                        Set.of(GitLabPageRequestKind.PAGE)),
+                GitLabPersonalAccessTokenAssociations.class);
     }
 
     /**
@@ -211,9 +218,7 @@ public final class GitLabPersonalAccessTokensApi extends GitLabResourceApi {
             final GitLabPersonalAccessTokensListFilter filter, final GitLabPageRequest request) throws IOException {
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, PERSONAL_ACCESS_TOKEN_SPEC);
+        return list(LIST, filter.toQueryParameters(), request, PERSONAL_ACCESS_TOKEN_SPEC);
     }
 
     /**
@@ -225,7 +230,7 @@ public final class GitLabPersonalAccessTokensApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabPersonalAccessToken> get(final long id) throws IOException {
-        return caller.fetchOrEmpty(get(GET, id), GitLabPersonalAccessToken.class);
+        return caller.find(get(GET, id), GitLabPersonalAccessToken.class);
     }
 
     /**
@@ -253,5 +258,17 @@ public final class GitLabPersonalAccessTokensApi extends GitLabResourceApi {
             final long id, final GitLabPersonalAccessTokensRotatePayload payload) throws IOException {
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(post(ROTATE, id), payload), GitLabPersonalAccessTokenWithToken.class);
+    }
+
+    /**
+     * Rotate ({@code POST /personal_access_tokens/{id}/rotate}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPersonalAccessTokenWithToken rotate(final long id) throws IOException {
+        return caller.fetch(post(ROTATE, id), GitLabPersonalAccessTokenWithToken.class);
     }
 }

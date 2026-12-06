@@ -10,19 +10,12 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of import repository from git hub. */
 public final class GitLabImportRepositoryFromGitHubApi extends GitLabResourceApi {
     private static final String PARAM_PAYLOAD = "payload";
     private static final PathTemplate CREATE = PathTemplate.of("/import/github");
     private static final PathTemplate CANCEL = PathTemplate.of("/import/github/cancel");
     private static final PathTemplate CREATE_GIST = PathTemplate.of("/import/github/gists");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabImportRepositoryFromGitHubApi(final GitLabCaller caller) {
         super(caller);
     }

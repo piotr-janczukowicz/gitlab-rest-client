@@ -1,36 +1,41 @@
 package io.github.piotr_janczukowicz.gitlab.api.offlinetransfers;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code postApiV4OfflineExports}.
- *
- * @param bucket the bucket
- * @param awsS3Configuration the aws s3 configuration
- * @param s3CompatibleConfiguration the s3 compatible configuration
- * @param gcsConfiguration the gcs configuration
- * @param gcsHmacConfiguration the gcs hmac configuration
- * @param gcsAdcConfiguration the gcs adc configuration
- * @param entities the entities
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4OfflineExports/requestBody")
 public record GitLabOfflineTransfersCreateExportsPayload(
-        @Nullable String bucket,
+        String bucket,
         @Nullable GitLabOfflineTransfersCreateExportsAwsS3Configuration awsS3Configuration,
         @Nullable GitLabOfflineTransfersCreateExportsS3CompatibleConfiguration s3CompatibleConfiguration,
         @Nullable GitLabOfflineTransfersCreateExportsGcsConfiguration gcsConfiguration,
         @Nullable GitLabOfflineTransfersCreateExportsGcsHmacConfiguration gcsHmacConfiguration,
         @Nullable GitLabOfflineTransfersCreateExportsGcsAdcConfiguration gcsAdcConfiguration,
-        @Nullable List<GitLabOfflineTransfersCreateExportsEntity> entities) {
+        List<GitLabOfflineTransfersCreateExportsEntity> entities) {
     public GitLabOfflineTransfersCreateExportsPayload {
-        if (entities != null) {
-            entities = List.copyOf(entities);
+        requireNonNull(bucket, "bucket");
+        entities = ListUtils.copyOf(entities, "entities");
+        if ((awsS3Configuration == null
+                        && s3CompatibleConfiguration == null
+                        && gcsConfiguration == null
+                        && gcsHmacConfiguration == null
+                        && gcsAdcConfiguration == null)
+                || (awsS3Configuration != null && s3CompatibleConfiguration != null)
+                || (awsS3Configuration != null && gcsConfiguration != null)
+                || (awsS3Configuration != null && gcsHmacConfiguration != null)
+                || (awsS3Configuration != null && gcsAdcConfiguration != null)
+                || (s3CompatibleConfiguration != null && gcsConfiguration != null)
+                || (s3CompatibleConfiguration != null && gcsHmacConfiguration != null)
+                || (s3CompatibleConfiguration != null && gcsAdcConfiguration != null)
+                || (gcsConfiguration != null && gcsHmacConfiguration != null)
+                || (gcsConfiguration != null && gcsAdcConfiguration != null)
+                || (gcsHmacConfiguration != null && gcsAdcConfiguration != null)) {
+            throw new IllegalArgumentException(
+                    "exactly one of awsS3Configuration, s3CompatibleConfiguration, gcsConfiguration, gcsHmacConfiguration or gcsAdcConfiguration is required");
         }
     }
 }

@@ -1,16 +1,16 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "name": "Team Board",
   "hide_backlog_list": true,
   "hide_closed_list": true,
   "group": {
-    "id": 1,
+    "id": 3000000000,
     "web_url": "http://gitlab.example.com/groups/diaspora",
     "name": "Diaspora"
   },
   "labels": [
     {
-      "id": 1,
+      "id": 3000000000,
       "name": "bug",
       "description": "Bug reported by user",
       "text_color": "#FFFFFF",
@@ -21,9 +21,9 @@
   ],
   "lists": [
     {
-      "id": 1,
+      "id": 3000000000,
       "label": {
-        "id": 1,
+        "id": 3000000000,
         "name": "bug",
         "description": "Bug reported by user",
         "text_color": "#FFFFFF",

@@ -4,13 +4,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -18,21 +17,13 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 
-/** The GitLab operations of project dependencies. */
 public final class GitLabProjectDependenciesApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/dependencies");
     private static final JsonType<List<GitLabDependency>> DEPENDENCY_LIST_TYPE =
             JsonTypes.listOf(GitLabDependency.class);
-    private static final GitLabListSpec<GitLabDependency> DEPENDENCY_SPEC = GitLabListSpec.offset(DEPENDENCY_LIST_TYPE);
+    private static final GitLabListSpec<GitLabDependency> DEPENDENCY_SPEC = GitLabListSpec.pages(DEPENDENCY_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectDependenciesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -104,12 +95,10 @@ public final class GitLabProjectDependenciesApi extends GitLabResourceApi {
     public GitLabPage<GitLabDependency> list(
             final String id, final GitLabProjectDependenciesListFilter filter, final GitLabPageRequest request)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4ProjectsIdDependencies");
+        requireTier(GitLabTier.ULTIMATE, "getApiV4ProjectsIdDependencies");
         requireNotBlank(id, "id");
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, DEPENDENCY_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, DEPENDENCY_SPEC, id);
     }
 }

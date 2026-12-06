@@ -1,0 +1,9 @@
+{
+  "id": 3000000000,
+  "name": "build",
+  "token": "glcbt-64_abc",
+  "artifacts_file": {
+    "filename": "artifacts.zip",
+    "size": 3000000000
+  }
+}

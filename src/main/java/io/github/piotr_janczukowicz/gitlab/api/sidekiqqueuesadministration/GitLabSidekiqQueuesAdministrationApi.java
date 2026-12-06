@@ -4,23 +4,14 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
-import java.util.Map;
 
-/** The GitLab operations of sidekiq queues administration. */
 public final class GitLabSidekiqQueuesAdministrationApi extends GitLabResourceApi {
     private static final PathTemplate DELETE = PathTemplate.of("/admin/sidekiq/queues/{queue_name}");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabSidekiqQueuesAdministrationApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -51,8 +42,6 @@ public final class GitLabSidekiqQueuesAdministrationApi extends GitLabResourceAp
             throws IOException {
         requireNotBlank(queueName, "queueName");
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(delete(DELETE, queueName).withQuery(queryParameters));
+        caller.send(delete(DELETE, queueName).withQuery(filter.toQueryParameters()));
     }
 }

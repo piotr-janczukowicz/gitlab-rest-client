@@ -1,151 +1,118 @@
 package io.github.piotr_janczukowicz.gitlab.api.mergerequestapprovalsettings;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabGroupMergeRequestApprovalSettingsUpdatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenAllowAuthorApprovalIsNullable() {
+    void constructor_shouldRefuse_whenNoRequiredSetIsGiven() {
         final GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder builder =
                 GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder.builder(
-                                MergerequestapprovalsettingsCatalogFixtures
+                                MergeRequestApprovalSettingsCatalogFixtures
                                         .groupMergeRequestApprovalSettingsUpdatePayload())
-                        .allowAuthorApproval(null);
-
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayload built = builder.build();
-
-        assertThat(built.allowAuthorApproval()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAllowCommitterApprovalIsNullable() {
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder builder =
-                GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder.builder(
-                                MergerequestapprovalsettingsCatalogFixtures
-                                        .groupMergeRequestApprovalSettingsUpdatePayload())
-                        .allowCommitterApproval(null);
-
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayload built = builder.build();
-
-        assertThat(built.allowCommitterApproval()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAllowOverridesToApproverListPerMergeRequestIsNullable() {
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder builder =
-                GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder.builder(
-                                MergerequestapprovalsettingsCatalogFixtures
-                                        .groupMergeRequestApprovalSettingsUpdatePayload())
-                        .allowOverridesToApproverListPerMergeRequest(null);
-
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayload built = builder.build();
-
-        assertThat(built.allowOverridesToApproverListPerMergeRequest()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenRetainApprovalsOnPushIsNullable() {
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder builder =
-                GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder.builder(
-                                MergerequestapprovalsettingsCatalogFixtures
-                                        .groupMergeRequestApprovalSettingsUpdatePayload())
-                        .retainApprovalsOnPush(null);
-
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayload built = builder.build();
-
-        assertThat(built.retainApprovalsOnPush()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenSelectiveCodeOwnerRemovalsIsNullable() {
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder builder =
-                GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder.builder(
-                                MergerequestapprovalsettingsCatalogFixtures
-                                        .groupMergeRequestApprovalSettingsUpdatePayload())
-                        .selectiveCodeOwnerRemovals(null);
-
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayload built = builder.build();
-
-        assertThat(built.selectiveCodeOwnerRemovals()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenRequirePasswordToApproveIsNullable() {
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder builder =
-                GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder.builder(
-                                MergerequestapprovalsettingsCatalogFixtures
-                                        .groupMergeRequestApprovalSettingsUpdatePayload())
-                        .requirePasswordToApprove(null);
-
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayload built = builder.build();
-
-        assertThat(built.requirePasswordToApprove()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenRequireReauthenticationToApproveIsNullable() {
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder builder =
-                GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder.builder(
-                                MergerequestapprovalsettingsCatalogFixtures
-                                        .groupMergeRequestApprovalSettingsUpdatePayload())
+                        .allowAuthorApproval(null)
+                        .allowCommitterApproval(null)
+                        .allowOverridesToApproverListPerMergeRequest(null)
+                        .retainApprovalsOnPush(null)
+                        .selectiveCodeOwnerRemovals(null)
+                        .requirePasswordToApprove(null)
                         .requireReauthenticationToApprove(null);
 
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.requireReauthenticationToApprove()).isNull();
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(
+                        "at least one of allowAuthorApproval, allowCommitterApproval, allowOverridesToApproverListPerMergeRequest, retainApprovalsOnPush, selectiveCodeOwnerRemovals, requirePasswordToApprove or requireReauthenticationToApprove is required");
     }
 
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayload value =
-                MergerequestapprovalsettingsCatalogFixtures.groupMergeRequestApprovalSettingsUpdatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.allowAuthorApproval()).isEqualTo(true);
-            softly.assertThat(value.allowCommitterApproval()).isEqualTo(true);
-            softly.assertThat(value.allowOverridesToApproverListPerMergeRequest())
-                    .isEqualTo(true);
-            softly.assertThat(value.retainApprovalsOnPush()).isEqualTo(true);
-            softly.assertThat(value.selectiveCodeOwnerRemovals()).isEqualTo(true);
-            softly.assertThat(value.requirePasswordToApprove()).isEqualTo(true);
-            softly.assertThat(value.requireReauthenticationToApprove()).isEqualTo(true);
-        });
+    private static GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder valid() {
+        return GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder.builder(
+                MergeRequestApprovalSettingsCatalogFixtures.groupMergeRequestApprovalSettingsUpdatePayload());
     }
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayload original =
-                MergerequestapprovalsettingsCatalogFixtures.groupMergeRequestApprovalSettingsUpdatePayload();
-
-        final GitLabGroupMergeRequestApprovalSettingsUpdatePayload rebuilt =
-                GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only allow author approval is given",
+                        valid().allowAuthorApproval(true)
+                                .allowCommitterApproval(null)
+                                .allowOverridesToApproverListPerMergeRequest(null)
+                                .retainApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(null)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only allow committer approval is given",
+                        valid().allowAuthorApproval(null)
+                                .allowCommitterApproval(true)
+                                .allowOverridesToApproverListPerMergeRequest(null)
+                                .retainApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(null)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only allow overrides to approver list per merge request is given",
+                        valid().allowAuthorApproval(null)
+                                .allowCommitterApproval(null)
+                                .allowOverridesToApproverListPerMergeRequest(true)
+                                .retainApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(null)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only retain approvals on push is given",
+                        valid().allowAuthorApproval(null)
+                                .allowCommitterApproval(null)
+                                .allowOverridesToApproverListPerMergeRequest(null)
+                                .retainApprovalsOnPush(true)
+                                .selectiveCodeOwnerRemovals(null)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only selective code owner removals is given",
+                        valid().allowAuthorApproval(null)
+                                .allowCommitterApproval(null)
+                                .allowOverridesToApproverListPerMergeRequest(null)
+                                .retainApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(true)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only require password to approve is given",
+                        valid().allowAuthorApproval(null)
+                                .allowCommitterApproval(null)
+                                .allowOverridesToApproverListPerMergeRequest(null)
+                                .retainApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(null)
+                                .requirePasswordToApprove(true)
+                                .requireReauthenticationToApprove(null)),
+                Arguments.of(
+                        "only require reauthentication to approve is given",
+                        valid().allowAuthorApproval(null)
+                                .allowCommitterApproval(null)
+                                .allowOverridesToApproverListPerMergeRequest(null)
+                                .retainApprovalsOnPush(null)
+                                .selectiveCodeOwnerRemovals(null)
+                                .requirePasswordToApprove(null)
+                                .requireReauthenticationToApprove(true)));
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabGroupMergeRequestApprovalSettingsUpdatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabGroupMergeRequestApprovalSettingsUpdatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(names)
-                .containsExactly(
-                        "allowAuthorApproval",
-                        "allowCommitterApproval",
-                        "allowOverridesToApproverListPerMergeRequest",
-                        "retainApprovalsOnPush",
-                        "selectiveCodeOwnerRemovals",
-                        "requirePasswordToApprove",
-                        "requireReauthenticationToApprove");
+        assertThat(thrown).isNull();
     }
 }

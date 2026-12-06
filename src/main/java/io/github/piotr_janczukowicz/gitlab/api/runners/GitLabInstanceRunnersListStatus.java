@@ -1,14 +1,9 @@
 package io.github.piotr_janczukowicz.gitlab.api.runners;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab instance runners list status. */
-@CatalogSchema("operations/getApiV4Runners/parameters/status/schema")
 public enum GitLabInstanceRunnersListStatus {
     ACTIVE("active"),
     PAUSED("paused"),
@@ -17,37 +12,30 @@ public enum GitLabInstanceRunnersListStatus {
     NEVER_CONTACTED("never_contacted"),
     STALE("stale");
 
-    private static final EnumUtils.WireIndex<GitLabInstanceRunnersListStatus> WIRE_INDEX =
-            EnumUtils.index(GitLabInstanceRunnersListStatus.class, GitLabInstanceRunnersListStatus::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabInstanceRunnersListStatus> VALUE_INDEX =
+            EnumUtils.index(GitLabInstanceRunnersListStatus.class, GitLabInstanceRunnersListStatus::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabInstanceRunnersListStatus(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabInstanceRunnersListStatus(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabInstanceRunnersListStatus fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabInstanceRunnersListStatus of(final String value) {
+        return VALUE_INDEX.require(value, "instance runners list status");
     }
 }

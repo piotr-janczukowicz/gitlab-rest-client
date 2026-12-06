@@ -14,25 +14,19 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabMarkdownApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabMarkdownApi api() {
         return new GitLabMarkdownApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabMarkdownApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -50,6 +44,7 @@ class GitLabMarkdownApiTest {
             softly.assertThat(result).isEqualTo(MarkdownCatalogFixtures.markdown());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/markdown");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"text\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -60,5 +55,15 @@ class GitLabMarkdownApiTest {
         final Throwable thrown = catchThrowable(() -> api().create(MarkdownCatalogFixtures.markdownCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabMarkdownApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

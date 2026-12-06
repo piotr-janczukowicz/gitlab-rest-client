@@ -1,109 +1,92 @@
 package io.github.piotr_janczukowicz.gitlab.api.agents;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectAgentsCreateUrlConfigurationPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenUrlIsNullable() {
+    void constructor_shouldRefuseNull_whenUrlIsNull() {
         final GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder builder =
                 GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder.builder(
                                 AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload())
                         .url(null);
 
-        final GitLabProjectAgentsCreateUrlConfigurationPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.url()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("url");
+    }
+
+    private static GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder valid() {
+        return GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder.builder(
+                AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload());
+    }
+
+    private static Stream<Arguments> unmetRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "client cert is missing from client cert client key",
+                        valid().clientCert(null).clientKey("item"),
+                        "clientCert and clientKey must both be given or both be null"),
+                Arguments.of(
+                        "client key is missing from client cert client key",
+                        valid().clientCert("item").clientKey(null),
+                        "clientCert and clientKey must both be given or both be null"));
+    }
+
+    @MethodSource("unmetRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuse_whenARequirementIsNotMet(
+            final String name,
+            final GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder builder,
+            final String message) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessage(message);
+    }
+
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "none of client cert client key is given",
+                        valid().clientCert(null).clientKey(null)),
+                Arguments.of(
+                        "client cert client key are given",
+                        valid().clientCert("item").clientKey("item")));
+    }
+
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenClientCertIsNullable() {
-        final GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder builder =
-                GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder.builder(
-                                AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload())
-                        .clientCert(null);
-
-        final GitLabProjectAgentsCreateUrlConfigurationPayload built = builder.build();
-
-        assertThat(built.clientCert()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenClientKeyIsNullable() {
-        final GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder builder =
-                GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder.builder(
-                                AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload())
-                        .clientKey(null);
-
-        final GitLabProjectAgentsCreateUrlConfigurationPayload built = builder.build();
-
-        assertThat(built.clientKey()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenCaCertIsNullable() {
-        final GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder builder =
-                GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder.builder(
-                                AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload())
-                        .caCert(null);
-
-        final GitLabProjectAgentsCreateUrlConfigurationPayload built = builder.build();
-
-        assertThat(built.caCert()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenTlsHostIsNullable() {
-        final GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder builder =
-                GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder.builder(
-                                AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload())
-                        .tlsHost(null);
-
-        final GitLabProjectAgentsCreateUrlConfigurationPayload built = builder.build();
-
-        assertThat(built.tlsHost()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void toString_shouldMaskTheValue_whenClientKeyIsACredential() {
         final GitLabProjectAgentsCreateUrlConfigurationPayload value =
-                AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.url()).isEqualTo("url");
-            softly.assertThat(value.clientCert()).isEqualTo("client_cert");
-            softly.assertThat(value.clientKey()).isEqualTo("client_key");
-            softly.assertThat(value.caCert()).isEqualTo("ca_cert");
-            softly.assertThat(value.tlsHost()).isEqualTo("tls_host");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectAgentsCreateUrlConfigurationPayload original =
-                AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload();
-
-        final GitLabProjectAgentsCreateUrlConfigurationPayload rebuilt =
-                GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder.builder(original)
+                GitLabProjectAgentsCreateUrlConfigurationPayloadBuilder.builder(
+                                AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload())
+                        .clientKey("s3cr3t-pr0be")
                         .build();
 
-        assertThat(rebuilt).isEqualTo(original);
-    }
+        final String text = value.toString();
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabProjectAgentsCreateUrlConfigurationPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("url", "clientCert", "clientKey", "caCert", "tlsHost");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("clientKey=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.clientKey()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

@@ -14,7 +14,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -26,150 +29,153 @@ class GitLabProjectAgentsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
-    @Test
-    void getUrlConfigurations_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations",
-                GitLabApiStubSupport.okJson(FileUtils.readString(
-                        GitLabClusterAgentUrlConfiguration.class, "cluster-agent-url-configuration.json")));
-
-        final Optional<GitLabClusterAgentUrlConfiguration> result;
+    private static <R> R call(final IoFunction<GitLabProjectAgentsApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectAgentsApi(GitLabCaller.of(client)).getUrlConfigurations("group/sub/project", 1L);
+            return request.apply(new GitLabProjectAgentsApi(GitLabCaller.of(client)));
         }
+    }
 
-        assertThat(result).contains(AgentsCatalogFixtures.clusterAgentUrlConfiguration());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations");
+    private static void run(final IoConsumer<GitLabProjectAgentsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectAgentsApi(GitLabCaller.of(client)));
+        }
     }
 
     @Test
-    void getUrlConfigurations_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void listUrlConfigurations_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations",
-                GitLabApiStubSupport.notFound());
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations",
+                GitLabApiStubSupport.okJson("["
+                        + FileUtils.readString(
+                                GitLabClusterAgentUrlConfiguration.class, "cluster-agent-url-configuration.json")
+                        + "]"));
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectAgentsApi(GitLabCaller.of(client))
-                    .getUrlConfigurations("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final List<GitLabClusterAgentUrlConfiguration> result =
+                call(api -> api.listUrlConfigurations("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations");
+        assertThat(result).containsExactly(AgentsCatalogFixtures.clusterAgentUrlConfiguration());
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations");
     }
 
     @Test
     void createUrlConfiguration_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabClusterAgentUrlConfiguration.class, "cluster-agent-url-configuration.json")));
 
-        final GitLabClusterAgentUrlConfiguration result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectAgentsApi(GitLabCaller.of(client))
-                    .createUrlConfiguration(
-                            "group/sub/project",
-                            1L,
-                            AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload());
-        }
+        final GitLabClusterAgentUrlConfiguration result = call(api -> api.createUrlConfiguration(
+                "group/sub/project",
+                3_000_000_000L,
+                AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload()));
 
         assertThat(result).isEqualTo(AgentsCatalogFixtures.clusterAgentUrlConfiguration());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations");
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations",
+                GitLabApiStubSupport.json(AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createUrlConfiguration_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createUrlConfiguration_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectAgentsApi, Object> request = api -> api.createUrlConfiguration(
+                "group/sub/project",
+                3_000_000_000L,
+                AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectAgentsApi api = new GitLabProjectAgentsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createUrlConfiguration(
-                    "group/sub/project", 1L, AgentsCatalogFixtures.projectAgentsCreateUrlConfigurationPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations");
+        HTTP.verifyRequested(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations");
     }
 
     @Test
     void getUrlConfiguration_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabClusterAgentUrlConfiguration.class, "cluster-agent-url-configuration.json")));
 
-        final Optional<GitLabClusterAgentUrlConfiguration> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectAgentsApi(GitLabCaller.of(client))
-                    .getUrlConfiguration("group/sub/project", 1L, 1L);
-        }
+        final Optional<GitLabClusterAgentUrlConfiguration> result =
+                call(api -> api.getUrlConfiguration("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(result).contains(AgentsCatalogFixtures.clusterAgentUrlConfiguration());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations/1");
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations/3000000000");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations/3000000000");
     }
 
     @Test
     void getUrlConfiguration_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations/3000000000",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectAgentsApi(GitLabCaller.of(client))
-                    .getUrlConfiguration("group/sub/project", 1L, 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabClusterAgentUrlConfiguration> result =
+                call(api -> api.getUrlConfiguration("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations/3000000000");
     }
 
     @Test
     void deleteUrlConfiguration_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectAgentsApi(GitLabCaller.of(client)).deleteUrlConfiguration("group/sub/project", 1L, 1L);
-        }
+        run(api -> api.deleteUrlConfiguration("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations/1");
+        HTTP.verifyRequested(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations/3000000000");
     }
 
     @Test
-    void deleteUrlConfiguration_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteUrlConfiguration_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectAgentsApi> request =
+                api -> api.deleteUrlConfiguration("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectAgentsApi api = new GitLabProjectAgentsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteUrlConfiguration("group/sub/project", 1L, 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/url_configurations/1");
+        HTTP.verifyRequested(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/url_configurations/3000000000");
     }
 
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents",
@@ -182,12 +188,8 @@ class GitLabProjectAgentsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabClusterAgent.class, "cluster-agent.json") + "]"));
 
-        final List<GitLabClusterAgent> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectAgentsApi(GitLabCaller.of(client))
-                    .list("group/sub/project")
-                    .all();
-        }
+        final List<GitLabClusterAgent> items =
+                call(api -> api.list("group/sub/project").all());
 
         assertThat(items).containsExactly(CommonCatalogFixtures.clusterAgent(), CommonCatalogFixtures.clusterAgent());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents", 2);
@@ -200,26 +202,26 @@ class GitLabProjectAgentsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabClusterAgent.class, "cluster-agent.json")));
 
-        final GitLabClusterAgent result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectAgentsApi(GitLabCaller.of(client))
-                    .create("group/sub/project", AgentsCatalogFixtures.projectAgentsCreatePayload());
-        }
+        final GitLabClusterAgent result =
+                call(api -> api.create("group/sub/project", AgentsCatalogFixtures.projectAgentsCreatePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.clusterAgent());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents",
+                GitLabApiStubSupport.json(AgentsCatalogFixtures.projectAgentsCreatePayload()));
+        HTTP.verifyHeader(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectAgentsApi, Object> request =
+                api -> api.create("group/sub/project", AgentsCatalogFixtures.projectAgentsCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectAgentsApi api = new GitLabProjectAgentsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.create("group/sub/project", AgentsCatalogFixtures.projectAgentsCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents");
@@ -229,64 +231,62 @@ class GitLabProjectAgentsApiIntegrationTest {
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabClusterAgent.class, "cluster-agent.json")));
 
-        final Optional<GitLabClusterAgent> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectAgentsApi(GitLabCaller.of(client)).get("group/sub/project", 1L);
-        }
+        final Optional<GitLabClusterAgent> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.clusterAgent());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000",
+                GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectAgentsApi(GitLabCaller.of(client))
-                    .get("group/sub/project", 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabClusterAgent> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000");
     }
 
     @Test
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000",
+                GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectAgentsApi(GitLabCaller.of(client)).delete("group/sub/project", 1L);
-        }
+        run(api -> api.delete("group/sub/project", 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1", GitLabApiStubSupport.notFound());
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectAgentsApi> request = api -> api.delete("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectAgentsApi api = new GitLabProjectAgentsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete("group/sub/project", 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000");
     }
 
     @Test
     void listTokens_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens",
                 GitLabApiStubSupport.okJson("["
                                 + FileUtils.readString(
                                         GitLabClusterAgentTokenBasic.class, "cluster-agent-token-basic.json")
@@ -294,123 +294,118 @@ class GitLabProjectAgentsApiIntegrationTest {
                         .header(
                                 "Link",
                                 "<" + base
-                                        + "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens?page=2>; rel=\"next\""),
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabClusterAgentTokenBasic.class, "cluster-agent-token-basic.json")
                                 + "]"));
 
-        final List<GitLabClusterAgentTokenBasic> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabProjectAgentsApi(GitLabCaller.of(client))
-                    .listTokens("group/sub/project", 1L)
-                    .all();
-        }
+        final List<GitLabClusterAgentTokenBasic> items =
+                call(api -> api.listTokens("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items)
                 .containsExactly(
                         AgentsCatalogFixtures.clusterAgentTokenBasic(), AgentsCatalogFixtures.clusterAgentTokenBasic());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens", 2);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens", 2);
     }
 
     @Test
     void createToken_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabClusterAgentTokenWithToken.class, "cluster-agent-token-with-token.json")));
 
-        final GitLabClusterAgentTokenWithToken result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectAgentsApi(GitLabCaller.of(client))
-                    .createToken("group/sub/project", 1L, AgentsCatalogFixtures.projectAgentsCreateTokenPayload());
-        }
+        final GitLabClusterAgentTokenWithToken result = call(api -> api.createToken(
+                "group/sub/project", 3_000_000_000L, AgentsCatalogFixtures.projectAgentsCreateTokenPayload()));
 
         assertThat(result).isEqualTo(AgentsCatalogFixtures.clusterAgentTokenWithToken());
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens",
+                GitLabApiStubSupport.json(AgentsCatalogFixtures.projectAgentsCreateTokenPayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void createToken_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createToken_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectAgentsApi, Object> request = api -> api.createToken(
+                "group/sub/project", 3_000_000_000L, AgentsCatalogFixtures.projectAgentsCreateTokenPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectAgentsApi api = new GitLabProjectAgentsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() ->
-                    api.createToken("group/sub/project", 1L, AgentsCatalogFixtures.projectAgentsCreateTokenPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens");
+        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens");
     }
 
     @Test
     void getToken_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabClusterAgentToken.class, "cluster-agent-token.json")));
 
-        final Optional<GitLabClusterAgentToken> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabProjectAgentsApi(GitLabCaller.of(client)).getToken("group/sub/project", 1L, 1L);
-        }
+        final Optional<GitLabClusterAgentToken> result =
+                call(api -> api.getToken("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(result).contains(AgentsCatalogFixtures.clusterAgentToken());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens/1");
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens/3000000000");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens/3000000000");
     }
 
     @Test
     void getToken_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens/3000000000",
                 GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabProjectAgentsApi(GitLabCaller.of(client))
-                    .getToken("group/sub/project", 1L, 1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabClusterAgentToken> result =
+                call(api -> api.getToken("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens/3000000000");
     }
 
     @Test
     void deleteToken_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens/3000000000",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabProjectAgentsApi(GitLabCaller.of(client)).deleteToken("group/sub/project", 1L, 1L);
-        }
+        run(api -> api.deleteToken("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens/3000000000");
+        HTTP.verifyAbsentBody(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens/3000000000");
     }
 
     @Test
-    void deleteToken_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void deleteToken_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens/1",
+                "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens/3000000000",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectAgentsApi> request =
+                api -> api.deleteToken("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabProjectAgentsApi api = new GitLabProjectAgentsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.deleteToken("group/sub/project", 1L, 1L));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/1/tokens/1");
+        HTTP.verifyRequested(
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/cluster_agents/3000000000/tokens/3000000000");
     }
 }

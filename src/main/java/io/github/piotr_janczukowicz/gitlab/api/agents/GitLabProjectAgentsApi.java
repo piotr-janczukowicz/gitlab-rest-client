@@ -5,12 +5,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabClusterAgent;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -21,11 +21,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project agents. */
 public final class GitLabProjectAgentsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_PAYLOAD = "payload";
-    private static final PathTemplate GET_URL_CONFIGURATIONS =
+    private static final PathTemplate LIST_URL_CONFIGURATIONS =
             PathTemplate.of("/projects/{id}/cluster_agents/{agent_id}/url_configurations");
     private static final PathTemplate GET_URL_CONFIGURATION =
             PathTemplate.of("/projects/{id}/cluster_agents/{agent_id}/url_configurations/{url_configuration_id}");
@@ -34,42 +33,38 @@ public final class GitLabProjectAgentsApi extends GitLabResourceApi {
     private static final PathTemplate LIST_TOKENS = PathTemplate.of("/projects/{id}/cluster_agents/{agent_id}/tokens");
     private static final PathTemplate GET_TOKEN =
             PathTemplate.of("/projects/{id}/cluster_agents/{agent_id}/tokens/{token_id}");
+    private static final JsonType<List<GitLabClusterAgentUrlConfiguration>> CLUSTER_AGENT_URL_CONFIGURATION_LIST_TYPE =
+            JsonTypes.listOf(GitLabClusterAgentUrlConfiguration.class);
     private static final JsonType<List<GitLabClusterAgent>> CLUSTER_AGENT_LIST_TYPE =
             JsonTypes.listOf(GitLabClusterAgent.class);
     private static final JsonType<List<GitLabClusterAgentTokenBasic>> CLUSTER_AGENT_TOKEN_BASIC_LIST_TYPE =
             JsonTypes.listOf(GitLabClusterAgentTokenBasic.class);
     private static final GitLabListSpec<GitLabClusterAgent> CLUSTER_AGENT_SPEC =
-            GitLabListSpec.offset(CLUSTER_AGENT_LIST_TYPE);
+            GitLabListSpec.pages(CLUSTER_AGENT_LIST_TYPE);
     private static final GitLabListSpec<GitLabClusterAgentTokenBasic> CLUSTER_AGENT_TOKEN_BASIC_SPEC =
-            GitLabListSpec.offset(CLUSTER_AGENT_TOKEN_BASIC_LIST_TYPE);
+            GitLabListSpec.pages(CLUSTER_AGENT_TOKEN_BASIC_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectAgentsApi(final GitLabCaller caller) {
         super(caller);
     }
 
     /**
-     * Get url configurations ({@code GET /projects/{id}/cluster_agents/{agent_id}/url_configurations}).
+     * List url configurations ({@code GET /projects/{id}/cluster_agents/{agent_id}/url_configurations}).
      *
      * @param id the id
      * @param agentId the agent id
-     * @return the resource, or empty when GitLab answers 404
+     * @return the items
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public Optional<GitLabClusterAgentUrlConfiguration> getUrlConfigurations(final String id, final long agentId)
+    public List<GitLabClusterAgentUrlConfiguration> listUrlConfigurations(final String id, final long agentId)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4ProjectsIdClusterAgentsAgentIdUrlConfigurations");
+        requireTier(GitLabTier.ULTIMATE, "getApiV4ProjectsIdClusterAgentsAgentIdUrlConfigurations");
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_URL_CONFIGURATIONS, id, agentId), GitLabClusterAgentUrlConfiguration.class);
+        return caller.fetch(get(LIST_URL_CONFIGURATIONS, id, agentId), CLUSTER_AGENT_URL_CONFIGURATION_LIST_TYPE);
     }
 
     /**
@@ -89,11 +84,11 @@ public final class GitLabProjectAgentsApi extends GitLabResourceApi {
     public GitLabClusterAgentUrlConfiguration createUrlConfiguration(
             final String id, final long agentId, final GitLabProjectAgentsCreateUrlConfigurationPayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4ProjectsIdClusterAgentsAgentIdUrlConfigurations");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4ProjectsIdClusterAgentsAgentIdUrlConfigurations");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
-                caller.json(post(GET_URL_CONFIGURATIONS, id, agentId), payload),
+                caller.json(post(LIST_URL_CONFIGURATIONS, id, agentId), payload),
                 GitLabClusterAgentUrlConfiguration.class);
     }
 
@@ -113,10 +108,9 @@ public final class GitLabProjectAgentsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.ULTIMATE)
     public Optional<GitLabClusterAgentUrlConfiguration> getUrlConfiguration(
             final String id, final long agentId, final long urlConfigurationId) throws IOException {
-        caller.requireTier(
-                GitLabTier.ULTIMATE, "getApiV4ProjectsIdClusterAgentsAgentIdUrlConfigurationsUrlConfigurationId");
+        requireTier(GitLabTier.ULTIMATE, "getApiV4ProjectsIdClusterAgentsAgentIdUrlConfigurationsUrlConfigurationId");
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_URL_CONFIGURATION, id, agentId, urlConfigurationId), GitLabClusterAgentUrlConfiguration.class);
     }
 
@@ -135,7 +129,7 @@ public final class GitLabProjectAgentsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.ULTIMATE)
     public void deleteUrlConfiguration(final String id, final long agentId, final long urlConfigurationId)
             throws IOException {
-        caller.requireTier(
+        requireTier(
                 GitLabTier.ULTIMATE, "deleteApiV4ProjectsIdClusterAgentsAgentIdUrlConfigurationsUrlConfigurationId");
         requireNotBlank(id, PARAM_ID);
         caller.send(delete(GET_URL_CONFIGURATION, id, agentId, urlConfigurationId));
@@ -168,7 +162,7 @@ public final class GitLabProjectAgentsApi extends GitLabResourceApi {
     public GitLabPage<GitLabClusterAgent> list(final String id, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, CLUSTER_AGENT_SPEC, id);
+        return list(LIST, Map.of(), request, CLUSTER_AGENT_SPEC, id);
     }
 
     /**
@@ -201,7 +195,7 @@ public final class GitLabProjectAgentsApi extends GitLabResourceApi {
      */
     public Optional<GitLabClusterAgent> get(final String id, final long agentId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, agentId), GitLabClusterAgent.class);
+        return caller.find(get(GET, id, agentId), GitLabClusterAgent.class);
     }
 
     /**
@@ -248,7 +242,7 @@ public final class GitLabProjectAgentsApi extends GitLabResourceApi {
             final String id, final long agentId, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST_TOKENS, Map.of(), request, CLUSTER_AGENT_TOKEN_BASIC_SPEC, id, agentId);
+        return list(LIST_TOKENS, Map.of(), request, CLUSTER_AGENT_TOKEN_BASIC_SPEC, id, agentId);
     }
 
     /**
@@ -286,7 +280,7 @@ public final class GitLabProjectAgentsApi extends GitLabResourceApi {
     public Optional<GitLabClusterAgentToken> getToken(final String id, final long agentId, final long tokenId)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_TOKEN, id, agentId, tokenId), GitLabClusterAgentToken.class);
+        return caller.find(get(GET_TOKEN, id, agentId, tokenId), GitLabClusterAgentToken.class);
     }
 
     /**

@@ -4,7 +4,6 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -12,10 +11,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of database dictionary. */
 public final class GitLabDatabaseDictionaryApi extends GitLabResourceApi {
     private static final PathTemplate LIST_TABLES = PathTemplate.of("/databases/{database_name}/dictionary/tables");
     private static final PathTemplate GET_DICTIONARY_TABLE =
@@ -23,12 +20,6 @@ public final class GitLabDatabaseDictionaryApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabDictionaryTable>> DICTIONARY_TABLE_LIST_TYPE =
             JsonTypes.listOf(GitLabDictionaryTable.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabDatabaseDictionaryApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -63,10 +54,9 @@ public final class GitLabDatabaseDictionaryApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(databaseName, "databaseName");
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
         return caller.fetch(
-                get(LIST_TABLES, databaseName.wireValue()).withQuery(queryParameters), DICTIONARY_TABLE_LIST_TYPE);
+                get(LIST_TABLES, databaseName.value()).withQuery(filter.toQueryParameters()),
+                DICTIONARY_TABLE_LIST_TYPE);
     }
 
     /**
@@ -85,7 +75,6 @@ public final class GitLabDatabaseDictionaryApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(databaseName, "databaseName");
         requireNotBlank(tableName, "tableName");
-        return caller.fetchOrEmpty(
-                get(GET_DICTIONARY_TABLE, databaseName.wireValue(), tableName), GitLabDictionaryTable.class);
+        return caller.find(get(GET_DICTIONARY_TABLE, databaseName.value(), tableName), GitLabDictionaryTable.class);
     }
 }

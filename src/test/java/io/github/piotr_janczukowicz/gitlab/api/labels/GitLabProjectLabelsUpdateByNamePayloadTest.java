@@ -1,106 +1,86 @@
 package io.github.piotr_janczukowicz.gitlab.api.labels;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectLabelsUpdateByNamePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenNewNameIsNullable() {
+    void constructor_shouldRefuse_whenNoRequiredSetIsGiven() {
         final GitLabProjectLabelsUpdateByNamePayloadBuilder builder =
                 GitLabProjectLabelsUpdateByNamePayloadBuilder.builder(
                                 LabelsCatalogFixtures.projectLabelsUpdateByNamePayload())
-                        .newName(null);
-
-        final GitLabProjectLabelsUpdateByNamePayload built = builder.build();
-
-        assertThat(built.newName()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenColorIsNullable() {
-        final GitLabProjectLabelsUpdateByNamePayloadBuilder builder =
-                GitLabProjectLabelsUpdateByNamePayloadBuilder.builder(
-                                LabelsCatalogFixtures.projectLabelsUpdateByNamePayload())
-                        .color(null);
-
-        final GitLabProjectLabelsUpdateByNamePayload built = builder.build();
-
-        assertThat(built.color()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenDescriptionIsNullable() {
-        final GitLabProjectLabelsUpdateByNamePayloadBuilder builder =
-                GitLabProjectLabelsUpdateByNamePayloadBuilder.builder(
-                                LabelsCatalogFixtures.projectLabelsUpdateByNamePayload())
-                        .description(null);
-
-        final GitLabProjectLabelsUpdateByNamePayload built = builder.build();
-
-        assertThat(built.description()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenArchivedIsNullable() {
-        final GitLabProjectLabelsUpdateByNamePayloadBuilder builder =
-                GitLabProjectLabelsUpdateByNamePayloadBuilder.builder(
-                                LabelsCatalogFixtures.projectLabelsUpdateByNamePayload())
-                        .archived(null);
-
-        final GitLabProjectLabelsUpdateByNamePayload built = builder.build();
-
-        assertThat(built.archived()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenPriorityIsNullable() {
-        final GitLabProjectLabelsUpdateByNamePayloadBuilder builder =
-                GitLabProjectLabelsUpdateByNamePayloadBuilder.builder(
-                                LabelsCatalogFixtures.projectLabelsUpdateByNamePayload())
+                        .newName(null)
+                        .color(null)
+                        .description(null)
+                        .archived(null)
                         .priority(null);
 
-        final GitLabProjectLabelsUpdateByNamePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.priority()).isNull();
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("at least one of newName, color, description, archived or priority is required");
     }
 
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectLabelsUpdateByNamePayload value = LabelsCatalogFixtures.projectLabelsUpdateByNamePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.newName()).isEqualTo("new_name");
-            softly.assertThat(value.color()).isEqualTo("color");
-            softly.assertThat(value.description()).isEqualTo("description");
-            softly.assertThat(value.archived()).isEqualTo(true);
-            softly.assertThat(value.priority()).isEqualTo(1);
-        });
+    private static GitLabProjectLabelsUpdateByNamePayloadBuilder valid() {
+        return GitLabProjectLabelsUpdateByNamePayloadBuilder.builder(
+                LabelsCatalogFixtures.projectLabelsUpdateByNamePayload());
     }
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectLabelsUpdateByNamePayload original =
-                LabelsCatalogFixtures.projectLabelsUpdateByNamePayload();
-
-        final GitLabProjectLabelsUpdateByNamePayload rebuilt =
-                GitLabProjectLabelsUpdateByNamePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only new name is given",
+                        valid().newName("item")
+                                .color(null)
+                                .description(null)
+                                .archived(null)
+                                .priority(null)),
+                Arguments.of(
+                        "only color is given",
+                        valid().newName(null)
+                                .color("item")
+                                .description(null)
+                                .archived(null)
+                                .priority(null)),
+                Arguments.of(
+                        "only description is given",
+                        valid().newName(null)
+                                .color(null)
+                                .description("item")
+                                .archived(null)
+                                .priority(null)),
+                Arguments.of(
+                        "only archived is given",
+                        valid().newName(null)
+                                .color(null)
+                                .description(null)
+                                .archived(true)
+                                .priority(null)),
+                Arguments.of(
+                        "only priority is given",
+                        valid().newName(null)
+                                .color(null)
+                                .description(null)
+                                .archived(null)
+                                .priority(1)));
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectLabelsUpdateByNamePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectLabelsUpdateByNamePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(names).containsExactly("newName", "color", "description", "archived", "priority");
+        assertThat(thrown).isNull();
     }
 }

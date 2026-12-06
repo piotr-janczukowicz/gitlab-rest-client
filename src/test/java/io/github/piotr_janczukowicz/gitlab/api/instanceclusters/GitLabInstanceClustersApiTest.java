@@ -18,25 +18,19 @@ import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabInstanceClustersApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabInstanceClustersApi api() {
         return new GitLabInstanceClustersApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabInstanceClustersApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -61,12 +55,13 @@ class GitLabInstanceClustersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabCluster.class, "cluster.json")));
 
-        final Optional<GitLabCluster> result = api().get(1L);
+        final Optional<GitLabCluster> result = api().get(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(CommonCatalogFixtures.cluster());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/admin/clusters/1");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/admin/clusters/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -74,7 +69,7 @@ class GitLabInstanceClustersApiTest {
     void get_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabCluster> result = api().get(1L);
+        final Optional<GitLabCluster> result = api().get(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -84,13 +79,15 @@ class GitLabInstanceClustersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabCluster.class, "cluster.json")));
 
-        final GitLabCluster result = api().update(1L, InstanceclustersCatalogFixtures.instanceClustersUpdatePayload());
+        final GitLabCluster result =
+                api().update(3_000_000_000L, InstanceClustersCatalogFixtures.instanceClustersUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.cluster());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/admin/clusters/1");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/admin/clusters/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -98,8 +95,42 @@ class GitLabInstanceClustersApiTest {
     void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown =
-                catchThrowable(() -> api().update(1L, InstanceclustersCatalogFixtures.instanceClustersUpdatePayload()));
+        final Throwable thrown = catchThrowable(
+                () -> api().update(3_000_000_000L, InstanceClustersCatalogFixtures.instanceClustersUpdatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabInstanceClustersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabCluster.class, "cluster.json")));
+
+        final GitLabCluster result = api().update(3_000_000_000L);
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.cluster());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/admin/clusters/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updateWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().update(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -109,12 +140,13 @@ class GitLabInstanceClustersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabCluster.class, "cluster.json")));
 
-        final Optional<GitLabCluster> result = api().delete(1L);
+        final Optional<GitLabCluster> result = api().delete(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(CommonCatalogFixtures.cluster());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/admin/clusters/1");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/admin/clusters/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -122,7 +154,7 @@ class GitLabInstanceClustersApiTest {
     void delete_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().delete(1L));
+        final Throwable thrown = catchThrowable(() -> api().delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -131,7 +163,7 @@ class GitLabInstanceClustersApiTest {
     void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabCluster> result = api().delete(1L);
+        final Optional<GitLabCluster> result = api().delete(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -141,13 +173,14 @@ class GitLabInstanceClustersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabCluster.class, "cluster.json")));
 
-        final GitLabCluster result = api().add(InstanceclustersCatalogFixtures.instanceClustersAddPayload());
+        final GitLabCluster result = api().add(InstanceClustersCatalogFixtures.instanceClustersAddPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.cluster());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/admin/clusters/add");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -156,8 +189,18 @@ class GitLabInstanceClustersApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown =
-                catchThrowable(() -> api().add(InstanceclustersCatalogFixtures.instanceClustersAddPayload()));
+                catchThrowable(() -> api().add(InstanceClustersCatalogFixtures.instanceClustersAddPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void add_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabInstanceClustersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.add(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

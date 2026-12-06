@@ -12,7 +12,9 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -22,35 +24,41 @@ class GitLabUserTokensApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabUserTokensApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabUserTokensApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void create_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/users/1/personal_access_tokens",
+                "/api/v4/users/3000000000/personal_access_tokens",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabPersonalAccessTokenWithToken.class, "personal-access-token-with-token.json")));
 
-        final GitLabPersonalAccessTokenWithToken result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabUserTokensApi(GitLabCaller.of(client))
-                    .create(1L, UsertokensCatalogFixtures.userTokensCreatePayload());
-        }
+        final GitLabPersonalAccessTokenWithToken result =
+                call(api -> api.create(3_000_000_000L, UserTokensCatalogFixtures.userTokensCreatePayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.personalAccessTokenWithToken());
-        HTTP.verifyRequested(POST, "/api/v4/users/1/personal_access_tokens");
+        HTTP.verifyRequested(POST, "/api/v4/users/3000000000/personal_access_tokens");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/users/3000000000/personal_access_tokens",
+                GitLabApiStubSupport.json(UserTokensCatalogFixtures.userTokensCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/users/3000000000/personal_access_tokens", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/users/1/personal_access_tokens", GitLabApiStubSupport.notFound());
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/users/3000000000/personal_access_tokens", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabUserTokensApi, Object> request =
+                api -> api.create(3_000_000_000L, UserTokensCatalogFixtures.userTokensCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabUserTokensApi api = new GitLabUserTokensApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.create(1L, UsertokensCatalogFixtures.userTokensCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/users/1/personal_access_tokens");
+        HTTP.verifyRequested(POST, "/api/v4/users/3000000000/personal_access_tokens");
     }
 }

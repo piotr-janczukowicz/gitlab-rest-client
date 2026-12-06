@@ -1,30 +1,14 @@
 package io.github.piotr_janczukowicz.gitlab.api.runners;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4RunnersId}.
- *
- * @param description the description
- * @param active the active
- * @param paused the paused
- * @param tagList the tag list
- * @param runUntagged the run untagged
- * @param locked the locked
- * @param accessLevel the access level
- * @param maximumTimeout the maximum timeout
- * @param maintenanceNote the maintenance note
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4RunnersId/requestBody")
 public record GitLabInstanceRunnersUpdatePayload(
         @Nullable String description,
-        @Nullable Boolean active,
+        @Deprecated @Nullable Boolean active,
         @Nullable Boolean paused,
         @Nullable List<String> tagList,
         @Nullable Boolean runUntagged,
@@ -33,8 +17,21 @@ public record GitLabInstanceRunnersUpdatePayload(
         @Nullable Integer maximumTimeout,
         @Nullable String maintenanceNote) {
     public GitLabInstanceRunnersUpdatePayload {
-        if (tagList != null) {
-            tagList = List.copyOf(tagList);
+        tagList = ListUtils.copy(tagList);
+        if (description == null
+                && active == null
+                && paused == null
+                && tagList == null
+                && runUntagged == null
+                && locked == null
+                && accessLevel == null
+                && maximumTimeout == null
+                && maintenanceNote == null) {
+            throw new IllegalArgumentException(
+                    "at least one of description, active, paused, tagList, runUntagged, locked, accessLevel, maximumTimeout or maintenanceNote is required");
+        }
+        if (active != null && paused != null) {
+            throw new IllegalArgumentException("active and paused must not both be given");
         }
     }
 }

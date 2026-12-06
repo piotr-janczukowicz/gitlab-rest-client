@@ -4,9 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project pages domains. */
 public final class GitLabProjectPagesDomainsApi extends GitLabResourceApi {
     private static final String PARAM_DOMAIN = "domain";
     private static final String PARAM_ID = "id";
@@ -27,14 +26,8 @@ public final class GitLabProjectPagesDomainsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabPagesDomain>> PAGES_DOMAIN_LIST_TYPE =
             JsonTypes.listOf(GitLabPagesDomain.class);
     private static final GitLabListSpec<GitLabPagesDomain> PAGES_DOMAIN_SPEC =
-            GitLabListSpec.offset(PAGES_DOMAIN_LIST_TYPE);
+            GitLabListSpec.pages(PAGES_DOMAIN_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectPagesDomainsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -66,7 +59,7 @@ public final class GitLabProjectPagesDomainsApi extends GitLabResourceApi {
     public GitLabPage<GitLabPagesDomain> list(final String id, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, PAGES_DOMAIN_SPEC, id);
+        return list(LIST, Map.of(), request, PAGES_DOMAIN_SPEC, id);
     }
 
     /**
@@ -100,7 +93,7 @@ public final class GitLabProjectPagesDomainsApi extends GitLabResourceApi {
     public Optional<GitLabPagesDomain> get(final String id, final String domain) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(domain, PARAM_DOMAIN);
-        return caller.fetchOrEmpty(get(GET, id, domain), GitLabPagesDomain.class);
+        return caller.find(get(GET, id, domain), GitLabPagesDomain.class);
     }
 
     /**
@@ -109,17 +102,35 @@ public final class GitLabProjectPagesDomainsApi extends GitLabResourceApi {
      * @param id the id
      * @param domain the domain
      * @param payload the request body
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} or {@code domain} is blank
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void update(final String id, final String domain, final GitLabProjectPagesDomainsUpdatePayload payload)
+    public GitLabPagesDomain update(
+            final String id, final String domain, final GitLabProjectPagesDomainsUpdatePayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(domain, PARAM_DOMAIN);
         requireNonNull(payload, "payload");
-        caller.send(caller.json(put(GET, id, domain), payload));
+        return caller.fetch(caller.json(put(GET, id, domain), payload), GitLabPagesDomain.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/pages/domains/{domain}}).
+     *
+     * @param id the id
+     * @param domain the domain
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code domain} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPagesDomain update(final String id, final String domain) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(domain, PARAM_DOMAIN);
+        return caller.fetch(put(GET, id, domain), GitLabPagesDomain.class);
     }
 
     /**

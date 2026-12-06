@@ -1,16 +1,12 @@
 package io.github.piotr_janczukowicz.gitlab.api.agents;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdClusterAgents}.
- *
- * @param name the name
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdClusterAgents/requestBody")
-public record GitLabProjectAgentsCreatePayload(@Nullable String name) {}
+public record GitLabProjectAgentsCreatePayload(String name) {
+    public GitLabProjectAgentsCreatePayload {
+        requireNonNull(name, "name");
+    }
+}

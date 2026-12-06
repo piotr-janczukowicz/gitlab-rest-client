@@ -1,7 +1,7 @@
 {
   "query": "query",
   "user_ids": [
-    1
+    3000000000
   ],
   "skip_users": [
     1

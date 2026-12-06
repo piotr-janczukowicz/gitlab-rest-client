@@ -1,6 +1,6 @@
 {
   "name": "saml-group-1",
-  "access_level": 1,
-  "member_role_id": 1,
+  "access_level": 5,
+  "member_role_id": 3000000000,
   "provider": "saml"
 }

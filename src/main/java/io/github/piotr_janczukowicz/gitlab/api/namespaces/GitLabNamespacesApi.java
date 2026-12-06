@@ -4,10 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -18,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of namespaces. */
 public final class GitLabNamespacesApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate GET = PathTemplate.of("/namespaces/{id}");
@@ -33,15 +31,9 @@ public final class GitLabNamespacesApi extends GitLabResourceApi {
             NAMESPACE_STORAGE_LIMIT_EXCLUSION_LIST_TYPE = JsonTypes.listOf(GitLabNamespaceStorageLimitExclusion.class);
     private static final JsonType<List<GitLabNamespace>> NAMESPACE_LIST_TYPE = JsonTypes.listOf(GitLabNamespace.class);
     private static final GitLabListSpec<GitLabNamespaceStorageLimitExclusion> NAMESPACE_STORAGE_LIMIT_EXCLUSION_SPEC =
-            GitLabListSpec.offset(NAMESPACE_STORAGE_LIMIT_EXCLUSION_LIST_TYPE);
-    private static final GitLabListSpec<GitLabNamespace> NAMESPACE_SPEC = GitLabListSpec.offset(NAMESPACE_LIST_TYPE);
+            GitLabListSpec.pages(NAMESPACE_STORAGE_LIMIT_EXCLUSION_LIST_TYPE);
+    private static final GitLabListSpec<GitLabNamespace> NAMESPACE_SPEC = GitLabListSpec.pages(NAMESPACE_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabNamespacesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -57,7 +49,7 @@ public final class GitLabNamespacesApi extends GitLabResourceApi {
      */
     public Optional<GitLabNamespace> get(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id), GitLabNamespace.class);
+        return caller.find(get(GET, id), GitLabNamespace.class);
     }
 
     /**
@@ -78,6 +70,20 @@ public final class GitLabNamespacesApi extends GitLabResourceApi {
     }
 
     /**
+     * Update ({@code PUT /namespaces/{id}}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabNamespace update(final String id) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET, id), GitLabNamespace.class);
+    }
+
+    /**
      * Get gitlab subscription ({@code GET /namespaces/{id}/gitlab_subscription}).
      *
      * @param id the id
@@ -86,9 +92,9 @@ public final class GitLabNamespacesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabGitlabSubscription> getGitlabSubscription(final String id) throws IOException {
+    public Optional<GitLabSubscription> getGitlabSubscription(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_GITLAB_SUBSCRIPTION, id), GitLabGitlabSubscription.class);
+        return caller.find(get(GET_GITLAB_SUBSCRIPTION, id), GitLabSubscription.class);
     }
 
     /**
@@ -147,7 +153,7 @@ public final class GitLabNamespacesApi extends GitLabResourceApi {
     public GitLabPage<GitLabNamespaceStorageLimitExclusion> listStorageLimitExclusions(final GitLabPageRequest request)
             throws IOException {
         requireNonNull(request, "request");
-        return pageList(LIST_STORAGE_LIMIT_EXCLUSIONS, Map.of(), request, NAMESPACE_STORAGE_LIMIT_EXCLUSION_SPEC);
+        return list(LIST_STORAGE_LIMIT_EXCLUSIONS, Map.of(), request, NAMESPACE_STORAGE_LIMIT_EXCLUSION_SPEC);
     }
 
     /**
@@ -201,9 +207,7 @@ public final class GitLabNamespacesApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, NAMESPACE_SPEC);
+        return list(LIST, filter.toQueryParameters(), request, NAMESPACE_SPEC);
     }
 
     /**
@@ -234,8 +238,6 @@ public final class GitLabNamespacesApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(get(GET_EXISTS, id).withQuery(queryParameters), GitLabNamespaceExistence.class);
+        return caller.find(get(GET_EXISTS, id).withQuery(filter.toQueryParameters()), GitLabNamespaceExistence.class);
     }
 }

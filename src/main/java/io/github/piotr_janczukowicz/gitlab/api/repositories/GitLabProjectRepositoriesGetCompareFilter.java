@@ -1,42 +1,35 @@
 package io.github.piotr_janczukowicz.gitlab.api.repositories;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.http.uri.QueryParameters;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Optional query parameters of the operation {@code getApiV4ProjectsIdRepositoryCompare}, without paging.
- *
- * @param fromProjectId the from project id
- * @param straight the straight
- * @param unidiff the unidiff
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/getApiV4ProjectsIdRepositoryCompare/parameters")
 public record GitLabProjectRepositoriesGetCompareFilter(
+        String from,
+        String to,
         @Nullable Long fromProjectId,
         @Nullable Boolean straight,
         @Nullable Boolean unidiff) {
-    /**
-     * A filter with no parameter set.
-     *
-     * @return the empty filter
-     */
-    public static GitLabProjectRepositoriesGetCompareFilter empty() {
-        return GitLabProjectRepositoriesGetCompareFilterBuilder.builder().build();
+    public GitLabProjectRepositoriesGetCompareFilter {
+        requireNotBlank(from, "from");
+        requireNotBlank(to, "to");
     }
 
-    /**
-     * The query parameters that are set, in declaration order.
-     *
-     * @return an unmodifiable map
-     */
+    public static GitLabProjectRepositoriesGetCompareFilter of(final String from, final String to) {
+        return GitLabProjectRepositoriesGetCompareFilterBuilder.builder()
+                .from(from)
+                .to(to)
+                .build();
+    }
+
     public Map<String, String> toQueryParameters() {
-        return GitLabQueryParameters.builder()
+        return QueryParameters.builder()
+                .text("from", from)
+                .text("to", to)
                 .value("from_project_id", fromProjectId)
                 .value("straight", straight)
                 .value("unidiff", unidiff)

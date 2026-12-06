@@ -2,137 +2,215 @@ package io.github.piotr_janczukowicz.gitlab.api.codesnippets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabVisibility;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabCodeSnippetsUpdatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenContentIsNullable() {
+    void constructor_shouldRefuse_whenContentIsTooShort() {
         final GitLabCodeSnippetsUpdatePayloadBuilder builder = GitLabCodeSnippetsUpdatePayloadBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload())
-                .content(null);
+                        CodeSnippetsCatalogFixtures.codeSnippetsUpdatePayload())
+                .description(null)
+                .fileName(null)
+                .title(null)
+                .visibility(null)
+                .files(null)
+                .files(null)
+                .content("");
 
-        final GitLabCodeSnippetsUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.content()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenDescriptionIsNullable() {
+    void constructor_shouldAccept_whenContentHasTheMinimumLength() {
         final GitLabCodeSnippetsUpdatePayloadBuilder builder = GitLabCodeSnippetsUpdatePayloadBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload())
-                .description(null);
+                        CodeSnippetsCatalogFixtures.codeSnippetsUpdatePayload())
+                .description(null)
+                .fileName(null)
+                .title(null)
+                .visibility(null)
+                .files(null)
+                .files(null)
+                .content("x".repeat(1));
 
-        final GitLabCodeSnippetsUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.description()).isNull();
+        assertThat(thrown).isNull();
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenFileNameIsNullable() {
+    void constructor_shouldRefuse_whenTitleIsTooShort() {
         final GitLabCodeSnippetsUpdatePayloadBuilder builder = GitLabCodeSnippetsUpdatePayloadBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload())
-                .fileName(null);
+                        CodeSnippetsCatalogFixtures.codeSnippetsUpdatePayload())
+                .content(null)
+                .description(null)
+                .fileName(null)
+                .visibility(null)
+                .files(null)
+                .title("");
 
-        final GitLabCodeSnippetsUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.fileName()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenTitleIsNullable() {
+    void constructor_shouldAccept_whenTitleHasTheMinimumLength() {
         final GitLabCodeSnippetsUpdatePayloadBuilder builder = GitLabCodeSnippetsUpdatePayloadBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload())
-                .title(null);
+                        CodeSnippetsCatalogFixtures.codeSnippetsUpdatePayload())
+                .content(null)
+                .description(null)
+                .fileName(null)
+                .visibility(null)
+                .files(null)
+                .title("x".repeat(1));
 
-        final GitLabCodeSnippetsUpdatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.title()).isNull();
+        assertThat(thrown).isNull();
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenVisibilityIsNullable() {
-        final GitLabCodeSnippetsUpdatePayloadBuilder builder = GitLabCodeSnippetsUpdatePayloadBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload())
-                .visibility(null);
-
-        final GitLabCodeSnippetsUpdatePayload built = builder.build();
-
-        assertThat(built.visibility()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenFilesIsNullable() {
-        final GitLabCodeSnippetsUpdatePayloadBuilder builder = GitLabCodeSnippetsUpdatePayloadBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload())
-                .files(null);
-
-        final GitLabCodeSnippetsUpdatePayload built = builder.build();
-
-        assertThat(built.files()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabCodeSnippetsUpdatePayload value = CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.content()).isEqualTo("content");
-            softly.assertThat(value.description()).isEqualTo("description");
-            softly.assertThat(value.fileName()).isEqualTo("file_name");
-            softly.assertThat(value.title()).isEqualTo("title");
-            softly.assertThat(value.visibility()).isEqualTo(GitLabCodeSnippetsUpdateVisibility.PRIVATE);
-            softly.assertThat(value.files()).isEqualTo(List.of(CodesnippetsCatalogFixtures.codeSnippetsUpdateFile()));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabCodeSnippetsUpdatePayload original = CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload();
-
-        final GitLabCodeSnippetsUpdatePayload rebuilt =
-                GitLabCodeSnippetsUpdatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenFilesSourceChangesLater() {
+    void constructor_shouldCopyFiles_whenSourceChanges() {
         final List<GitLabCodeSnippetsUpdateFile> source =
-                new ArrayList<>(List.of(CodesnippetsCatalogFixtures.codeSnippetsUpdateFile()));
-        final GitLabCodeSnippetsUpdatePayload built = GitLabCodeSnippetsUpdatePayloadBuilder.builder(
-                        CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload())
+                new ArrayList<>(List.of(CodeSnippetsCatalogFixtures.codeSnippetsUpdateFile()));
+        final GitLabCodeSnippetsUpdatePayload value = GitLabCodeSnippetsUpdatePayloadBuilder.builder(
+                        CodeSnippetsCatalogFixtures.codeSnippetsUpdatePayload())
+                .content(null)
+                .description(null)
+                .fileName(null)
+                .title(null)
+                .visibility(null)
+                .content(null)
+                .fileName(null)
                 .files(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.files()).isNotEmpty();
+        assertThat(value.files()).isEqualTo(List.of(CodeSnippetsCatalogFixtures.codeSnippetsUpdateFile()));
     }
 
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenFilesIsRead() {
-        final GitLabCodeSnippetsUpdatePayload built = CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload();
-        final List<GitLabCodeSnippetsUpdateFile> values = built.files();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+    private static GitLabCodeSnippetsUpdatePayloadBuilder valid() {
+        return GitLabCodeSnippetsUpdatePayloadBuilder.builder(CodeSnippetsCatalogFixtures.codeSnippetsUpdatePayload());
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabCodeSnippetsUpdatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    private static Stream<Arguments> unmetRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "no required set is given",
+                        valid().content(null)
+                                .description(null)
+                                .fileName(null)
+                                .title(null)
+                                .visibility(null)
+                                .files(null),
+                        "at least one of content, description, fileName, title, visibility or files is required"),
+                Arguments.of(
+                        "content with files",
+                        valid().content("item")
+                                .files(List.of(CodeSnippetsCatalogFixtures.codeSnippetsUpdateFile()))
+                                .fileName(null),
+                        "content and files must not both be given"),
+                Arguments.of(
+                        "file name with files",
+                        valid().fileName("item")
+                                .files(List.of(CodeSnippetsCatalogFixtures.codeSnippetsUpdateFile()))
+                                .content(null),
+                        "fileName and files must not both be given"));
+    }
 
-        assertThat(names).containsExactly("content", "description", "fileName", "title", "visibility", "files");
+    @MethodSource("unmetRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuse_whenARequirementIsNotMet(
+            final String name, final GitLabCodeSnippetsUpdatePayloadBuilder builder, final String message) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessage(message);
+    }
+
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only content is given",
+                        valid().content("item")
+                                .description(null)
+                                .fileName(null)
+                                .title(null)
+                                .visibility(null)
+                                .files(null)),
+                Arguments.of(
+                        "only description is given",
+                        valid().content(null)
+                                .description("item")
+                                .fileName(null)
+                                .title(null)
+                                .visibility(null)
+                                .files(null)),
+                Arguments.of(
+                        "only file name is given",
+                        valid().content(null)
+                                .description(null)
+                                .fileName("item")
+                                .title(null)
+                                .visibility(null)
+                                .files(null)),
+                Arguments.of(
+                        "only title is given",
+                        valid().content(null)
+                                .description(null)
+                                .fileName(null)
+                                .title("item")
+                                .visibility(null)
+                                .files(null)),
+                Arguments.of(
+                        "only visibility is given",
+                        valid().content(null)
+                                .description(null)
+                                .fileName(null)
+                                .title(null)
+                                .visibility(GitLabVisibility.PRIVATE)
+                                .files(null)),
+                Arguments.of(
+                        "only files is given",
+                        valid().content(null)
+                                .description(null)
+                                .fileName(null)
+                                .title(null)
+                                .visibility(null)
+                                .files(List.of(CodeSnippetsCatalogFixtures.codeSnippetsUpdateFile()))),
+                Arguments.of("content without files", valid().content("item").files(null)),
+                Arguments.of(
+                        "files without content",
+                        valid().content(null)
+                                .files(List.of(CodeSnippetsCatalogFixtures.codeSnippetsUpdateFile()))
+                                .fileName(null)),
+                Arguments.of("file name without files", valid().fileName("item").files(null)),
+                Arguments.of(
+                        "files without file name",
+                        valid().fileName(null)
+                                .files(List.of(CodeSnippetsCatalogFixtures.codeSnippetsUpdateFile()))
+                                .content(null)));
+    }
+
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabCodeSnippetsUpdatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 }

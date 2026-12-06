@@ -1,7 +1,7 @@
 {
   "shared_runners_minutes_limit": 1,
   "extra_shared_runners_minutes_limit": 1,
-  "additional_purchased_storage_size": 1,
+  "additional_purchased_storage_size": 3000000000,
   "additional_purchased_storage_ends_on": "2026-01-01",
   "gitlab_subscription_attributes": {
     "start_date": "2026-01-01",

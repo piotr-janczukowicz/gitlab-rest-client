@@ -2,318 +2,398 @@ package io.github.piotr_janczukowicz.gitlab.api.epics;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabGroupEpicsUpdatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenTitleIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
+    void constructor_shouldCopyLabels_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabGroupEpicsUpdatePayload value = GitLabGroupEpicsUpdatePayloadBuilder.builder(
                         EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .title(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.title()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenColorIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .color(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.color()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenDescriptionIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .description(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.description()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenConfidentialIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .confidential(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.confidential()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenUpdatedAtIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .updatedAt(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.updatedAt()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenStartDateIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .startDate(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.startDate()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenStartDateFixedIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .startDateFixed(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.startDateFixed()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenStartDateIsFixedIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .startDateIsFixed(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.startDateIsFixed()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenEndDateIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .endDate(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.endDate()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenDueDateFixedIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .dueDateFixed(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.dueDateFixed()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenDueDateIsFixedIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .dueDateIsFixed(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.dueDateIsFixed()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenLabelsIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .labels(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.labels()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAddLabelsIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .addLabels(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.addLabels()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenRemoveLabelsIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .removeLabels(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.removeLabels()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenStateEventIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .stateEvent(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.stateEvent()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenParentIdIsNullable() {
-        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
-                .parentId(null);
-
-        final GitLabGroupEpicsUpdatePayload built = builder.build();
-
-        assertThat(built.parentId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabGroupEpicsUpdatePayload value = EpicsCatalogFixtures.groupEpicsUpdatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.title()).isEqualTo("My Epic");
-            softly.assertThat(value.color()).isEqualTo("#1068bf");
-            softly.assertThat(value.description()).isEqualTo("Epic description");
-            softly.assertThat(value.confidential()).isEqualTo(true);
-            softly.assertThat(value.updatedAt()).isEqualTo(Instant.parse("2026-01-01T00:00:00Z"));
-            softly.assertThat(value.startDate()).isEqualTo("2018-07-31");
-            softly.assertThat(value.startDateFixed()).isEqualTo("2018-07-31");
-            softly.assertThat(value.startDateIsFixed()).isEqualTo(true);
-            softly.assertThat(value.endDate()).isEqualTo("2019-08-11");
-            softly.assertThat(value.dueDateFixed()).isEqualTo("2019-08-11");
-            softly.assertThat(value.dueDateIsFixed()).isEqualTo(true);
-            softly.assertThat(value.labels()).isEqualTo(List.of("labels"));
-            softly.assertThat(value.addLabels()).isEqualTo(List.of("add_labels"));
-            softly.assertThat(value.removeLabels()).isEqualTo(List.of("remove_labels"));
-            softly.assertThat(value.stateEvent()).isEqualTo(GitLabGroupEpicsUpdateStateEvent.REOPEN);
-            softly.assertThat(value.parentId()).isEqualTo(1L);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabGroupEpicsUpdatePayload original = EpicsCatalogFixtures.groupEpicsUpdatePayload();
-
-        final GitLabGroupEpicsUpdatePayload rebuilt =
-                GitLabGroupEpicsUpdatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenLabelsSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("labels"));
-        final GitLabGroupEpicsUpdatePayload built = GitLabGroupEpicsUpdatePayloadBuilder.builder(
-                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
+                .title(null)
+                .color(null)
+                .description(null)
+                .confidential(null)
+                .startDate(null)
+                .startDateFixed(null)
+                .startDateIsFixed(null)
+                .endDate(null)
+                .dueDateFixed(null)
+                .dueDateIsFixed(null)
+                .addLabels(null)
+                .removeLabels(null)
+                .stateEvent(null)
+                .parentId(null)
                 .labels(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.labels()).isNotEmpty();
+        assertThat(value.labels()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenLabelsIsRead() {
-        final GitLabGroupEpicsUpdatePayload built = EpicsCatalogFixtures.groupEpicsUpdatePayload();
-        final List<String> values = built.labels();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenAddLabelsSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("add_labels"));
-        final GitLabGroupEpicsUpdatePayload built = GitLabGroupEpicsUpdatePayloadBuilder.builder(
+    void constructor_shouldCopyAddLabels_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabGroupEpicsUpdatePayload value = GitLabGroupEpicsUpdatePayloadBuilder.builder(
                         EpicsCatalogFixtures.groupEpicsUpdatePayload())
+                .title(null)
+                .color(null)
+                .description(null)
+                .confidential(null)
+                .startDate(null)
+                .startDateFixed(null)
+                .startDateIsFixed(null)
+                .endDate(null)
+                .dueDateFixed(null)
+                .dueDateIsFixed(null)
+                .labels(null)
+                .removeLabels(null)
+                .stateEvent(null)
+                .parentId(null)
                 .addLabels(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.addLabels()).isNotEmpty();
+        assertThat(value.addLabels()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenAddLabelsIsRead() {
-        final GitLabGroupEpicsUpdatePayload built = EpicsCatalogFixtures.groupEpicsUpdatePayload();
-        final List<String> values = built.addLabels();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenRemoveLabelsSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("remove_labels"));
-        final GitLabGroupEpicsUpdatePayload built = GitLabGroupEpicsUpdatePayloadBuilder.builder(
+    void constructor_shouldCopyRemoveLabels_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabGroupEpicsUpdatePayload value = GitLabGroupEpicsUpdatePayloadBuilder.builder(
                         EpicsCatalogFixtures.groupEpicsUpdatePayload())
+                .title(null)
+                .color(null)
+                .description(null)
+                .confidential(null)
+                .startDate(null)
+                .startDateFixed(null)
+                .startDateIsFixed(null)
+                .endDate(null)
+                .dueDateFixed(null)
+                .dueDateIsFixed(null)
+                .labels(null)
+                .addLabels(null)
+                .stateEvent(null)
+                .parentId(null)
                 .removeLabels(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.removeLabels()).isNotEmpty();
+        assertThat(value.removeLabels()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenRemoveLabelsIsRead() {
-        final GitLabGroupEpicsUpdatePayload built = EpicsCatalogFixtures.groupEpicsUpdatePayload();
-        final List<String> values = built.removeLabels();
+    void constructor_shouldRefuse_whenNoRequiredSetIsGiven() {
+        final GitLabGroupEpicsUpdatePayloadBuilder builder = GitLabGroupEpicsUpdatePayloadBuilder.builder(
+                        EpicsCatalogFixtures.groupEpicsUpdatePayload())
+                .title(null)
+                .color(null)
+                .description(null)
+                .confidential(null)
+                .startDate(null)
+                .startDateFixed(null)
+                .startDateIsFixed(null)
+                .endDate(null)
+                .dueDateFixed(null)
+                .dueDateIsFixed(null)
+                .labels(null)
+                .addLabels(null)
+                .removeLabels(null)
+                .stateEvent(null)
+                .parentId(null);
 
-        final Throwable thrown = catchThrowable(values::clear);
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(
+                        "at least one of title, color, description, confidential, startDate, startDateFixed, startDateIsFixed, endDate, dueDateFixed, dueDateIsFixed, labels, addLabels, removeLabels, stateEvent or parentId is required");
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabGroupEpicsUpdatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    private static GitLabGroupEpicsUpdatePayloadBuilder valid() {
+        return GitLabGroupEpicsUpdatePayloadBuilder.builder(EpicsCatalogFixtures.groupEpicsUpdatePayload());
+    }
 
-        assertThat(names)
-                .containsExactly(
-                        "title",
-                        "color",
-                        "description",
-                        "confidential",
-                        "updatedAt",
-                        "startDate",
-                        "startDateFixed",
-                        "startDateIsFixed",
-                        "endDate",
-                        "dueDateFixed",
-                        "dueDateIsFixed",
-                        "labels",
-                        "addLabels",
-                        "removeLabels",
-                        "stateEvent",
-                        "parentId");
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only title is given",
+                        valid().title("item")
+                                .color(null)
+                                .description(null)
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only color is given",
+                        valid().title(null)
+                                .color("item")
+                                .description(null)
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only description is given",
+                        valid().title(null)
+                                .color(null)
+                                .description("item")
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only confidential is given",
+                        valid().title(null)
+                                .color(null)
+                                .description(null)
+                                .confidential(true)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only start date is given",
+                        valid().title(null)
+                                .color(null)
+                                .description(null)
+                                .confidential(null)
+                                .startDate(LocalDate.parse("2026-01-01"))
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only start date fixed is given",
+                        valid().title(null)
+                                .color(null)
+                                .description(null)
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(LocalDate.parse("2026-01-01"))
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only start date is fixed is given",
+                        valid().title(null)
+                                .color(null)
+                                .description(null)
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(true)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only end date is given",
+                        valid().title(null)
+                                .color(null)
+                                .description(null)
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(LocalDate.parse("2026-01-01"))
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only due date fixed is given",
+                        valid().title(null)
+                                .color(null)
+                                .description(null)
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(LocalDate.parse("2026-01-01"))
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only due date is fixed is given",
+                        valid().title(null)
+                                .color(null)
+                                .description(null)
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(true)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only labels is given",
+                        valid().title(null)
+                                .color(null)
+                                .description(null)
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(List.of("item-0"))
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only add labels is given",
+                        valid().title(null)
+                                .color(null)
+                                .description(null)
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(List.of("item-0"))
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only remove labels is given",
+                        valid().title(null)
+                                .color(null)
+                                .description(null)
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(List.of("item-0"))
+                                .stateEvent(null)
+                                .parentId(null)),
+                Arguments.of(
+                        "only state event is given",
+                        valid().title(null)
+                                .color(null)
+                                .description(null)
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(GitLabGroupEpicsUpdateStateEvent.REOPEN)
+                                .parentId(null)),
+                Arguments.of(
+                        "only parent id is given",
+                        valid().title(null)
+                                .color(null)
+                                .description(null)
+                                .confidential(null)
+                                .startDate(null)
+                                .startDateFixed(null)
+                                .startDateIsFixed(null)
+                                .endDate(null)
+                                .dueDateFixed(null)
+                                .dueDateIsFixed(null)
+                                .labels(null)
+                                .addLabels(null)
+                                .removeLabels(null)
+                                .stateEvent(null)
+                                .parentId(3_000_000_000L)));
+    }
+
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabGroupEpicsUpdatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 }

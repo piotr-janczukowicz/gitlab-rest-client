@@ -2,7 +2,7 @@
   "name": "name",
   "external_url": "external_url",
   "tier": "production",
-  "cluster_agent_id": 1,
+  "cluster_agent_id": 3000000000,
   "kubernetes_namespace": "kubernetes_namespace",
   "flux_resource_path": "flux_resource_path",
   "description": "description",

@@ -1,7 +1,7 @@
 {
   "name": "main",
-  "push_access_level": 30,
-  "merge_access_level": 30,
+  "push_access_level": 0,
+  "merge_access_level": 0,
   "allow_force_push": true,
   "allowed_to_push": [
     {

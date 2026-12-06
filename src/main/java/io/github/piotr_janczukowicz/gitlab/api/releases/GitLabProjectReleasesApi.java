@@ -5,10 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelease;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -16,10 +15,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project releases. */
 public final class GitLabProjectReleasesApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_TAGNAME = "tagName";
@@ -33,14 +30,8 @@ public final class GitLabProjectReleasesApi extends GitLabResourceApi {
             PathTemplate.of("/projects/{id}/releases/permalink/latest/{suffix_path}");
     private static final PathTemplate EVIDENCE = PathTemplate.of("/projects/{id}/releases/{tag_name}/evidence");
     private static final JsonType<List<GitLabRelease>> RELEASE_LIST_TYPE = JsonTypes.listOf(GitLabRelease.class);
-    private static final GitLabListSpec<GitLabRelease> RELEASE_SPEC = GitLabListSpec.offset(RELEASE_LIST_TYPE);
+    private static final GitLabListSpec<GitLabRelease> RELEASE_SPEC = GitLabListSpec.pages(RELEASE_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectReleasesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -107,9 +98,7 @@ public final class GitLabProjectReleasesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, RELEASE_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, RELEASE_SPEC, id);
     }
 
     /**
@@ -160,9 +149,7 @@ public final class GitLabProjectReleasesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(tagName, PARAM_TAGNAME);
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(get(GET, id, tagName).withQuery(queryParameters), GitLabRelease.class);
+        return caller.find(get(GET, id, tagName).withQuery(filter.toQueryParameters()), GitLabRelease.class);
     }
 
     /**
@@ -186,11 +173,27 @@ public final class GitLabProjectReleasesApi extends GitLabResourceApi {
     }
 
     /**
+     * Update ({@code PUT /projects/{id}/releases/{tag_name}}).
+     *
+     * @param id the id
+     * @param tagName the tag name
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code tagName} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabRelease update(final String id, final String tagName) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(tagName, PARAM_TAGNAME);
+        return caller.fetch(put(GET, id, tagName), GitLabRelease.class);
+    }
+
+    /**
      * Delete ({@code DELETE /projects/{id}/releases/{tag_name}}).
      *
      * @param id the id
      * @param tagName the tag name
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code tagName} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

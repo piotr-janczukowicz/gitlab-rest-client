@@ -5,11 +5,13 @@ import java.time.Instant;
 
 public final class KeysCatalogFixtures {
 
-    private KeysCatalogFixtures() {}
+    private KeysCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabGpgKey gpgKey() {
         return GitLabGpgKeyBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .key("-----BEGIN PGP PUBLIC KEY BLOCK-----")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
@@ -32,9 +34,13 @@ public final class KeysCatalogFixtures {
                 .build();
     }
 
-    public static GitLabSSHKeyWithUser sshkeyWithUser() {
-        return GitLabSSHKeyWithUserBuilder.builder()
-                .id(1L)
+    public static GitLabKeysGetFilter keysGetFilter() {
+        return GitLabKeysGetFilterBuilder.builder().fingerprint("fingerprint").build();
+    }
+
+    public static GitLabSshKeyWithUser sshKeyWithUser() {
+        return GitLabSshKeyWithUserBuilder.builder()
+                .id(3_000_000_000L)
                 .title("Sample key 25")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .expiresAt(Instant.parse("2026-01-01T00:00:00Z"))

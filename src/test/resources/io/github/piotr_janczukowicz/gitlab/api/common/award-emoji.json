@@ -1,8 +1,8 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "name": "lizard",
   "user": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",
@@ -20,7 +20,7 @@
   },
   "created_at": "2026-01-01T00:00:00Z",
   "updated_at": "2026-01-01T00:00:00Z",
-  "awardable_id": 1,
+  "awardable_id": 3000000000,
   "awardable_type": "Issue",
   "url": "https://example.com/emojis/example.gif"
 }

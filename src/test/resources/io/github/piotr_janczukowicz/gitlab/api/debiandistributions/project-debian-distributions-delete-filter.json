@@ -6,9 +6,9 @@
   "description": "description",
   "valid_time_duration_seconds": 1,
   "components": [
-    "components"
+    "component"
   ],
   "architectures": [
-    "architectures"
+    "architecture"
   ]
 }

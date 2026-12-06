@@ -8,38 +8,36 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabSnippet;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabSnippetRepositoryStorageMove;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserAgentDetail;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
-import io.github.piotr_janczukowicz.gitlab.pagination.GitLabOffsetRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import java.time.Instant;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabCodeSnippetsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabCodeSnippetsApi api() {
         return new GitLabCodeSnippetsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabCodeSnippetsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -64,6 +62,8 @@ class GitLabCodeSnippetsApiTest {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.snippetRepositoryStorageMove());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -79,15 +79,50 @@ class GitLabCodeSnippetsApiTest {
                                 + "]"));
 
         final GitLabPage<GitLabSnippetRepositoryStorageMove> page =
-                api().listRepositoryStorageMoves("group/sub/project", GitLabOffsetRequest.of(2));
+                api().listRepositoryStorageMoves("group/sub/project", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.snippetRepositoryStorageMove());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
+    }
+
+    @Test
+    void listRepositoryStorageMoves_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listRepositoryStorageMoves("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listRepositoryStorageMoves_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listRepositoryStorageMoves("group/sub/project", request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listRepositoryStorageMoves_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listRepositoryStorageMoves(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -100,7 +135,7 @@ class GitLabCodeSnippetsApiTest {
 
         final GitLabSnippetRepositoryStorageMove result = api().createRepositoryStorageMove(
                         "group/sub/project",
-                        CodesnippetsCatalogFixtures.codeSnippetsCreateRepositoryStorageMovePayload());
+                        CodeSnippetsCatalogFixtures.codeSnippetsCreateRepositoryStorageMovePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
@@ -108,6 +143,7 @@ class GitLabCodeSnippetsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"destination_storage_name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -117,9 +153,72 @@ class GitLabCodeSnippetsApiTest {
 
         final Throwable thrown = catchThrowable(() -> api().createRepositoryStorageMove(
                         "group/sub/project",
-                        CodesnippetsCatalogFixtures.codeSnippetsCreateRepositoryStorageMovePayload()));
+                        CodeSnippetsCatalogFixtures.codeSnippetsCreateRepositoryStorageMovePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createRepositoryStorageMove_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createRepositoryStorageMove("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void createRepositoryStorageMove_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+        final GitLabCodeSnippetsCreateRepositoryStorageMovePayload payload =
+                CodeSnippetsCatalogFixtures.codeSnippetsCreateRepositoryStorageMovePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.createRepositoryStorageMove(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createRepositoryStorageMoveWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(
+                                GitLabSnippetRepositoryStorageMove.class, "snippet-repository-storage-move.json")));
+
+        final GitLabSnippetRepositoryStorageMove result = api().createRepositoryStorageMove("group/sub/project");
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.snippetRepositoryStorageMove());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void createRepositoryStorageMoveWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().createRepositoryStorageMove("group/sub/project"));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void createRepositoryStorageMoveWithoutBody_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createRepositoryStorageMove(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -131,13 +230,14 @@ class GitLabCodeSnippetsApiTest {
                                 GitLabSnippetRepositoryStorageMove.class, "snippet-repository-storage-move.json")));
 
         final Optional<GitLabSnippetRepositoryStorageMove> result =
-                api().getRepositoryStorageMove("group/sub/project", 1L);
+                api().getRepositoryStorageMove("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(CommonCatalogFixtures.snippetRepositoryStorageMove());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves/1");
+                    .isEqualTo("GET /api/v4/snippets/group%2Fsub%2Fproject/repository_storage_moves/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -146,9 +246,20 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Optional<GitLabSnippetRepositoryStorageMove> result =
-                api().getRepositoryStorageMove("group/sub/project", 1L);
+                api().getRepositoryStorageMove("group/sub/project", 3_000_000_000L);
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getRepositoryStorageMove_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getRepositoryStorageMove(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -160,8 +271,10 @@ class GitLabCodeSnippetsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CodesnippetsCatalogFixtures.snippet());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.snippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -170,15 +283,14 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabSnippet.class, "snippet.json") + "]"));
 
-        final GitLabPage<GitLabSnippet> page = api().list(GitLabCodeSnippetsListFilterBuilder.builder()
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .build());
+        final GitLabPage<GitLabSnippet> page = api().list(CodeSnippetsCatalogFixtures.codeSnippetsListFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CodesnippetsCatalogFixtures.snippet());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.snippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("created_after", "2026-01-01T00:00:00Z");
         });
     }
@@ -188,12 +300,13 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabSnippet.class, "snippet.json") + "]"));
 
-        final GitLabPage<GitLabSnippet> page = api().list(GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabSnippet> page = api().list(GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CodesnippetsCatalogFixtures.snippet());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.snippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -203,20 +316,50 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabSnippet.class, "snippet.json") + "]"));
 
-        final GitLabPage<GitLabSnippet> page = api().list(
-                        GitLabCodeSnippetsListFilterBuilder.builder()
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabSnippet> page =
+                api().list(CodeSnippetsCatalogFixtures.codeSnippetsListFilter(), GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CodesnippetsCatalogFixtures.snippet());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.snippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("created_after", "2026-01-01T00:00:00Z");
         });
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list((GitLabCodeSnippetsListFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list((GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.list(request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -224,13 +367,14 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json")));
 
-        final GitLabPersonalSnippet result = api().create(CodesnippetsCatalogFixtures.codeSnippetsCreatePayload());
+        final GitLabPersonalSnippet result = api().create(CodeSnippetsCatalogFixtures.codeSnippetsCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CodesnippetsCatalogFixtures.personalSnippet());
+            softly.assertThat(result).isEqualTo(CodeSnippetsCatalogFixtures.personalSnippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/snippets");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"title\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -239,9 +383,19 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown =
-                catchThrowable(() -> api().create(CodesnippetsCatalogFixtures.codeSnippetsCreatePayload()));
+                catchThrowable(() -> api().create(CodeSnippetsCatalogFixtures.codeSnippetsCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -254,8 +408,10 @@ class GitLabCodeSnippetsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CodesnippetsCatalogFixtures.personalSnippet());
+            softly.assertThat(page.items()).containsExactly(CodeSnippetsCatalogFixtures.personalSnippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/public");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -265,16 +421,15 @@ class GitLabCodeSnippetsApiTest {
                 .thenReturn(response(
                         200, "[" + FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json") + "]"));
 
-        final GitLabPage<GitLabPersonalSnippet> page = api().listPublic(
-                        GitLabCodeSnippetsListPublicFilterBuilder.builder()
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .build());
+        final GitLabPage<GitLabPersonalSnippet> page =
+                api().listPublic(CodeSnippetsCatalogFixtures.codeSnippetsListPublicFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CodesnippetsCatalogFixtures.personalSnippet());
+            softly.assertThat(page.items()).containsExactly(CodeSnippetsCatalogFixtures.personalSnippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/public");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("created_after", "2026-01-01T00:00:00Z");
         });
     }
@@ -285,12 +440,13 @@ class GitLabCodeSnippetsApiTest {
                 .thenReturn(response(
                         200, "[" + FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json") + "]"));
 
-        final GitLabPage<GitLabPersonalSnippet> page = api().listPublic(GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabPersonalSnippet> page = api().listPublic(GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CodesnippetsCatalogFixtures.personalSnippet());
+            softly.assertThat(page.items()).containsExactly(CodeSnippetsCatalogFixtures.personalSnippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/public");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -302,19 +458,49 @@ class GitLabCodeSnippetsApiTest {
                         200, "[" + FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json") + "]"));
 
         final GitLabPage<GitLabPersonalSnippet> page = api().listPublic(
-                        GitLabCodeSnippetsListPublicFilterBuilder.builder()
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+                        CodeSnippetsCatalogFixtures.codeSnippetsListPublicFilter(), GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CodesnippetsCatalogFixtures.personalSnippet());
+            softly.assertThat(page.items()).containsExactly(CodeSnippetsCatalogFixtures.personalSnippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/public");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("created_after", "2026-01-01T00:00:00Z");
         });
+    }
+
+    @Test
+    void listPublic_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listPublic((GitLabCodeSnippetsListPublicFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listPublic_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listPublic((GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listPublic_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listPublic(request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -326,8 +512,10 @@ class GitLabCodeSnippetsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CodesnippetsCatalogFixtures.snippet());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.snippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/all");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -336,16 +524,14 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabSnippet.class, "snippet.json") + "]"));
 
-        final GitLabPage<GitLabSnippet> page = api().listAll(GitLabCodeSnippetsListAllFilterBuilder.builder()
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .repositoryStorage("repository_storage")
-                .build());
+        final GitLabPage<GitLabSnippet> page = api().listAll(CodeSnippetsCatalogFixtures.codeSnippetsListAllFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CodesnippetsCatalogFixtures.snippet());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.snippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/all");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("created_after", "2026-01-01T00:00:00Z");
         });
     }
@@ -355,12 +541,13 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabSnippet.class, "snippet.json") + "]"));
 
-        final GitLabPage<GitLabSnippet> page = api().listAll(GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabSnippet> page = api().listAll(GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CodesnippetsCatalogFixtures.snippet());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.snippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/all");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -370,21 +557,50 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabSnippet.class, "snippet.json") + "]"));
 
-        final GitLabPage<GitLabSnippet> page = api().listAll(
-                        GitLabCodeSnippetsListAllFilterBuilder.builder()
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .repositoryStorage("repository_storage")
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabSnippet> page =
+                api().listAll(CodeSnippetsCatalogFixtures.codeSnippetsListAllFilter(), GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CodesnippetsCatalogFixtures.snippet());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.snippet());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/all");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("created_after", "2026-01-01T00:00:00Z");
         });
+    }
+
+    @Test
+    void listAll_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listAll((GitLabCodeSnippetsListAllFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listAll_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listAll((GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listAll_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listAll(request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -392,12 +608,13 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json")));
 
-        final Optional<GitLabPersonalSnippet> result = api().get(1L);
+        final Optional<GitLabPersonalSnippet> result = api().get(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CodesnippetsCatalogFixtures.personalSnippet());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/1");
+            softly.assertThat(result).contains(CodeSnippetsCatalogFixtures.personalSnippet());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -405,7 +622,7 @@ class GitLabCodeSnippetsApiTest {
     void get_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabPersonalSnippet> result = api().get(1L);
+        final Optional<GitLabPersonalSnippet> result = api().get(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -415,13 +632,15 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json")));
 
-        final GitLabPersonalSnippet result = api().update(1L, CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload());
+        final GitLabPersonalSnippet result =
+                api().update(3_000_000_000L, CodeSnippetsCatalogFixtures.codeSnippetsUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CodesnippetsCatalogFixtures.personalSnippet());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/snippets/1");
+            softly.assertThat(result).isEqualTo(CodeSnippetsCatalogFixtures.personalSnippet());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/snippets/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"content\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -429,8 +648,42 @@ class GitLabCodeSnippetsApiTest {
     void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown =
-                catchThrowable(() -> api().update(1L, CodesnippetsCatalogFixtures.codeSnippetsUpdatePayload()));
+        final Throwable thrown = catchThrowable(
+                () -> api().update(3_000_000_000L, CodeSnippetsCatalogFixtures.codeSnippetsUpdatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabCodeSnippetsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json")));
+
+        final GitLabPersonalSnippet result = api().update(3_000_000_000L);
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CodeSnippetsCatalogFixtures.personalSnippet());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/snippets/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updateWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().update(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -440,12 +693,13 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabPersonalSnippet.class, "personal-snippet.json")));
 
-        final Optional<GitLabPersonalSnippet> result = api().delete(1L);
+        final Optional<GitLabPersonalSnippet> result = api().delete(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CodesnippetsCatalogFixtures.personalSnippet());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/snippets/1");
+            softly.assertThat(result).contains(CodeSnippetsCatalogFixtures.personalSnippet());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/snippets/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -453,7 +707,7 @@ class GitLabCodeSnippetsApiTest {
     void delete_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().delete(1L));
+        final Throwable thrown = catchThrowable(() -> api().delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -462,48 +716,49 @@ class GitLabCodeSnippetsApiTest {
     void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabPersonalSnippet> result = api().delete(1L);
+        final Optional<GitLabPersonalSnippet> result = api().delete(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
 
     @Test
-    void callRaw_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void getRaw_shouldReturnTheText_whenResponseIsOk() throws Exception {
+        when(transport.execute(any())).thenReturn(response(200, "echo hi"));
 
-        api().callRaw(1L);
-
+        final String text = api().getRaw(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/1/raw");
+
+        assertSoftly(softly -> {
+            softly.assertThat(text).isEqualTo("echo hi");
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/3000000000/raw");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
-    void callRaw_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
-        when(transport.execute(any())).thenReturn(response(404, null));
+    void getFilesRaw_shouldReturnTheText_whenResponseIsOk() throws Exception {
+        when(transport.execute(any())).thenReturn(response(200, "echo hi"));
 
-        final Throwable thrown = catchThrowable(() -> api().callRaw(1L));
-
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void callFilesRaw_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        api().callFilesRaw("group/sub/project", "ref", "file_path");
-
+        final String text = api().getFilesRaw("group/sub/project", "ref", "file_path");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/snippets/group%2Fsub%2Fproject/files/ref/file_path/raw");
+
+        assertSoftly(softly -> {
+            softly.assertThat(text).isEqualTo("echo hi");
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/snippets/group%2Fsub%2Fproject/files/ref/file_path/raw");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
-    @Test
-    void callFilesRaw_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
-        when(transport.execute(any())).thenReturn(response(404, null));
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getFilesRaw_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabCodeSnippetsApi api = api();
 
-        final Throwable thrown = catchThrowable(() -> api().callFilesRaw("group/sub/project", "ref", "file_path"));
+        final Throwable thrown = catchThrowable(() -> api.getFilesRaw(value, "ref", "file_path"));
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -511,12 +766,14 @@ class GitLabCodeSnippetsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabUserAgentDetail.class, "user-agent-detail.json")));
 
-        final Optional<GitLabUserAgentDetail> result = api().getUserAgentDetail(1L);
+        final Optional<GitLabUserAgentDetail> result = api().getUserAgentDetail(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).contains(CommonCatalogFixtures.userAgentDetail());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/snippets/1/user_agent_detail");
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/snippets/3000000000/user_agent_detail");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -524,7 +781,7 @@ class GitLabCodeSnippetsApiTest {
     void getUserAgentDetail_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabUserAgentDetail> result = api().getUserAgentDetail(1L);
+        final Optional<GitLabUserAgentDetail> result = api().getUserAgentDetail(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }

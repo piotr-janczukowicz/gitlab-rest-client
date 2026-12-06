@@ -4,9 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project resource milestone events. */
 public final class GitLabProjectResourceMilestoneEventsApi extends GitLabResourceApi {
     private static final String PARAM_EVENTABLEID = "eventableId";
     private static final String PARAM_ID = "id";
@@ -32,14 +31,8 @@ public final class GitLabProjectResourceMilestoneEventsApi extends GitLabResourc
     private static final JsonType<List<GitLabResourceMilestoneEvent>> RESOURCE_MILESTONE_EVENT_LIST_TYPE =
             JsonTypes.listOf(GitLabResourceMilestoneEvent.class);
     private static final GitLabListSpec<GitLabResourceMilestoneEvent> RESOURCE_MILESTONE_EVENT_SPEC =
-            GitLabListSpec.offset(RESOURCE_MILESTONE_EVENT_LIST_TYPE);
+            GitLabListSpec.pages(RESOURCE_MILESTONE_EVENT_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectResourceMilestoneEventsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -78,7 +71,7 @@ public final class GitLabProjectResourceMilestoneEventsApi extends GitLabResourc
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(eventableId, PARAM_EVENTABLEID);
         requireNonNull(request, "request");
-        return pageList(
+        return list(
                 LIST_ISSUES_RESOURCE_MILESTONE_EVENTS,
                 Map.of(),
                 request,
@@ -104,7 +97,7 @@ public final class GitLabProjectResourceMilestoneEventsApi extends GitLabResourc
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(eventableId, PARAM_EVENTABLEID);
         requireNotBlank(eventId, "eventId");
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_ISSUES_RESOURCE_MILESTONE_EVENTS, id, eventableId, eventId),
                 GitLabResourceMilestoneEvent.class);
     }
@@ -143,7 +136,7 @@ public final class GitLabProjectResourceMilestoneEventsApi extends GitLabResourc
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(eventableId, PARAM_EVENTABLEID);
         requireNonNull(request, "request");
-        return pageList(
+        return list(
                 LIST_REQUESTS_RESOURCE_MILESTONE_EVENTS,
                 Map.of(),
                 request,
@@ -169,7 +162,7 @@ public final class GitLabProjectResourceMilestoneEventsApi extends GitLabResourc
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(eventableId, PARAM_EVENTABLEID);
         requireNotBlank(eventId, "eventId");
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_REQUESTS_RESOURCE_MILESTONE_EVENTS, id, eventableId, eventId),
                 GitLabResourceMilestoneEvent.class);
     }

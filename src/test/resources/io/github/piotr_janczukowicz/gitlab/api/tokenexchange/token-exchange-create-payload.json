@@ -1,4 +1,7 @@
 {
   "audience": "gitlab-artifact-registry",
-  "expires_in": 1
+  "expires_in": 1,
+  "organization_id": 3000000000,
+  "resource": "resource",
+  "scope": "scope"
 }

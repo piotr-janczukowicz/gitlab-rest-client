@@ -1,69 +1,47 @@
 package io.github.piotr_janczukowicz.gitlab.api.debianpackages;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabProjectDebianPackagesAuthorizePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenDistributionIsNullable() {
+    void constructor_shouldRefuse_whenDistributionDoesNotMatchThePattern() {
         final GitLabProjectDebianPackagesAuthorizePayloadBuilder builder =
                 GitLabProjectDebianPackagesAuthorizePayloadBuilder.builder(
-                                DebianpackagesCatalogFixtures.projectDebianPackagesAuthorizePayload())
-                        .distribution(null);
+                                DebianPackagesCatalogFixtures.projectDebianPackagesAuthorizePayload())
+                        .distribution("!");
 
-        final GitLabProjectDebianPackagesAuthorizePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.distribution()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("distribution");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenComponentIsNullable() {
+    void constructor_shouldRefuseNull_whenComponentIsNull() {
         final GitLabProjectDebianPackagesAuthorizePayloadBuilder builder =
                 GitLabProjectDebianPackagesAuthorizePayloadBuilder.builder(
-                                DebianpackagesCatalogFixtures.projectDebianPackagesAuthorizePayload())
+                                DebianPackagesCatalogFixtures.projectDebianPackagesAuthorizePayload())
                         .component(null);
 
-        final GitLabProjectDebianPackagesAuthorizePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.component()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("component");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectDebianPackagesAuthorizePayload value =
-                DebianpackagesCatalogFixtures.projectDebianPackagesAuthorizePayload();
+    void constructor_shouldRefuse_whenComponentDoesNotMatchThePattern() {
+        final GitLabProjectDebianPackagesAuthorizePayloadBuilder builder =
+                GitLabProjectDebianPackagesAuthorizePayloadBuilder.builder(
+                                DebianPackagesCatalogFixtures.projectDebianPackagesAuthorizePayload())
+                        .component("!");
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.distribution()).isEqualTo("distribution");
-            softly.assertThat(value.component()).isEqualTo("component");
-        });
-    }
+        final Throwable thrown = catchThrowable(builder::build);
 
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectDebianPackagesAuthorizePayload original =
-                DebianpackagesCatalogFixtures.projectDebianPackagesAuthorizePayload();
-
-        final GitLabProjectDebianPackagesAuthorizePayload rebuilt =
-                GitLabProjectDebianPackagesAuthorizePayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectDebianPackagesAuthorizePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("distribution", "component");
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("component");
     }
 }

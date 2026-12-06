@@ -10,18 +10,11 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.Optional;
 
-/** The GitLab operations of jira forge subscriptions. */
 public final class GitLabJiraForgeSubscriptionsApi extends GitLabResourceApi {
     private static final PathTemplate GET_SUBSCRIPTIONS = PathTemplate.of("/integrations/jira_forge/subscriptions");
     private static final PathTemplate DELETE_SUBSCRIPTION =
             PathTemplate.of("/integrations/jira_forge/subscriptions/{id}");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabJiraForgeSubscriptionsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -33,8 +26,8 @@ public final class GitLabJiraForgeSubscriptionsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabJiraConnectSubscriptionEntity getSubscriptions() throws IOException {
-        return caller.fetch(get(GET_SUBSCRIPTIONS), GitLabJiraConnectSubscriptionEntity.class);
+    public GitLabJiraForgeSubscriptions getSubscriptions() throws IOException {
+        return caller.fetch(get(GET_SUBSCRIPTIONS), GitLabJiraForgeSubscriptions.class);
     }
 
     /**
@@ -56,7 +49,7 @@ public final class GitLabJiraForgeSubscriptionsApi extends GitLabResourceApi {
      * Delete subscription ({@code DELETE /integrations/jira_forge/subscriptions/{id}}).
      *
      * @param id the id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */

@@ -9,10 +9,9 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserAgentDetail;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserBasic;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
@@ -21,10 +20,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project issues. */
 public final class GitLabProjectIssuesApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_PAYLOAD = "payload";
@@ -55,7 +52,7 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
             PathTemplate.of("/projects/{id}/issues/{issue_iid}/user_agent_detail");
     private static final PathTemplate AUTHORIZE_METRIC_IMAGE =
             PathTemplate.of("/projects/{id}/issues/{issue_iid}/metric_images/authorize");
-    private static final PathTemplate GET_METRIC_IMAGES =
+    private static final PathTemplate LIST_METRIC_IMAGES =
             PathTemplate.of("/projects/{id}/issues/{issue_iid}/metric_images");
     private static final PathTemplate UPDATE_METRIC_IMAGE =
             PathTemplate.of("/projects/{id}/issues/{issue_iid}/metric_images/{metric_image_id}");
@@ -63,14 +60,10 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabMergeRequestBasic>> MERGE_REQUEST_BASIC_LIST_TYPE =
             JsonTypes.listOf(GitLabMergeRequestBasic.class);
     private static final JsonType<List<GitLabUserBasic>> USER_BASIC_LIST_TYPE = JsonTypes.listOf(GitLabUserBasic.class);
-    private static final GitLabListSpec<GitLabIssue> ISSUE_KEYSET_SPEC = GitLabListSpec.offsetOrKeyset(ISSUE_LIST_TYPE);
+    private static final JsonType<List<GitLabIssuableMetricImage>> ISSUABLE_METRIC_IMAGE_LIST_TYPE =
+            JsonTypes.listOf(GitLabIssuableMetricImage.class);
+    private static final GitLabListSpec<GitLabIssue> ISSUE_KEYSET_SPEC = GitLabListSpec.pagesAndKeyset(ISSUE_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectIssuesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -204,7 +197,7 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
      */
     public Optional<GitLabIssuableTimeStats> getTimeStats(final String id, final long issueIid) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_TIME_STATS, id, issueIid), GitLabIssuableTimeStats.class);
+        return caller.find(get(GET_TIME_STATS, id, issueIid), GitLabIssuableTimeStats.class);
     }
 
     /**
@@ -269,9 +262,7 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, ISSUE_KEYSET_SPEC, id);
+        return listValues(LIST, filter.toQueryValues(), request, ISSUE_KEYSET_SPEC, id);
     }
 
     /**
@@ -303,7 +294,7 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
      */
     public Optional<GitLabIssue> get(final String id, final long issueIid) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, issueIid), GitLabIssue.class);
+        return caller.find(get(GET, id, issueIid), GitLabIssue.class);
     }
 
     /**
@@ -323,6 +314,21 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(GET, id, issueIid), payload), GitLabIssue.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}/issues/{issue_iid}}).
+     *
+     * @param id the id
+     * @param issueIid the issue iid
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabIssue update(final String id, final long issueIid) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET, id, issueIid), GitLabIssue.class);
     }
 
     /**
@@ -356,6 +362,21 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(REORDER, id, issueIid), payload), GitLabIssue.class);
+    }
+
+    /**
+     * Reorder ({@code PUT /projects/{id}/issues/{issue_iid}/reorder}).
+     *
+     * @param id the id
+     * @param issueIid the issue iid
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabIssue reorder(final String id, final long issueIid) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(REORDER, id, issueIid), GitLabIssue.class);
     }
 
     /**
@@ -454,7 +475,7 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
      */
     public Optional<GitLabUserAgentDetail> getUserAgentDetail(final String id, final long issueIid) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_USER_AGENT_DETAIL, id, issueIid), GitLabUserAgentDetail.class);
+        return caller.find(get(GET_USER_AGENT_DETAIL, id, issueIid), GitLabUserAgentDetail.class);
     }
 
     /**
@@ -472,19 +493,18 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
     }
 
     /**
-     * Get metric images ({@code GET /projects/{id}/issues/{issue_iid}/metric_images}).
+     * List metric images ({@code GET /projects/{id}/issues/{issue_iid}/metric_images}).
      *
      * @param id the id
      * @param issueIid the issue iid
-     * @return the resource, or empty when GitLab answers 404
+     * @return the items
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabIssuableMetricImage> getMetricImages(final String id, final long issueIid)
-            throws IOException {
+    public List<GitLabIssuableMetricImage> listMetricImages(final String id, final long issueIid) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_METRIC_IMAGES, id, issueIid), GitLabIssuableMetricImage.class);
+        return caller.fetch(get(LIST_METRIC_IMAGES, id, issueIid), ISSUABLE_METRIC_IMAGE_LIST_TYPE);
     }
 
     /**
@@ -504,7 +524,7 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(form, "form");
         return caller.fetch(
-                caller.multipart(post(GET_METRIC_IMAGES, id, issueIid), form), GitLabIssuableMetricImage.class);
+                caller.multipart(post(LIST_METRIC_IMAGES, id, issueIid), form), GitLabIssuableMetricImage.class);
     }
 
     /**
@@ -534,12 +554,29 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
     }
 
     /**
+     * Update metric image ({@code PUT /projects/{id}/issues/{issue_iid}/metric_images/{metric_image_id}}).
+     *
+     * @param id the id
+     * @param issueIid the issue iid
+     * @param metricImageId the metric image id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabIssuableMetricImage updateMetricImage(final String id, final long issueIid, final long metricImageId)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(UPDATE_METRIC_IMAGE, id, issueIid, metricImageId), GitLabIssuableMetricImage.class);
+    }
+
+    /**
      * Delete metric image ({@code DELETE /projects/{id}/issues/{issue_iid}/metric_images/{metric_image_id}}).
      *
      * @param id the id
      * @param issueIid the issue iid
      * @param metricImageId the metric image id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

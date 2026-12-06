@@ -2,47 +2,69 @@ package io.github.piotr_janczukowicz.gitlab.api.gitlabduochatcompletions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabDuoChatCompletionsCreateAdditionalContextTest {
 
-    @Test
-    void constructor_shouldRefuseNull_whenCategoryIsNull() {
-        final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder =
-                GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
-                        .category(null);
+    private static GitLabDuoChatCompletionsCreateAdditionalContextBuilder valid() {
+        return GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
+                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext());
+    }
 
+    private static Stream<Arguments> requiredComponents() {
+        return Stream.of(
+                Arguments.of("category", valid().category(null)),
+                Arguments.of("id", valid().id(null)),
+                Arguments.of("content", valid().content(null)));
+    }
+
+    @MethodSource("requiredComponents")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuseNull_whenARequiredComponentIsNull(
+            final String component, final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder) {
         final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("category");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining(component);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenIdIsNullable() {
+    void constructor_shouldRefuse_whenIdIsTooShort() {
         final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder =
                 GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
-                        .id(null);
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
+                        .id("");
 
-        final GitLabDuoChatCompletionsCreateAdditionalContext built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.id()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenIdHasTheMinimumLength() {
+        final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder =
+                GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
+                        .id("x".repeat(1));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 
     @Test
     void constructor_shouldRefuse_whenIdIsTooLong() {
         final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder =
                 GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
                         .id("x".repeat(256));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -54,7 +76,7 @@ class GitLabDuoChatCompletionsCreateAdditionalContextTest {
     void constructor_shouldAccept_whenIdHasTheMaximumLength() {
         final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder =
                 GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
                         .id("x".repeat(255));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -63,22 +85,34 @@ class GitLabDuoChatCompletionsCreateAdditionalContextTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenContentIsNullable() {
+    void constructor_shouldRefuse_whenContentIsTooShort() {
         final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder =
                 GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
-                        .content(null);
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
+                        .content("");
 
-        final GitLabDuoChatCompletionsCreateAdditionalContext built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.content()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenContentHasTheMinimumLength() {
+        final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder =
+                GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
+                        .content("x".repeat(1));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 
     @Test
     void constructor_shouldRefuse_whenContentIsTooLong() {
         final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder =
                 GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
                         .content("x".repeat(1001));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -90,7 +124,7 @@ class GitLabDuoChatCompletionsCreateAdditionalContextTest {
     void constructor_shouldAccept_whenContentHasTheMaximumLength() {
         final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder =
                 GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
                         .content("x".repeat(1000));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -99,62 +133,43 @@ class GitLabDuoChatCompletionsCreateAdditionalContextTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenMetadataIsNullable() {
-        final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder =
-                GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
-                        .metadata(null);
-
-        final GitLabDuoChatCompletionsCreateAdditionalContext built = builder.build();
-
-        assertThat(built.metadata()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void constructor_shouldLeaveMetadataNull_whenMetadataIsNull() {
         final GitLabDuoChatCompletionsCreateAdditionalContext value =
-                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.category()).isEqualTo(GitLabDuoChatCompletionsCreateAdditionalContextCategory.FILE);
-            softly.assertThat(value.id()).isEqualTo("id");
-            softly.assertThat(value.content()).isEqualTo("content");
-            softly.assertThat(value.metadata()).isEqualTo(Map.of("key", "value"));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabDuoChatCompletionsCreateAdditionalContext original =
-                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext();
-
-        final GitLabDuoChatCompletionsCreateAdditionalContext rebuilt =
-                GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(original)
+                GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
+                        .metadata(null)
                         .build();
 
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(value.metadata()).isNull();
     }
 
     @Test
-    void constructor_shouldCopyTheMap_whenMetadataSourceChangesLater() {
-        final Map<String, Object> source = new LinkedHashMap<>(Map.of("key", "value"));
-        final GitLabDuoChatCompletionsCreateAdditionalContext built =
+    void constructor_shouldKeepANullValue_whenMetadataHasOne() {
+        final Map<String, Object> values = new HashMap<>();
+        values.put("k", null);
+
+        final GitLabDuoChatCompletionsCreateAdditionalContext value =
                 GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
-                                GitlabduochatcompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
+                        .metadata(values)
+                        .build();
+
+        assertThat(value.metadata()).containsEntry("k", null);
+    }
+
+    @Test
+    void constructor_shouldCopyMetadata_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final Map<String, Object> source = new HashMap<>(Map.of("key", nested));
+        final GitLabDuoChatCompletionsCreateAdditionalContext value =
+                GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
+                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
                         .metadata(source)
                         .build();
+
         source.clear();
+        nested.clear();
 
-        assertThat(built.metadata()).isNotEmpty();
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabDuoChatCompletionsCreateAdditionalContext.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("category", "id", "content", "metadata");
+        assertThat(value.metadata()).isEqualTo(Map.of("key", Map.of("key", "value")));
     }
 }

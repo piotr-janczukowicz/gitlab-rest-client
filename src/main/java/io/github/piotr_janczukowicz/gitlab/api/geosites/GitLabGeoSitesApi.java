@@ -3,13 +3,12 @@ package io.github.piotr_janczukowicz.gitlab.api.geosites;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -20,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of geo sites. */
 public final class GitLabGeoSitesApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/geo_sites");
     private static final PathTemplate LIST_STATUS = PathTemplate.of("/geo_sites/status");
@@ -30,16 +28,10 @@ public final class GitLabGeoSitesApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabGeoSite>> GEO_SITE_LIST_TYPE = JsonTypes.listOf(GitLabGeoSite.class);
     private static final JsonType<List<GitLabGeoSiteStatus>> GEO_SITE_STATUS_LIST_TYPE =
             JsonTypes.listOf(GitLabGeoSiteStatus.class);
-    private static final GitLabListSpec<GitLabGeoSite> GEO_SITE_SPEC = GitLabListSpec.offset(GEO_SITE_LIST_TYPE);
+    private static final GitLabListSpec<GitLabGeoSite> GEO_SITE_SPEC = GitLabListSpec.pages(GEO_SITE_LIST_TYPE);
     private static final GitLabListSpec<GitLabGeoSiteStatus> GEO_SITE_STATUS_SPEC =
-            GitLabListSpec.offset(GEO_SITE_STATUS_LIST_TYPE);
+            GitLabListSpec.pages(GEO_SITE_STATUS_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGeoSitesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -69,9 +61,9 @@ public final class GitLabGeoSitesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabPage<GitLabGeoSite> list(final GitLabPageRequest request) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GeoSites");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GeoSites");
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, GEO_SITE_SPEC);
+        return list(LIST, Map.of(), request, GEO_SITE_SPEC);
     }
 
     /**
@@ -86,7 +78,7 @@ public final class GitLabGeoSitesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabGeoSite create(final GitLabGeoSitesCreatePayload payload) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4GeoSites");
+        requireTier(GitLabTier.PREMIUM, "postApiV4GeoSites");
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(post(LIST), payload), GitLabGeoSite.class);
     }
@@ -116,9 +108,9 @@ public final class GitLabGeoSitesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabPage<GitLabGeoSiteStatus> listStatus(final GitLabPageRequest request) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GeoSitesStatus");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GeoSitesStatus");
         requireNonNull(request, "request");
-        return pageList(LIST_STATUS, Map.of(), request, GEO_SITE_STATUS_SPEC);
+        return list(LIST_STATUS, Map.of(), request, GEO_SITE_STATUS_SPEC);
     }
 
     /**
@@ -132,8 +124,8 @@ public final class GitLabGeoSitesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabGeoSite> get(final long id) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GeoSitesId");
-        return caller.fetchOrEmpty(get(GET, id), GitLabGeoSite.class);
+        requireTier(GitLabTier.PREMIUM, "getApiV4GeoSitesId");
+        return caller.find(get(GET, id), GitLabGeoSite.class);
     }
 
     /**
@@ -149,9 +141,24 @@ public final class GitLabGeoSitesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabGeoSite update(final long id, final GitLabGeoSitesUpdatePayload payload) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "putApiV4GeoSitesId");
+        requireTier(GitLabTier.PREMIUM, "putApiV4GeoSitesId");
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(GET, id), payload), GitLabGeoSite.class);
+    }
+
+    /**
+     * Update ({@code PUT /geo_sites/{id}}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public GitLabGeoSite update(final long id) throws IOException {
+        requireTier(GitLabTier.PREMIUM, "putApiV4GeoSitesId");
+        return caller.fetch(put(GET, id), GitLabGeoSite.class);
     }
 
     /**
@@ -164,7 +171,7 @@ public final class GitLabGeoSitesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public void delete(final long id) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "deleteApiV4GeoSitesId");
+        requireTier(GitLabTier.PREMIUM, "deleteApiV4GeoSitesId");
         caller.send(delete(GET, id));
     }
 
@@ -196,11 +203,9 @@ public final class GitLabGeoSitesApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabGeoSiteStatus> getStatus(final long id, final GitLabGeoSitesGetStatusFilter filter)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4GeoSitesIdStatus");
+        requireTier(GitLabTier.PREMIUM, "getApiV4GeoSitesIdStatus");
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(get(GET_STATUS, id).withQuery(queryParameters), GitLabGeoSiteStatus.class);
+        return caller.find(get(GET_STATUS, id).withQuery(filter.toQueryParameters()), GitLabGeoSiteStatus.class);
     }
 
     /**
@@ -214,7 +219,7 @@ public final class GitLabGeoSitesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabGeoSiteStatus repair(final long id) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4GeoSitesIdRepair");
+        requireTier(GitLabTier.PREMIUM, "postApiV4GeoSitesIdRepair");
         return caller.fetch(post(REPAIR, id), GitLabGeoSiteStatus.class);
     }
 }

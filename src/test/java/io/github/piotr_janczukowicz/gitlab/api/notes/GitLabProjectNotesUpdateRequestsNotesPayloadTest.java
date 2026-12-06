@@ -1,69 +1,35 @@
 package io.github.piotr_janczukowicz.gitlab.api.notes;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabProjectNotesUpdateRequestsNotesPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenBodyIsNullable() {
+    void constructor_shouldRefuse_whenBodyIsTooShort() {
         final GitLabProjectNotesUpdateRequestsNotesPayloadBuilder builder =
                 GitLabProjectNotesUpdateRequestsNotesPayloadBuilder.builder(
                                 NotesCatalogFixtures.projectNotesUpdateRequestsNotesPayload())
-                        .body(null);
+                        .body("");
 
-        final GitLabProjectNotesUpdateRequestsNotesPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.body()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenConfidentialIsNullable() {
+    void constructor_shouldAccept_whenBodyHasTheMinimumLength() {
         final GitLabProjectNotesUpdateRequestsNotesPayloadBuilder builder =
                 GitLabProjectNotesUpdateRequestsNotesPayloadBuilder.builder(
                                 NotesCatalogFixtures.projectNotesUpdateRequestsNotesPayload())
-                        .confidential(null);
+                        .body("x".repeat(1));
 
-        final GitLabProjectNotesUpdateRequestsNotesPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.confidential()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectNotesUpdateRequestsNotesPayload value =
-                NotesCatalogFixtures.projectNotesUpdateRequestsNotesPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.body()).isEqualTo("body");
-            softly.assertThat(value.confidential()).isEqualTo(true);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectNotesUpdateRequestsNotesPayload original =
-                NotesCatalogFixtures.projectNotesUpdateRequestsNotesPayload();
-
-        final GitLabProjectNotesUpdateRequestsNotesPayload rebuilt =
-                GitLabProjectNotesUpdateRequestsNotesPayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectNotesUpdateRequestsNotesPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("body", "confidential");
+        assertThat(thrown).isNull();
     }
 }

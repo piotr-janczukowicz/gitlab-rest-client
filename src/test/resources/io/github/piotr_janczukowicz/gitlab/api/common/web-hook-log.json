@@ -1,0 +1,18 @@
+{
+  "id": 3000000000,
+  "url": "https://example.com",
+  "trigger": "push_hooks",
+  "request_headers": {
+    "key": "value"
+  },
+  "request_data": {
+    "key": "value"
+  },
+  "response_headers": {
+    "key": "value"
+  },
+  "response_body": "\"{\\\"success\\\":true}\"",
+  "execution_duration": 1.5,
+  "response_status": "200",
+  "created_at": "2026-01-01T00:00:00Z"
+}

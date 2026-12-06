@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-/** The GitLab operations of project integrations. */
 public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_PAYLOAD = "payload";
@@ -52,13 +51,13 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     private static final PathTemplate HANGOUTS_CHAT_SERVICE = PathTemplate.of("/projects/{id}/services/hangouts-chat");
     private static final PathTemplate HARBOR_SERVICE = PathTemplate.of("/projects/{id}/services/harbor");
     private static final PathTemplate IRKER_SERVICE = PathTemplate.of("/projects/{id}/services/irker");
-    private static final PathTemplate UPDATE_SERVICES_JENKIN = PathTemplate.of("/projects/{id}/services/jenkins");
+    private static final PathTemplate JENKINS_SERVICE = PathTemplate.of("/projects/{id}/services/jenkins");
     private static final PathTemplate JIRA_SERVICE = PathTemplate.of("/projects/{id}/services/jira");
     private static final PathTemplate JIRA_CLOUD_APP_SERVICE =
             PathTemplate.of("/projects/{id}/services/jira-cloud-app");
     private static final PathTemplate LINEAR_SERVICE = PathTemplate.of("/projects/{id}/services/linear");
     private static final PathTemplate MATRIX_SERVICE = PathTemplate.of("/projects/{id}/services/matrix");
-    private static final PathTemplate UPDATE_SERVICES_MATTERMOST_SLASH_COMMAND =
+    private static final PathTemplate MATTERMOST_SLASH_COMMANDS_SERVICE =
             PathTemplate.of("/projects/{id}/services/mattermost-slash-commands");
     private static final PathTemplate PACKAGIST_SERVICE = PathTemplate.of("/projects/{id}/services/packagist");
     private static final PathTemplate PHORGE_SERVICE = PathTemplate.of("/projects/{id}/services/phorge");
@@ -73,14 +72,13 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     private static final PathTemplate YOUTRACK_SERVICE = PathTemplate.of("/projects/{id}/services/youtrack");
     private static final PathTemplate CLICKUP_SERVICE = PathTemplate.of("/projects/{id}/services/clickup");
     private static final PathTemplate SLACK_SERVICE = PathTemplate.of("/projects/{id}/services/slack");
-    private static final PathTemplate UPDATE_SERVICES_MICROSOFT_TEAM =
+    private static final PathTemplate MICROSOFT_TEAMS_SERVICE =
             PathTemplate.of("/projects/{id}/services/microsoft-teams");
     private static final PathTemplate MATTERMOST_SERVICE = PathTemplate.of("/projects/{id}/services/mattermost");
     private static final PathTemplate TEAMCITY_SERVICE = PathTemplate.of("/projects/{id}/services/teamcity");
     private static final PathTemplate TELEGRAM_SERVICE = PathTemplate.of("/projects/{id}/services/telegram");
     private static final PathTemplate UNIFY_CIRCUIT_SERVICE = PathTemplate.of("/projects/{id}/services/unify-circuit");
-    private static final PathTemplate UPDATE_SERVICES_WEBEX_TEAM =
-            PathTemplate.of("/projects/{id}/services/webex-teams");
+    private static final PathTemplate WEBEX_TEAMS_SERVICE = PathTemplate.of("/projects/{id}/services/webex-teams");
     private static final PathTemplate ZENTAO_SERVICE = PathTemplate.of("/projects/{id}/services/zentao");
     private static final PathTemplate SQUASH_TM_SERVICE = PathTemplate.of("/projects/{id}/services/squash-tm");
     private static final PathTemplate GITHUB_SERVICE = PathTemplate.of("/projects/{id}/services/github");
@@ -89,6 +87,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
             PathTemplate.of("/projects/{id}/services/google-cloud-platform-artifact-registry");
     private static final PathTemplate GOOGLE_CLOUD_PLATFORM_WORKLOAD_IDENTITY =
             PathTemplate.of("/projects/{id}/services/google-cloud-platform-workload-identity-federation");
+    private static final PathTemplate WORKDAY_SERVICE = PathTemplate.of("/projects/{id}/services/workday");
     private static final PathTemplate MOCK_CI_SERVICE = PathTemplate.of("/projects/{id}/services/mock-ci");
     private static final PathTemplate MOCK_MONITORING_SERVICE =
             PathTemplate.of("/projects/{id}/services/mock-monitoring");
@@ -118,12 +117,12 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     private static final PathTemplate HANGOUTS_CHAT = PathTemplate.of("/projects/{id}/integrations/hangouts-chat");
     private static final PathTemplate HARBOR = PathTemplate.of("/projects/{id}/integrations/harbor");
     private static final PathTemplate IRKER = PathTemplate.of("/projects/{id}/integrations/irker");
-    private static final PathTemplate UPDATE_JENKIN = PathTemplate.of("/projects/{id}/integrations/jenkins");
+    private static final PathTemplate JENKINS = PathTemplate.of("/projects/{id}/integrations/jenkins");
     private static final PathTemplate JIRA = PathTemplate.of("/projects/{id}/integrations/jira");
     private static final PathTemplate JIRA_CLOUD_APP = PathTemplate.of("/projects/{id}/integrations/jira-cloud-app");
     private static final PathTemplate LINEAR = PathTemplate.of("/projects/{id}/integrations/linear");
     private static final PathTemplate MATRIX = PathTemplate.of("/projects/{id}/integrations/matrix");
-    private static final PathTemplate UPDATE_MATTERMOST_SLASH_COMMAND =
+    private static final PathTemplate MATTERMOST_SLASH_COMMANDS =
             PathTemplate.of("/projects/{id}/integrations/mattermost-slash-commands");
     private static final PathTemplate PACKAGIST = PathTemplate.of("/projects/{id}/integrations/packagist");
     private static final PathTemplate PHORGE = PathTemplate.of("/projects/{id}/integrations/phorge");
@@ -136,13 +135,12 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     private static final PathTemplate YOUTRACK = PathTemplate.of("/projects/{id}/integrations/youtrack");
     private static final PathTemplate CLICKUP = PathTemplate.of("/projects/{id}/integrations/clickup");
     private static final PathTemplate SLACK = PathTemplate.of("/projects/{id}/integrations/slack");
-    private static final PathTemplate UPDATE_MICROSOFT_TEAM =
-            PathTemplate.of("/projects/{id}/integrations/microsoft-teams");
+    private static final PathTemplate MICROSOFT_TEAMS = PathTemplate.of("/projects/{id}/integrations/microsoft-teams");
     private static final PathTemplate MATTERMOST = PathTemplate.of("/projects/{id}/integrations/mattermost");
     private static final PathTemplate TEAMCITY = PathTemplate.of("/projects/{id}/integrations/teamcity");
     private static final PathTemplate TELEGRAM = PathTemplate.of("/projects/{id}/integrations/telegram");
     private static final PathTemplate UNIFY_CIRCUIT = PathTemplate.of("/projects/{id}/integrations/unify-circuit");
-    private static final PathTemplate UPDATE_WEBEX_TEAM = PathTemplate.of("/projects/{id}/integrations/webex-teams");
+    private static final PathTemplate WEBEX_TEAMS = PathTemplate.of("/projects/{id}/integrations/webex-teams");
     private static final PathTemplate ZENTAO = PathTemplate.of("/projects/{id}/integrations/zentao");
     private static final PathTemplate SQUASH_TM = PathTemplate.of("/projects/{id}/integrations/squash-tm");
     private static final PathTemplate GITHUB = PathTemplate.of("/projects/{id}/integrations/github");
@@ -151,6 +149,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
             PathTemplate.of("/projects/{id}/integrations/google-cloud-platform-artifact-registry");
     private static final PathTemplate GOOGLE_CLOUD_PLATFORM_WORKLOAD_IDENTIT_2 =
             PathTemplate.of("/projects/{id}/integrations/google-cloud-platform-workload-identity-federation");
+    private static final PathTemplate WORKDAY = PathTemplate.of("/projects/{id}/integrations/workday");
     private static final PathTemplate MOCK_CI = PathTemplate.of("/projects/{id}/integrations/mock-ci");
     private static final PathTemplate MOCK_MONITORING = PathTemplate.of("/projects/{id}/integrations/mock-monitoring");
     private static final PathTemplate GET = PathTemplate.of("/projects/{id}/integrations/{slug}");
@@ -160,12 +159,6 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabIntegrationBasic>> INTEGRATION_BASIC_LIST_TYPE =
             JsonTypes.listOf(GitLabIntegrationBasic.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectIntegrationsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -201,6 +194,16 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     public void createSlackEvent(final GitLabProjectIntegrationsCreateSlackEventPayload payload) throws IOException {
         requireNonNull(payload, PARAM_PAYLOAD);
         caller.send(caller.json(post(CREATE_SLACK_EVENT), payload));
+    }
+
+    /**
+     * Create slack event ({@code POST /integrations/slack/events}).
+     *
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void createSlackEvent() throws IOException {
+        caller.send(post(CREATE_SLACK_EVENT));
     }
 
     /**
@@ -509,6 +512,20 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
+     * Gitlab slack application service ({@code PUT /projects/{id}/services/gitlab-slack-application}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabIntegrationBasic gitlabSlackApplicationService(final String id) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GITLAB_SLACK_APPLICATION_SERVICE, id), GitLabIntegrationBasic.class);
+    }
+
+    /**
      * Google play service ({@code PUT /projects/{id}/services/google-play}).
      *
      * @param id the id
@@ -581,7 +598,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
-     * Update services jenkin ({@code PUT /projects/{id}/services/jenkins}).
+     * Jenkins service ({@code PUT /projects/{id}/services/jenkins}).
      *
      * @param id the id
      * @param payload the request body
@@ -591,11 +608,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic updateServicesJenkin(
-            final String id, final GitLabProjectIntegrationsUpdateServicesJenkinPayload payload) throws IOException {
+    public GitLabIntegrationBasic jenkinsService(
+            final String id, final GitLabProjectIntegrationsJenkinsServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(UPDATE_SERVICES_JENKIN, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(JENKINS_SERVICE, id), payload), GitLabIntegrationBasic.class);
     }
 
     /**
@@ -635,6 +652,20 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
+     * Jira cloud app service ({@code PUT /projects/{id}/services/jira-cloud-app}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabIntegrationBasic jiraCloudAppService(final String id) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(JIRA_CLOUD_APP_SERVICE, id), GitLabIntegrationBasic.class);
+    }
+
+    /**
      * Linear service ({@code PUT /projects/{id}/services/linear}).
      *
      * @param id the id
@@ -671,7 +702,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
-     * Update services mattermost slash command ({@code PUT /projects/{id}/services/mattermost-slash-commands}).
+     * Mattermost slash commands service ({@code PUT /projects/{id}/services/mattermost-slash-commands}).
      *
      * @param id the id
      * @param payload the request body
@@ -681,13 +712,13 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic updateServicesMattermostSlashCommand(
-            final String id, final GitLabProjectIntegrationsUpdateServicesMattermostSlashCommandPayload payload)
+    public GitLabIntegrationBasic mattermostSlashCommandsService(
+            final String id, final GitLabProjectIntegrationsMattermostSlashCommandsServicePayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
-                caller.json(put(UPDATE_SERVICES_MATTERMOST_SLASH_COMMAND, id), payload), GitLabIntegrationBasic.class);
+                caller.json(put(MATTERMOST_SLASH_COMMANDS_SERVICE, id), payload), GitLabIntegrationBasic.class);
     }
 
     /**
@@ -889,7 +920,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
-     * Update services microsoft team ({@code PUT /projects/{id}/services/microsoft-teams}).
+     * Microsoft teams service ({@code PUT /projects/{id}/services/microsoft-teams}).
      *
      * @param id the id
      * @param payload the request body
@@ -899,13 +930,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic updateServicesMicrosoftTeam(
-            final String id, final GitLabProjectIntegrationsUpdateServicesMicrosoftTeamPayload payload)
-            throws IOException {
+    public GitLabIntegrationBasic microsoftTeamsService(
+            final String id, final GitLabProjectIntegrationsMicrosoftTeamsServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(
-                caller.json(put(UPDATE_SERVICES_MICROSOFT_TEAM, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MICROSOFT_TEAMS_SERVICE, id), payload), GitLabIntegrationBasic.class);
     }
 
     /**
@@ -981,7 +1010,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
-     * Update services webex team ({@code PUT /projects/{id}/services/webex-teams}).
+     * Webex teams service ({@code PUT /projects/{id}/services/webex-teams}).
      *
      * @param id the id
      * @param payload the request body
@@ -991,11 +1020,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic updateServicesWebexTeam(
-            final String id, final GitLabProjectIntegrationsUpdateServicesWebexTeamPayload payload) throws IOException {
+    public GitLabIntegrationBasic webexTeamsService(
+            final String id, final GitLabProjectIntegrationsWebexTeamsServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(UPDATE_SERVICES_WEBEX_TEAM, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(WEBEX_TEAMS_SERVICE, id), payload), GitLabIntegrationBasic.class);
     }
 
     /**
@@ -1049,7 +1078,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabIntegrationBasic githubService(
             final String id, final GitLabProjectIntegrationsGithubServicePayload payload) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "putApiV4ProjectsIdServicesGithub");
+        requireTier(GitLabTier.PREMIUM, "putApiV4ProjectsIdServicesGithub");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(GITHUB_SERVICE, id), payload), GitLabIntegrationBasic.class);
@@ -1115,6 +1144,27 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
+     * Workday service ({@code PUT /projects/{id}/services/workday}).
+     *
+     * @param id the id
+     * @param payload the request body
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code payload} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than ultimate
+     */
+    @RequiresTier(GitLabTier.ULTIMATE)
+    public GitLabIntegrationBasic workdayService(
+            final String id, final GitLabProjectIntegrationsWorkdayServicePayload payload) throws IOException {
+        requireTier(GitLabTier.ULTIMATE, "putApiV4ProjectsIdServicesWorkday");
+        requireNotBlank(id, PARAM_ID);
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(put(WORKDAY_SERVICE, id), payload), GitLabIntegrationBasic.class);
+    }
+
+    /**
      * Mock ci service ({@code PUT /projects/{id}/services/mock-ci}).
      *
      * @param id the id
@@ -1151,6 +1201,20 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
+     * Mock monitoring service ({@code PUT /projects/{id}/services/mock-monitoring}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabIntegrationBasic mockMonitoringService(final String id) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(MOCK_MONITORING_SERVICE, id), GitLabIntegrationBasic.class);
+    }
+
+    /**
      * Get service ({@code GET /projects/{id}/services/{slug}}).
      *
      * @param id the id
@@ -1165,7 +1229,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(slug, PARAM_SLUG);
-        return caller.fetchOrEmpty(get(GET_SERVICE, id, slug.wireValue()), GitLabIntegration.class);
+        return caller.find(get(GET_SERVICE, id, slug.value()), GitLabIntegration.class);
     }
 
     /**
@@ -1182,7 +1246,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(slug, PARAM_SLUG);
-        caller.send(delete(GET_SERVICE, id, slug.wireValue()));
+        caller.send(delete(GET_SERVICE, id, slug.value()));
     }
 
     /**
@@ -1507,6 +1571,20 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
+     * Gitlab slack application ({@code PUT /projects/{id}/integrations/gitlab-slack-application}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabIntegrationBasic gitlabSlackApplication(final String id) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GITLAB_SLACK_APPLICATION, id), GitLabIntegrationBasic.class);
+    }
+
+    /**
      * Google play ({@code PUT /projects/{id}/integrations/google-play}).
      *
      * @param id the id
@@ -1579,7 +1657,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
-     * Update jenkin ({@code PUT /projects/{id}/integrations/jenkins}).
+     * Jenkins ({@code PUT /projects/{id}/integrations/jenkins}).
      *
      * @param id the id
      * @param payload the request body
@@ -1589,11 +1667,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic updateJenkin(
-            final String id, final GitLabProjectIntegrationsUpdateJenkinPayload payload) throws IOException {
+    public GitLabIntegrationBasic jenkins(final String id, final GitLabProjectIntegrationsJenkinsPayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(UPDATE_JENKIN, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(JENKINS, id), payload), GitLabIntegrationBasic.class);
     }
 
     /**
@@ -1633,6 +1711,20 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
+     * Jira cloud app ({@code PUT /projects/{id}/integrations/jira-cloud-app}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabIntegrationBasic jiraCloudApp(final String id) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(JIRA_CLOUD_APP, id), GitLabIntegrationBasic.class);
+    }
+
+    /**
      * Linear ({@code PUT /projects/{id}/integrations/linear}).
      *
      * @param id the id
@@ -1669,7 +1761,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
-     * Update mattermost slash command ({@code PUT /projects/{id}/integrations/mattermost-slash-commands}).
+     * Mattermost slash commands ({@code PUT /projects/{id}/integrations/mattermost-slash-commands}).
      *
      * @param id the id
      * @param payload the request body
@@ -1679,13 +1771,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic updateMattermostSlashCommand(
-            final String id, final GitLabProjectIntegrationsUpdateMattermostSlashCommandPayload payload)
-            throws IOException {
+    public GitLabIntegrationBasic mattermostSlashCommands(
+            final String id, final GitLabProjectIntegrationsMattermostSlashCommandsPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(
-                caller.json(put(UPDATE_MATTERMOST_SLASH_COMMAND, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MATTERMOST_SLASH_COMMANDS, id), payload), GitLabIntegrationBasic.class);
     }
 
     /**
@@ -1887,7 +1977,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
-     * Update microsoft team ({@code PUT /projects/{id}/integrations/microsoft-teams}).
+     * Microsoft teams ({@code PUT /projects/{id}/integrations/microsoft-teams}).
      *
      * @param id the id
      * @param payload the request body
@@ -1897,11 +1987,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic updateMicrosoftTeam(
-            final String id, final GitLabProjectIntegrationsUpdateMicrosoftTeamPayload payload) throws IOException {
+    public GitLabIntegrationBasic microsoftTeams(
+            final String id, final GitLabProjectIntegrationsMicrosoftTeamsPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(UPDATE_MICROSOFT_TEAM, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MICROSOFT_TEAMS, id), payload), GitLabIntegrationBasic.class);
     }
 
     /**
@@ -1977,7 +2067,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
-     * Update webex team ({@code PUT /projects/{id}/integrations/webex-teams}).
+     * Webex teams ({@code PUT /projects/{id}/integrations/webex-teams}).
      *
      * @param id the id
      * @param payload the request body
@@ -1987,11 +2077,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic updateWebexTeam(
-            final String id, final GitLabProjectIntegrationsUpdateWebexTeamPayload payload) throws IOException {
+    public GitLabIntegrationBasic webexTeams(final String id, final GitLabProjectIntegrationsWebexTeamsPayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(UPDATE_WEBEX_TEAM, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(WEBEX_TEAMS, id), payload), GitLabIntegrationBasic.class);
     }
 
     /**
@@ -2045,7 +2135,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabIntegrationBasic github(final String id, final GitLabProjectIntegrationsGithubPayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "putApiV4ProjectsIdIntegrationsGithub");
+        requireTier(GitLabTier.PREMIUM, "putApiV4ProjectsIdIntegrationsGithub");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(put(GITHUB, id), payload), GitLabIntegrationBasic.class);
@@ -2111,6 +2201,27 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
+     * Workday ({@code PUT /projects/{id}/integrations/workday}).
+     *
+     * @param id the id
+     * @param payload the request body
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code payload} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than ultimate
+     */
+    @RequiresTier(GitLabTier.ULTIMATE)
+    public GitLabIntegrationBasic workday(final String id, final GitLabProjectIntegrationsWorkdayPayload payload)
+            throws IOException {
+        requireTier(GitLabTier.ULTIMATE, "putApiV4ProjectsIdIntegrationsWorkday");
+        requireNotBlank(id, PARAM_ID);
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(put(WORKDAY, id), payload), GitLabIntegrationBasic.class);
+    }
+
+    /**
      * Mock ci ({@code PUT /projects/{id}/integrations/mock-ci}).
      *
      * @param id the id
@@ -2147,6 +2258,20 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     }
 
     /**
+     * Mock monitoring ({@code PUT /projects/{id}/integrations/mock-monitoring}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabIntegrationBasic mockMonitoring(final String id) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(MOCK_MONITORING, id), GitLabIntegrationBasic.class);
+    }
+
+    /**
      * Get ({@code GET /projects/{id}/integrations/{slug}}).
      *
      * @param id the id
@@ -2161,7 +2286,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(slug, PARAM_SLUG);
-        return caller.fetchOrEmpty(get(GET, id, slug.wireValue()), GitLabIntegration.class);
+        return caller.find(get(GET, id, slug.value()), GitLabIntegration.class);
     }
 
     /**
@@ -2177,7 +2302,7 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
     public void delete(final String id, final GitLabProjectIntegrationsDeleteSlug slug) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(slug, PARAM_SLUG);
-        caller.send(delete(GET, id, slug.wireValue()));
+        caller.send(delete(GET, id, slug.value()));
     }
 
     /**

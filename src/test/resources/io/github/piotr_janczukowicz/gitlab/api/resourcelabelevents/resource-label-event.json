@@ -1,7 +1,7 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "user": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",
@@ -19,9 +19,9 @@
   },
   "created_at": "2026-01-01T00:00:00Z",
   "resource_type": "Issue",
-  "resource_id": 1,
+  "resource_id": 3000000000,
   "label": {
-    "id": 1,
+    "id": 3000000000,
     "name": "bug",
     "description": "Bug reported by user",
     "text_color": "#FFFFFF",

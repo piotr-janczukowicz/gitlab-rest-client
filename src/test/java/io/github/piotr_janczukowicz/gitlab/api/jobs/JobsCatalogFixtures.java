@@ -1,17 +1,68 @@
 package io.github.piotr_janczukowicz.gitlab.api.jobs;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabJobStatus;
 import java.util.List;
 import java.util.Map;
 
 public final class JobsCatalogFixtures {
 
-    private JobsCatalogFixtures() {}
+    private JobsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
+
+    public static GitLabCiAllowedAgents ciAllowedAgents() {
+        return GitLabCiAllowedAgentsBuilder.builder()
+                .allowedAgents(List.of(clusterAgentsAuthorizationsCiAccess()))
+                .job(ciAllowedAgentsJob())
+                .pipeline(ciAllowedAgentsPipeline())
+                .project(ciAllowedAgentsProject())
+                .user(ciAllowedAgentsUser())
+                .environment(ciAllowedAgentsEnvironment())
+                .build();
+    }
+
+    public static GitLabCiAllowedAgentsEnvironment ciAllowedAgentsEnvironment() {
+        return GitLabCiAllowedAgentsEnvironmentBuilder.builder()
+                .tier("production")
+                .slug("production")
+                .build();
+    }
+
+    public static GitLabCiAllowedAgentsJob ciAllowedAgentsJob() {
+        return GitLabCiAllowedAgentsJobBuilder.builder().id(3_000_000_000L).build();
+    }
+
+    public static GitLabCiAllowedAgentsPipeline ciAllowedAgentsPipeline() {
+        return GitLabCiAllowedAgentsPipelineBuilder.builder().id(3_000_000_000L).build();
+    }
+
+    public static GitLabCiAllowedAgentsProject ciAllowedAgentsProject() {
+        return GitLabCiAllowedAgentsProjectBuilder.builder()
+                .id(3_000_000_000L)
+                .groups(List.of(ciAllowedAgentsProjectGroup()))
+                .build();
+    }
+
+    public static GitLabCiAllowedAgentsProjectGroup ciAllowedAgentsProjectGroup() {
+        return GitLabCiAllowedAgentsProjectGroupBuilder.builder()
+                .id(3_000_000_000L)
+                .build();
+    }
+
+    public static GitLabCiAllowedAgentsUser ciAllowedAgentsUser() {
+        return GitLabCiAllowedAgentsUserBuilder.builder()
+                .id(3_000_000_000L)
+                .username("root")
+                .rolesInProject(List.of("guest"))
+                .build();
+    }
 
     public static GitLabCiJobRequestArtifacts ciJobRequestArtifacts() {
         return GitLabCiJobRequestArtifactsBuilder.builder()
                 .name("name")
                 .untracked(true)
-                .paths(List.of("paths"))
+                .paths(List.of("path"))
                 .exclude(List.of("exclude"))
                 .when("when")
                 .expireIn("expire_in")
@@ -24,10 +75,10 @@ public final class JobsCatalogFixtures {
         return GitLabCiJobRequestCacheBuilder.builder()
                 .key("key")
                 .untracked(true)
-                .paths(List.of("paths"))
+                .paths(List.of("path"))
                 .policy("policy")
                 .when("when")
-                .fallbackKeys(List.of("fallback_keys"))
+                .fallbackKeys(List.of("fallback_key"))
                 .build();
     }
 
@@ -37,6 +88,15 @@ public final class JobsCatalogFixtures {
                 .url("url")
                 .username("username")
                 .password("password")
+                .build();
+    }
+
+    public static GitLabCiJobRequestDependency ciJobRequestDependency() {
+        return GitLabCiJobRequestDependencyBuilder.builder()
+                .id(3_000_000_000L)
+                .name("build")
+                .token("glcbt-64_abc")
+                .artifactsFile(CommonCatalogFixtures.ciJobArtifactFile())
                 .build();
     }
 
@@ -65,7 +125,7 @@ public final class JobsCatalogFixtures {
         return GitLabCiJobRequestImageBuilder.builder()
                 .name("name")
                 .entrypoint("entrypoint")
-                .ports(List.of(JobsCatalogFixtures.ciJobRequestPort()))
+                .ports(List.of(ciJobRequestPort()))
                 .executorOpts("executor_opts")
                 .pullPolicy("pull_policy")
                 .build();
@@ -108,20 +168,20 @@ public final class JobsCatalogFixtures {
                 .id("id")
                 .token("token")
                 .allowGitFetch("allow_git_fetch")
-                .jobInfo(JobsCatalogFixtures.ciJobRequestJobInfo())
-                .gitInfo(JobsCatalogFixtures.ciJobRequestGitInfo())
-                .runnerInfo(JobsCatalogFixtures.ciJobRequestRunnerInfo())
+                .jobInfo(ciJobRequestJobInfo())
+                .gitInfo(ciJobRequestGitInfo())
+                .runnerInfo(ciJobRequestRunnerInfo())
                 .inputs("inputs")
                 .variables("variables")
-                .steps(List.of(JobsCatalogFixtures.ciJobRequestStep()))
-                .hooks(List.of(JobsCatalogFixtures.ciJobRequestHook()))
-                .image(JobsCatalogFixtures.ciJobRequestImage())
-                .services(List.of(JobsCatalogFixtures.ciJobRequestService()))
-                .artifacts(List.of(JobsCatalogFixtures.ciJobRequestArtifacts()))
-                .cache(List.of(JobsCatalogFixtures.ciJobRequestCache()))
-                .credentials(List.of(JobsCatalogFixtures.ciJobRequestCredentials()))
+                .steps(List.of(ciJobRequestStep()))
+                .hooks(List.of(ciJobRequestHook()))
+                .image(ciJobRequestImage())
+                .services(List.of(ciJobRequestService()))
+                .artifacts(List.of(ciJobRequestArtifacts()))
+                .cache(List.of(ciJobRequestCache()))
+                .credentials(List.of(ciJobRequestCredentials()))
                 .features("features")
-                .dependencies("dependencies")
+                .dependencies(List.of(ciJobRequestDependency()))
                 .run("run")
                 .suspendOptions("suspend_options")
                 .secrets("secrets")
@@ -141,12 +201,12 @@ public final class JobsCatalogFixtures {
         return GitLabCiJobRequestServiceBuilder.builder()
                 .name("name")
                 .entrypoint("entrypoint")
-                .ports(List.of(JobsCatalogFixtures.ciJobRequestPort()))
+                .ports(List.of(ciJobRequestPort()))
                 .executorOpts("executor_opts")
                 .pullPolicy("pull_policy")
                 .alias("alias")
                 .command("command")
-                .variables("variables")
+                .variables(List.of(Map.of("key", "value")))
                 .build();
     }
 
@@ -166,11 +226,33 @@ public final class JobsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabClusterAgentsAuthorizationsCiAccess clusterAgentsAuthorizationsCiAccess() {
+        return GitLabClusterAgentsAuthorizationsCiAccessBuilder.builder()
+                .id(3_000_000_000L)
+                .configProject(CommonCatalogFixtures.projectIdentity())
+                .configuration(Map.of("key", "value"))
+                .build();
+    }
+
     public static GitLabInstanceJobsAuthorizeArtifactPayload instanceJobsAuthorizeArtifactPayload() {
         return GitLabInstanceJobsAuthorizeArtifactPayloadBuilder.builder()
                 .token("token")
                 .filesize(1)
                 .artifactType(GitLabInstanceJobsAuthorizeArtifactType.ARCHIVE)
+                .build();
+    }
+
+    public static GitLabInstanceJobsGetArtifactsFilter instanceJobsGetArtifactsFilter() {
+        return GitLabInstanceJobsGetArtifactsFilterBuilder.builder()
+                .token("token")
+                .directDownload(true)
+                .downloadMode(GitLabInstanceJobsGetArtifactsDownloadMode.PROXY)
+                .build();
+    }
+
+    public static GitLabInstanceJobsGetRuntimeEnvironmentKeyFilter instanceJobsGetRuntimeEnvironmentKeyFilter() {
+        return GitLabInstanceJobsGetRuntimeEnvironmentKeyFilterBuilder.builder()
+                .token("token")
                 .build();
     }
 
@@ -183,7 +265,7 @@ public final class JobsCatalogFixtures {
                 .architecture("architecture")
                 .executor("executor")
                 .features(Map.of("key", "value"))
-                .config(JobsCatalogFixtures.instanceJobsRequestInfoConfig())
+                .config(instanceJobsRequestInfoConfig())
                 .labels(Map.of("key", "value"))
                 .build();
     }
@@ -197,8 +279,8 @@ public final class JobsCatalogFixtures {
                 .token("token")
                 .systemId("system_id")
                 .lastUpdate("last_update")
-                .info(JobsCatalogFixtures.instanceJobsRequestInfo())
-                .session(JobsCatalogFixtures.instanceJobsRequestSession())
+                .info(instanceJobsRequestInfo())
+                .session(instanceJobsRequestSession())
                 .build();
     }
 
@@ -230,14 +312,52 @@ public final class JobsCatalogFixtures {
                 .state("state")
                 .checksum("checksum")
                 .failureReason("failure_reason")
-                .output(JobsCatalogFixtures.instanceJobsUpdateOutput())
+                .output(instanceJobsUpdateOutput())
                 .exitCode(1)
                 .runtimeEnvironmentKey("runtime_environment_key")
                 .build();
     }
 
+    public static GitLabProjectJobsCallArtifactsRawFilter projectJobsCallArtifactsRawFilter() {
+        return GitLabProjectJobsCallArtifactsRawFilterBuilder.builder()
+                .job("job")
+                .jobToken("job_token")
+                .searchRecentSuccessfulPipelines(true)
+                .build();
+    }
+
     public static GitLabProjectJobsCancelPayload projectJobsCancelPayload() {
         return GitLabProjectJobsCancelPayloadBuilder.builder().force(true).build();
+    }
+
+    public static GitLabProjectJobsGetArtifactsDownloadFilter projectJobsGetArtifactsDownloadFilter() {
+        return GitLabProjectJobsGetArtifactsDownloadFilterBuilder.builder()
+                .job("job")
+                .jobToken("job_token")
+                .searchRecentSuccessfulPipelines(true)
+                .downloadMode(GitLabProjectJobsGetArtifactsDownloadMode.PROXY)
+                .build();
+    }
+
+    public static GitLabProjectJobsGetTraceFilter projectJobsGetTraceFilter() {
+        return GitLabProjectJobsGetTraceFilterBuilder.builder()
+                .byteOffset(1)
+                .byteLimit(1)
+                .build();
+    }
+
+    public static GitLabProjectJobsListJobsFilter projectJobsListJobsFilter() {
+        return GitLabProjectJobsListJobsFilterBuilder.builder()
+                .scope(List.of(GitLabJobStatus.CREATED))
+                .ref("ref")
+                .build();
+    }
+
+    public static GitLabProjectJobsListPipelinesJobsFilter projectJobsListPipelinesJobsFilter() {
+        return GitLabProjectJobsListPipelinesJobsFilterBuilder.builder()
+                .includeRetried(true)
+                .scope(List.of("created"))
+                .build();
     }
 
     public static GitLabProjectJobsPlayJobVariablesAttribute projectJobsPlayJobVariablesAttribute() {
@@ -249,7 +369,7 @@ public final class JobsCatalogFixtures {
 
     public static GitLabProjectJobsPlayPayload projectJobsPlayPayload() {
         return GitLabProjectJobsPlayPayloadBuilder.builder()
-                .jobVariablesAttributes(List.of(JobsCatalogFixtures.projectJobsPlayJobVariablesAttribute()))
+                .jobVariablesAttributes(List.of(projectJobsPlayJobVariablesAttribute()))
                 .jobInputs(Map.of("key", "value"))
                 .build();
     }

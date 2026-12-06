@@ -8,34 +8,39 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
+import io.github.piotr_janczukowicz.http.HttpStreamResponse;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabDuoAgentPlatformFlowsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabDuoAgentPlatformFlowsApi api() {
         return new GitLabDuoAgentPlatformFlowsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabDuoAgentPlatformFlowsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -46,15 +51,15 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(204, null));
 
         api().createWorkflowsAuditEvent(
-                        1L,
-                        GitlabduoagentplatformflowsCatalogFixtures
-                                .duoAgentPlatformFlowsCreateWorkflowsAuditEventPayload());
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsAuditEventPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/1/audit_events");
+                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/3000000000/audit_events");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"events\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -63,11 +68,20 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createWorkflowsAuditEvent(
-                        1L,
-                        GitlabduoagentplatformflowsCatalogFixtures
-                                .duoAgentPlatformFlowsCreateWorkflowsAuditEventPayload()));
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsAuditEventPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createWorkflowsAuditEvent_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createWorkflowsAuditEvent(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -75,7 +89,7 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(204, null));
 
         api().createToolsRiskAssessmentResult(
-                        GitlabduoagentplatformflowsCatalogFixtures
+                        DuoAgentPlatformFlowsCatalogFixtures
                                 .duoAgentPlatformFlowsCreateToolsRiskAssessmentResultPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
@@ -83,6 +97,7 @@ class GitLabDuoAgentPlatformFlowsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/ai/duo_workflows/tools/risk_assessment/results");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_id\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -91,10 +106,20 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createToolsRiskAssessmentResult(
-                        GitlabduoagentplatformflowsCatalogFixtures
+                        DuoAgentPlatformFlowsCatalogFixtures
                                 .duoAgentPlatformFlowsCreateToolsRiskAssessmentResultPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createToolsRiskAssessmentResult_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createToolsRiskAssessmentResult(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -102,14 +127,14 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(204, null));
 
         api().createCodeReviewAddComment(
-                        GitlabduoagentplatformflowsCatalogFixtures
-                                .duoAgentPlatformFlowsCreateCodeReviewAddCommentPayload());
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateCodeReviewAddCommentPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/ai/duo_workflows/code_review/add_comments");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_id\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -118,22 +143,33 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createCodeReviewAddComment(
-                        GitlabduoagentplatformflowsCatalogFixtures
-                                .duoAgentPlatformFlowsCreateCodeReviewAddCommentPayload()));
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateCodeReviewAddCommentPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createCodeReviewAddComment_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createCodeReviewAddComment(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void callCodeReviewCustomInstructions_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().callCodeReviewCustomInstructions("project_id", 1L);
+        api().callCodeReviewCustomInstructions(GitLabDuoAgentPlatformFlowsCallCodeReviewCustomInstructionsFilter.of(
+                "project_id", 3_000_000_000L));
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/ai/duo_workflows/code_review/custom_instructions");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
             softly.assertThat(request.uri()).hasParameter("project_id", "project_id");
         });
     }
@@ -142,9 +178,33 @@ class GitLabDuoAgentPlatformFlowsApiTest {
     void callCodeReviewCustomInstructions_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().callCodeReviewCustomInstructions("project_id", 1L));
+        final Throwable thrown = catchThrowable(() -> api().callCodeReviewCustomInstructions(
+                        GitLabDuoAgentPlatformFlowsCallCodeReviewCustomInstructionsFilter.of(
+                                "project_id", 3_000_000_000L)));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void callCodeReviewCustomInstructions_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().callCodeReviewCustomInstructions(
+                        DuoAgentPlatformFlowsCatalogFixtures
+                                .duoAgentPlatformFlowsCallCodeReviewCustomInstructionsFilter());
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertThat(request.uri()).hasParameter("project_id", "project_id");
+    }
+
+    @Test
+    void callCodeReviewCustomInstructions_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callCodeReviewCustomInstructions(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -152,13 +212,14 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(204, null));
 
         api().createAgentWorkflow(
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsCreateAgentWorkflowPayload());
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateAgentWorkflowPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/ai/duo_workflows/agent_workflows");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_id\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -167,22 +228,286 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createAgentWorkflow(
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsCreateAgentWorkflowPayload()));
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateAgentWorkflowPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createAgentWorkflow_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createAgentWorkflow(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createAgentWorkflowWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().createAgentWorkflow();
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/ai/duo_workflows/agent_workflows");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void createAgentWorkflowWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().createAgentWorkflow());
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void authorizeWorkflowsCapsule_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().authorizeWorkflowsCapsule(3_000_000_000L);
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/3000000000/capsules/authorize");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void authorizeWorkflowsCapsule_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().authorizeWorkflowsCapsule(3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void listWorkflowsCapsules_shouldReturnTheFirstPage_whenCalledWithTheDefaults() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabAiDuoWorkflowsSessionCapsule.class,
+                                        "ai-duo-workflows-session-capsule.json")
+                                + "]"));
+
+        final GitLabPage<GitLabAiDuoWorkflowsSessionCapsule> page = api().listWorkflowsCapsules(3_000_000_000L);
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items())
+                    .containsExactly(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsSessionCapsule());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/3000000000/capsules");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+        });
+    }
+
+    @Test
+    void listWorkflowsCapsules_shouldReturnTheFirstPage_whenAFilterIsGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabAiDuoWorkflowsSessionCapsule.class,
+                                        "ai-duo-workflows-session-capsule.json")
+                                + "]"));
+
+        final GitLabPage<GitLabAiDuoWorkflowsSessionCapsule> page = api().listWorkflowsCapsules(
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsListWorkflowsCapsulesFilter());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items())
+                    .containsExactly(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsSessionCapsule());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/3000000000/capsules");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+            softly.assertThat(request.uri()).hasParameter("thread_ts", "thread_ts");
+        });
+    }
+
+    @Test
+    void listWorkflowsCapsules_shouldReturnTheFirstPage_whenAPageRequestIsGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabAiDuoWorkflowsSessionCapsule.class,
+                                        "ai-duo-workflows-session-capsule.json")
+                                + "]"));
+
+        final GitLabPage<GitLabAiDuoWorkflowsSessionCapsule> page =
+                api().listWorkflowsCapsules(3_000_000_000L, GitLabPageNumberRequest.of(2));
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items())
+                    .containsExactly(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsSessionCapsule());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/3000000000/capsules");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+            softly.assertThat(request.uri()).hasParameter("page", "2");
+        });
+    }
+
+    @Test
+    void listWorkflowsCapsules_shouldReturnTheFirstPage_whenAFilterAndAPageRequestAreGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabAiDuoWorkflowsSessionCapsule.class,
+                                        "ai-duo-workflows-session-capsule.json")
+                                + "]"));
+
+        final GitLabPage<GitLabAiDuoWorkflowsSessionCapsule> page = api().listWorkflowsCapsules(
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsListWorkflowsCapsulesFilter(),
+                        GitLabPageNumberRequest.of(2));
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items())
+                    .containsExactly(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsSessionCapsule());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/3000000000/capsules");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+            softly.assertThat(request.uri()).hasParameter("page", "2");
+            softly.assertThat(request.uri()).hasParameter("thread_ts", "thread_ts");
+        });
+    }
+
+    @Test
+    void listWorkflowsCapsules_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listWorkflowsCapsules(
+                3_000_000_000L, (GitLabDuoAgentPlatformFlowsListWorkflowsCapsulesFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listWorkflowsCapsules_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.listWorkflowsCapsules(3_000_000_000L, (GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listWorkflowsCapsules_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listWorkflowsCapsules(3_000_000_000L, request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createWorkflowsCapsule_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(
+                                GitLabAiDuoWorkflowsSessionCapsule.class, "ai-duo-workflows-session-capsule.json")));
+
+        final GitLabAiDuoWorkflowsSessionCapsule result = api().createWorkflowsCapsule(
+                        3_000_000_000L,
+                        MultipartFormData.builder().text("field", "value").build());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsSessionCapsule());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/3000000000/capsules");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
+        });
+    }
+
+    @Test
+    void createWorkflowsCapsule_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().createWorkflowsCapsule(
+                        3_000_000_000L,
+                        MultipartFormData.builder().text("field", "value").build()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void getWorkflowsCapsulesDownload_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
+        when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        final long written = api().getWorkflowsCapsulesDownload(3_000_000_000L, "capsule_id", out);
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).isEqualTo(3L);
+            softly.assertThat(out).hasToString("abc");
+        });
+    }
+
+    @Test
+    void getWorkflowsCapsulesDownload_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory)
+            throws Exception {
+        when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
+        final Path target = directory.resolve("download.bin");
+
+        final Path written = api().getWorkflowsCapsulesDownload(3_000_000_000L, "capsule_id", target);
+
+        assertThat(written).hasContent("abc");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getWorkflowsCapsulesDownload_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+        final OutputStream out = OutputStream.nullOutputStream();
+
+        final Throwable thrown = catchThrowable(() -> api.getWorkflowsCapsulesDownload(3_000_000_000L, value, out));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("capsuleId");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void revokeToken_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().revokeToken(GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsRevokeTokenPayload());
+        api().revokeToken(DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsRevokeTokenPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/ai/duo_workflows/revoke_token");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -190,10 +515,20 @@ class GitLabDuoAgentPlatformFlowsApiTest {
     void revokeToken_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().revokeToken(
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsRevokeTokenPayload()));
+        final Throwable thrown = catchThrowable(() ->
+                api().revokeToken(DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsRevokeTokenPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void revokeToken_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.revokeToken(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -203,12 +538,14 @@ class GitLabDuoAgentPlatformFlowsApiTest {
                         200,
                         FileUtils.readString(GitLabAiDuoWorkflowsWorkflow.class, "ai-duo-workflows-workflow.json")));
 
-        final Optional<GitLabAiDuoWorkflowsWorkflow> result = api().getWorkflow(1L);
+        final Optional<GitLabAiDuoWorkflowsWorkflow> result = api().getWorkflow(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(GitlabduoagentplatformflowsCatalogFixtures.aiDuoWorkflowsWorkflow());
-            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/ai/duo_workflows/workflows/1");
+            softly.assertThat(result).contains(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsWorkflow());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -216,7 +553,7 @@ class GitLabDuoAgentPlatformFlowsApiTest {
     void getWorkflow_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabAiDuoWorkflowsWorkflow> result = api().getWorkflow(1L);
+        final Optional<GitLabAiDuoWorkflowsWorkflow> result = api().getWorkflow(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -226,13 +563,15 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(204, null));
 
         api().updateWorkflow(
-                        1L, GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsUpdateWorkflowPayload());
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsUpdateWorkflowPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("PATCH /api/v4/ai/duo_workflows/workflows/1");
+                    .isEqualTo("PATCH /api/v4/ai/duo_workflows/workflows/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"status_event\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -241,27 +580,41 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().updateWorkflow(
-                        1L, GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsUpdateWorkflowPayload()));
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsUpdateWorkflowPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void updateWorkflow_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.updateWorkflow(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void callWorkflowsCatalogItems_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().callWorkflowsCatalogItems(1L);
+        api().callWorkflowsCatalogItems(3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/1/catalog_items");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/3000000000/catalog_items");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void callWorkflowsCatalogItems_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().callWorkflowsCatalogItems(1L));
+        final Throwable thrown = catchThrowable(() -> api().callWorkflowsCatalogItems(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -276,15 +629,24 @@ class GitLabDuoAgentPlatformFlowsApiTest {
                                         GitLabAiDuoWorkflowsCheckpoint.class, "ai-duo-workflows-checkpoint.json")
                                 + "]"));
 
-        final List<GitLabAiDuoWorkflowsCheckpoint> result = api().listWorkflowsCheckpoints(1L);
+        final List<GitLabAiDuoWorkflowsCheckpoint> result = api().listWorkflowsCheckpoints(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result)
-                    .containsExactly(GitlabduoagentplatformflowsCatalogFixtures.aiDuoWorkflowsCheckpoint());
+            softly.assertThat(result).containsExactly(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsCheckpoint());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/1/checkpoints");
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/3000000000/checkpoints");
         });
+    }
+
+    @Test
+    void listWorkflowsCheckpoints_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listWorkflowsCheckpoints(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -296,15 +658,15 @@ class GitLabDuoAgentPlatformFlowsApiTest {
                                 GitLabAiDuoWorkflowsBasicCheckpoint.class, "ai-duo-workflows-basic-checkpoint.json")));
 
         final GitLabAiDuoWorkflowsBasicCheckpoint result = api().createWorkflowsCheckpoint(
-                        1L, GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload());
+                        3_000_000_000L, DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result)
-                    .isEqualTo(GitlabduoagentplatformflowsCatalogFixtures.aiDuoWorkflowsBasicCheckpoint());
+            softly.assertThat(result).isEqualTo(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsBasicCheckpoint());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/1/checkpoints");
+                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/3000000000/checkpoints");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"thread_ts\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -313,9 +675,19 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createWorkflowsCheckpoint(
-                        1L, GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload()));
+                        3_000_000_000L, DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createWorkflowsCheckpoint_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createWorkflowsCheckpoint(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -326,14 +698,16 @@ class GitLabDuoAgentPlatformFlowsApiTest {
                         FileUtils.readString(
                                 GitLabAiDuoWorkflowsCheckpoint.class, "ai-duo-workflows-checkpoint.json")));
 
-        final Optional<GitLabAiDuoWorkflowsCheckpoint> result =
-                api().getWorkflowsCheckpointsByThreadTs(1L, "thread_ts");
+        final Optional<GitLabAiDuoWorkflowsCheckpoint> result = api().getWorkflowsCheckpointsByThreadTs(
+                        3_000_000_000L,
+                        GitLabDuoAgentPlatformFlowsGetWorkflowsCheckpointsByThreadTsFilter.of("thread_ts"));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(GitlabduoagentplatformflowsCatalogFixtures.aiDuoWorkflowsCheckpoint());
+            softly.assertThat(result).contains(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsCheckpoint());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/1/checkpoints/by_thread_ts");
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/3000000000/checkpoints/by_thread_ts");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
             softly.assertThat(request.uri()).hasParameter("thread_ts", "thread_ts");
         });
     }
@@ -342,8 +716,9 @@ class GitLabDuoAgentPlatformFlowsApiTest {
     void getWorkflowsCheckpointsByThreadTs_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabAiDuoWorkflowsCheckpoint> result =
-                api().getWorkflowsCheckpointsByThreadTs(1L, "thread_ts");
+        final Optional<GitLabAiDuoWorkflowsCheckpoint> result = api().getWorkflowsCheckpointsByThreadTs(
+                        3_000_000_000L,
+                        GitLabDuoAgentPlatformFlowsGetWorkflowsCheckpointsByThreadTsFilter.of("thread_ts"));
 
         assertThat(result).isEmpty();
     }
@@ -357,14 +732,22 @@ class GitLabDuoAgentPlatformFlowsApiTest {
                                 GitLabAiDuoWorkflowsCheckpoint.class, "ai-duo-workflows-checkpoint.json")));
 
         api().getWorkflowsCheckpointsByThreadTs(
-                        1L,
-                        "thread_ts",
-                        GitLabDuoAgentPlatformFlowsGetWorkflowsCheckpointsByThreadTsFilterBuilder.builder()
-                                .acceptCompressed(true)
-                                .build());
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures
+                                .duoAgentPlatformFlowsGetWorkflowsCheckpointsByThreadTsFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertThat(request.uri()).hasParameter("accept_compressed", "true");
+    }
+
+    @Test
+    void getWorkflowsCheckpointsByThreadTs_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getWorkflowsCheckpointsByThreadTs(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -375,13 +758,15 @@ class GitLabDuoAgentPlatformFlowsApiTest {
                         FileUtils.readString(
                                 GitLabAiDuoWorkflowsCheckpoint.class, "ai-duo-workflows-checkpoint.json")));
 
-        final Optional<GitLabAiDuoWorkflowsCheckpoint> result = api().getWorkflowsCheckpoint(1L, 1L);
+        final Optional<GitLabAiDuoWorkflowsCheckpoint> result =
+                api().getWorkflowsCheckpoint(3_000_000_000L, 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(GitlabduoagentplatformflowsCatalogFixtures.aiDuoWorkflowsCheckpoint());
+            softly.assertThat(result).contains(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsCheckpoint());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/1/checkpoints/1");
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/3000000000/checkpoints/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -389,7 +774,8 @@ class GitLabDuoAgentPlatformFlowsApiTest {
     void getWorkflowsCheckpoint_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabAiDuoWorkflowsCheckpoint> result = api().getWorkflowsCheckpoint(1L, 1L);
+        final Optional<GitLabAiDuoWorkflowsCheckpoint> result =
+                api().getWorkflowsCheckpoint(3_000_000_000L, 3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -403,14 +789,22 @@ class GitLabDuoAgentPlatformFlowsApiTest {
                                 GitLabAiDuoWorkflowsCheckpoint.class, "ai-duo-workflows-checkpoint.json")));
 
         api().getWorkflowsCheckpoint(
-                        1L,
-                        1L,
-                        GitLabDuoAgentPlatformFlowsGetWorkflowsCheckpointFilterBuilder.builder()
-                                .acceptCompressed(true)
-                                .build());
+                        3_000_000_000L,
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsGetWorkflowsCheckpointFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertThat(request.uri()).hasParameter("accept_compressed", "true");
+    }
+
+    @Test
+    void getWorkflowsCheckpoint_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getWorkflowsCheckpoint(3_000_000_000L, 3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -418,13 +812,15 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(204, null));
 
         api().checkpointWritesBatchWorkflow(
-                        1L, GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointWritesBatchCreatePayload());
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointWritesBatchCreatePayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/1/checkpoint_writes_batch");
+                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/3000000000/checkpoint_writes_batch");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"thread_ts\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -433,10 +829,20 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().checkpointWritesBatchWorkflow(
-                        1L,
-                        GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointWritesBatchCreatePayload()));
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointWritesBatchCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void checkpointWritesBatchWorkflow_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.checkpointWritesBatchWorkflow(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -447,13 +853,13 @@ class GitLabDuoAgentPlatformFlowsApiTest {
                         "[" + FileUtils.readString(GitLabAiDuoWorkflowsEvent.class, "ai-duo-workflows-event.json")
                                 + "]"));
 
-        final List<GitLabAiDuoWorkflowsEvent> result = api().listWorkflowsEvents(1L);
+        final List<GitLabAiDuoWorkflowsEvent> result = api().listWorkflowsEvents(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).containsExactly(GitlabduoagentplatformflowsCatalogFixtures.aiDuoWorkflowsEvent());
+            softly.assertThat(result).containsExactly(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsEvent());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/1/events");
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/3000000000/events");
         });
     }
 
@@ -464,15 +870,16 @@ class GitLabDuoAgentPlatformFlowsApiTest {
                         200, FileUtils.readString(GitLabAiDuoWorkflowsEvent.class, "ai-duo-workflows-event.json")));
 
         final GitLabAiDuoWorkflowsEvent result = api().createWorkflowsEvent(
-                        1L,
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsEventPayload());
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsEventPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(GitlabduoagentplatformflowsCatalogFixtures.aiDuoWorkflowsEvent());
+            softly.assertThat(result).isEqualTo(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsEvent());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/1/events");
+                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/3000000000/events");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"event_type\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -481,10 +888,20 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createWorkflowsEvent(
-                        1L,
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsEventPayload()));
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowsEventPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createWorkflowsEvent_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createWorkflowsEvent(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -494,16 +911,17 @@ class GitLabDuoAgentPlatformFlowsApiTest {
                         200, FileUtils.readString(GitLabAiDuoWorkflowsEvent.class, "ai-duo-workflows-event.json")));
 
         final GitLabAiDuoWorkflowsEvent result = api().updateWorkflowsEvent(
-                        1L,
-                        1L,
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsUpdateWorkflowsEventPayload());
+                        3_000_000_000L,
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsUpdateWorkflowsEventPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(GitlabduoagentplatformflowsCatalogFixtures.aiDuoWorkflowsEvent());
+            softly.assertThat(result).isEqualTo(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsEvent());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("PUT /api/v4/ai/duo_workflows/workflows/1/events/1");
+                    .isEqualTo("PUT /api/v4/ai/duo_workflows/workflows/3000000000/events/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"event_status\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -512,24 +930,35 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().updateWorkflowsEvent(
-                        1L,
-                        1L,
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsUpdateWorkflowsEventPayload()));
+                        3_000_000_000L,
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsUpdateWorkflowsEventPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void updateWorkflowsEvent_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.updateWorkflowsEvent(3_000_000_000L, 3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void directAccess_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().directAccess(GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsDirectAccessPayload());
+        api().directAccess(DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsDirectAccessPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/ai/duo_workflows/direct_access");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"workflow_definition\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -537,8 +966,41 @@ class GitLabDuoAgentPlatformFlowsApiTest {
     void directAccess_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().directAccess(
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsDirectAccessPayload()));
+        final Throwable thrown = catchThrowable(() ->
+                api().directAccess(DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsDirectAccessPayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void directAccess_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.directAccess(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void directAccessWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().directAccess();
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/ai/duo_workflows/direct_access");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void directAccessWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().directAccess());
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -550,7 +1012,10 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         api().callListTools();
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/ai/duo_workflows/list_tools");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/ai/duo_workflows/list_tools");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -566,12 +1031,20 @@ class GitLabDuoAgentPlatformFlowsApiTest {
     void callListTools_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().callListTools(GitLabDuoAgentPlatformFlowsCallListToolsFilterBuilder.builder()
-                .workflowDefinition("workflow_definition")
-                .build());
+        api().callListTools(DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCallListToolsFilter());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertThat(request.uri()).hasParameter("workflow_definition", "workflow_definition");
+    }
+
+    @Test
+    void callListTools_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callListTools(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -581,7 +1054,10 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         api().callWs();
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/ai/duo_workflows/ws");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/ai/duo_workflows/ws");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -597,60 +1073,73 @@ class GitLabDuoAgentPlatformFlowsApiTest {
     void callWs_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().callWs(GitLabDuoAgentPlatformFlowsCallWsFilterBuilder.builder()
-                .workflowId("workflow_id")
-                .environment("environment")
-                .build());
+        api().callWs(DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCallWsFilter());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertThat(request.uri()).hasParameter("workflow_id", "workflow_id");
     }
 
     @Test
-    void callWorkflowsTraceJsonl_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void callWs_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
 
-        api().callWorkflowsTraceJsonl(1L);
+        final Throwable thrown = catchThrowable(() -> api.callWs(null));
 
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/1/trace.jsonl");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
-    void callWorkflowsTraceJsonl_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
-        when(transport.execute(any())).thenReturn(response(404, null));
+    void getWorkflowsTraceJsonl_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
+        when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        final Throwable thrown = catchThrowable(() -> api().callWorkflowsTraceJsonl(1L));
+        final long written = api().getWorkflowsTraceJsonl(3_000_000_000L, out);
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void callWorkflowsTraceJsonl_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        api().callWorkflowsTraceJsonl(
-                        1L,
-                        GitLabDuoAgentPlatformFlowsCallWorkflowsTraceJsonlFilterBuilder.builder()
-                                .full(true)
-                                .thread("thread")
-                                .build());
-
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(request.uri()).hasParameter("full", "true");
-    }
-
-    @Test
-    void createWorkflow_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        api().createWorkflow(GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowPayload());
-
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
+            softly.assertThat(written).isEqualTo(3L);
+            softly.assertThat(out).hasToString("abc");
+        });
+    }
+
+    @Test
+    void getWorkflowsTraceJsonl_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory)
+            throws Exception {
+        when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
+        final Path target = directory.resolve("download.bin");
+
+        final Path written = api().getWorkflowsTraceJsonl(3_000_000_000L, target);
+
+        assertThat(written).hasContent("abc");
+    }
+
+    @Test
+    void getWorkflowsTraceJsonl_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+        final OutputStream out = OutputStream.nullOutputStream();
+
+        final Throwable thrown = catchThrowable(() -> api.getWorkflowsTraceJsonl(3_000_000_000L, null, out));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createWorkflow_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(GitLabAiDuoWorkflowsWorkflow.class, "ai-duo-workflows-workflow.json")));
+
+        final GitLabAiDuoWorkflowsWorkflow result =
+                api().createWorkflow(DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowPayload());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsWorkflow());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/ai/duo_workflows/workflows");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_id\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -659,27 +1148,73 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createWorkflow(
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowPayload()));
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCreateWorkflowPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
     @Test
-    void callWorkflowsAgentPrivileges_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void createWorkflow_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
 
-        api().callWorkflowsAgentPrivileges();
+        final Throwable thrown = catchThrowable(() -> api.createWorkflow(null));
 
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/agent_privileges");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
-    void callWorkflowsAgentPrivileges_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void createWorkflowWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(GitLabAiDuoWorkflowsWorkflow.class, "ai-duo-workflows-workflow.json")));
+
+        final GitLabAiDuoWorkflowsWorkflow result = api().createWorkflow();
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsWorkflow());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/ai/duo_workflows/workflows");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void createWorkflowWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().callWorkflowsAgentPrivileges());
+        final Throwable thrown = catchThrowable(() -> api().createWorkflow());
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void getWorkflowsAgentPrivileges_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(
+                                GitLabAiDuoWorkflowsWorkflowAgentPrivileges.class,
+                                "ai-duo-workflows-workflow-agent-privileges.json")));
+
+        final GitLabAiDuoWorkflowsWorkflowAgentPrivileges result = api().getWorkflowsAgentPrivileges();
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result)
+                    .isEqualTo(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsWorkflowAgentPrivileges());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/agent_privileges");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void getWorkflowsAgentPrivileges_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().getWorkflowsAgentPrivileges());
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -690,13 +1225,14 @@ class GitLabDuoAgentPlatformFlowsApiTest {
 
         api().executeWorkflow(
                         "workflow_id",
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsExecuteWorkflowPayload());
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsExecuteWorkflowPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/workflow_id/execute");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_id\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -706,9 +1242,66 @@ class GitLabDuoAgentPlatformFlowsApiTest {
 
         final Throwable thrown = catchThrowable(() -> api().executeWorkflow(
                         "workflow_id",
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsExecuteWorkflowPayload()));
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsExecuteWorkflowPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void executeWorkflow_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.executeWorkflow("workflow_id", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void executeWorkflow_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+        final GitLabDuoAgentPlatformFlowsExecuteWorkflowPayload payload =
+                DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsExecuteWorkflowPayload();
+
+        final Throwable thrown = catchThrowable(() -> api.executeWorkflow(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("workflowId");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void executeWorkflowWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().executeWorkflow("workflow_id");
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/workflow_id/execute");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void executeWorkflowWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().executeWorkflow("workflow_id"));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void executeWorkflowWithoutBody_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.executeWorkflow(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("workflowId");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -718,8 +1311,11 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         api().authorizeWorkflowsSessionFile("workflow_id");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/workflow_id/session_files/authorize");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/workflow_id/session_files/authorize");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -731,6 +1327,17 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void authorizeWorkflowsSessionFile_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.authorizeWorkflowsSessionFile(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("workflowId");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void createWorkflowsSessionFile_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -740,8 +1347,11 @@ class GitLabDuoAgentPlatformFlowsApiTest {
                         MultipartFormData.builder().text("field", "value").build());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/workflow_id/session_files");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/workflow_id/session_files");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
+        });
     }
 
     @Test
@@ -755,44 +1365,86 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void createWorkflowsSessionFile_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+        final MultipartFormData form =
+                MultipartFormData.builder().text("field", "value").build();
+
+        final Throwable thrown = catchThrowable(() -> api.createWorkflowsSessionFile(value, form));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("workflowId");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callWorkflowsSessionFile_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().callWorkflowsSessionFile("workflow_id", 1L);
+        api().callWorkflowsSessionFile("workflow_id", 3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/workflow_id/session_files/1");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/workflow_id/session_files/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void callWorkflowsSessionFile_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().callWorkflowsSessionFile("workflow_id", 1L));
+        final Throwable thrown = catchThrowable(() -> api().callWorkflowsSessionFile("workflow_id", 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callWorkflowsSessionFile_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callWorkflowsSessionFile(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("workflowId");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
     void callWorkflowsSessionFilesRaw_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().callWorkflowsSessionFilesRaw("workflow_id", 1L);
+        api().callWorkflowsSessionFilesRaw("workflow_id", 3_000_000_000L);
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/workflow_id/session_files/1/raw");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/workflow_id/session_files/3000000000/raw");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
     void callWorkflowsSessionFilesRaw_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().callWorkflowsSessionFilesRaw("workflow_id", 1L));
+        final Throwable thrown =
+                catchThrowable(() -> api().callWorkflowsSessionFilesRaw("workflow_id", 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callWorkflowsSessionFilesRaw_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callWorkflowsSessionFilesRaw(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("workflowId");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -801,13 +1453,14 @@ class GitLabDuoAgentPlatformFlowsApiTest {
 
         api().resumeWorkflow(
                         "workflow_id",
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsResumeWorkflowPayload());
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsResumeWorkflowPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/workflow_id/resume");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"human_approval\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -817,9 +1470,32 @@ class GitLabDuoAgentPlatformFlowsApiTest {
 
         final Throwable thrown = catchThrowable(() -> api().resumeWorkflow(
                         "workflow_id",
-                        GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsResumeWorkflowPayload()));
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsResumeWorkflowPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void resumeWorkflow_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.resumeWorkflow("workflow_id", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void resumeWorkflow_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+        final GitLabDuoAgentPlatformFlowsResumeWorkflowPayload payload =
+                DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsResumeWorkflowPayload();
+
+        final Throwable thrown = catchThrowable(() -> api.resumeWorkflow(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("workflowId");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -829,8 +1505,11 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         api().restartWorkflow("workflow_id");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/workflow_id/restart");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/ai/duo_workflows/workflows/workflow_id/restart");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -840,5 +1519,16 @@ class GitLabDuoAgentPlatformFlowsApiTest {
         final Throwable thrown = catchThrowable(() -> api().restartWorkflow("workflow_id"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void restartWorkflow_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.restartWorkflow(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("workflowId");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

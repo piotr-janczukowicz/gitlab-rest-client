@@ -1,14 +1,14 @@
 {
-  "id": 1,
-  "iid": 1,
-  "project_id": 1,
+  "id": 3000000000,
+  "iid": 3000000000,
+  "project_id": 3000000000,
   "title": "Impedit et ut et dolores vero provident ullam est",
   "description": "Repellendus impedit et vel velit dignissimos.",
-  "state": "closed",
+  "state": "opened",
   "created_at": "2026-01-01T00:00:00Z",
   "updated_at": "2026-01-01T00:00:00Z",
   "merged_by": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",
@@ -25,7 +25,7 @@
     "web_url": "https://gitlab.example.com/root"
   },
   "merge_user": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",
@@ -43,7 +43,7 @@
   },
   "merged_at": "2026-01-01T00:00:00Z",
   "closed_by": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",
@@ -68,7 +68,7 @@
   "upvotes": 1,
   "downvotes": 1,
   "author": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",
@@ -87,7 +87,7 @@
   },
   "assignees": [
     {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",
@@ -105,7 +105,7 @@
     }
   ],
   "assignee": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",
@@ -123,7 +123,7 @@
   },
   "reviewers": [
     {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",
@@ -140,27 +140,27 @@
       "web_url": "https://gitlab.example.com/root"
     }
   ],
-  "source_project_id": 1,
-  "target_project_id": 1,
+  "source_project_id": 3000000000,
+  "target_project_id": 3000000000,
   "labels": [
-    "labels"
+    "label"
   ],
   "draft": true,
   "imported": true,
   "imported_from": "bitbucket",
   "work_in_progress": true,
   "milestone": {
-    "id": 1,
-    "iid": 1,
-    "project_id": 1,
-    "group_id": 1,
+    "id": 3000000000,
+    "iid": 3000000000,
+    "project_id": 3000000000,
+    "group_id": 3000000000,
     "title": "title",
     "description": "description",
-    "state": "state",
+    "state": "active",
     "created_at": "2026-01-01T00:00:00Z",
     "updated_at": "2026-01-01T00:00:00Z",
-    "due_date": "due_date",
-    "start_date": "start_date",
+    "due_date": "2026-01-01",
+    "start_date": "2026-01-01",
     "expired": true,
     "web_url": "web_url"
   },
@@ -205,24 +205,24 @@
   "latest_build_finished_at": "2026-01-01T00:00:00Z",
   "first_deployed_to_production_at": "2026-01-01T00:00:00Z",
   "pipeline": {
-    "id": 1,
-    "iid": 1,
-    "project_id": 1,
+    "id": 3000000000,
+    "iid": 3000000000,
+    "project_id": 3000000000,
     "sha": "0ec9e58fdfca6cdd6652c083c9edb53abc0bad52",
     "ref": "feature-branch",
-    "status": "success",
+    "status": "created",
     "source": "push",
     "created_at": "2026-01-01T00:00:00Z",
     "updated_at": "2026-01-01T00:00:00Z",
     "web_url": "https://gitlab.example.com/gitlab-org/gitlab-foss/-/pipelines/61"
   },
   "head_pipeline": {
-    "id": 1,
-    "iid": 1,
-    "project_id": 1,
+    "id": 3000000000,
+    "iid": 3000000000,
+    "project_id": 3000000000,
     "sha": "0ec9e58fdfca6cdd6652c083c9edb53abc0bad52",
     "ref": "feature-branch",
-    "status": "success",
+    "status": "created",
     "source": "push",
     "created_at": "2026-01-01T00:00:00Z",
     "updated_at": "2026-01-01T00:00:00Z",
@@ -231,7 +231,7 @@
     "tag": true,
     "yaml_errors": "widgets:build: needs 'widgets:test'",
     "user": {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",

@@ -13,7 +13,6 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
 
-/** The GitLab operations of applications. */
 public final class GitLabApplicationsApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/applications");
     private static final PathTemplate DELETE = PathTemplate.of("/applications/{id}");
@@ -21,12 +20,6 @@ public final class GitLabApplicationsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabApplication>> APPLICATION_LIST_TYPE =
             JsonTypes.listOf(GitLabApplication.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabApplicationsApi(final GitLabCaller caller) {
         super(caller);
     }

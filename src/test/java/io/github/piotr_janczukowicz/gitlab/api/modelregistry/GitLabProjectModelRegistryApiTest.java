@@ -14,25 +14,21 @@ import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectModelRegistryApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectModelRegistryApi api() {
         return new GitLabProjectModelRegistryApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectModelRegistryApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -46,7 +42,7 @@ class GitLabProjectModelRegistryApiTest {
                         "group/sub/project",
                         "model_version_id",
                         "file_name",
-                        ModelregistryCatalogFixtures.projectModelRegistryAuthorizeFilePayload());
+                        ModelRegistryCatalogFixtures.projectModelRegistryAuthorizeFilePayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
@@ -54,6 +50,7 @@ class GitLabProjectModelRegistryApiTest {
                     .isEqualTo(
                             "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name/authorize");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"status\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -65,9 +62,70 @@ class GitLabProjectModelRegistryApiTest {
                         "group/sub/project",
                         "model_version_id",
                         "file_name",
-                        ModelregistryCatalogFixtures.projectModelRegistryAuthorizeFilePayload()));
+                        ModelRegistryCatalogFixtures.projectModelRegistryAuthorizeFilePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void authorizeFile_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectModelRegistryApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.authorizeFile("group/sub/project", "model_version_id", "file_name", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void authorizeFile_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectModelRegistryApi api = api();
+        final GitLabProjectModelRegistryAuthorizeFilePayload payload =
+                ModelRegistryCatalogFixtures.projectModelRegistryAuthorizeFilePayload();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.authorizeFile(value, "model_version_id", "file_name", payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void authorizeFileWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().authorizeFile("group/sub/project", "model_version_id", "file_name");
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name/authorize");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void authorizeFileWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown =
+                catchThrowable(() -> api().authorizeFile("group/sub/project", "model_version_id", "file_name"));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void authorizeFileWithoutBody_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectModelRegistryApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.authorizeFile(value, "model_version_id", "file_name"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -79,7 +137,7 @@ class GitLabProjectModelRegistryApiTest {
                         "model_version_id",
                         "path",
                         "file_name",
-                        ModelregistryCatalogFixtures.projectModelRegistryAuthorizeFileByPathPayload());
+                        ModelRegistryCatalogFixtures.projectModelRegistryAuthorizeFileByPathPayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
@@ -87,6 +145,7 @@ class GitLabProjectModelRegistryApiTest {
                     .isEqualTo(
                             "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name/authorize");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"status\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -99,9 +158,71 @@ class GitLabProjectModelRegistryApiTest {
                         "model_version_id",
                         "path",
                         "file_name",
-                        ModelregistryCatalogFixtures.projectModelRegistryAuthorizeFileByPathPayload()));
+                        ModelRegistryCatalogFixtures.projectModelRegistryAuthorizeFileByPathPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void authorizeFileByPath_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectModelRegistryApi api = api();
+
+        final Throwable thrown = catchThrowable(
+                () -> api.authorizeFileByPath("group/sub/project", "model_version_id", "path", "file_name", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void authorizeFileByPath_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectModelRegistryApi api = api();
+        final GitLabProjectModelRegistryAuthorizeFileByPathPayload payload =
+                ModelRegistryCatalogFixtures.projectModelRegistryAuthorizeFileByPathPayload();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.authorizeFileByPath(value, "model_version_id", "path", "file_name", payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void authorizeFileByPathWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().authorizeFileByPath("group/sub/project", "model_version_id", "path", "file_name");
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name/authorize");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void authorizeFileByPathWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(
+                () -> api().authorizeFileByPath("group/sub/project", "model_version_id", "path", "file_name"));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void authorizeFileByPathWithoutBody_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectModelRegistryApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.authorizeFileByPath(value, "model_version_id", "path", "file_name"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -111,9 +232,12 @@ class GitLabProjectModelRegistryApiTest {
         api().callFile("group/sub/project", "model_version_id", "file_name");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "GET /api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -134,12 +258,32 @@ class GitLabProjectModelRegistryApiTest {
                         "group/sub/project",
                         "model_version_id",
                         "file_name",
-                        GitLabProjectModelRegistryCallFileFilterBuilder.builder()
-                                .status(GitLabProjectModelRegistryCallFileStatus.DEFAULT)
-                                .build());
+                        ModelRegistryCatalogFixtures.projectModelRegistryCallFileFilter());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertThat(request.uri()).hasParameter("status", "default");
+    }
+
+    @Test
+    void callFile_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectModelRegistryApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.callFile("group/sub/project", "model_version_id", "file_name", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callFile_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectModelRegistryApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callFile(value, "model_version_id", "file_name"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -153,9 +297,12 @@ class GitLabProjectModelRegistryApiTest {
                         MultipartFormData.builder().text("field", "value").build());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/file_name");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
+        });
     }
 
     @Test
@@ -171,6 +318,19 @@ class GitLabProjectModelRegistryApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateFile_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectModelRegistryApi api = api();
+        final MultipartFormData form =
+                MultipartFormData.builder().text("field", "value").build();
+
+        final Throwable thrown = catchThrowable(() -> api.updateFile(value, "model_version_id", "file_name", form));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callFileByPath_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -178,9 +338,12 @@ class GitLabProjectModelRegistryApiTest {
         api().callFileByPath("group/sub/project", "model_version_id", "path", "file_name");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "GET /api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -202,12 +365,33 @@ class GitLabProjectModelRegistryApiTest {
                         "model_version_id",
                         "path",
                         "file_name",
-                        GitLabProjectModelRegistryCallFileByPathFilterBuilder.builder()
-                                .status(GitLabProjectModelRegistryCallFileByPathStatus.DEFAULT)
-                                .build());
+                        ModelRegistryCatalogFixtures.projectModelRegistryCallFileByPathFilter());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertThat(request.uri()).hasParameter("status", "default");
+    }
+
+    @Test
+    void callFileByPath_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectModelRegistryApi api = api();
+
+        final Throwable thrown = catchThrowable(
+                () -> api.callFileByPath("group/sub/project", "model_version_id", "path", "file_name", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callFileByPath_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectModelRegistryApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.callFileByPath(value, "model_version_id", "path", "file_name"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -222,9 +406,12 @@ class GitLabProjectModelRegistryApiTest {
                         MultipartFormData.builder().text("field", "value").build());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo(
-                        "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "PUT /api/v4/projects/group%2Fsub%2Fproject/packages/ml_models/model_version_id/files/path/file_name");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
+        });
     }
 
     @Test
@@ -239,5 +426,19 @@ class GitLabProjectModelRegistryApiTest {
                         MultipartFormData.builder().text("field", "value").build()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateFileByPath_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectModelRegistryApi api = api();
+        final MultipartFormData form =
+                MultipartFormData.builder().text("field", "value").build();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.updateFileByPath(value, "model_version_id", "path", "file_name", form));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

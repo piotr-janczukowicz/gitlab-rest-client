@@ -2,161 +2,109 @@ package io.github.piotr_janczukowicz.gitlab.api.users;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabUsersCreateImpersonationTokenPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenNameIsNullable() {
+    void constructor_shouldRefuseNull_whenNameIsNull() {
         final GitLabUsersCreateImpersonationTokenPayloadBuilder builder =
                 GitLabUsersCreateImpersonationTokenPayloadBuilder.builder(
                                 UsersCatalogFixtures.usersCreateImpersonationTokenPayload())
                         .name(null);
 
-        final GitLabUsersCreateImpersonationTokenPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.name()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("name");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenDescriptionIsNullable() {
-        final GitLabUsersCreateImpersonationTokenPayloadBuilder builder =
-                GitLabUsersCreateImpersonationTokenPayloadBuilder.builder(
-                                UsersCatalogFixtures.usersCreateImpersonationTokenPayload())
-                        .description(null);
-
-        final GitLabUsersCreateImpersonationTokenPayload built = builder.build();
-
-        assertThat(built.description()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenExpiresAtIsNullable() {
-        final GitLabUsersCreateImpersonationTokenPayloadBuilder builder =
-                GitLabUsersCreateImpersonationTokenPayloadBuilder.builder(
-                                UsersCatalogFixtures.usersCreateImpersonationTokenPayload())
-                        .expiresAt(null);
-
-        final GitLabUsersCreateImpersonationTokenPayload built = builder.build();
-
-        assertThat(built.expiresAt()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenScopesIsNullable() {
-        final GitLabUsersCreateImpersonationTokenPayloadBuilder builder =
-                GitLabUsersCreateImpersonationTokenPayloadBuilder.builder(
-                                UsersCatalogFixtures.usersCreateImpersonationTokenPayload())
-                        .scopes(null);
-
-        final GitLabUsersCreateImpersonationTokenPayload built = builder.build();
-
-        assertThat(built.scopes()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenGranularScopesIsNullable() {
-        final GitLabUsersCreateImpersonationTokenPayloadBuilder builder =
-                GitLabUsersCreateImpersonationTokenPayloadBuilder.builder(
-                                UsersCatalogFixtures.usersCreateImpersonationTokenPayload())
-                        .granularScopes(null);
-
-        final GitLabUsersCreateImpersonationTokenPayload built = builder.build();
-
-        assertThat(built.granularScopes()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void constructor_shouldCopyScopes_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
         final GitLabUsersCreateImpersonationTokenPayload value =
-                UsersCatalogFixtures.usersCreateImpersonationTokenPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.name()).isEqualTo("name");
-            softly.assertThat(value.description()).isEqualTo("description");
-            softly.assertThat(value.expiresAt()).isEqualTo(LocalDate.parse("2026-01-01"));
-            softly.assertThat(value.scopes()).isEqualTo(List.of("scopes"));
-            softly.assertThat(value.granularScopes())
-                    .isEqualTo(List.of(UsersCatalogFixtures.usersCreateImpersonationTokenGranularScope()));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabUsersCreateImpersonationTokenPayload original =
-                UsersCatalogFixtures.usersCreateImpersonationTokenPayload();
-
-        final GitLabUsersCreateImpersonationTokenPayload rebuilt =
-                GitLabUsersCreateImpersonationTokenPayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenScopesSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("scopes"));
-        final GitLabUsersCreateImpersonationTokenPayload built =
                 GitLabUsersCreateImpersonationTokenPayloadBuilder.builder(
                                 UsersCatalogFixtures.usersCreateImpersonationTokenPayload())
+                        .granularScopes(null)
                         .scopes(source)
                         .build();
+
         source.clear();
 
-        assertThat(built.scopes()).isNotEmpty();
+        assertThat(value.scopes()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenScopesIsRead() {
-        final GitLabUsersCreateImpersonationTokenPayload built =
-                UsersCatalogFixtures.usersCreateImpersonationTokenPayload();
-        final List<String> values = built.scopes();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenGranularScopesSourceChangesLater() {
+    void constructor_shouldCopyGranularScopes_whenSourceChanges() {
         final List<GitLabUsersCreateImpersonationTokenGranularScope> source =
                 new ArrayList<>(List.of(UsersCatalogFixtures.usersCreateImpersonationTokenGranularScope()));
-        final GitLabUsersCreateImpersonationTokenPayload built =
+        final GitLabUsersCreateImpersonationTokenPayload value =
                 GitLabUsersCreateImpersonationTokenPayloadBuilder.builder(
                                 UsersCatalogFixtures.usersCreateImpersonationTokenPayload())
+                        .scopes(null)
                         .granularScopes(source)
                         .build();
+
         source.clear();
 
-        assertThat(built.granularScopes()).isNotEmpty();
+        assertThat(value.granularScopes())
+                .isEqualTo(List.of(UsersCatalogFixtures.usersCreateImpersonationTokenGranularScope()));
     }
 
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenGranularScopesIsRead() {
-        final GitLabUsersCreateImpersonationTokenPayload built =
-                UsersCatalogFixtures.usersCreateImpersonationTokenPayload();
-        final List<GitLabUsersCreateImpersonationTokenGranularScope> values = built.granularScopes();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+    private static GitLabUsersCreateImpersonationTokenPayloadBuilder valid() {
+        return GitLabUsersCreateImpersonationTokenPayloadBuilder.builder(
+                UsersCatalogFixtures.usersCreateImpersonationTokenPayload());
     }
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabUsersCreateImpersonationTokenPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    private static Stream<Arguments> unmetRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "no required set is given",
+                        valid().scopes(null).granularScopes(null),
+                        "exactly one of scopes or granularScopes is required"),
+                Arguments.of(
+                        "scopes and granular scopes are given",
+                        valid().scopes(List.of("item-0"))
+                                .granularScopes(
+                                        List.of(UsersCatalogFixtures.usersCreateImpersonationTokenGranularScope())),
+                        "exactly one of scopes or granularScopes is required"));
+    }
 
-        assertThat(names).containsExactly("name", "description", "expiresAt", "scopes", "granularScopes");
+    @MethodSource("unmetRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuse_whenARequirementIsNotMet(
+            final String name, final GitLabUsersCreateImpersonationTokenPayloadBuilder builder, final String message) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessage(message);
+    }
+
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "only scopes is given",
+                        valid().scopes(List.of("item-0")).granularScopes(null)),
+                Arguments.of(
+                        "only granular scopes is given",
+                        valid().scopes(null)
+                                .granularScopes(
+                                        List.of(UsersCatalogFixtures.usersCreateImpersonationTokenGranularScope()))));
+    }
+
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabUsersCreateImpersonationTokenPayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
     }
 }

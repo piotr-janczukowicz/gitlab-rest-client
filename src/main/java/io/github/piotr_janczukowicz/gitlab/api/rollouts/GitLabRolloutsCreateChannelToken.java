@@ -1,26 +1,17 @@
 package io.github.piotr_janczukowicz.gitlab.api.rollouts;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLengthIfPresent;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLength;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
 
-/**
- * The git lab rollouts create channel token of a GitLab resource.
- *
- * @param channelName the channel name
- * @param token the token
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4RolloutsId/requestBody/properties/channel_tokens/items")
-public record GitLabRolloutsCreateChannelToken(
-        @Nullable String channelName, @Nullable String token) {
+public record GitLabRolloutsCreateChannelToken(String channelName, String token) {
     public GitLabRolloutsCreateChannelToken {
-        requireMaxLengthIfPresent(channelName, 255, "channelName");
-        requireMaxLengthIfPresent(token, 4096, "token");
+        requireNonNull(channelName, "channelName");
+        requireMaxLength(channelName, 255, "channelName");
+        requireNonNull(token, "token");
+        requireMaxLength(token, 4096, "token");
     }
 
     /**
@@ -30,6 +21,6 @@ public record GitLabRolloutsCreateChannelToken(
      */
     @Override
     public String toString() {
-        return "GitLabRolloutsCreateChannelToken[" + "channelName=" + channelName + ", token=<redacted>" + "]";
+        return "GitLabRolloutsCreateChannelToken[channelName=" + channelName + ", token=<redacted>]";
     }
 }

@@ -1,26 +1,22 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4ProjectsIdIntegrationsDiffblueCover}.
- *
- * @param diffblueLicenseKey the diffblue license key
- * @param diffblueAccessTokenName the diffblue access token name
- * @param diffblueAccessTokenSecret the diffblue access token secret
- * @param useInheritedSettings the use inherited settings
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4ProjectsIdIntegrationsDiffblueCover/requestBody")
 public record GitLabProjectIntegrationsDiffblueCoverPayload(
-        @Nullable String diffblueLicenseKey,
-        @Nullable String diffblueAccessTokenName,
-        @Nullable String diffblueAccessTokenSecret,
+        String diffblueLicenseKey,
+        String diffblueAccessTokenName,
+        String diffblueAccessTokenSecret,
         @Nullable Boolean useInheritedSettings) {
+    public GitLabProjectIntegrationsDiffblueCoverPayload {
+        requireNonNull(diffblueLicenseKey, "diffblueLicenseKey");
+        requireNonNull(diffblueAccessTokenName, "diffblueAccessTokenName");
+        requireNonNull(diffblueAccessTokenSecret, "diffblueAccessTokenSecret");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -28,8 +24,8 @@ public record GitLabProjectIntegrationsDiffblueCoverPayload(
      */
     @Override
     public String toString() {
-        return "GitLabProjectIntegrationsDiffblueCoverPayload[" + "diffblueLicenseKey=" + diffblueLicenseKey
-                + ", diffblueAccessTokenName=" + diffblueAccessTokenName + ", diffblueAccessTokenSecret=<redacted>"
-                + ", useInheritedSettings=" + useInheritedSettings + "]";
+        return "GitLabProjectIntegrationsDiffblueCoverPayload[diffblueLicenseKey=" + diffblueLicenseKey
+                + ", diffblueAccessTokenName=" + diffblueAccessTokenName
+                + ", diffblueAccessTokenSecret=<redacted>, useInheritedSettings=" + useInheritedSettings + "]";
     }
 }

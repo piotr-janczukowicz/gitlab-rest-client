@@ -1,51 +1,39 @@
 package io.github.piotr_janczukowicz.gitlab.api.pipelineschedules;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab project pipeline schedules list pipelines sort. */
-@CatalogSchema("operations/getApiV4ProjectsIdPipelineSchedulesPipelineScheduleIdPipelines/parameters/sort/schema")
 public enum GitLabProjectPipelineSchedulesListPipelinesSort {
     ASC("asc"),
     DESC("desc");
 
-    private static final EnumUtils.WireIndex<GitLabProjectPipelineSchedulesListPipelinesSort> WIRE_INDEX =
+    private static final EnumUtils.ValueIndex<GitLabProjectPipelineSchedulesListPipelinesSort> VALUE_INDEX =
             EnumUtils.index(
                     GitLabProjectPipelineSchedulesListPipelinesSort.class,
-                    GitLabProjectPipelineSchedulesListPipelinesSort::wireValue);
+                    GitLabProjectPipelineSchedulesListPipelinesSort::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabProjectPipelineSchedulesListPipelinesSort(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabProjectPipelineSchedulesListPipelinesSort(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabProjectPipelineSchedulesListPipelinesSort fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabProjectPipelineSchedulesListPipelinesSort of(final String value) {
+        return VALUE_INDEX.require(value, "project pipeline schedules list pipelines sort");
     }
 }

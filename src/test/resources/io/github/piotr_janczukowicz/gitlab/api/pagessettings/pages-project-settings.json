@@ -1,0 +1,14 @@
+{
+  "url": "http://group.example.com/project",
+  "deployments": [
+    {
+      "created_at": "2026-01-01T00:00:00Z",
+      "url": "http://group.example.com/project/",
+      "path_prefix": "mr3",
+      "root_directory": "public"
+    }
+  ],
+  "is_unique_domain_enabled": true,
+  "force_https": true,
+  "pages_primary_domain": "https://custom.example.com"
+}

@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-/** The GitLab operations of project error tracking. */
 public final class GitLabProjectErrorTrackingApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate GET = PathTemplate.of("/projects/{id}/error_tracking/settings");
@@ -23,12 +22,6 @@ public final class GitLabProjectErrorTrackingApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabErrorTrackingClientKey>> ERROR_TRACKING_CLIENT_KEY_LIST_TYPE =
             JsonTypes.listOf(GitLabErrorTrackingClientKey.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectErrorTrackingApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -116,7 +109,7 @@ public final class GitLabProjectErrorTrackingApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param keyId the key id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

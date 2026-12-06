@@ -6,9 +6,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabBoard;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabList;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project issue boards. */
 public final class GitLabProjectIssueBoardsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_PAYLOAD = "payload";
@@ -29,15 +28,9 @@ public final class GitLabProjectIssueBoardsApi extends GitLabResourceApi {
     private static final PathTemplate GET_LIST = PathTemplate.of("/projects/{id}/boards/{board_id}/lists/{list_id}");
     private static final JsonType<List<GitLabBoard>> BOARD_LIST_TYPE = JsonTypes.listOf(GitLabBoard.class);
     private static final JsonType<List<GitLabList>> LIST_LIST_TYPE = JsonTypes.listOf(GitLabList.class);
-    private static final GitLabListSpec<GitLabBoard> BOARD_SPEC = GitLabListSpec.offset(BOARD_LIST_TYPE);
-    private static final GitLabListSpec<GitLabList> LIST_SPEC = GitLabListSpec.offset(LIST_LIST_TYPE);
+    private static final GitLabListSpec<GitLabBoard> BOARD_SPEC = GitLabListSpec.pages(BOARD_LIST_TYPE);
+    private static final GitLabListSpec<GitLabList> LIST_SPEC = GitLabListSpec.pages(LIST_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectIssueBoardsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -69,7 +62,7 @@ public final class GitLabProjectIssueBoardsApi extends GitLabResourceApi {
     public GitLabPage<GitLabBoard> list(final String id, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, BOARD_SPEC, id);
+        return list(LIST, Map.of(), request, BOARD_SPEC, id);
     }
 
     /**
@@ -101,7 +94,7 @@ public final class GitLabProjectIssueBoardsApi extends GitLabResourceApi {
      */
     public Optional<GitLabBoard> get(final String id, final long boardId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, boardId), GitLabBoard.class);
+        return caller.find(get(GET, id, boardId), GitLabBoard.class);
     }
 
     /**
@@ -124,11 +117,26 @@ public final class GitLabProjectIssueBoardsApi extends GitLabResourceApi {
     }
 
     /**
+     * Update ({@code PUT /projects/{id}/boards/{board_id}}).
+     *
+     * @param id the id
+     * @param boardId the board id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabBoard update(final String id, final long boardId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(GET, id, boardId), GitLabBoard.class);
+    }
+
+    /**
      * Delete ({@code DELETE /projects/{id}/boards/{board_id}}).
      *
      * @param id the id
      * @param boardId the board id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
@@ -168,7 +176,7 @@ public final class GitLabProjectIssueBoardsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST_LISTS, Map.of(), request, LIST_SPEC, id, boardId);
+        return list(LIST_LISTS, Map.of(), request, LIST_SPEC, id, boardId);
     }
 
     /**
@@ -192,6 +200,21 @@ public final class GitLabProjectIssueBoardsApi extends GitLabResourceApi {
     }
 
     /**
+     * Create list ({@code POST /projects/{id}/boards/{board_id}/lists}).
+     *
+     * @param id the id
+     * @param boardId the board id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabList createList(final String id, final long boardId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(post(LIST_LISTS, id, boardId), GitLabList.class);
+    }
+
+    /**
      * Get list ({@code GET /projects/{id}/boards/{board_id}/lists/{list_id}}).
      *
      * @param id the id
@@ -204,7 +227,7 @@ public final class GitLabProjectIssueBoardsApi extends GitLabResourceApi {
      */
     public Optional<GitLabList> getList(final String id, final long boardId, final long listId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_LIST, id, boardId, listId), GitLabList.class);
+        return caller.find(get(GET_LIST, id, boardId, listId), GitLabList.class);
     }
 
     /**
@@ -237,7 +260,7 @@ public final class GitLabProjectIssueBoardsApi extends GitLabResourceApi {
      * @param id the id
      * @param boardId the board id
      * @param listId the list id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful

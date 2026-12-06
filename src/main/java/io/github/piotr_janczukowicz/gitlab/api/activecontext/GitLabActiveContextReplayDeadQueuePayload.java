@@ -1,17 +1,12 @@
 package io.github.piotr_janczukowicz.gitlab.api.activecontext;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * Request body of the operation {@code postApiV4AdminActiveContextDeadQueueReplay}.
- *
- * @param queue the queue
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4AdminActiveContextDeadQueueReplay/requestBody")
-public record GitLabActiveContextReplayDeadQueuePayload(
-        @Nullable String queue) {}
+public record GitLabActiveContextReplayDeadQueuePayload(String queue) {
+    public GitLabActiveContextReplayDeadQueuePayload {
+        requireNonNull(queue, "queue");
+    }
+}

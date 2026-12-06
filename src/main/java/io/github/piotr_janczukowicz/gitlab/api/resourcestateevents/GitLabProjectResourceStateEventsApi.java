@@ -4,9 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project resource state events. */
 public final class GitLabProjectResourceStateEventsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST_ISSUES_RESOURCE_STATE_EVENTS =
@@ -31,14 +30,8 @@ public final class GitLabProjectResourceStateEventsApi extends GitLabResourceApi
     private static final JsonType<List<GitLabResourceStateEvent>> RESOURCE_STATE_EVENT_LIST_TYPE =
             JsonTypes.listOf(GitLabResourceStateEvent.class);
     private static final GitLabListSpec<GitLabResourceStateEvent> RESOURCE_STATE_EVENT_SPEC =
-            GitLabListSpec.offset(RESOURCE_STATE_EVENT_LIST_TYPE);
+            GitLabListSpec.pages(RESOURCE_STATE_EVENT_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectResourceStateEventsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -74,8 +67,7 @@ public final class GitLabProjectResourceStateEventsApi extends GitLabResourceApi
             final String id, final long eventableId, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(
-                LIST_ISSUES_RESOURCE_STATE_EVENTS, Map.of(), request, RESOURCE_STATE_EVENT_SPEC, id, eventableId);
+        return list(LIST_ISSUES_RESOURCE_STATE_EVENTS, Map.of(), request, RESOURCE_STATE_EVENT_SPEC, id, eventableId);
     }
 
     /**
@@ -93,7 +85,7 @@ public final class GitLabProjectResourceStateEventsApi extends GitLabResourceApi
     public Optional<GitLabResourceStateEvent> getIssuesResourceStateEvents(
             final String id, final long eventableId, final long eventId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_ISSUES_RESOURCE_STATE_EVENTS, id, eventableId, eventId), GitLabResourceStateEvent.class);
     }
 
@@ -130,8 +122,7 @@ public final class GitLabProjectResourceStateEventsApi extends GitLabResourceApi
             final String id, final long eventableId, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(
-                LIST_REQUESTS_RESOURCE_STATE_EVENTS, Map.of(), request, RESOURCE_STATE_EVENT_SPEC, id, eventableId);
+        return list(LIST_REQUESTS_RESOURCE_STATE_EVENTS, Map.of(), request, RESOURCE_STATE_EVENT_SPEC, id, eventableId);
     }
 
     /**
@@ -149,7 +140,7 @@ public final class GitLabProjectResourceStateEventsApi extends GitLabResourceApi
     public Optional<GitLabResourceStateEvent> getRequestsResourceStateEvents(
             final String id, final long eventableId, final long eventId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_REQUESTS_RESOURCE_STATE_EVENTS, id, eventableId, eventId), GitLabResourceStateEvent.class);
     }
 }

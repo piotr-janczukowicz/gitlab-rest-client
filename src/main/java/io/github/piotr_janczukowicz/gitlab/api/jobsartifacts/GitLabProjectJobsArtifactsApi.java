@@ -5,10 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJob;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -18,9 +17,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 
-/** The GitLab operations of project jobs artifacts. */
 public final class GitLabProjectJobsArtifactsApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_ID = "id";
@@ -31,14 +28,8 @@ public final class GitLabProjectJobsArtifactsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabCiJobArtifactEntry>> CI_JOB_ARTIFACT_ENTRY_LIST_TYPE =
             JsonTypes.listOf(GitLabCiJobArtifactEntry.class);
     private static final GitLabListSpec<GitLabCiJobArtifactEntry> CI_JOB_ARTIFACT_ENTRY_SPEC =
-            GitLabListSpec.offset(CI_JOB_ARTIFACT_ENTRY_LIST_TYPE);
+            GitLabListSpec.pages(CI_JOB_ARTIFACT_ENTRY_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectJobsArtifactsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -48,8 +39,10 @@ public final class GitLabProjectJobsArtifactsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param jobId the job id
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -62,8 +55,10 @@ public final class GitLabProjectJobsArtifactsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param jobId the job id
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -77,9 +72,10 @@ public final class GitLabProjectJobsArtifactsApi extends GitLabResourceApi {
      * @param id the id
      * @param jobId the job id
      * @param filter the optional query parameters
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id} is blank
-     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws NullPointerException if {@code filter} or {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -89,9 +85,7 @@ public final class GitLabProjectJobsArtifactsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(out, "out");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.download(get(GET, id, jobId).withQuery(queryParameters), out);
+        return caller.download(get(GET, id, jobId).withQuery(filter.toQueryParameters()), out);
     }
 
     /**
@@ -100,9 +94,10 @@ public final class GitLabProjectJobsArtifactsApi extends GitLabResourceApi {
      * @param id the id
      * @param jobId the job id
      * @param filter the optional query parameters
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id} is blank
-     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws NullPointerException if {@code filter} or {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -112,9 +107,7 @@ public final class GitLabProjectJobsArtifactsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(target, "target");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.download(get(GET, id, jobId).withQuery(queryParameters), target);
+        return caller.download(get(GET, id, jobId).withQuery(filter.toQueryParameters()), target);
     }
 
     /**
@@ -202,9 +195,7 @@ public final class GitLabProjectJobsArtifactsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_TREE, queryParameters, request, CI_JOB_ARTIFACT_ENTRY_SPEC, id, jobId);
+        return list(LIST_TREE, filter.toQueryParameters(), request, CI_JOB_ARTIFACT_ENTRY_SPEC, id, jobId);
     }
 
     /**
@@ -242,9 +233,7 @@ public final class GitLabProjectJobsArtifactsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(artifactPath, "artifactPath");
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(get(CALL, id, jobId, artifactPath).withQuery(queryParameters));
+        caller.send(get(CALL, id, jobId, artifactPath).withQuery(filter.toQueryParameters()));
     }
 
     /**

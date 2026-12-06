@@ -1,0 +1,4 @@
+{
+  "remove_source_branch": true,
+  "approvals_before_merge": 1
+}

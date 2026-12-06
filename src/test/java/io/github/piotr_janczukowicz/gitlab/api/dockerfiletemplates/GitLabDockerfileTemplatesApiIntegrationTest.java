@@ -11,7 +11,9 @@ import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -23,9 +25,15 @@ class GitLabDockerfileTemplatesApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabDockerfileTemplatesApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabDockerfileTemplatesApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/templates/dockerfiles",
@@ -35,12 +43,7 @@ class GitLabDockerfileTemplatesApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabTemplateList.class, "template-list.json") + "]"));
 
-        final List<GitLabTemplateList> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabDockerfileTemplatesApi(GitLabCaller.of(client))
-                    .list()
-                    .all();
-        }
+        final List<GitLabTemplateList> items = call(api -> api.list().all());
 
         assertThat(items).containsExactly(CommonCatalogFixtures.templateList(), CommonCatalogFixtures.templateList());
         HTTP.verifyRequested(GET, "/api/v4/templates/dockerfiles", 2);
@@ -53,27 +56,20 @@ class GitLabDockerfileTemplatesApiIntegrationTest {
                 "/api/v4/templates/dockerfiles/name",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabTemplate.class, "template.json")));
 
-        final Optional<GitLabTemplate> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabDockerfileTemplatesApi(GitLabCaller.of(client)).get("name");
-        }
+        final Optional<GitLabTemplate> result = call(api -> api.get("name"));
 
         assertThat(result).contains(CommonCatalogFixtures.template());
         HTTP.verifyRequested(GET, "/api/v4/templates/dockerfiles/name");
+        HTTP.verifyAbsentBody(GET, "/api/v4/templates/dockerfiles/name");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(GET, "/api/v4/templates/dockerfiles/name", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabDockerfileTemplatesApi(GitLabCaller.of(client))
-                    .get("name")
-                    .isEmpty();
-        }
+        final Optional<GitLabTemplate> result = call(api -> api.get("name"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/templates/dockerfiles/name");
     }
 }

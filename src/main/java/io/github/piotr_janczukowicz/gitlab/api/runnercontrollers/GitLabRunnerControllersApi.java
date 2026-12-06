@@ -13,7 +13,6 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.Optional;
 
-/** The GitLab operations of runner controllers. */
 public final class GitLabRunnerControllersApi extends GitLabResourceApi {
     private static final PathTemplate CALL_SCOPES = PathTemplate.of("/runner_controllers/{id}/scopes");
     private static final PathTemplate CREATE_SCOPES_INSTANCE =
@@ -23,12 +22,6 @@ public final class GitLabRunnerControllersApi extends GitLabResourceApi {
     private static final PathTemplate CREATE = PathTemplate.of("/runner_controllers");
     private static final PathTemplate GET = PathTemplate.of("/runner_controllers/{id}");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabRunnerControllersApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -43,7 +36,7 @@ public final class GitLabRunnerControllersApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public void callScopes(final long id) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4RunnerControllersIdScopes");
+        requireTier(GitLabTier.ULTIMATE, "getApiV4RunnerControllersIdScopes");
         caller.send(get(CALL_SCOPES, id));
     }
 
@@ -58,7 +51,7 @@ public final class GitLabRunnerControllersApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabCiRunnerControllerInstanceLevelScoping createScopesInstance(final long id) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4RunnerControllersIdScopesInstance");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4RunnerControllersIdScopesInstance");
         return caller.fetch(post(CREATE_SCOPES_INSTANCE, id), GitLabCiRunnerControllerInstanceLevelScoping.class);
     }
 
@@ -72,7 +65,7 @@ public final class GitLabRunnerControllersApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public void deleteScopesInstance(final long id) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "deleteApiV4RunnerControllersIdScopesInstance");
+        requireTier(GitLabTier.ULTIMATE, "deleteApiV4RunnerControllersIdScopesInstance");
         caller.send(delete(CREATE_SCOPES_INSTANCE, id));
     }
 
@@ -89,7 +82,7 @@ public final class GitLabRunnerControllersApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabCiRunnerControllerRunnerLevelScoping createScopesRunner(final long id, final long runnerId)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4RunnerControllersIdScopesRunnersRunnerId");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4RunnerControllersIdScopesRunnersRunnerId");
         return caller.fetch(post(CREATE_SCOPES_RUNNER, id, runnerId), GitLabCiRunnerControllerRunnerLevelScoping.class);
     }
 
@@ -104,7 +97,7 @@ public final class GitLabRunnerControllersApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public void deleteScopesRunner(final long id, final long runnerId) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "deleteApiV4RunnerControllersIdScopesRunnersRunnerId");
+        requireTier(GitLabTier.ULTIMATE, "deleteApiV4RunnerControllersIdScopesRunnersRunnerId");
         caller.send(delete(CREATE_SCOPES_RUNNER, id, runnerId));
     }
 
@@ -120,9 +113,23 @@ public final class GitLabRunnerControllersApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabCiRunnerController create(final GitLabRunnerControllersCreatePayload payload) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4RunnerControllers");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4RunnerControllers");
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(post(CREATE), payload), GitLabCiRunnerController.class);
+    }
+
+    /**
+     * Create ({@code POST /runner_controllers}).
+     *
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than ultimate
+     */
+    @RequiresTier(GitLabTier.ULTIMATE)
+    public GitLabCiRunnerController create() throws IOException {
+        requireTier(GitLabTier.ULTIMATE, "postApiV4RunnerControllers");
+        return caller.fetch(post(CREATE), GitLabCiRunnerController.class);
     }
 
     /**
@@ -136,8 +143,8 @@ public final class GitLabRunnerControllersApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public Optional<GitLabCiRunnerControllerDetail> get(final long id) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4RunnerControllersId");
-        return caller.fetchOrEmpty(get(GET, id), GitLabCiRunnerControllerDetail.class);
+        requireTier(GitLabTier.ULTIMATE, "getApiV4RunnerControllersId");
+        return caller.find(get(GET, id), GitLabCiRunnerControllerDetail.class);
     }
 
     /**
@@ -154,23 +161,38 @@ public final class GitLabRunnerControllersApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabCiRunnerController update(final long id, final GitLabRunnerControllersUpdatePayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "putApiV4RunnerControllersId");
+        requireTier(GitLabTier.ULTIMATE, "putApiV4RunnerControllersId");
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(GET, id), payload), GitLabCiRunnerController.class);
+    }
+
+    /**
+     * Update ({@code PUT /runner_controllers/{id}}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than ultimate
+     */
+    @RequiresTier(GitLabTier.ULTIMATE)
+    public GitLabCiRunnerController update(final long id) throws IOException {
+        requireTier(GitLabTier.ULTIMATE, "putApiV4RunnerControllersId");
+        return caller.fetch(put(GET, id), GitLabCiRunnerController.class);
     }
 
     /**
      * Delete ({@code DELETE /runner_controllers/{id}}).
      *
      * @param id the id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public Optional<GitLabCiRunnerController> delete(final long id) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "deleteApiV4RunnerControllersId");
+        requireTier(GitLabTier.ULTIMATE, "deleteApiV4RunnerControllersId");
         return caller.fetchOptional(delete(GET, id), GitLabCiRunnerController.class);
     }
 }

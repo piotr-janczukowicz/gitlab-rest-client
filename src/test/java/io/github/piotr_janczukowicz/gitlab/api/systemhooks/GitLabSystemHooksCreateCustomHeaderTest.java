@@ -1,64 +1,50 @@
 package io.github.piotr_janczukowicz.gitlab.api.systemhooks;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabSystemHooksCreateCustomHeaderTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenKeyIsNullable() {
+    void constructor_shouldRefuseNull_whenKeyIsNull() {
         final GitLabSystemHooksCreateCustomHeaderBuilder builder = GitLabSystemHooksCreateCustomHeaderBuilder.builder(
-                        SystemhooksCatalogFixtures.systemHooksCreateCustomHeader())
+                        SystemHooksCatalogFixtures.systemHooksCreateCustomHeader())
                 .key(null);
 
-        final GitLabSystemHooksCreateCustomHeader built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.key()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("key");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenValueIsNullable() {
+    void constructor_shouldRefuseNull_whenValueIsNull() {
         final GitLabSystemHooksCreateCustomHeaderBuilder builder = GitLabSystemHooksCreateCustomHeaderBuilder.builder(
-                        SystemhooksCatalogFixtures.systemHooksCreateCustomHeader())
+                        SystemHooksCatalogFixtures.systemHooksCreateCustomHeader())
                 .value(null);
 
-        final GitLabSystemHooksCreateCustomHeader built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.value()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabSystemHooksCreateCustomHeader value = SystemhooksCatalogFixtures.systemHooksCreateCustomHeader();
+    void toString_shouldMaskTheValue_whenValueIsACredential() {
+        final GitLabSystemHooksCreateCustomHeader value = GitLabSystemHooksCreateCustomHeaderBuilder.builder(
+                        SystemHooksCatalogFixtures.systemHooksCreateCustomHeader())
+                .value("s3cr3t-pr0be")
+                .build();
+
+        final String text = value.toString();
 
         assertSoftly(softly -> {
-            softly.assertThat(value.key()).isEqualTo("X-Custom-Header");
-            softly.assertThat(value.value()).isEqualTo("value");
+            softly.assertThat(text).contains("value=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.value()).isEqualTo("s3cr3t-pr0be");
         });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabSystemHooksCreateCustomHeader original = SystemhooksCatalogFixtures.systemHooksCreateCustomHeader();
-
-        final GitLabSystemHooksCreateCustomHeader rebuilt =
-                GitLabSystemHooksCreateCustomHeaderBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabSystemHooksCreateCustomHeader.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("key", "value");
     }
 }

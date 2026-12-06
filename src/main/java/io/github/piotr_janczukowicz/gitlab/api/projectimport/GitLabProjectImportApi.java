@@ -9,16 +9,9 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of project import. */
 public final class GitLabProjectImportApi extends GitLabResourceApi {
     private static final PathTemplate CREATE = PathTemplate.of("/import/bitbucket");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectImportApi(final GitLabCaller caller) {
         super(caller);
     }

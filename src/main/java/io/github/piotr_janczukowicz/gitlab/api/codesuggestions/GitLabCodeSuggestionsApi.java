@@ -8,7 +8,6 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of code suggestions. */
 public final class GitLabCodeSuggestionsApi extends GitLabResourceApi {
     private static final String PARAM_PAYLOAD = "payload";
     private static final PathTemplate CREATE_COMPLETION = PathTemplate.of("/code_suggestions/completions");
@@ -17,12 +16,6 @@ public final class GitLabCodeSuggestionsApi extends GitLabResourceApi {
     private static final PathTemplate CREATE_CONNECTION_DETAIL =
             PathTemplate.of("/code_suggestions/connection_details");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabCodeSuggestionsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -51,6 +44,16 @@ public final class GitLabCodeSuggestionsApi extends GitLabResourceApi {
     public void directAccess(final GitLabCodeSuggestionsDirectAccessPayload payload) throws IOException {
         requireNonNull(payload, PARAM_PAYLOAD);
         caller.send(caller.json(post(DIRECT_ACCESS), payload));
+    }
+
+    /**
+     * Direct access ({@code POST /code_suggestions/direct_access}).
+     *
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void directAccess() throws IOException {
+        caller.send(post(DIRECT_ACCESS));
     }
 
     /**

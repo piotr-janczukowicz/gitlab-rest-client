@@ -6,13 +6,18 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabResourceAccessToken;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -24,6 +29,18 @@ class GitLabGroupAccessTokensApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabGroupAccessTokensApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabGroupAccessTokensApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabGroupAccessTokensApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabGroupAccessTokensApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void rotateSelf_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
@@ -32,29 +49,61 @@ class GitLabGroupAccessTokensApiIntegrationTest {
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabResourceAccessTokenWithToken.class, "resource-access-token-with-token.json")));
 
-        final GitLabResourceAccessTokenWithToken result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupAccessTokensApi(GitLabCaller.of(client))
-                    .rotateSelf("group/sub/project", AccesstokensCatalogFixtures.groupAccessTokensRotateSelfPayload());
-        }
+        final GitLabResourceAccessTokenWithToken result = call(api ->
+                api.rotateSelf("group/sub/project", AccessTokensCatalogFixtures.groupAccessTokensRotateSelfPayload()));
 
-        assertThat(result).isEqualTo(AccesstokensCatalogFixtures.resourceAccessTokenWithToken());
+        assertThat(result).isEqualTo(AccessTokensCatalogFixtures.resourceAccessTokenWithToken());
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/self/rotate");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/self/rotate",
+                GitLabApiStubSupport.json(AccessTokensCatalogFixtures.groupAccessTokensRotateSelfPayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/self/rotate",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void rotateSelf_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void rotateSelf_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/self/rotate",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabGroupAccessTokensApi, Object> request = api ->
+                api.rotateSelf("group/sub/project", AccessTokensCatalogFixtures.groupAccessTokensRotateSelfPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupAccessTokensApi api = new GitLabGroupAccessTokensApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.rotateSelf(
-                    "group/sub/project", AccesstokensCatalogFixtures.groupAccessTokensRotateSelfPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/self/rotate");
+    }
+
+    @Test
+    void rotateSelfWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/self/rotate",
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabResourceAccessTokenWithToken.class, "resource-access-token-with-token.json")));
+
+        final GitLabResourceAccessTokenWithToken result = call(api -> api.rotateSelf("group/sub/project"));
+
+        assertThat(result).isEqualTo(AccessTokensCatalogFixtures.resourceAccessTokenWithToken());
+        HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/self/rotate");
+        HTTP.verifyAbsentBody(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/self/rotate");
+    }
+
+    @Test
+    void rotateSelfWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/self/rotate",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabGroupAccessTokensApi, Object> request = api -> api.rotateSelf("group/sub/project");
+
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/self/rotate");
@@ -68,13 +117,21 @@ class GitLabGroupAccessTokensApiIntegrationTest {
                 GitLabApiStubSupport.okJson("["
                         + FileUtils.readString(GitLabResourceAccessToken.class, "resource-access-token.json") + "]"));
 
-        final List<GitLabResourceAccessToken> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupAccessTokensApi(GitLabCaller.of(client)).list("group/sub/project");
-        }
+        final List<GitLabResourceAccessToken> result = call(api -> api.list("group/sub/project"));
 
-        assertThat(result).containsExactly(AccesstokensCatalogFixtures.resourceAccessToken());
+        assertThat(result).containsExactly(CommonCatalogFixtures.resourceAccessToken());
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens", "revoked");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens", "state");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens", "created_before");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens", "created_after");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens", "last_used_before");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens", "last_used_after");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens", "expires_before");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens", "expires_after");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens", "search");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens", "sort");
+        HTTP.verifyAbsentBody(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens");
     }
 
     @Test
@@ -85,26 +142,26 @@ class GitLabGroupAccessTokensApiIntegrationTest {
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabResourceAccessTokenWithToken.class, "resource-access-token-with-token.json")));
 
-        final GitLabResourceAccessTokenWithToken result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupAccessTokensApi(GitLabCaller.of(client))
-                    .create("group/sub/project", AccesstokensCatalogFixtures.groupAccessTokensCreatePayload());
-        }
+        final GitLabResourceAccessTokenWithToken result = call(
+                api -> api.create("group/sub/project", AccessTokensCatalogFixtures.groupAccessTokensCreatePayload()));
 
-        assertThat(result).isEqualTo(AccesstokensCatalogFixtures.resourceAccessTokenWithToken());
+        assertThat(result).isEqualTo(AccessTokensCatalogFixtures.resourceAccessTokenWithToken());
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/access_tokens",
+                GitLabApiStubSupport.json(AccessTokensCatalogFixtures.groupAccessTokensCreatePayload()));
+        HTTP.verifyHeader(
+                POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabGroupAccessTokensApi, Object> request =
+                api -> api.create("group/sub/project", AccessTokensCatalogFixtures.groupAccessTokensCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupAccessTokensApi api = new GitLabGroupAccessTokensApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() ->
-                    api.create("group/sub/project", AccesstokensCatalogFixtures.groupAccessTokensCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens");
@@ -118,27 +175,20 @@ class GitLabGroupAccessTokensApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabResourceAccessToken.class, "resource-access-token.json")));
 
-        final Optional<GitLabResourceAccessToken> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupAccessTokensApi(GitLabCaller.of(client)).get("group/sub/project", "token_id");
-        }
+        final Optional<GitLabResourceAccessToken> result = call(api -> api.get("group/sub/project", "token_id"));
 
-        assertThat(result).contains(AccesstokensCatalogFixtures.resourceAccessToken());
+        assertThat(result).contains(CommonCatalogFixtures.resourceAccessToken());
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id");
+        HTTP.verifyAbsentBody(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabGroupAccessTokensApi(GitLabCaller.of(client))
-                    .get("group/sub/project", "token_id")
-                    .isEmpty();
-        }
+        final Optional<GitLabResourceAccessToken> result = call(api -> api.get("group/sub/project", "token_id"));
 
-        assertThat(empty).isTrue();
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id");
     }
 
@@ -149,23 +199,19 @@ class GitLabGroupAccessTokensApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupAccessTokensApi(GitLabCaller.of(client)).delete("group/sub/project", "token_id");
-        }
+        run(api -> api.delete("group/sub/project", "token_id"));
 
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 DELETE, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupAccessTokensApi> request = api -> api.delete("group/sub/project", "token_id");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupAccessTokensApi api = new GitLabGroupAccessTokensApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete("group/sub/project", "token_id"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id");
@@ -179,32 +225,62 @@ class GitLabGroupAccessTokensApiIntegrationTest {
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabResourceAccessTokenWithToken.class, "resource-access-token-with-token.json")));
 
-        final GitLabResourceAccessTokenWithToken result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupAccessTokensApi(GitLabCaller.of(client))
-                    .rotate(
-                            "group/sub/project",
-                            "token_id",
-                            AccesstokensCatalogFixtures.groupAccessTokensRotatePayload());
-        }
+        final GitLabResourceAccessTokenWithToken result = call(api -> api.rotate(
+                "group/sub/project", "token_id", AccessTokensCatalogFixtures.groupAccessTokensRotatePayload()));
 
-        assertThat(result).isEqualTo(AccesstokensCatalogFixtures.resourceAccessTokenWithToken());
+        assertThat(result).isEqualTo(AccessTokensCatalogFixtures.resourceAccessTokenWithToken());
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id/rotate");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id/rotate",
+                GitLabApiStubSupport.json(AccessTokensCatalogFixtures.groupAccessTokensRotatePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id/rotate",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
-    void rotate_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void rotate_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST,
                 "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id/rotate",
                 GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabGroupAccessTokensApi, Object> request = api -> api.rotate(
+                "group/sub/project", "token_id", AccessTokensCatalogFixtures.groupAccessTokensRotatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupAccessTokensApi api = new GitLabGroupAccessTokensApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.rotate(
-                    "group/sub/project", "token_id", AccesstokensCatalogFixtures.groupAccessTokensRotatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id/rotate");
+    }
+
+    @Test
+    void rotateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id/rotate",
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabResourceAccessTokenWithToken.class, "resource-access-token-with-token.json")));
+
+        final GitLabResourceAccessTokenWithToken result = call(api -> api.rotate("group/sub/project", "token_id"));
+
+        assertThat(result).isEqualTo(AccessTokensCatalogFixtures.resourceAccessTokenWithToken());
+        HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id/rotate");
+        HTTP.verifyAbsentBody(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id/rotate");
+    }
+
+    @Test
+    void rotateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id/rotate",
+                GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabGroupAccessTokensApi, Object> request =
+                api -> api.rotate("group/sub/project", "token_id");
+
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/access_tokens/token_id/rotate");

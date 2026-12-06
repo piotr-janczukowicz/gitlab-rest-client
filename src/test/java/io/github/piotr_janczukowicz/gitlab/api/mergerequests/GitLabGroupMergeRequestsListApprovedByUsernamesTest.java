@@ -1,0 +1,85 @@
+package io.github.piotr_janczukowicz.gitlab.api.mergerequests;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
+
+import io.github.piotr_janczukowicz.testsupport.UnitTest;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+@UnitTest
+class GitLabGroupMergeRequestsListApprovedByUsernamesTest {
+
+    @Test
+    void of_shouldGiveText() {
+        final GitLabGroupMergeRequestsListApprovedByUsernames value =
+                GitLabGroupMergeRequestsListApprovedByUsernames.of("text");
+
+        assertThat(value).isEqualTo(new GitLabGroupMergeRequestsListApprovedByUsernames.Text("text"));
+    }
+
+    @Test
+    void of_shouldGiveTexts() {
+        final GitLabGroupMergeRequestsListApprovedByUsernames value =
+                GitLabGroupMergeRequestsListApprovedByUsernames.of(List.of("a", "b"));
+
+        assertThat(value).isEqualTo(new GitLabGroupMergeRequestsListApprovedByUsernames.Texts(List.of("a", "b")));
+    }
+
+    @Test
+    void constructor_shouldRefuseNull_whenTextValueIsNull() {
+        final Throwable thrown = catchThrowable(() -> new GitLabGroupMergeRequestsListApprovedByUsernames.Text(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
+    }
+
+    @Test
+    void constructor_shouldRefuseNull_whenTextsValuesIsNull() {
+        final Throwable thrown = catchThrowable(() -> new GitLabGroupMergeRequestsListApprovedByUsernames.Texts(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("values");
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenATextsItemIsNull() {
+        final Throwable thrown = catchThrowable(
+                () -> new GitLabGroupMergeRequestsListApprovedByUsernames.Texts(Arrays.asList("a", null)));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    void constructor_shouldCopyTexts_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("a", "b"));
+        final GitLabGroupMergeRequestsListApprovedByUsernames.Texts value =
+                new GitLabGroupMergeRequestsListApprovedByUsernames.Texts(source);
+
+        source.clear();
+
+        assertThat(value.values()).isEqualTo(List.of("a", "b"));
+    }
+
+    @Test
+    void values_shouldGiveTheTextAsTheOnlyItem() {
+        assertThat(GitLabGroupMergeRequestsListApprovedByUsernames.of("text").values())
+                .isEqualTo(List.of("text"));
+    }
+
+    @Test
+    void values_shouldGiveTheTexts() {
+        assertThat(GitLabGroupMergeRequestsListApprovedByUsernames.of(List.of("a", "b"))
+                        .values())
+                .isEqualTo(List.of("a", "b"));
+    }
+
+    @Test
+    void values_shouldRefuseChanges() {
+        final Throwable thrown = catchThrowable(() -> GitLabGroupMergeRequestsListApprovedByUsernames.of("text")
+                .values()
+                .add("other"));
+
+        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+    }
+}

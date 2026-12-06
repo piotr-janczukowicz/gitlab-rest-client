@@ -1,15 +1,9 @@
 package io.github.piotr_janczukowicz.gitlab.api.personalaccesstokens;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab personal access token create granular scope access. */
-@CatalogSchema(
-        "operations/postApiV4UserPersonalAccessTokens/requestBody/properties/granular_scopes/items/properties/access")
 public enum GitLabPersonalAccessTokenCreateGranularScopeAccess {
     PERSONAL_PROJECTS("personal_projects"),
     ALL_MEMBERSHIPS("all_memberships"),
@@ -17,39 +11,32 @@ public enum GitLabPersonalAccessTokenCreateGranularScopeAccess {
     USER("user"),
     INSTANCE("instance");
 
-    private static final EnumUtils.WireIndex<GitLabPersonalAccessTokenCreateGranularScopeAccess> WIRE_INDEX =
+    private static final EnumUtils.ValueIndex<GitLabPersonalAccessTokenCreateGranularScopeAccess> VALUE_INDEX =
             EnumUtils.index(
                     GitLabPersonalAccessTokenCreateGranularScopeAccess.class,
-                    GitLabPersonalAccessTokenCreateGranularScopeAccess::wireValue);
+                    GitLabPersonalAccessTokenCreateGranularScopeAccess::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabPersonalAccessTokenCreateGranularScopeAccess(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabPersonalAccessTokenCreateGranularScopeAccess(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabPersonalAccessTokenCreateGranularScopeAccess fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabPersonalAccessTokenCreateGranularScopeAccess of(final String value) {
+        return VALUE_INDEX.require(value, "personal access token create granular scope access");
     }
 }

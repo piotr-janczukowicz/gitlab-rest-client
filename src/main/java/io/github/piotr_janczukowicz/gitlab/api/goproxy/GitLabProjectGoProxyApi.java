@@ -9,7 +9,6 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.Optional;
 
-/** The GitLab operations of project go proxy. */
 public final class GitLabProjectGoProxyApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_MODULENAME = "moduleName";
@@ -18,12 +17,6 @@ public final class GitLabProjectGoProxyApi extends GitLabResourceApi {
     private static final PathTemplate GET_VMODULE_VERSION_INFO =
             PathTemplate.of("/projects/{id}/packages/go/{module_name}/@v/{module_version}");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectGoProxyApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -59,7 +52,7 @@ public final class GitLabProjectGoProxyApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(moduleName, PARAM_MODULENAME);
         requireNotBlank(moduleVersion, PARAM_MODULEVERSION);
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_VMODULE_VERSION_INFO, id, moduleName, moduleVersion + ".info"), GitLabGoModuleVersion.class);
     }
 

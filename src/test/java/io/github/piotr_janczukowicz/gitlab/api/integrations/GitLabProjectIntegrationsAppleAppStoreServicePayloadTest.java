@@ -1,139 +1,55 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectIntegrationsAppleAppStoreServicePayloadTest {
 
-    @Test
-    void constructor_shouldAcceptNull_whenAppStoreIssuerIdIsNullable() {
-        final GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder builder =
-                GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload())
-                        .appStoreIssuerId(null);
-
-        final GitLabProjectIntegrationsAppleAppStoreServicePayload built = builder.build();
-
-        assertThat(built.appStoreIssuerId()).isNull();
+    private static GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder valid() {
+        return GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder.builder(
+                IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload());
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenAppStoreKeyIdIsNullable() {
-        final GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder builder =
-                GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload())
-                        .appStoreKeyId(null);
-
-        final GitLabProjectIntegrationsAppleAppStoreServicePayload built = builder.build();
-
-        assertThat(built.appStoreKeyId()).isNull();
+    private static Stream<Arguments> requiredComponents() {
+        return Stream.of(
+                Arguments.of("appStoreIssuerId", valid().appStoreIssuerId(null)),
+                Arguments.of("appStoreKeyId", valid().appStoreKeyId(null)),
+                Arguments.of("appStorePrivateKeyFileName", valid().appStorePrivateKeyFileName(null)),
+                Arguments.of("appStorePrivateKey", valid().appStorePrivateKey(null)));
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenAppStorePrivateKeyFileNameIsNullable() {
-        final GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder builder =
-                GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload())
-                        .appStorePrivateKeyFileName(null);
+    @MethodSource("requiredComponents")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuseNull_whenARequiredComponentIsNull(
+            final String component, final GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        final GitLabProjectIntegrationsAppleAppStoreServicePayload built = builder.build();
-
-        assertThat(built.appStorePrivateKeyFileName()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAppStorePrivateKeyIsNullable() {
-        final GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder builder =
-                GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload())
-                        .appStorePrivateKey(null);
-
-        final GitLabProjectIntegrationsAppleAppStoreServicePayload built = builder.build();
-
-        assertThat(built.appStorePrivateKey()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAppStoreProtectedRefsIsNullable() {
-        final GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder builder =
-                GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload())
-                        .appStoreProtectedRefs(null);
-
-        final GitLabProjectIntegrationsAppleAppStoreServicePayload built = builder.build();
-
-        assertThat(built.appStoreProtectedRefs()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenUseInheritedSettingsIsNullable() {
-        final GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder builder =
-                GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload())
-                        .useInheritedSettings(null);
-
-        final GitLabProjectIntegrationsAppleAppStoreServicePayload built = builder.build();
-
-        assertThat(built.useInheritedSettings()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectIntegrationsAppleAppStoreServicePayload value =
-                IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.appStoreIssuerId()).isEqualTo("app_store_issuer_id");
-            softly.assertThat(value.appStoreKeyId()).isEqualTo("app_store_key_id");
-            softly.assertThat(value.appStorePrivateKeyFileName()).isEqualTo("app_store_private_key_file_name");
-            softly.assertThat(value.appStorePrivateKey()).isEqualTo("app_store_private_key");
-            softly.assertThat(value.appStoreProtectedRefs()).isEqualTo(true);
-            softly.assertThat(value.useInheritedSettings()).isEqualTo(true);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectIntegrationsAppleAppStoreServicePayload original =
-                IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload();
-
-        final GitLabProjectIntegrationsAppleAppStoreServicePayload rebuilt =
-                GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining(component);
     }
 
     @Test
     void toString_shouldMaskTheValue_whenAppStorePrivateKeyIsACredential() {
         final GitLabProjectIntegrationsAppleAppStoreServicePayload value =
-                IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload();
+                GitLabProjectIntegrationsAppleAppStoreServicePayloadBuilder.builder(
+                                IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload())
+                        .appStorePrivateKey("s3cr3t-pr0be")
+                        .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabProjectIntegrationsAppleAppStoreServicePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly(
-                        "appStoreIssuerId",
-                        "appStoreKeyId",
-                        "appStorePrivateKeyFileName",
-                        "appStorePrivateKey",
-                        "appStoreProtectedRefs",
-                        "useInheritedSettings");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("appStorePrivateKey=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.appStorePrivateKey()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

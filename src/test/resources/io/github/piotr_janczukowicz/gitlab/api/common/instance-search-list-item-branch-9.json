@@ -1,0 +1,15 @@
+{
+  "id": 3000000000,
+  "project_id": 3000000000,
+  "group_id": 3000000000,
+  "created_at": "2026-01-01T00:00:00Z",
+  "title": "test",
+  "web_url": "https://gitlab.example.com/root",
+  "updated_at": "2026-01-01T00:00:00Z",
+  "description": "Ruby test snippet",
+  "iid": 3000000000,
+  "state": "state",
+  "start_date": "2026-01-01",
+  "due_date": "2026-01-01",
+  "expired": true
+}

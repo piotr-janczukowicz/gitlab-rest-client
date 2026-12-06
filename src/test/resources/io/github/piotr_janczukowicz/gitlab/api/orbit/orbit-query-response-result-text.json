@@ -1,0 +1,8 @@
+{
+  "result": "text",
+  "query_type": "traversal",
+  "raw_query_strings": [
+    "raw_query_string"
+  ],
+  "row_count": 1
+}

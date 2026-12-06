@@ -1,6 +1,6 @@
 {
-  "id": 1,
-  "project_id": 1,
+  "id": 3000000000,
+  "project_id": 3000000000,
   "package_name_pattern": "flightjs/flight",
   "package_type": "npm",
   "minimum_access_level_for_delete": "owner",

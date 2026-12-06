@@ -4,10 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -15,10 +14,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of group deploy tokens. */
 public final class GitLabGroupDeployTokensApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/groups/{id}/deploy_tokens");
@@ -26,14 +23,8 @@ public final class GitLabGroupDeployTokensApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabDeployToken>> DEPLOY_TOKEN_LIST_TYPE =
             JsonTypes.listOf(GitLabDeployToken.class);
     private static final GitLabListSpec<GitLabDeployToken> DEPLOY_TOKEN_SPEC =
-            GitLabListSpec.offset(DEPLOY_TOKEN_LIST_TYPE);
+            GitLabListSpec.pages(DEPLOY_TOKEN_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupDeployTokensApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -100,9 +91,7 @@ public final class GitLabGroupDeployTokensApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, DEPLOY_TOKEN_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, DEPLOY_TOKEN_SPEC, id);
     }
 
     /**
@@ -135,7 +124,7 @@ public final class GitLabGroupDeployTokensApi extends GitLabResourceApi {
      */
     public Optional<GitLabDeployToken> get(final String id, final long tokenId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, tokenId), GitLabDeployToken.class);
+        return caller.find(get(GET, id, tokenId), GitLabDeployToken.class);
     }
 
     /**

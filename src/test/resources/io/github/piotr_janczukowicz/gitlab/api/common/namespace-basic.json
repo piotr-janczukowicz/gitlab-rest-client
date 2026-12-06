@@ -1,10 +1,10 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "name": "project",
   "path": "my_project",
   "kind": "project",
   "full_path": "group/my_project",
-  "parent_id": 1,
+  "parent_id": 3000000000,
   "avatar_url": "https://example.com/avatar/12345",
   "web_url": "https://example.com/group/my_project"
 }

@@ -3,25 +3,33 @@ package io.github.piotr_janczukowicz.gitlab.api.search;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectSearchListItem;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
+import io.github.piotr_janczukowicz.http.HttpStatus;
+import io.github.piotr_janczukowicz.http.client.HttpAcceptedPolling;
+import io.github.piotr_janczukowicz.http.client.HttpComputed;
+import io.github.piotr_janczukowicz.json.JsonType;
+import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
-import java.util.Map;
+import java.util.List;
+import java.util.Optional;
 
-/** The GitLab operations of project search. */
 public final class GitLabProjectSearchApi extends GitLabResourceApi {
+    private static final String PARAM_FILTER = "filter";
+    private static final String PARAM_ID = "id";
     private static final PathTemplate GET_SEMANTIC = PathTemplate.of("/projects/{id}/search/semantic");
-    private static final PathTemplate CALL = PathTemplate.of("/projects/{id}/search");
+    private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/search");
+    private static final JsonType<List<GitLabProjectSearchListItem>> PROJECT_SEARCH_LIST_ITEM_LIST_TYPE =
+            JsonTypes.listOf(GitLabProjectSearchListItem.class);
+    private static final GitLabListSpec<GitLabProjectSearchListItem> PROJECT_SEARCH_LIST_ITEM_SPEC =
+            GitLabListSpec.pages(PROJECT_SEARCH_LIST_ITEM_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectSearchApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -30,83 +38,83 @@ public final class GitLabProjectSearchApi extends GitLabResourceApi {
      * Get semantic ({@code GET /projects/{id}/(-/)search/semantic}).
      *
      * @param id the id
-     * @param q the q
-     * @return the resource
-     * @throws IllegalArgumentException if {@code id} or {@code q} is blank
+     * @param filter the query parameters
+     * @return the resource, or empty while the answer is still being computed (HTTP 202) or has no data
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabAiSemanticCodeResponse getSemantic(final String id, final String q) throws IOException {
-        return getSemantic(id, q, GitLabProjectSearchGetSemanticFilter.empty());
+    public Optional<GitLabAiSemanticCodeResponse> getSemantic(
+            final String id, final GitLabProjectSearchGetSemanticFilter filter) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNonNull(filter, PARAM_FILTER);
+        return caller.fetchExcept(
+                get(GET_SEMANTIC, id).withQuery(filter.toQueryParameters()),
+                GitLabAiSemanticCodeResponse.class,
+                HttpStatus.ACCEPTED,
+                HttpStatus.NO_CONTENT);
     }
 
     /**
      * Get semantic ({@code GET /projects/{id}/(-/)search/semantic}).
      *
      * @param id the id
-     * @param q the q
-     * @param filter the optional query parameters
-     * @return the resource
-     * @throws IllegalArgumentException if {@code id} or {@code q} is blank
+     * @param filter the query parameters
+     * @param polling the number of tries and the pause between them
+     * @return the result, HttpComputed.NotReady when the server is still computing after the last try, or
+     *     HttpComputed.NoData when it has none
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code filter} or {@code polling} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public HttpComputed<GitLabAiSemanticCodeResponse> getSemantic(
+            final String id, final GitLabProjectSearchGetSemanticFilter filter, final HttpAcceptedPolling polling)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNonNull(filter, PARAM_FILTER);
+        requireNonNull(polling, "polling");
+        return caller.awaitFetch(
+                get(GET_SEMANTIC, id).withQuery(filter.toQueryParameters()),
+                GitLabAiSemanticCodeResponse.class,
+                polling);
+    }
+
+    /**
+     * List ({@code GET /projects/{id}/(-/)search}).
+     *
+     * @param id the id
+     * @param filter the query parameters
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabAiSemanticCodeResponse getSemantic(
-            final String id, final String q, final GitLabProjectSearchGetSemanticFilter filter) throws IOException {
-        requireNotBlank(id, "id");
-        requireNotBlank(q, "q");
-        requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters = GitLabQueryParameters.builder()
-                .all(filter.toQueryParameters())
-                .text("q", q)
-                .build();
-        return caller.fetch(get(GET_SEMANTIC, id).withQuery(queryParameters), GitLabAiSemanticCodeResponse.class);
+    public GitLabPage<GitLabProjectSearchListItem> list(final String id, final GitLabProjectSearchListFilter filter)
+            throws IOException {
+        return list(id, filter, GitLabPageRequest.byPage());
     }
 
     /**
-     * Call ({@code GET /projects/{id}/(-/)search}).
+     * List ({@code GET /projects/{id}/(-/)search}).
      *
      * @param id the id
-     * @param search the search
-     * @param scope the scope
-     * @throws IllegalArgumentException if {@code id} or {@code search} is blank
-     * @throws NullPointerException if {@code scope} is {@code null}
+     * @param filter the query parameters
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code filter} or {@code request} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void call(final String id, final String search, final GitLabProjectSearchCallScope scope)
+    public GitLabPage<GitLabProjectSearchListItem> list(
+            final String id, final GitLabProjectSearchListFilter filter, final GitLabPageRequest request)
             throws IOException {
-        call(id, search, scope, GitLabProjectSearchCallFilter.empty());
-    }
-
-    /**
-     * Call ({@code GET /projects/{id}/(-/)search}).
-     *
-     * @param id the id
-     * @param search the search
-     * @param scope the scope
-     * @param filter the optional query parameters
-     * @throws IllegalArgumentException if {@code id} or {@code search} is blank
-     * @throws NullPointerException if {@code scope} or {@code filter} is {@code null}
-     * @throws IOException if the transport fails
-     * @throws GitLabApiException if the response is unsuccessful
-     */
-    public void call(
-            final String id,
-            final String search,
-            final GitLabProjectSearchCallScope scope,
-            final GitLabProjectSearchCallFilter filter)
-            throws IOException {
-        requireNotBlank(id, "id");
-        requireNotBlank(search, "search");
-        requireNonNull(scope, "scope");
-        requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters = GitLabQueryParameters.builder()
-                .all(filter.toQueryParameters())
-                .text("search", search)
-                .wire("scope", scope, GitLabProjectSearchCallScope::wireValue)
-                .build();
-        caller.send(get(CALL, id).withQuery(queryParameters));
+        requireNotBlank(id, PARAM_ID);
+        requireNonNull(filter, PARAM_FILTER);
+        requireNonNull(request, "request");
+        return list(LIST, filter.toQueryParameters(), request, PROJECT_SEARCH_LIST_ITEM_SPEC, id);
     }
 }

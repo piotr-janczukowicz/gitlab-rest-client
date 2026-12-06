@@ -1,34 +1,39 @@
 package io.github.piotr_janczukowicz.gitlab.api.codesnippets;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMinLength;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabVisibility;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4SnippetsId}.
- *
- * @param content the content
- * @param description the description
- * @param fileName the file name
- * @param title the title
- * @param visibility the visibility
- * @param files the files
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4SnippetsId/requestBody")
 public record GitLabCodeSnippetsUpdatePayload(
-        @Nullable String content,
+        @Deprecated @Nullable String content,
         @Nullable String description,
-        @Nullable String fileName,
+        @Deprecated @Nullable String fileName,
         @Nullable String title,
-        @Nullable GitLabCodeSnippetsUpdateVisibility visibility,
+        @Nullable GitLabVisibility visibility,
         @Nullable List<GitLabCodeSnippetsUpdateFile> files) {
     public GitLabCodeSnippetsUpdatePayload {
-        if (files != null) {
-            files = List.copyOf(files);
+        requireMinLength(content, 1, "content");
+        requireMinLength(title, 1, "title");
+        files = ListUtils.copy(files);
+        if (content == null
+                && description == null
+                && fileName == null
+                && title == null
+                && visibility == null
+                && files == null) {
+            throw new IllegalArgumentException(
+                    "at least one of content, description, fileName, title, visibility or files is required");
+        }
+        if (content != null && files != null) {
+            throw new IllegalArgumentException("content and files must not both be given");
+        }
+        if (fileName != null && files != null) {
+            throw new IllegalArgumentException("fileName and files must not both be given");
         }
     }
 }

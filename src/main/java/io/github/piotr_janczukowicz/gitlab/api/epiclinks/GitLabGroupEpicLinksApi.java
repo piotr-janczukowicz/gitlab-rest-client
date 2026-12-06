@@ -17,7 +17,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-/** The GitLab operations of group epic links. */
 public final class GitLabGroupEpicLinksApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/groups/{id}/epics/{epic_iid}/epics");
@@ -25,12 +24,6 @@ public final class GitLabGroupEpicLinksApi extends GitLabResourceApi {
             PathTemplate.of("/groups/{id}/epics/{epic_iid}/epics/{child_epic_id}");
     private static final JsonType<List<GitLabEpic>> EPIC_LIST_TYPE = JsonTypes.listOf(GitLabEpic.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupEpicLinksApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -48,7 +41,7 @@ public final class GitLabGroupEpicLinksApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public List<GitLabEpic> list(final String id, final long epicIid) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4GroupsIdDashEpicsEpicIidEpics");
+        requireTier(GitLabTier.ULTIMATE, "getApiV4GroupsIdDashEpicsEpicIidEpics");
         requireNotBlank(id, PARAM_ID);
         return caller.fetch(get(LIST, id, epicIid), EPIC_LIST_TYPE);
     }
@@ -69,7 +62,7 @@ public final class GitLabGroupEpicLinksApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabEpic create(final String id, final long epicIid, final GitLabGroupEpicLinksCreatePayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4GroupsIdDashEpicsEpicIidEpics");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4GroupsIdDashEpicsEpicIidEpics");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(post(LIST, id, epicIid), payload), GitLabEpic.class);
@@ -90,7 +83,7 @@ public final class GitLabGroupEpicLinksApi extends GitLabResourceApi {
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabEpic createByChildEpicId(final String id, final long epicIid, final long childEpicId)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "postApiV4GroupsIdDashEpicsEpicIidEpicsChildEpicId");
+        requireTier(GitLabTier.ULTIMATE, "postApiV4GroupsIdDashEpicsEpicIidEpicsChildEpicId");
         requireNotBlank(id, PARAM_ID);
         return caller.fetch(post(CREATE_BY_CHILD_EPIC_ID, id, epicIid, childEpicId), GitLabEpic.class);
     }
@@ -102,7 +95,7 @@ public final class GitLabGroupEpicLinksApi extends GitLabResourceApi {
      * @param epicIid the epic iid
      * @param childEpicId the child epic id
      * @param payload the request body
-     * @return the resource
+     * @return the items
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
@@ -110,17 +103,36 @@ public final class GitLabGroupEpicLinksApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public GitLabEpic update(
+    public List<GitLabEpic> update(
             final String id,
             final long epicIid,
             final long childEpicId,
             final GitLabGroupEpicLinksUpdatePayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "putApiV4GroupsIdDashEpicsEpicIidEpicsChildEpicId");
+        requireTier(GitLabTier.ULTIMATE, "putApiV4GroupsIdDashEpicsEpicIidEpicsChildEpicId");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
         return caller.fetch(
-                caller.json(put(CREATE_BY_CHILD_EPIC_ID, id, epicIid, childEpicId), payload), GitLabEpic.class);
+                caller.json(put(CREATE_BY_CHILD_EPIC_ID, id, epicIid, childEpicId), payload), EPIC_LIST_TYPE);
+    }
+
+    /**
+     * Update ({@code PUT /groups/{id}/(-/)epics/{epic_iid}/epics/{child_epic_id}}).
+     *
+     * @param id the id
+     * @param epicIid the epic iid
+     * @param childEpicId the child epic id
+     * @return the items
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than ultimate
+     */
+    @RequiresTier(GitLabTier.ULTIMATE)
+    public List<GitLabEpic> update(final String id, final long epicIid, final long childEpicId) throws IOException {
+        requireTier(GitLabTier.ULTIMATE, "putApiV4GroupsIdDashEpicsEpicIidEpicsChildEpicId");
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(put(CREATE_BY_CHILD_EPIC_ID, id, epicIid, childEpicId), EPIC_LIST_TYPE);
     }
 
     /**
@@ -129,7 +141,7 @@ public final class GitLabGroupEpicLinksApi extends GitLabResourceApi {
      * @param id the id
      * @param epicIid the epic iid
      * @param childEpicId the child epic id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
@@ -137,7 +149,7 @@ public final class GitLabGroupEpicLinksApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public Optional<GitLabEpic> delete(final String id, final long epicIid, final long childEpicId) throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "deleteApiV4GroupsIdDashEpicsEpicIidEpicsChildEpicId");
+        requireTier(GitLabTier.ULTIMATE, "deleteApiV4GroupsIdDashEpicsEpicIidEpicsChildEpicId");
         requireNotBlank(id, PARAM_ID);
         return caller.fetchOptional(delete(CREATE_BY_CHILD_EPIC_ID, id, epicIid, childEpicId), GitLabEpic.class);
     }

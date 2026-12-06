@@ -5,10 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProtectedBranch;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -16,10 +15,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project protected branches. */
 public final class GitLabProjectProtectedBranchesApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_NAME = "name";
@@ -28,14 +25,8 @@ public final class GitLabProjectProtectedBranchesApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabProtectedBranch>> PROTECTED_BRANCH_LIST_TYPE =
             JsonTypes.listOf(GitLabProtectedBranch.class);
     private static final GitLabListSpec<GitLabProtectedBranch> PROTECTED_BRANCH_SPEC =
-            GitLabListSpec.offset(PROTECTED_BRANCH_LIST_TYPE);
+            GitLabListSpec.pages(PROTECTED_BRANCH_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectProtectedBranchesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -102,9 +93,7 @@ public final class GitLabProjectProtectedBranchesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, PROTECTED_BRANCH_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, PROTECTED_BRANCH_SPEC, id);
     }
 
     /**
@@ -138,7 +127,7 @@ public final class GitLabProjectProtectedBranchesApi extends GitLabResourceApi {
     public Optional<GitLabProtectedBranch> get(final String id, final String name) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(name, PARAM_NAME);
-        return caller.fetchOrEmpty(get(GET, id, name), GitLabProtectedBranch.class);
+        return caller.find(get(GET, id, name), GitLabProtectedBranch.class);
     }
 
     /**
@@ -160,6 +149,22 @@ public final class GitLabProjectProtectedBranchesApi extends GitLabResourceApi {
         requireNotBlank(name, PARAM_NAME);
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(patch(GET, id, name), payload), GitLabProtectedBranch.class);
+    }
+
+    /**
+     * Update ({@code PATCH /projects/{id}/protected_branches/{name}}).
+     *
+     * @param id the id
+     * @param name the name
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} or {@code name} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabProtectedBranch update(final String id, final String name) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(name, PARAM_NAME);
+        return caller.fetch(patch(GET, id, name), GitLabProtectedBranch.class);
     }
 
     /**

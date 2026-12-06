@@ -2,14 +2,18 @@ package io.github.piotr_janczukowicz.gitlab.api.search;
 
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabInstanceSearchListItem;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
-import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
+import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -19,29 +23,34 @@ class GitLabInstanceSearchApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
-    @Test
-    void call_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(GET, "/api/v4/search", GitLabApiStubSupport.noContent());
-
+    private static <R> R call(final IoFunction<GitLabInstanceSearchApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabInstanceSearchApi(GitLabCaller.of(client))
-                    .call("search", GitLabInstanceSearchCallScope.WIKI_BLOBS);
+            return request.apply(new GitLabInstanceSearchApi(GitLabCaller.of(client)));
         }
-
-        HTTP.verifyRequested(GET, "/api/v4/search");
     }
 
     @Test
-    void call_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/search", GitLabApiStubSupport.notFound());
+    void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
+        HTTP.stub(
+                GET,
+                "/api/v4/search",
+                GitLabApiStubSupport.okJson("["
+                                + FileUtils.readString(
+                                        GitLabInstanceSearchListItem.class, "instance-search-list-item.json")
+                                + "]")
+                        .header("Link", "<" + base + "/api/v4/search?page=2>; rel=\"next\""),
+                GitLabApiStubSupport.okJson(
+                        "[" + FileUtils.readString(GitLabInstanceSearchListItem.class, "instance-search-list-item.json")
+                                + "]"));
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabInstanceSearchApi api = new GitLabInstanceSearchApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.call("search", GitLabInstanceSearchCallScope.WIKI_BLOBS));
-        }
+        final List<GitLabInstanceSearchListItem> items = call(
+                api -> api.list(GitLabInstanceSearchListFilter.of("search", GitLabInstanceSearchListScope.WIKI_BLOBS))
+                        .all());
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(GET, "/api/v4/search");
+        assertThat(items)
+                .containsExactly(
+                        CommonCatalogFixtures.instanceSearchListItem(), CommonCatalogFixtures.instanceSearchListItem());
+        HTTP.verifyRequested(GET, "/api/v4/search", 2);
     }
 }

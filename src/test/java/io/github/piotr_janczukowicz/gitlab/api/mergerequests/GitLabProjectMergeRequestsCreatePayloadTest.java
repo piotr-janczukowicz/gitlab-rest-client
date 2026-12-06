@@ -2,180 +2,111 @@ package io.github.piotr_janczukowicz.gitlab.api.mergerequests;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectMergeRequestsCreatePayloadTest {
 
-    @Test
-    void constructor_shouldAcceptNull_whenTitleIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .title(null);
+    private static GitLabProjectMergeRequestsCreatePayloadBuilder valid() {
+        return GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
+                MergeRequestsCatalogFixtures.projectMergeRequestsCreatePayload());
+    }
 
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
+    private static Stream<Arguments> requiredComponents() {
+        return Stream.of(
+                Arguments.of("title", valid().title(null)),
+                Arguments.of("sourceBranch", valid().sourceBranch(null)),
+                Arguments.of("targetBranch", valid().targetBranch(null)));
+    }
 
-        assertThat(built.title()).isNull();
+    @MethodSource("requiredComponents")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuseNull_whenARequiredComponentIsNull(
+            final String component, final GitLabProjectMergeRequestsCreatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining(component);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenSourceBranchIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .sourceBranch(null);
+    void constructor_shouldCopyAssigneeIds_whenSourceChanges() {
+        final List<Long> source = new ArrayList<>(List.of(1L));
+        final GitLabProjectMergeRequestsCreatePayload value = GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
+                        MergeRequestsCatalogFixtures.projectMergeRequestsCreatePayload())
+                .assigneeIds(source)
+                .build();
 
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
+        source.clear();
 
-        assertThat(built.sourceBranch()).isNull();
+        assertThat(value.assigneeIds()).isEqualTo(List.of(1L));
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenTargetBranchIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .targetBranch(null);
+    void constructor_shouldCopyReviewerIds_whenSourceChanges() {
+        final List<Long> source = new ArrayList<>(List.of(1L));
+        final GitLabProjectMergeRequestsCreatePayload value = GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
+                        MergeRequestsCatalogFixtures.projectMergeRequestsCreatePayload())
+                .reviewerIds(source)
+                .build();
 
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
+        source.clear();
 
-        assertThat(built.targetBranch()).isNull();
+        assertThat(value.reviewerIds()).isEqualTo(List.of(1L));
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenTargetProjectIdIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .targetProjectId(null);
+    void constructor_shouldCopyLabels_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabProjectMergeRequestsCreatePayload value = GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
+                        MergeRequestsCatalogFixtures.projectMergeRequestsCreatePayload())
+                .labels(source)
+                .build();
 
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
+        source.clear();
 
-        assertThat(built.targetProjectId()).isNull();
+        assertThat(value.labels()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenAssigneeIdIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .assigneeId(null);
+    void constructor_shouldCopyAddLabels_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabProjectMergeRequestsCreatePayload value = GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
+                        MergeRequestsCatalogFixtures.projectMergeRequestsCreatePayload())
+                .addLabels(source)
+                .build();
 
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
+        source.clear();
 
-        assertThat(built.assigneeId()).isNull();
+        assertThat(value.addLabels()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenAssigneeIdsIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .assigneeIds(null);
+    void constructor_shouldCopyRemoveLabels_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabProjectMergeRequestsCreatePayload value = GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
+                        MergeRequestsCatalogFixtures.projectMergeRequestsCreatePayload())
+                .removeLabels(source)
+                .build();
 
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
+        source.clear();
 
-        assertThat(built.assigneeIds()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenReviewerIdsIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .reviewerIds(null);
-
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
-
-        assertThat(built.reviewerIds()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenDescriptionIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .description(null);
-
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
-
-        assertThat(built.description()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenLabelsIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .labels(null);
-
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
-
-        assertThat(built.labels()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAddLabelsIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .addLabels(null);
-
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
-
-        assertThat(built.addLabels()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenRemoveLabelsIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .removeLabels(null);
-
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
-
-        assertThat(built.removeLabels()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMilestoneIdIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .milestoneId(null);
-
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
-
-        assertThat(built.milestoneId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMilestoneIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .milestone(null);
-
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
-
-        assertThat(built.milestone()).isNull();
+        assertThat(value.removeLabels()).isEqualTo(List.of("item-0"));
     }
 
     @Test
     void constructor_shouldRefuse_whenMilestoneIsTooLong() {
         final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
                 GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
+                                MergeRequestsCatalogFixtures.projectMergeRequestsCreatePayload())
+                        .milestoneId(null)
                         .milestone("x".repeat(256));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -187,7 +118,8 @@ class GitLabProjectMergeRequestsCreatePayloadTest {
     void constructor_shouldAccept_whenMilestoneHasTheMaximumLength() {
         final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
                 GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
+                                MergeRequestsCatalogFixtures.projectMergeRequestsCreatePayload())
+                        .milestoneId(null)
                         .milestone("x".repeat(255));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -196,257 +128,36 @@ class GitLabProjectMergeRequestsCreatePayloadTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenRemoveSourceBranchIsNullable() {
+    void constructor_shouldRefuse_whenMilestoneIdWithMilestone() {
         final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
                 GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .removeSourceBranch(null);
+                                MergeRequestsCatalogFixtures.projectMergeRequestsCreatePayload())
+                        .milestoneId(3_000_000_000L)
+                        .milestone("item");
 
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.removeSourceBranch()).isNull();
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("milestoneId and milestone must not both be given");
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenAllowCollaborationIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .allowCollaboration(null);
-
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
-
-        assertThat(built.allowCollaboration()).isNull();
+    private static Stream<Arguments> metRequirements() {
+        return Stream.of(
+                Arguments.of(
+                        "milestone id without milestone",
+                        valid().milestoneId(3_000_000_000L).milestone(null)),
+                Arguments.of(
+                        "milestone without milestone id",
+                        valid().milestoneId(null).milestone("item")));
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenAllowMaintainerToPushIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .allowMaintainerToPush(null);
+    @MethodSource("metRequirements")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldAccept_whenRequirementsAreMet(
+            final String name, final GitLabProjectMergeRequestsCreatePayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
-
-        assertThat(built.allowMaintainerToPush()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenSquashIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .squash(null);
-
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
-
-        assertThat(built.squash()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMergeAfterIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .mergeAfter(null);
-
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
-
-        assertThat(built.mergeAfter()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenApprovalsBeforeMergeIsNullable() {
-        final GitLabProjectMergeRequestsCreatePayloadBuilder builder =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                        .approvalsBeforeMerge(null);
-
-        final GitLabProjectMergeRequestsCreatePayload built = builder.build();
-
-        assertThat(built.approvalsBeforeMerge()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectMergeRequestsCreatePayload value =
-                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.title()).isEqualTo("title");
-            softly.assertThat(value.sourceBranch()).isEqualTo("source_branch");
-            softly.assertThat(value.targetBranch()).isEqualTo("target_branch");
-            softly.assertThat(value.targetProjectId()).isEqualTo(1L);
-            softly.assertThat(value.assigneeId()).isEqualTo(1L);
-            softly.assertThat(value.assigneeIds()).isEqualTo(List.of(1L));
-            softly.assertThat(value.reviewerIds()).isEqualTo(List.of(1L));
-            softly.assertThat(value.description()).isEqualTo("description");
-            softly.assertThat(value.labels()).isEqualTo(List.of("labels"));
-            softly.assertThat(value.addLabels()).isEqualTo(List.of("add_labels"));
-            softly.assertThat(value.removeLabels()).isEqualTo(List.of("remove_labels"));
-            softly.assertThat(value.milestoneId()).isEqualTo(1L);
-            softly.assertThat(value.milestone()).isEqualTo("milestone");
-            softly.assertThat(value.removeSourceBranch()).isEqualTo(true);
-            softly.assertThat(value.allowCollaboration()).isEqualTo(true);
-            softly.assertThat(value.allowMaintainerToPush()).isEqualTo(true);
-            softly.assertThat(value.squash()).isEqualTo(true);
-            softly.assertThat(value.mergeAfter()).isEqualTo(Instant.parse("2026-01-01T00:00:00Z"));
-            softly.assertThat(value.approvalsBeforeMerge()).isEqualTo(1);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectMergeRequestsCreatePayload original =
-                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload();
-
-        final GitLabProjectMergeRequestsCreatePayload rebuilt =
-                GitLabProjectMergeRequestsCreatePayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenAssigneeIdsSourceChangesLater() {
-        final List<Long> source = new ArrayList<>(List.of(1L));
-        final GitLabProjectMergeRequestsCreatePayload built = GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                        MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                .assigneeIds(source)
-                .build();
-        source.clear();
-
-        assertThat(built.assigneeIds()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenAssigneeIdsIsRead() {
-        final GitLabProjectMergeRequestsCreatePayload built =
-                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload();
-        final List<Long> values = built.assigneeIds();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenReviewerIdsSourceChangesLater() {
-        final List<Long> source = new ArrayList<>(List.of(1L));
-        final GitLabProjectMergeRequestsCreatePayload built = GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                        MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                .reviewerIds(source)
-                .build();
-        source.clear();
-
-        assertThat(built.reviewerIds()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenReviewerIdsIsRead() {
-        final GitLabProjectMergeRequestsCreatePayload built =
-                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload();
-        final List<Long> values = built.reviewerIds();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenLabelsSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("labels"));
-        final GitLabProjectMergeRequestsCreatePayload built = GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                        MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                .labels(source)
-                .build();
-        source.clear();
-
-        assertThat(built.labels()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenLabelsIsRead() {
-        final GitLabProjectMergeRequestsCreatePayload built =
-                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload();
-        final List<String> values = built.labels();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenAddLabelsSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("add_labels"));
-        final GitLabProjectMergeRequestsCreatePayload built = GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                        MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                .addLabels(source)
-                .build();
-        source.clear();
-
-        assertThat(built.addLabels()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenAddLabelsIsRead() {
-        final GitLabProjectMergeRequestsCreatePayload built =
-                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload();
-        final List<String> values = built.addLabels();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenRemoveLabelsSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("remove_labels"));
-        final GitLabProjectMergeRequestsCreatePayload built = GitLabProjectMergeRequestsCreatePayloadBuilder.builder(
-                        MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload())
-                .removeLabels(source)
-                .build();
-        source.clear();
-
-        assertThat(built.removeLabels()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenRemoveLabelsIsRead() {
-        final GitLabProjectMergeRequestsCreatePayload built =
-                MergerequestsCatalogFixtures.projectMergeRequestsCreatePayload();
-        final List<String> values = built.removeLabels();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectMergeRequestsCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly(
-                        "title",
-                        "sourceBranch",
-                        "targetBranch",
-                        "targetProjectId",
-                        "assigneeId",
-                        "assigneeIds",
-                        "reviewerIds",
-                        "description",
-                        "labels",
-                        "addLabels",
-                        "removeLabels",
-                        "milestoneId",
-                        "milestone",
-                        "removeSourceBranch",
-                        "allowCollaboration",
-                        "allowMaintainerToPush",
-                        "squash",
-                        "mergeAfter",
-                        "approvalsBeforeMerge");
+        assertThat(thrown).isNull();
     }
 }

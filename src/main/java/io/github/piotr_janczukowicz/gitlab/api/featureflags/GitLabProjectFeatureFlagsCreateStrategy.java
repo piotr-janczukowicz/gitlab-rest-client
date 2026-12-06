@@ -1,39 +1,24 @@
 package io.github.piotr_janczukowicz.gitlab.api.featureflags;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.api.GitLabAnnotationValues;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import io.github.piotr_janczukowicz.openapi.model.SuppressSchemaTypeMismatch;
+import io.github.piotr_janczukowicz.util.ListUtils;
+import io.github.piotr_janczukowicz.util.MapUtils;
 import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The git lab project feature flags create strategy of a GitLab resource.
- *
- * @param name the name
- * @param parameters the parameters
- * @param userListId the user list id
- * @param scopes the scopes
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdFeatureFlags/requestBody/properties/strategies/items")
 public record GitLabProjectFeatureFlagsCreateStrategy(
-        @Nullable String name,
+        String name,
 
-        @Nullable @SuppressSchemaTypeMismatch(GitLabAnnotationValues.BARE_OBJECT)
-        Map<String, Object> parameters,
-
+        @Nullable Map<String, Object> parameters,
         @Nullable Long userListId,
         @Nullable List<GitLabProjectFeatureFlagsCreateStrategyScope> scopes) {
     public GitLabProjectFeatureFlagsCreateStrategy {
-        if (parameters != null) {
-            parameters = Map.copyOf(parameters);
-        }
-        if (scopes != null) {
-            scopes = List.copyOf(scopes);
-        }
+        requireNonNull(name, "name");
+        parameters = MapUtils.deepCopy(parameters);
+        scopes = ListUtils.copy(scopes);
     }
 }

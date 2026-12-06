@@ -4,7 +4,6 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
@@ -15,9 +14,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 
-/** The GitLab operations of project terraform state. */
 public final class GitLabProjectTerraformStateApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_NAME = "name";
@@ -35,12 +32,6 @@ public final class GitLabProjectTerraformStateApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabTerraformStateProtectionRule>> TERRAFORM_STATE_PROTECTION_RULE_LIST_TYPE =
             JsonTypes.listOf(GitLabTerraformStateProtectionRule.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectTerraformStateApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -51,12 +42,14 @@ public final class GitLabProjectTerraformStateApi extends GitLabResourceApi {
      * @param id the id
      * @param name the name
      * @param serial the serial
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id} or {@code name} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public long getStateVersion(final String id, final String name, final int serial, final OutputStream out)
+    public long getStateVersion(final String id, final String name, final long serial, final OutputStream out)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(name, PARAM_NAME);
@@ -70,12 +63,14 @@ public final class GitLabProjectTerraformStateApi extends GitLabResourceApi {
      * @param id the id
      * @param name the name
      * @param serial the serial
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id} or {@code name} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Path getStateVersion(final String id, final String name, final int serial, final Path target)
+    public Path getStateVersion(final String id, final String name, final long serial, final Path target)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(name, PARAM_NAME);
@@ -93,7 +88,7 @@ public final class GitLabProjectTerraformStateApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void deleteStateVersion(final String id, final String name, final int serial) throws IOException {
+    public void deleteStateVersion(final String id, final String name, final long serial) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(name, PARAM_NAME);
         caller.send(delete(GET_STATE_VERSION, id, name, serial));
@@ -158,6 +153,25 @@ public final class GitLabProjectTerraformStateApi extends GitLabResourceApi {
     }
 
     /**
+     * Update state protection rule ({@code PATCH
+     * /projects/{id}/terraform/state_protection_rules/{terraform_state_protection_rule_id}}).
+     *
+     * @param id the id
+     * @param terraformStateProtectionRuleId the terraform state protection rule id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabTerraformStateProtectionRule updateStateProtectionRule(
+            final String id, final long terraformStateProtectionRuleId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(
+                patch(UPDATE_STATE_PROTECTION_RULE, id, terraformStateProtectionRuleId),
+                GitLabTerraformStateProtectionRule.class);
+    }
+
+    /**
      * Delete state protection rule ({@code DELETE
      * /projects/{id}/terraform/state_protection_rules/{terraform_state_protection_rule_id}}).
      *
@@ -202,9 +216,7 @@ public final class GitLabProjectTerraformStateApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(name, PARAM_NAME);
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(get(CALL_STATE, id, name).withQuery(queryParameters));
+        caller.send(get(CALL_STATE, id, name).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -305,8 +317,6 @@ public final class GitLabProjectTerraformStateApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(name, PARAM_NAME);
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(delete(CREATE_STATE_LOCK, id, name).withQuery(queryParameters));
+        caller.send(delete(CREATE_STATE_LOCK, id, name).withQuery(filter.toQueryParameters()));
     }
 }

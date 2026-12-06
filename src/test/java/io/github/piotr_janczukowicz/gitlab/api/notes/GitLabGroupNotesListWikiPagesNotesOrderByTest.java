@@ -1,48 +1,17 @@
 package io.github.piotr_janczukowicz.gitlab.api.notes;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.util.Arrays;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import io.github.piotr_janczukowicz.testsupport.enums.AbstractClosedStringEnumTest;
 
 @UnitTest
-class GitLabGroupNotesListWikiPagesNotesOrderByTest {
+class GitLabGroupNotesListWikiPagesNotesOrderByTest
+        extends AbstractClosedStringEnumTest<GitLabGroupNotesListWikiPagesNotesOrderBy> {
 
-    @Test
-    void values_shouldMatchTheSpecEnum() {
-        final String[] wires = Arrays.stream(GitLabGroupNotesListWikiPagesNotesOrderBy.values())
-                .map(GitLabGroupNotesListWikiPagesNotesOrderBy::wireValue)
-                .toArray(String[]::new);
-
-        assertThat(wires).containsExactly("created_at", "updated_at");
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = GitLabGroupNotesListWikiPagesNotesOrderBy.class)
-    void fromWire_shouldReturnTheConstant_whenTheWireValueIsGiven(
-            final GitLabGroupNotesListWikiPagesNotesOrderBy constant) {
-        final GitLabGroupNotesListWikiPagesNotesOrderBy decoded =
-                GitLabGroupNotesListWikiPagesNotesOrderBy.fromWire(constant.wireValue());
-
-        assertThat(decoded).isEqualTo(constant);
-    }
-
-    @Test
-    void fromWire_shouldRefuseNull_whenTheValueIsNull() {
-        final Throwable thrown = catchThrowable(() -> GitLabGroupNotesListWikiPagesNotesOrderBy.fromWire(null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
-    }
-
-    @Test
-    void fromWire_shouldRefuse_whenTheValueIsUnknown() {
-        final Throwable thrown =
-                catchThrowable(() -> GitLabGroupNotesListWikiPagesNotesOrderBy.fromWire("unknown-value"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    GitLabGroupNotesListWikiPagesNotesOrderByTest() {
+        super(
+                GitLabGroupNotesListWikiPagesNotesOrderBy.class,
+                GitLabGroupNotesListWikiPagesNotesOrderBy::of,
+                GitLabGroupNotesListWikiPagesNotesOrderBy::value,
+                "unknown-value");
     }
 }

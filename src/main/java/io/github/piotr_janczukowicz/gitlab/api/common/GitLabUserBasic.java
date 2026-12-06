@@ -1,28 +1,12 @@
 package io.github.piotr_janczukowicz.gitlab.api.common;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/**
- * A GitLab user basic.
- *
- * @param id the id
- * @param username the username
- * @param publicEmail the public email
- * @param name the name
- * @param state the state
- * @param locked the locked
- * @param avatarUrl the avatar url
- * @param avatarPath the avatar path
- * @param customAttributes the custom attributes
- * @param webUrl the web url
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("components/schemas/APIEntitiesUserBasic")
+@JsonTypeInfo(use = JsonTypeInfo.Id.NONE)
 public record GitLabUserBasic(
         @Nullable Long id,
         @Nullable String username,
@@ -33,4 +17,5 @@ public record GitLabUserBasic(
         @Nullable String avatarUrl,
         @Nullable String avatarPath,
         @Nullable List<GitLabCustomAttribute> customAttributes,
-        @Nullable String webUrl) {}
+        @Nullable String webUrl)
+        implements GitLabProjectSearchListItem {}

@@ -11,16 +11,9 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of compliance and policy settings. */
 public final class GitLabComplianceAndPolicySettingsApi extends GitLabResourceApi {
     private static final PathTemplate GET = PathTemplate.of("/admin/security/compliance_policy_settings");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabComplianceAndPolicySettingsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -35,7 +28,7 @@ public final class GitLabComplianceAndPolicySettingsApi extends GitLabResourceAp
      */
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabAdminSecurityPolicySetting get() throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "getApiV4AdminSecurityCompliancePolicySettings");
+        requireTier(GitLabTier.ULTIMATE, "getApiV4AdminSecurityCompliancePolicySettings");
         return caller.fetch(get(GET), GitLabAdminSecurityPolicySetting.class);
     }
 
@@ -52,7 +45,7 @@ public final class GitLabComplianceAndPolicySettingsApi extends GitLabResourceAp
     @RequiresTier(GitLabTier.ULTIMATE)
     public GitLabAdminSecurityPolicySetting update(final GitLabComplianceAndPolicySettingsUpdatePayload payload)
             throws IOException {
-        caller.requireTier(GitLabTier.ULTIMATE, "putApiV4AdminSecurityCompliancePolicySettings");
+        requireTier(GitLabTier.ULTIMATE, "putApiV4AdminSecurityCompliancePolicySettings");
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(put(GET), payload), GitLabAdminSecurityPolicySetting.class);
     }

@@ -1,107 +1,54 @@
 package io.github.piotr_janczukowicz.gitlab.api.offlinetransfers;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabOfflineTransfersCreateExportsGcsHmacConfigurationTest {
 
-    @Test
-    void constructor_shouldAcceptNull_whenGoogleStorageAccessKeyIdIsNullable() {
-        final GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder builder =
-                GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsHmacConfiguration())
-                        .googleStorageAccessKeyId(null);
-
-        final GitLabOfflineTransfersCreateExportsGcsHmacConfiguration built = builder.build();
-
-        assertThat(built.googleStorageAccessKeyId()).isNull();
+    private static GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder valid() {
+        return GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder.builder(
+                OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsGcsHmacConfiguration());
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenGoogleStorageSecretAccessKeyIsNullable() {
-        final GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder builder =
-                GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsHmacConfiguration())
-                        .googleStorageSecretAccessKey(null);
-
-        final GitLabOfflineTransfersCreateExportsGcsHmacConfiguration built = builder.build();
-
-        assertThat(built.googleStorageSecretAccessKey()).isNull();
+    private static Stream<Arguments> requiredComponents() {
+        return Stream.of(
+                Arguments.of("googleStorageAccessKeyId", valid().googleStorageAccessKeyId(null)),
+                Arguments.of("googleStorageSecretAccessKey", valid().googleStorageSecretAccessKey(null)),
+                Arguments.of("region", valid().region(null)));
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenRegionIsNullable() {
-        final GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder builder =
-                GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsHmacConfiguration())
-                        .region(null);
+    @MethodSource("requiredComponents")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuseNull_whenARequiredComponentIsNull(
+            final String component, final GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        final GitLabOfflineTransfersCreateExportsGcsHmacConfiguration built = builder.build();
-
-        assertThat(built.region()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenPathStyleIsNullable() {
-        final GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder builder =
-                GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder.builder(
-                                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsHmacConfiguration())
-                        .pathStyle(null);
-
-        final GitLabOfflineTransfersCreateExportsGcsHmacConfiguration built = builder.build();
-
-        assertThat(built.pathStyle()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabOfflineTransfersCreateExportsGcsHmacConfiguration value =
-                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsHmacConfiguration();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.googleStorageAccessKeyId()).isEqualTo("google_storage_access_key_id");
-            softly.assertThat(value.googleStorageSecretAccessKey()).isEqualTo("google_storage_secret_access_key");
-            softly.assertThat(value.region()).isEqualTo("region");
-            softly.assertThat(value.pathStyle()).isEqualTo(true);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabOfflineTransfersCreateExportsGcsHmacConfiguration original =
-                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsHmacConfiguration();
-
-        final GitLabOfflineTransfersCreateExportsGcsHmacConfiguration rebuilt =
-                GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining(component);
     }
 
     @Test
     void toString_shouldMaskTheValue_whenGoogleStorageSecretAccessKeyIsACredential() {
         final GitLabOfflineTransfersCreateExportsGcsHmacConfiguration value =
-                OfflinetransfersCatalogFixtures.offlineTransfersCreateExportsGcsHmacConfiguration();
+                GitLabOfflineTransfersCreateExportsGcsHmacConfigurationBuilder.builder(
+                                OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsGcsHmacConfiguration())
+                        .googleStorageSecretAccessKey("s3cr3t-pr0be")
+                        .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(
-                        GitLabOfflineTransfersCreateExportsGcsHmacConfiguration.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly("googleStorageAccessKeyId", "googleStorageSecretAccessKey", "region", "pathStyle");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("googleStorageSecretAccessKey=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.googleStorageSecretAccessKey()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

@@ -6,10 +6,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabPackage;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabPackagePipeline;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
@@ -20,10 +19,8 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project packages. */
 public final class GitLabProjectPackagesApi extends GitLabResourceApi {
     private static final String PARAM_CHANNEL = "channel";
     private static final String PARAM_FILENAME = "fileName";
@@ -86,18 +83,12 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
             JsonTypes.listOf(GitLabPackagePipeline.class);
     private static final JsonType<List<GitLabPackageFile>> PACKAGE_FILE_LIST_TYPE =
             JsonTypes.listOf(GitLabPackageFile.class);
-    private static final GitLabListSpec<GitLabPackage> PACKAGE_SPEC = GitLabListSpec.offset(PACKAGE_LIST_TYPE);
+    private static final GitLabListSpec<GitLabPackage> PACKAGE_SPEC = GitLabListSpec.pages(PACKAGE_LIST_TYPE);
     private static final GitLabListSpec<GitLabPackagePipeline> PACKAGE_PIPELINE_KEYSET_SPEC =
-            GitLabListSpec.offsetOrKeyset(PACKAGE_PIPELINE_LIST_TYPE);
+            GitLabListSpec.pagesAndKeyset(PACKAGE_PIPELINE_LIST_TYPE);
     private static final GitLabListSpec<GitLabPackageFile> PACKAGE_FILE_SPEC =
-            GitLabListSpec.offset(PACKAGE_FILE_LIST_TYPE);
+            GitLabListSpec.pages(PACKAGE_FILE_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectPackagesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -221,9 +212,7 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, PACKAGE_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, PACKAGE_SPEC, id);
     }
 
     /**
@@ -238,7 +227,7 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
      */
     public Optional<GitLabPackage> get(final String id, final long packageId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, packageId), GitLabPackage.class);
+        return caller.find(get(GET, id, packageId), GitLabPackage.class);
     }
 
     /**
@@ -327,9 +316,7 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_PIPELINES, queryParameters, request, PACKAGE_PIPELINE_KEYSET_SPEC, id, packageId);
+        return list(LIST_PIPELINES, filter.toQueryParameters(), request, PACKAGE_PIPELINE_KEYSET_SPEC, id, packageId);
     }
 
     /**
@@ -404,9 +391,7 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_PACKAGE_FILES, queryParameters, request, PACKAGE_FILE_SPEC, id, packageId);
+        return list(LIST_PACKAGE_FILES, filter.toQueryParameters(), request, PACKAGE_FILE_SPEC, id, packageId);
     }
 
     /**
@@ -431,8 +416,10 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
      * @param id the id
      * @param packageId the package id
      * @param packageFileId the package file id
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -450,8 +437,10 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
      * @param id the id
      * @param packageId the package id
      * @param packageFileId the package file id
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -469,9 +458,10 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
      * @param packageId the package id
      * @param packageFileId the package file id
      * @param filter the optional query parameters
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id} is blank
-     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws NullPointerException if {@code filter} or {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -485,10 +475,9 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(out, PARAM_OUT);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
         return caller.download(
-                get(GET_PACKAGE_FILES_DOWNLOAD, id, packageId, packageFileId).withQuery(queryParameters), out);
+                get(GET_PACKAGE_FILES_DOWNLOAD, id, packageId, packageFileId).withQuery(filter.toQueryParameters()),
+                out);
     }
 
     /**
@@ -499,9 +488,10 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
      * @param packageId the package id
      * @param packageFileId the package file id
      * @param filter the optional query parameters
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id} is blank
-     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws NullPointerException if {@code filter} or {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -515,10 +505,9 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(target, PARAM_TARGET);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
         return caller.download(
-                get(GET_PACKAGE_FILES_DOWNLOAD, id, packageId, packageFileId).withQuery(queryParameters), target);
+                get(GET_PACKAGE_FILES_DOWNLOAD, id, packageId, packageFileId).withQuery(filter.toQueryParameters()),
+                target);
     }
 
     /**
@@ -557,8 +546,10 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
      * @param id the id
      * @param channel the channel
      * @param fileName the file name
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id}, {@code channel} or {@code fileName} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -577,8 +568,10 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
      * @param id the id
      * @param channel the channel
      * @param fileName the file name
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id}, {@code channel} or {@code fileName} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -656,6 +649,29 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
     }
 
     /**
+     * Authorize generic ({@code PUT
+     * /projects/{id}/packages/generic/{package_name}/{package_version}/{file_name}/authorize}).
+     *
+     * @param id the id
+     * @param packageName the package name
+     * @param packageVersion the package version
+     * @param fileName the file name
+     * @throws IllegalArgumentException if {@code id}, {@code packageName}, {@code packageVersion} or {@code fileName}
+     *     is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void authorizeGeneric(
+            final String id, final String packageName, final String packageVersion, final String fileName)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(packageName, PARAM_PACKAGENAME);
+        requireNotBlank(packageVersion, PARAM_PACKAGEVERSION);
+        requireNotBlank(fileName, PARAM_FILENAME);
+        caller.send(put(AUTHORIZE_GENERIC, id, packageName, packageVersion, fileName));
+    }
+
+    /**
      * Authorize generic by path ({@code PUT
      * /projects/{id}/packages/generic/{package_name}/{package_version}/{path}/{file_name}/authorize}).
      *
@@ -687,6 +703,35 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
         requireNonNull(payload, "payload");
         caller.send(
                 caller.json(put(AUTHORIZE_GENERIC_BY_PATH, id, packageName, packageVersion, path, fileName), payload));
+    }
+
+    /**
+     * Authorize generic by path ({@code PUT
+     * /projects/{id}/packages/generic/{package_name}/{package_version}/{path}/{file_name}/authorize}).
+     *
+     * @param id the id
+     * @param packageName the package name
+     * @param packageVersion the package version
+     * @param path the path
+     * @param fileName the file name
+     * @throws IllegalArgumentException if {@code id}, {@code packageName}, {@code packageVersion}, {@code path} or
+     *     {@code fileName} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void authorizeGenericByPath(
+            final String id,
+            final String packageName,
+            final String packageVersion,
+            final String path,
+            final String fileName)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(packageName, PARAM_PACKAGENAME);
+        requireNotBlank(packageVersion, PARAM_PACKAGEVERSION);
+        requireNotBlank(path, PARAM_PATH);
+        requireNotBlank(fileName, PARAM_FILENAME);
+        caller.send(put(AUTHORIZE_GENERIC_BY_PATH, id, packageName, packageVersion, path, fileName));
     }
 
     /**
@@ -733,9 +778,7 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
         requireNotBlank(packageVersion, PARAM_PACKAGEVERSION);
         requireNotBlank(fileName, PARAM_FILENAME);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(get(CALL_GENERIC, id, packageName, packageVersion, fileName).withQuery(queryParameters));
+        caller.send(get(CALL_GENERIC, id, packageName, packageVersion, fileName).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -822,10 +865,8 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
         requireNotBlank(path, PARAM_PATH);
         requireNotBlank(fileName, PARAM_FILENAME);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
         caller.send(get(CALL_GENERIC_BY_PATH, id, packageName, packageVersion, path, fileName)
-                .withQuery(queryParameters));
+                .withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -951,8 +992,10 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
      * @param id the id
      * @param packageName the package name
      * @param packageVersion the package version
+     * @param out the stream to write the content to
      * @return the number of bytes written
      * @throws IllegalArgumentException if {@code id}, {@code packageName} or {@code packageVersion} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -972,8 +1015,10 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
      * @param id the id
      * @param packageName the package name
      * @param packageVersion the package version
+     * @param target the file to write the content to
      * @return the file that was written
      * @throws IllegalArgumentException if {@code id}, {@code packageName} or {@code packageVersion} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */

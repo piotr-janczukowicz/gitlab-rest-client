@@ -14,25 +14,19 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabProjectMetadataApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectMetadataApi api() {
         return new GitLabProjectMetadataApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectMetadataApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -49,6 +43,7 @@ class GitLabProjectMetadataApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(MetadataCatalogFixtures.metadata());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/metadata");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -72,6 +67,7 @@ class GitLabProjectMetadataApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(MetadataCatalogFixtures.metadata());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/version");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 

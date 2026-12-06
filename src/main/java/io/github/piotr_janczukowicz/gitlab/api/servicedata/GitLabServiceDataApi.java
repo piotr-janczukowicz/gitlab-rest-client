@@ -3,14 +3,11 @@ package io.github.piotr_janczukowicz.gitlab.api.servicedata;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
-import java.util.Map;
 
-/** The GitLab operations of service data. */
 public final class GitLabServiceDataApi extends GitLabResourceApi {
     private static final String PARAM_PAYLOAD = "payload";
     private static final PathTemplate CALL_QUERIES = PathTemplate.of("/usage_data/queries");
@@ -23,12 +20,6 @@ public final class GitLabServiceDataApi extends GitLabResourceApi {
     private static final PathTemplate TRACK_EVENT = PathTemplate.of("/usage_data/track_event");
     private static final PathTemplate CALL_SERVICE_PING = PathTemplate.of("/usage_data/service_ping");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabServiceDataApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -115,9 +106,7 @@ public final class GitLabServiceDataApi extends GitLabResourceApi {
      */
     public String getMetricDefinitions(final GitLabServiceDataGetMetricDefinitionsFilter filter) throws IOException {
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return fetchText(get(GET_METRIC_DEFINITIONS).withQuery(queryParameters));
+        return fetchText(get(GET_METRIC_DEFINITIONS).withQuery(filter.toQueryParameters()));
     }
 
     /**

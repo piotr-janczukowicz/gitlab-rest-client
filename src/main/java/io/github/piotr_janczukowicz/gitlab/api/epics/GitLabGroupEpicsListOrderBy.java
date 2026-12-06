@@ -1,50 +1,38 @@
 package io.github.piotr_janczukowicz.gitlab.api.epics;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab group epics list order by. */
-@CatalogSchema("operations/getApiV4GroupsIdEpics/parameters/order_by/schema")
 public enum GitLabGroupEpicsListOrderBy {
     CREATED_AT("created_at"),
     UPDATED_AT("updated_at"),
     TITLE("title");
 
-    private static final EnumUtils.WireIndex<GitLabGroupEpicsListOrderBy> WIRE_INDEX =
-            EnumUtils.index(GitLabGroupEpicsListOrderBy.class, GitLabGroupEpicsListOrderBy::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabGroupEpicsListOrderBy> VALUE_INDEX =
+            EnumUtils.index(GitLabGroupEpicsListOrderBy.class, GitLabGroupEpicsListOrderBy::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabGroupEpicsListOrderBy(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabGroupEpicsListOrderBy(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabGroupEpicsListOrderBy fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabGroupEpicsListOrderBy of(final String value) {
+        return VALUE_INDEX.require(value, "group epics list order by");
     }
 }

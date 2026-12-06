@@ -43,7 +43,7 @@ import io.github.piotr_janczukowicz.gitlab.api.dependencyproxy.GitLabGroupDepend
 import io.github.piotr_janczukowicz.gitlab.api.deploykeys.GitLabDeployKeysApi;
 import io.github.piotr_janczukowicz.gitlab.api.deployments.GitLabProjectDeploymentsApi;
 import io.github.piotr_janczukowicz.gitlab.api.deploytokens.GitLabDeployTokensApi;
-import io.github.piotr_janczukowicz.gitlab.api.devopsresearchandassessmentdorametrics.GitLabDevOpsResearchAndAssessmentDORAMetricsApi;
+import io.github.piotr_janczukowicz.gitlab.api.devopsresearchandassessmentdorametrics.GitLabDevOpsResearchAndAssessmentDoraMetricsApi;
 import io.github.piotr_janczukowicz.gitlab.api.discussions.GitLabDiscussionsApi;
 import io.github.piotr_janczukowicz.gitlab.api.dockerfiletemplates.GitLabDockerfileTemplatesApi;
 import io.github.piotr_janczukowicz.gitlab.api.draftnotes.GitLabProjectDraftNotesApi;
@@ -59,44 +59,46 @@ import io.github.piotr_janczukowicz.gitlab.api.externalstatuschecks.GitLabProjec
 import io.github.piotr_janczukowicz.gitlab.api.featureflags.GitLabFeatureFlagsApi;
 import io.github.piotr_janczukowicz.gitlab.api.featureflaguserlists.GitLabProjectFeatureFlagUserListsApi;
 import io.github.piotr_janczukowicz.gitlab.api.freezeperiods.GitLabProjectFreezePeriodsApi;
+import io.github.piotr_janczukowicz.gitlab.api.generic.GitLabGenericApi;
 import io.github.piotr_janczukowicz.gitlab.api.geo.GitLabGeoApi;
 import io.github.piotr_janczukowicz.gitlab.api.geonodes.GitLabGeoNodesApi;
 import io.github.piotr_janczukowicz.gitlab.api.geosites.GitLabGeoSitesApi;
 import io.github.piotr_janczukowicz.gitlab.api.gitignoretemplates.GitLabGitignoreTemplatesApi;
-import io.github.piotr_janczukowicz.gitlab.api.gitlabcicdyamltemplates.GitLabCICDYAMLTemplatesApi;
+import io.github.piotr_janczukowicz.gitlab.api.gitlabcicdyamltemplates.GitLabCiCdYamlTemplatesApi;
 import io.github.piotr_janczukowicz.gitlab.api.gitlabduo.GitLabDuoApi;
 import io.github.piotr_janczukowicz.gitlab.api.gitlabduoagentplatformflows.GitLabDuoAgentPlatformFlowsApi;
 import io.github.piotr_janczukowicz.gitlab.api.gitlabduochatcompletions.GitLabDuoChatCompletionsApi;
-import io.github.piotr_janczukowicz.gitlab.api.glql.GitLabGLQLApi;
+import io.github.piotr_janczukowicz.gitlab.api.glql.GitLabGlqlApi;
 import io.github.piotr_janczukowicz.gitlab.api.googlecloudintegration.GitLabProjectGoogleCloudIntegrationApi;
 import io.github.piotr_janczukowicz.gitlab.api.goproxy.GitLabProjectGoProxyApi;
 import io.github.piotr_janczukowicz.gitlab.api.groupandprojectmigrationbydirecttransfer.GitLabGroupAndProjectMigrationByDirectTransferApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupbadges.GitLabGroupGroupBadgesApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupenterpriseusers.GitLabGroupGroupEnterpriseUsersApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupepicboards.GitLabGroupGroupEpicBoardsApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupimportandexport.GitLabGroupGroupImportAndExportApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupintegrations.GitLabGroupGroupIntegrationsApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupissueboards.GitLabGroupGroupIssueBoardsApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupiterations.GitLabGroupGroupIterationsApi;
-import io.github.piotr_janczukowicz.gitlab.api.grouplabels.GitLabGroupGroupLabelsApi;
-import io.github.piotr_janczukowicz.gitlab.api.grouplevelprotectedbranches.GitLabGroupGroupLevelProtectedBranchesApi;
-import io.github.piotr_janczukowicz.gitlab.api.grouplevelprotectedenvironments.GitLabGroupGroupLevelProtectedEnvironmentsApi;
-import io.github.piotr_janczukowicz.gitlab.api.grouplevelvariables.GitLabGroupGroupLevelVariablesApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupmarkdownuploads.GitLabGroupGroupMarkdownUploadsApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupmilestones.GitLabGroupGroupMilestonesApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupplaceholderreassignments.GitLabGroupGroupPlaceholderReassignmentsApi;
-import io.github.piotr_janczukowicz.gitlab.api.grouppushrules.GitLabGroupGroupPushRulesApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupreleases.GitLabGroupGroupReleasesApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupapplications.GitLabGroupApplicationsApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupbadges.GitLabGroupBadgesApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupenterpriseusers.GitLabGroupEnterpriseUsersApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupepicboards.GitLabGroupEpicBoardsApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupimportandexport.GitLabGroupImportAndExportApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupintegrations.GitLabGroupIntegrationsApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupissueboards.GitLabGroupIssueBoardsApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupiterations.GitLabGroupIterationsApi;
+import io.github.piotr_janczukowicz.gitlab.api.grouplabels.GitLabGroupLabelsApi;
+import io.github.piotr_janczukowicz.gitlab.api.grouplevelprotectedbranches.GitLabGroupLevelProtectedBranchesApi;
+import io.github.piotr_janczukowicz.gitlab.api.grouplevelprotectedenvironments.GitLabGroupLevelProtectedEnvironmentsApi;
+import io.github.piotr_janczukowicz.gitlab.api.grouplevelvariables.GitLabGroupLevelVariablesApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupmarkdownuploads.GitLabGroupMarkdownUploadsApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupmilestones.GitLabGroupMilestonesApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupplaceholderreassignments.GitLabGroupPlaceholderReassignmentsApi;
+import io.github.piotr_janczukowicz.gitlab.api.grouppushrules.GitLabGroupPushRulesApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupreleases.GitLabGroupReleasesApi;
 import io.github.piotr_janczukowicz.gitlab.api.grouprepositorystoragemoves.GitLabGroupRepositoryStorageMovesApi;
-import io.github.piotr_janczukowicz.gitlab.api.groups.GitLabGroupGroupsApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupsecuritysettings.GitLabGroupGroupSecuritySettingsApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupsshcertificates.GitLabGroupGroupSSHCertificatesApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupwebhooks.GitLabGroupGroupWebhooksApi;
-import io.github.piotr_janczukowicz.gitlab.api.groupwikis.GitLabGroupGroupWikisApi;
+import io.github.piotr_janczukowicz.gitlab.api.groups.GitLabGroupApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupsecuritysettings.GitLabGroupSecuritySettingsApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupsshcertificates.GitLabGroupSshCertificatesApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupwebhooks.GitLabGroupWebhooksApi;
+import io.github.piotr_janczukowicz.gitlab.api.groupwikis.GitLabGroupWikisApi;
 import io.github.piotr_janczukowicz.gitlab.api.importrepositoryfrombitbucketserver.GitLabImportRepositoryFromBitbucketServerApi;
 import io.github.piotr_janczukowicz.gitlab.api.importrepositoryfromgithub.GitLabImportRepositoryFromGitHubApi;
 import io.github.piotr_janczukowicz.gitlab.api.instanceclusters.GitLabInstanceClustersApi;
-import io.github.piotr_janczukowicz.gitlab.api.instancelevelcicdvariables.GitLabInstanceLevelCICDVariablesApi;
+import io.github.piotr_janczukowicz.gitlab.api.instancelevelcicdvariables.GitLabInstanceLevelCiCdVariablesApi;
 import io.github.piotr_janczukowicz.gitlab.api.integrations.GitLabProjectIntegrationsApi;
 import io.github.piotr_janczukowicz.gitlab.api.invitations.GitLabInvitationsApi;
 import io.github.piotr_janczukowicz.gitlab.api.issueboards.GitLabProjectIssueBoardsApi;
@@ -113,13 +115,14 @@ import io.github.piotr_janczukowicz.gitlab.api.jobsartifacts.GitLabProjectJobsAr
 import io.github.piotr_janczukowicz.gitlab.api.keys.GitLabKeysApi;
 import io.github.piotr_janczukowicz.gitlab.api.knowledgegraph.GitLabKnowledgeGraphApi;
 import io.github.piotr_janczukowicz.gitlab.api.labels.GitLabProjectLabelsApi;
-import io.github.piotr_janczukowicz.gitlab.api.ldap.GitLabLDAPApi;
-import io.github.piotr_janczukowicz.gitlab.api.ldapgrouplinks.GitLabGroupLDAPGroupLinksApi;
+import io.github.piotr_janczukowicz.gitlab.api.ldap.GitLabLdapApi;
+import io.github.piotr_janczukowicz.gitlab.api.ldapgrouplinks.GitLabGroupLdapGroupLinksApi;
 import io.github.piotr_janczukowicz.gitlab.api.license.GitLabLicenseApi;
 import io.github.piotr_janczukowicz.gitlab.api.linkedepics.GitLabGroupLinkedEpicsApi;
 import io.github.piotr_janczukowicz.gitlab.api.markdown.GitLabMarkdownApi;
 import io.github.piotr_janczukowicz.gitlab.api.markdownuploads.GitLabProjectMarkdownUploadsApi;
 import io.github.piotr_janczukowicz.gitlab.api.mavenrepository.GitLabProjectMavenRepositoryApi;
+import io.github.piotr_janczukowicz.gitlab.api.mcp.GitLabMcpApi;
 import io.github.piotr_janczukowicz.gitlab.api.memberroles.GitLabGroupMemberRolesApi;
 import io.github.piotr_janczukowicz.gitlab.api.members.GitLabMembersApi;
 import io.github.piotr_janczukowicz.gitlab.api.mergerequestapprovals.GitLabProjectMergeRequestApprovalsApi;
@@ -134,8 +137,8 @@ import io.github.piotr_janczukowicz.gitlab.api.modelregistry.GitLabProjectModelR
 import io.github.piotr_janczukowicz.gitlab.api.namespaces.GitLabNamespacesApi;
 import io.github.piotr_janczukowicz.gitlab.api.notes.GitLabNotesApi;
 import io.github.piotr_janczukowicz.gitlab.api.notificationsettings.GitLabNotificationSettingsApi;
-import io.github.piotr_janczukowicz.gitlab.api.npmrepository.GitLabProjectNPMRepositoryApi;
-import io.github.piotr_janczukowicz.gitlab.api.nugetpackages.GitLabProjectNuGetPackagesApi;
+import io.github.piotr_janczukowicz.gitlab.api.npmrepository.GitLabProjectNpmRepositoryApi;
+import io.github.piotr_janczukowicz.gitlab.api.nugetpackages.GitLabProjectNugetPackagesApi;
 import io.github.piotr_janczukowicz.gitlab.api.offlinetransfers.GitLabOfflineTransfersApi;
 import io.github.piotr_janczukowicz.gitlab.api.opensourcelicensetemplates.GitLabOpenSourceLicenseTemplatesApi;
 import io.github.piotr_janczukowicz.gitlab.api.orbit.GitLabOrbitApi;
@@ -149,34 +152,34 @@ import io.github.piotr_janczukowicz.gitlab.api.pipelineschedules.GitLabProjectPi
 import io.github.piotr_janczukowicz.gitlab.api.pipelinetriggers.GitLabProjectPipelineTriggersApi;
 import io.github.piotr_janczukowicz.gitlab.api.planlimits.GitLabPlanLimitsApi;
 import io.github.piotr_janczukowicz.gitlab.api.projectaliases.GitLabProjectAliasesApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectbadges.GitLabProjectProjectBadgesApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectcicdjobtokenscope.GitLabProjectProjectCICDJobTokenScopeApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectclusters.GitLabProjectProjectClustersApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectforks.GitLabProjectProjectForksApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectbadges.GitLabProjectBadgesApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectcicdjobtokenscope.GitLabProjectCiCdJobTokenScopeApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectclusters.GitLabProjectClustersApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectforks.GitLabProjectForksApi;
 import io.github.piotr_janczukowicz.gitlab.api.projectimport.GitLabProjectImportApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectimportexport.GitLabProjectProjectImportExportApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectlevelsecurefiles.GitLabProjectProjectLevelSecureFilesApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectlevelvariables.GitLabProjectProjectLevelVariablesApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectmilestones.GitLabProjectProjectMilestonesApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectpushrules.GitLabProjectProjectPushRulesApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectrelationsexport.GitLabProjectProjectRelationsExportApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectimportexport.GitLabProjectImportExportApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectlevelsecurefiles.GitLabProjectLevelSecureFilesApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectlevelvariables.GitLabProjectLevelVariablesApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectmilestones.GitLabProjectMilestonesApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectpushrules.GitLabProjectPushRulesApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectrelationsexport.GitLabProjectRelationsExportApi;
 import io.github.piotr_janczukowicz.gitlab.api.projectrepositorystoragemoves.GitLabProjectRepositoryStorageMovesApi;
 import io.github.piotr_janczukowicz.gitlab.api.projects.GitLabProjectsApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectsecuritysettings.GitLabProjectProjectSecuritySettingsApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectsnippets.GitLabProjectProjectSnippetsApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectstarring.GitLabProjectProjectStarringApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectstatistics.GitLabProjectProjectStatisticsApi;
-import io.github.piotr_janczukowicz.gitlab.api.projecttemplates.GitLabProjectProjectTemplatesApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectvulnerabilities.GitLabProjectProjectVulnerabilitiesApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectwebhooks.GitLabProjectProjectWebhooksApi;
-import io.github.piotr_janczukowicz.gitlab.api.projectwikis.GitLabProjectProjectWikisApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectsecuritysettings.GitLabProjectSecuritySettingsApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectsnippets.GitLabProjectSnippetsApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectstarring.GitLabProjectStarringApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectstatistics.GitLabProjectStatisticsApi;
+import io.github.piotr_janczukowicz.gitlab.api.projecttemplates.GitLabProjectTemplatesApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectvulnerabilities.GitLabProjectVulnerabilitiesApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectwebhooks.GitLabProjectWebhooksApi;
+import io.github.piotr_janczukowicz.gitlab.api.projectwikis.GitLabProjectWikisApi;
 import io.github.piotr_janczukowicz.gitlab.api.protectedbranches.GitLabProjectProtectedBranchesApi;
 import io.github.piotr_janczukowicz.gitlab.api.protectedcontainerregistry.GitLabProjectProtectedContainerRegistryApi;
 import io.github.piotr_janczukowicz.gitlab.api.protectedenvironments.GitLabProjectProtectedEnvironmentsApi;
 import io.github.piotr_janczukowicz.gitlab.api.protectedpackages.GitLabProjectProtectedPackagesApi;
 import io.github.piotr_janczukowicz.gitlab.api.protectedtags.GitLabProjectProtectedTagsApi;
 import io.github.piotr_janczukowicz.gitlab.api.pullmirroring.GitLabProjectPullMirroringApi;
-import io.github.piotr_janczukowicz.gitlab.api.pypipackages.GitLabProjectPyPIPackagesApi;
+import io.github.piotr_janczukowicz.gitlab.api.pypipackages.GitLabProjectPypiPackagesApi;
 import io.github.piotr_janczukowicz.gitlab.api.releaselinks.GitLabProjectReleaseLinksApi;
 import io.github.piotr_janczukowicz.gitlab.api.releases.GitLabProjectReleasesApi;
 import io.github.piotr_janczukowicz.gitlab.api.remotemirrors.GitLabProjectRemoteMirrorsApi;
@@ -194,8 +197,8 @@ import io.github.piotr_janczukowicz.gitlab.api.rubygems.GitLabProjectRubyGemsApi
 import io.github.piotr_janczukowicz.gitlab.api.runnercontrollers.GitLabRunnerControllersApi;
 import io.github.piotr_janczukowicz.gitlab.api.runnercontrollertokens.GitLabRunnerControllerTokensApi;
 import io.github.piotr_janczukowicz.gitlab.api.runners.GitLabRunnersApi;
-import io.github.piotr_janczukowicz.gitlab.api.saml.GitLabGroupSAMLApi;
-import io.github.piotr_janczukowicz.gitlab.api.scim.GitLabGroupSCIMApi;
+import io.github.piotr_janczukowicz.gitlab.api.saml.GitLabGroupSamlApi;
+import io.github.piotr_janczukowicz.gitlab.api.scim.GitLabGroupScimApi;
 import io.github.piotr_janczukowicz.gitlab.api.search.GitLabSearchApi;
 import io.github.piotr_janczukowicz.gitlab.api.searchadmin.GitLabSearchAdminApi;
 import io.github.piotr_janczukowicz.gitlab.api.serviceaccounts.GitLabServiceAccountsApi;
@@ -212,8 +215,9 @@ import io.github.piotr_janczukowicz.gitlab.api.systemhooks.GitLabSystemHooksApi;
 import io.github.piotr_janczukowicz.gitlab.api.tags.GitLabProjectTagsApi;
 import io.github.piotr_janczukowicz.gitlab.api.terraformmodules.GitLabProjectTerraformModulesApi;
 import io.github.piotr_janczukowicz.gitlab.api.terraformstate.GitLabProjectTerraformStateApi;
-import io.github.piotr_janczukowicz.gitlab.api.todos.GitLabToDosApi;
+import io.github.piotr_janczukowicz.gitlab.api.todos.GitLabTodosApi;
 import io.github.piotr_janczukowicz.gitlab.api.tokenexchange.GitLabTokenExchangeApi;
+import io.github.piotr_janczukowicz.gitlab.api.tokeninformation.GitLabTokenInformationApi;
 import io.github.piotr_janczukowicz.gitlab.api.topics.GitLabTopicsApi;
 import io.github.piotr_janczukowicz.gitlab.api.unleash.GitLabUnleashApi;
 import io.github.piotr_janczukowicz.gitlab.api.userapplications.GitLabUserApplicationsApi;
@@ -221,2534 +225,1413 @@ import io.github.piotr_janczukowicz.gitlab.api.useremailaddresses.GitLabUserEmai
 import io.github.piotr_janczukowicz.gitlab.api.userfollowandunfollow.GitLabUserFollowAndUnfollowApi;
 import io.github.piotr_janczukowicz.gitlab.api.usermoderation.GitLabUserModerationApi;
 import io.github.piotr_janczukowicz.gitlab.api.users.GitLabUsersApi;
-import io.github.piotr_janczukowicz.gitlab.api.usersshandgpgkeys.GitLabUserSSHAndGPGKeysApi;
+import io.github.piotr_janczukowicz.gitlab.api.usersshandgpgkeys.GitLabUserSshAndGpgKeysApi;
 import io.github.piotr_janczukowicz.gitlab.api.usertokens.GitLabUserTokensApi;
 import io.github.piotr_janczukowicz.gitlab.api.validategitlabciymlfile.GitLabProjectValidateGitlabCiYmlFileApi;
-import io.github.piotr_janczukowicz.gitlab.api.vscode.GitLabVSCodeApi;
-import io.github.piotr_janczukowicz.gitlab.api.vulnerabilities.GitLabProjectVulnerabilitiesApi;
+import io.github.piotr_janczukowicz.gitlab.api.vscode.GitLabVsCodeApi;
+import io.github.piotr_janczukowicz.gitlab.api.vulnerabilities.GitLabVulnerabilitiesApi;
 import io.github.piotr_janczukowicz.gitlab.api.vulnerabilityfindings.GitLabProjectVulnerabilityFindingsApi;
 import io.github.piotr_janczukowicz.gitlab.api.webcommits.GitLabWebCommitsApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.util.LazyValue;
 
-/** Every GitLab API, reached from one client or caller. */
 public final class GitLab {
 
-    private final LazyValue<GitLabAccessRequestsApi> accessrequests;
-    private final LazyValue<GitLabAccessTokensApi> accesstokens;
-    private final LazyValue<GitLabActiveContextApi> activecontext;
-    private final LazyValue<GitLabAdvancedSearchRolloutApi> advancedsearchrollout;
+    private final LazyValue<GitLabAccessRequestsApi> accessRequests;
+    private final LazyValue<GitLabAccessTokensApi> accessTokens;
+    private final LazyValue<GitLabActiveContextApi> activeContext;
+    private final LazyValue<GitLabAdvancedSearchRolloutApi> advancedSearchRollout;
     private final LazyValue<GitLabProjectAgentsApi> agents;
-    private final LazyValue<GitLabProjectAlertManagementAlertsApi> alertmanagementalerts;
+    private final LazyValue<GitLabProjectAlertManagementAlertsApi> alertManagementAlerts;
     private final LazyValue<GitLabAnalyticsApi> analytics;
     private final LazyValue<GitLabAppearanceApi> appearance;
     private final LazyValue<GitLabApplicationsApi> applications;
     private final LazyValue<GitLabProjectAttestationsApi> attestations;
-    private final LazyValue<GitLabAuditEventsApi> auditevents;
+    private final LazyValue<GitLabAuditEventsApi> auditEvents;
     private final LazyValue<GitLabAuthnApi> authn;
     private final LazyValue<GitLabAvatarApi> avatar;
-    private final LazyValue<GitLabBatchedBackgroundMigrationsApi> batchedbackgroundmigrations;
+    private final LazyValue<GitLabBatchedBackgroundMigrationsApi> batchedBackgroundMigrations;
     private final LazyValue<GitLabProjectBranchesApi> branches;
-    private final LazyValue<GitLabBroadcastMessagesApi> broadcastmessages;
+    private final LazyValue<GitLabBroadcastMessagesApi> broadcastMessages;
     private final LazyValue<GitLabClusterDiscoveryCertificateBasedDeprecatedApi>
-            clusterdiscoverycertificatebaseddeprecated;
-    private final LazyValue<GitLabCodeReviewAnalyticsApi> codereviewanalytics;
-    private final LazyValue<GitLabCodeSearchApi> codesearch;
-    private final LazyValue<GitLabCodeSnippetsApi> codesnippets;
-    private final LazyValue<GitLabCodeSuggestionsApi> codesuggestions;
+            clusterDiscoveryCertificateBasedDeprecated;
+    private final LazyValue<GitLabCodeReviewAnalyticsApi> codeReviewAnalytics;
+    private final LazyValue<GitLabCodeSearchApi> codeSearch;
+    private final LazyValue<GitLabCodeSnippetsApi> codeSnippets;
+    private final LazyValue<GitLabCodeSuggestionsApi> codeSuggestions;
     private final LazyValue<GitLabProjectCommitsApi> commits;
-    private final LazyValue<GitLabComplianceAndPolicySettingsApi> complianceandpolicysettings;
-    private final LazyValue<GitLabProjectComposerDistributionsApi> composerdistributions;
-    private final LazyValue<GitLabProjectConanV1DistributionsApi> conanv1distributions;
-    private final LazyValue<GitLabProjectConanV2DistributionsApi> conanv2distributions;
-    private final LazyValue<GitLabProjectContainerRegistryApi> containerregistry;
-    private final LazyValue<GitLabProjectContainerRegistryProtectionTagRulesApi> containerregistryprotectiontagrules;
-    private final LazyValue<GitLabCustomAttributesApi> customattributes;
-    private final LazyValue<GitLabDatabaseDictionaryApi> databasedictionary;
-    private final LazyValue<GitLabDatabaseMigrationsApi> databasemigrations;
-    private final LazyValue<GitLabDataManagementApi> datamanagement;
-    private final LazyValue<GitLabDebianDistributionsApi> debiandistributions;
-    private final LazyValue<GitLabProjectDebianPackagesApi> debianpackages;
+    private final LazyValue<GitLabComplianceAndPolicySettingsApi> complianceAndPolicySettings;
+    private final LazyValue<GitLabProjectComposerDistributionsApi> composerDistributions;
+    private final LazyValue<GitLabProjectConanV1DistributionsApi> conanV1Distributions;
+    private final LazyValue<GitLabProjectConanV2DistributionsApi> conanV2Distributions;
+    private final LazyValue<GitLabProjectContainerRegistryApi> containerRegistry;
+    private final LazyValue<GitLabProjectContainerRegistryProtectionTagRulesApi> containerRegistryProtectionTagRules;
+    private final LazyValue<GitLabCustomAttributesApi> customAttributes;
+    private final LazyValue<GitLabDatabaseDictionaryApi> databaseDictionary;
+    private final LazyValue<GitLabDatabaseMigrationsApi> databaseMigrations;
+    private final LazyValue<GitLabDataManagementApi> dataManagement;
+    private final LazyValue<GitLabDebianDistributionsApi> debianDistributions;
+    private final LazyValue<GitLabProjectDebianPackagesApi> debianPackages;
     private final LazyValue<GitLabProjectDependenciesApi> dependencies;
-    private final LazyValue<GitLabDependencyListExportsApi> dependencylistexports;
-    private final LazyValue<GitLabDependencyManagementApi> dependencymanagement;
-    private final LazyValue<GitLabGroupDependencyProxyApi> dependencyproxy;
-    private final LazyValue<GitLabDeployKeysApi> deploykeys;
+    private final LazyValue<GitLabDependencyListExportsApi> dependencyListExports;
+    private final LazyValue<GitLabDependencyManagementApi> dependencyManagement;
+    private final LazyValue<GitLabGroupDependencyProxyApi> dependencyProxy;
+    private final LazyValue<GitLabDeployKeysApi> deployKeys;
     private final LazyValue<GitLabProjectDeploymentsApi> deployments;
-    private final LazyValue<GitLabDeployTokensApi> deploytokens;
-    private final LazyValue<GitLabDevOpsResearchAndAssessmentDORAMetricsApi> devopsresearchandassessmentdorametrics;
+    private final LazyValue<GitLabDeployTokensApi> deployTokens;
+    private final LazyValue<GitLabDevOpsResearchAndAssessmentDoraMetricsApi> devOpsResearchAndAssessmentDoraMetrics;
     private final LazyValue<GitLabDiscussionsApi> discussions;
-    private final LazyValue<GitLabDockerfileTemplatesApi> dockerfiletemplates;
-    private final LazyValue<GitLabProjectDraftNotesApi> draftnotes;
-    private final LazyValue<GitLabProjectEmojiReactionsApi> emojireactions;
+    private final LazyValue<GitLabDockerfileTemplatesApi> dockerfileTemplates;
+    private final LazyValue<GitLabProjectDraftNotesApi> draftNotes;
+    private final LazyValue<GitLabProjectEmojiReactionsApi> emojiReactions;
     private final LazyValue<GitLabProjectEnvironmentsApi> environments;
-    private final LazyValue<GitLabGroupEpicIssuesApi> epicissues;
-    private final LazyValue<GitLabGroupEpicLinksApi> epiclinks;
+    private final LazyValue<GitLabGroupEpicIssuesApi> epicIssues;
+    private final LazyValue<GitLabGroupEpicLinksApi> epicLinks;
     private final LazyValue<GitLabGroupEpicsApi> epics;
-    private final LazyValue<GitLabProjectErrorTrackingApi> errortracking;
+    private final LazyValue<GitLabProjectErrorTrackingApi> errorTracking;
     private final LazyValue<GitLabEventsApi> events;
     private final LazyValue<GitLabExperimentsApi> experiments;
-    private final LazyValue<GitLabProjectExternalStatusChecksApi> externalstatuschecks;
-    private final LazyValue<GitLabFeatureFlagsApi> featureflags;
-    private final LazyValue<GitLabProjectFeatureFlagUserListsApi> featureflaguserlists;
-    private final LazyValue<GitLabProjectFreezePeriodsApi> freezeperiods;
+    private final LazyValue<GitLabProjectExternalStatusChecksApi> externalStatusChecks;
+    private final LazyValue<GitLabFeatureFlagsApi> featureFlags;
+    private final LazyValue<GitLabProjectFeatureFlagUserListsApi> featureFlagUserLists;
+    private final LazyValue<GitLabProjectFreezePeriodsApi> freezePeriods;
+    private final LazyValue<GitLabGenericApi> generic;
     private final LazyValue<GitLabGeoApi> geo;
-    private final LazyValue<GitLabGeoNodesApi> geonodes;
-    private final LazyValue<GitLabGeoSitesApi> geosites;
-    private final LazyValue<GitLabGitignoreTemplatesApi> gitignoretemplates;
-    private final LazyValue<GitLabCICDYAMLTemplatesApi> gitlabcicdyamltemplates;
-    private final LazyValue<GitLabDuoApi> gitlabduo;
-    private final LazyValue<GitLabDuoAgentPlatformFlowsApi> gitlabduoagentplatformflows;
-    private final LazyValue<GitLabDuoChatCompletionsApi> gitlabduochatcompletions;
-    private final LazyValue<GitLabGLQLApi> glql;
-    private final LazyValue<GitLabProjectGoogleCloudIntegrationApi> googlecloudintegration;
-    private final LazyValue<GitLabProjectGoProxyApi> goproxy;
-    private final LazyValue<GitLabGroupAndProjectMigrationByDirectTransferApi> groupandprojectmigrationbydirecttransfer;
-    private final LazyValue<GitLabGroupGroupBadgesApi> groupbadges;
-    private final LazyValue<GitLabGroupGroupEnterpriseUsersApi> groupenterpriseusers;
-    private final LazyValue<GitLabGroupGroupEpicBoardsApi> groupepicboards;
-    private final LazyValue<GitLabGroupGroupImportAndExportApi> groupimportandexport;
-    private final LazyValue<GitLabGroupGroupIntegrationsApi> groupintegrations;
-    private final LazyValue<GitLabGroupGroupIssueBoardsApi> groupissueboards;
-    private final LazyValue<GitLabGroupGroupIterationsApi> groupiterations;
-    private final LazyValue<GitLabGroupGroupLabelsApi> grouplabels;
-    private final LazyValue<GitLabGroupGroupLevelProtectedBranchesApi> grouplevelprotectedbranches;
-    private final LazyValue<GitLabGroupGroupLevelProtectedEnvironmentsApi> grouplevelprotectedenvironments;
-    private final LazyValue<GitLabGroupGroupLevelVariablesApi> grouplevelvariables;
-    private final LazyValue<GitLabGroupGroupMarkdownUploadsApi> groupmarkdownuploads;
-    private final LazyValue<GitLabGroupGroupMilestonesApi> groupmilestones;
-    private final LazyValue<GitLabGroupGroupPlaceholderReassignmentsApi> groupplaceholderreassignments;
-    private final LazyValue<GitLabGroupGroupPushRulesApi> grouppushrules;
-    private final LazyValue<GitLabGroupGroupReleasesApi> groupreleases;
-    private final LazyValue<GitLabGroupRepositoryStorageMovesApi> grouprepositorystoragemoves;
-    private final LazyValue<GitLabGroupGroupsApi> groups;
-    private final LazyValue<GitLabGroupGroupSecuritySettingsApi> groupsecuritysettings;
-    private final LazyValue<GitLabGroupGroupSSHCertificatesApi> groupsshcertificates;
-    private final LazyValue<GitLabGroupGroupWebhooksApi> groupwebhooks;
-    private final LazyValue<GitLabGroupGroupWikisApi> groupwikis;
-    private final LazyValue<GitLabImportRepositoryFromBitbucketServerApi> importrepositoryfrombitbucketserver;
-    private final LazyValue<GitLabImportRepositoryFromGitHubApi> importrepositoryfromgithub;
-    private final LazyValue<GitLabInstanceClustersApi> instanceclusters;
-    private final LazyValue<GitLabInstanceLevelCICDVariablesApi> instancelevelcicdvariables;
+    private final LazyValue<GitLabGeoNodesApi> geoNodes;
+    private final LazyValue<GitLabGeoSitesApi> geoSites;
+    private final LazyValue<GitLabGitignoreTemplatesApi> gitignoreTemplates;
+    private final LazyValue<GitLabCiCdYamlTemplatesApi> ciCdYamlTemplates;
+    private final LazyValue<GitLabDuoApi> duo;
+    private final LazyValue<GitLabDuoAgentPlatformFlowsApi> duoAgentPlatformFlows;
+    private final LazyValue<GitLabDuoChatCompletionsApi> duoChatCompletions;
+    private final LazyValue<GitLabGlqlApi> glql;
+    private final LazyValue<GitLabProjectGoogleCloudIntegrationApi> googleCloudIntegration;
+    private final LazyValue<GitLabProjectGoProxyApi> goProxy;
+    private final LazyValue<GitLabGroupAndProjectMigrationByDirectTransferApi> groupAndProjectMigrationByDirectTransfer;
+    private final LazyValue<GitLabGroupApplicationsApi> groupApplications;
+    private final LazyValue<GitLabGroupBadgesApi> groupBadges;
+    private final LazyValue<GitLabGroupEnterpriseUsersApi> groupEnterpriseUsers;
+    private final LazyValue<GitLabGroupEpicBoardsApi> groupEpicBoards;
+    private final LazyValue<GitLabGroupImportAndExportApi> groupImportAndExport;
+    private final LazyValue<GitLabGroupIntegrationsApi> groupIntegrations;
+    private final LazyValue<GitLabGroupIssueBoardsApi> groupIssueBoards;
+    private final LazyValue<GitLabGroupIterationsApi> groupIterations;
+    private final LazyValue<GitLabGroupLabelsApi> groupLabels;
+    private final LazyValue<GitLabGroupLevelProtectedBranchesApi> groupLevelProtectedBranches;
+    private final LazyValue<GitLabGroupLevelProtectedEnvironmentsApi> groupLevelProtectedEnvironments;
+    private final LazyValue<GitLabGroupLevelVariablesApi> groupLevelVariables;
+    private final LazyValue<GitLabGroupMarkdownUploadsApi> groupMarkdownUploads;
+    private final LazyValue<GitLabGroupMilestonesApi> groupMilestones;
+    private final LazyValue<GitLabGroupPlaceholderReassignmentsApi> groupPlaceholderReassignments;
+    private final LazyValue<GitLabGroupPushRulesApi> groupPushRules;
+    private final LazyValue<GitLabGroupReleasesApi> groupReleases;
+    private final LazyValue<GitLabGroupRepositoryStorageMovesApi> groupRepositoryStorageMoves;
+    private final LazyValue<GitLabGroupApi> groups;
+    private final LazyValue<GitLabGroupSecuritySettingsApi> groupSecuritySettings;
+    private final LazyValue<GitLabGroupSshCertificatesApi> groupSshCertificates;
+    private final LazyValue<GitLabGroupWebhooksApi> groupWebhooks;
+    private final LazyValue<GitLabGroupWikisApi> groupWikis;
+    private final LazyValue<GitLabImportRepositoryFromBitbucketServerApi> importRepositoryFromBitbucketServer;
+    private final LazyValue<GitLabImportRepositoryFromGitHubApi> importRepositoryFromGitHub;
+    private final LazyValue<GitLabInstanceClustersApi> instanceClusters;
+    private final LazyValue<GitLabInstanceLevelCiCdVariablesApi> instanceLevelCiCdVariables;
     private final LazyValue<GitLabProjectIntegrationsApi> integrations;
     private final LazyValue<GitLabInvitationsApi> invitations;
-    private final LazyValue<GitLabProjectIssueBoardsApi> issueboards;
-    private final LazyValue<GitLabProjectIssueLinksApi> issuelinks;
+    private final LazyValue<GitLabProjectIssueBoardsApi> issueBoards;
+    private final LazyValue<GitLabProjectIssueLinksApi> issueLinks;
     private final LazyValue<GitLabIssuesApi> issues;
-    private final LazyValue<GitLabIssuesStatisticsApi> issuesstatistics;
+    private final LazyValue<GitLabIssuesStatisticsApi> issuesStatistics;
     private final LazyValue<GitLabProjectIterationsApi> iterations;
-    private final LazyValue<GitLabJiraConnectSubscriptionsApi> jiraconnectsubscriptions;
-    private final LazyValue<GitLabJiraForgeInstallationApi> jiraforgeinstallation;
-    private final LazyValue<GitLabJiraForgeSubscriptionsApi> jiraforgesubscriptions;
-    private final LazyValue<GitLabJiraForgeUserDelegationApi> jiraforgeuserdelegation;
+    private final LazyValue<GitLabJiraConnectSubscriptionsApi> jiraConnectSubscriptions;
+    private final LazyValue<GitLabJiraForgeInstallationApi> jiraForgeInstallation;
+    private final LazyValue<GitLabJiraForgeSubscriptionsApi> jiraForgeSubscriptions;
+    private final LazyValue<GitLabJiraForgeUserDelegationApi> jiraForgeUserDelegation;
     private final LazyValue<GitLabJobsApi> jobs;
-    private final LazyValue<GitLabProjectJobsArtifactsApi> jobsartifacts;
+    private final LazyValue<GitLabProjectJobsArtifactsApi> jobsArtifacts;
     private final LazyValue<GitLabKeysApi> keys;
-    private final LazyValue<GitLabKnowledgeGraphApi> knowledgegraph;
+    private final LazyValue<GitLabKnowledgeGraphApi> knowledgeGraph;
     private final LazyValue<GitLabProjectLabelsApi> labels;
-    private final LazyValue<GitLabLDAPApi> ldap;
-    private final LazyValue<GitLabGroupLDAPGroupLinksApi> ldapgrouplinks;
+    private final LazyValue<GitLabLdapApi> ldap;
+    private final LazyValue<GitLabGroupLdapGroupLinksApi> ldapGroupLinks;
     private final LazyValue<GitLabLicenseApi> license;
-    private final LazyValue<GitLabGroupLinkedEpicsApi> linkedepics;
+    private final LazyValue<GitLabGroupLinkedEpicsApi> linkedEpics;
     private final LazyValue<GitLabMarkdownApi> markdown;
-    private final LazyValue<GitLabProjectMarkdownUploadsApi> markdownuploads;
-    private final LazyValue<GitLabProjectMavenRepositoryApi> mavenrepository;
-    private final LazyValue<GitLabGroupMemberRolesApi> memberroles;
+    private final LazyValue<GitLabProjectMarkdownUploadsApi> markdownUploads;
+    private final LazyValue<GitLabProjectMavenRepositoryApi> mavenRepository;
+    private final LazyValue<GitLabMcpApi> mcp;
+    private final LazyValue<GitLabGroupMemberRolesApi> memberRoles;
     private final LazyValue<GitLabMembersApi> members;
-    private final LazyValue<GitLabProjectMergeRequestApprovalsApi> mergerequestapprovals;
-    private final LazyValue<GitLabMergeRequestApprovalSettingsApi> mergerequestapprovalsettings;
-    private final LazyValue<GitLabProjectMergeRequestContextCommitsApi> mergerequestcontextcommits;
-    private final LazyValue<GitLabMergeRequestsApi> mergerequests;
-    private final LazyValue<GitLabProjectMergeTrainsApi> mergetrains;
+    private final LazyValue<GitLabProjectMergeRequestApprovalsApi> mergeRequestApprovals;
+    private final LazyValue<GitLabMergeRequestApprovalSettingsApi> mergeRequestApprovalSettings;
+    private final LazyValue<GitLabProjectMergeRequestContextCommitsApi> mergeRequestContextCommits;
+    private final LazyValue<GitLabMergeRequestsApi> mergeRequests;
+    private final LazyValue<GitLabProjectMergeTrainsApi> mergeTrains;
     private final LazyValue<GitLabProjectMetadataApi> metadata;
     private final LazyValue<GitLabMigrationsApi> migrations;
-    private final LazyValue<GitLabMobilePushSubscriptionsApi> mobilepushsubscriptions;
-    private final LazyValue<GitLabProjectModelRegistryApi> modelregistry;
+    private final LazyValue<GitLabMobilePushSubscriptionsApi> mobilePushSubscriptions;
+    private final LazyValue<GitLabProjectModelRegistryApi> modelRegistry;
     private final LazyValue<GitLabNamespacesApi> namespaces;
     private final LazyValue<GitLabNotesApi> notes;
-    private final LazyValue<GitLabNotificationSettingsApi> notificationsettings;
-    private final LazyValue<GitLabProjectNPMRepositoryApi> npmrepository;
-    private final LazyValue<GitLabProjectNuGetPackagesApi> nugetpackages;
-    private final LazyValue<GitLabOfflineTransfersApi> offlinetransfers;
-    private final LazyValue<GitLabOpenSourceLicenseTemplatesApi> opensourcelicensetemplates;
+    private final LazyValue<GitLabNotificationSettingsApi> notificationSettings;
+    private final LazyValue<GitLabProjectNpmRepositoryApi> npmRepository;
+    private final LazyValue<GitLabProjectNugetPackagesApi> nugetPackages;
+    private final LazyValue<GitLabOfflineTransfersApi> offlineTransfers;
+    private final LazyValue<GitLabOpenSourceLicenseTemplatesApi> openSourceLicenseTemplates;
     private final LazyValue<GitLabOrbitApi> orbit;
     private final LazyValue<GitLabOrganizationsApi> organizations;
     private final LazyValue<GitLabProjectPackagesApi> packages;
-    private final LazyValue<GitLabPagesDomainsApi> pagesdomains;
-    private final LazyValue<GitLabProjectPagesSettingsApi> pagessettings;
-    private final LazyValue<GitLabPersonalAccessTokensApi> personalaccesstokens;
+    private final LazyValue<GitLabPagesDomainsApi> pagesDomains;
+    private final LazyValue<GitLabProjectPagesSettingsApi> pagesSettings;
+    private final LazyValue<GitLabPersonalAccessTokensApi> personalAccessTokens;
     private final LazyValue<GitLabProjectPipelinesApi> pipelines;
-    private final LazyValue<GitLabProjectPipelineSchedulesApi> pipelineschedules;
-    private final LazyValue<GitLabProjectPipelineTriggersApi> pipelinetriggers;
-    private final LazyValue<GitLabPlanLimitsApi> planlimits;
-    private final LazyValue<GitLabProjectAliasesApi> projectaliases;
-    private final LazyValue<GitLabProjectProjectBadgesApi> projectbadges;
-    private final LazyValue<GitLabProjectProjectCICDJobTokenScopeApi> projectcicdjobtokenscope;
-    private final LazyValue<GitLabProjectProjectClustersApi> projectclusters;
-    private final LazyValue<GitLabProjectProjectForksApi> projectforks;
-    private final LazyValue<GitLabProjectImportApi> projectimport;
-    private final LazyValue<GitLabProjectProjectImportExportApi> projectimportexport;
-    private final LazyValue<GitLabProjectProjectLevelSecureFilesApi> projectlevelsecurefiles;
-    private final LazyValue<GitLabProjectProjectLevelVariablesApi> projectlevelvariables;
-    private final LazyValue<GitLabProjectProjectMilestonesApi> projectmilestones;
-    private final LazyValue<GitLabProjectProjectPushRulesApi> projectpushrules;
-    private final LazyValue<GitLabProjectProjectRelationsExportApi> projectrelationsexport;
-    private final LazyValue<GitLabProjectRepositoryStorageMovesApi> projectrepositorystoragemoves;
+    private final LazyValue<GitLabProjectPipelineSchedulesApi> pipelineSchedules;
+    private final LazyValue<GitLabProjectPipelineTriggersApi> pipelineTriggers;
+    private final LazyValue<GitLabPlanLimitsApi> planLimits;
+    private final LazyValue<GitLabProjectAliasesApi> projectAliases;
+    private final LazyValue<GitLabProjectBadgesApi> projectBadges;
+    private final LazyValue<GitLabProjectCiCdJobTokenScopeApi> projectCiCdJobTokenScope;
+    private final LazyValue<GitLabProjectClustersApi> projectClusters;
+    private final LazyValue<GitLabProjectForksApi> projectForks;
+    private final LazyValue<GitLabProjectImportApi> projectImport;
+    private final LazyValue<GitLabProjectImportExportApi> projectImportExport;
+    private final LazyValue<GitLabProjectLevelSecureFilesApi> projectLevelSecureFiles;
+    private final LazyValue<GitLabProjectLevelVariablesApi> projectLevelVariables;
+    private final LazyValue<GitLabProjectMilestonesApi> projectMilestones;
+    private final LazyValue<GitLabProjectPushRulesApi> projectPushRules;
+    private final LazyValue<GitLabProjectRelationsExportApi> projectRelationsExport;
+    private final LazyValue<GitLabProjectRepositoryStorageMovesApi> projectRepositoryStorageMoves;
     private final LazyValue<GitLabProjectsApi> projects;
-    private final LazyValue<GitLabProjectProjectSecuritySettingsApi> projectsecuritysettings;
-    private final LazyValue<GitLabProjectProjectSnippetsApi> projectsnippets;
-    private final LazyValue<GitLabProjectProjectStarringApi> projectstarring;
-    private final LazyValue<GitLabProjectProjectStatisticsApi> projectstatistics;
-    private final LazyValue<GitLabProjectProjectTemplatesApi> projecttemplates;
-    private final LazyValue<GitLabProjectProjectVulnerabilitiesApi> projectvulnerabilities;
-    private final LazyValue<GitLabProjectProjectWebhooksApi> projectwebhooks;
-    private final LazyValue<GitLabProjectProjectWikisApi> projectwikis;
-    private final LazyValue<GitLabProjectProtectedBranchesApi> protectedbranches;
-    private final LazyValue<GitLabProjectProtectedContainerRegistryApi> protectedcontainerregistry;
-    private final LazyValue<GitLabProjectProtectedEnvironmentsApi> protectedenvironments;
-    private final LazyValue<GitLabProjectProtectedPackagesApi> protectedpackages;
-    private final LazyValue<GitLabProjectProtectedTagsApi> protectedtags;
-    private final LazyValue<GitLabProjectPullMirroringApi> pullmirroring;
-    private final LazyValue<GitLabProjectPyPIPackagesApi> pypipackages;
-    private final LazyValue<GitLabProjectReleaseLinksApi> releaselinks;
+    private final LazyValue<GitLabProjectSecuritySettingsApi> projectSecuritySettings;
+    private final LazyValue<GitLabProjectSnippetsApi> projectSnippets;
+    private final LazyValue<GitLabProjectStarringApi> projectStarring;
+    private final LazyValue<GitLabProjectStatisticsApi> projectStatistics;
+    private final LazyValue<GitLabProjectTemplatesApi> projectTemplates;
+    private final LazyValue<GitLabProjectVulnerabilitiesApi> projectVulnerabilities;
+    private final LazyValue<GitLabProjectWebhooksApi> projectWebhooks;
+    private final LazyValue<GitLabProjectWikisApi> projectWikis;
+    private final LazyValue<GitLabProjectProtectedBranchesApi> protectedBranches;
+    private final LazyValue<GitLabProjectProtectedContainerRegistryApi> protectedContainerRegistry;
+    private final LazyValue<GitLabProjectProtectedEnvironmentsApi> protectedEnvironments;
+    private final LazyValue<GitLabProjectProtectedPackagesApi> protectedPackages;
+    private final LazyValue<GitLabProjectProtectedTagsApi> protectedTags;
+    private final LazyValue<GitLabProjectPullMirroringApi> pullMirroring;
+    private final LazyValue<GitLabProjectPypiPackagesApi> pypiPackages;
+    private final LazyValue<GitLabProjectReleaseLinksApi> releaseLinks;
     private final LazyValue<GitLabProjectReleasesApi> releases;
-    private final LazyValue<GitLabProjectRemoteMirrorsApi> remotemirrors;
+    private final LazyValue<GitLabProjectRemoteMirrorsApi> remoteMirrors;
     private final LazyValue<GitLabProjectRepositoriesApi> repositories;
-    private final LazyValue<GitLabProjectRepositoryFilesApi> repositoryfiles;
-    private final LazyValue<GitLabProjectRepositorySubmodulesApi> repositorysubmodules;
-    private final LazyValue<GitLabProjectResourceGroupApi> resourcegroup;
-    private final LazyValue<GitLabProjectResourceIterationEventsApi> resourceiterationevents;
-    private final LazyValue<GitLabResourceLabelEventsApi> resourcelabelevents;
-    private final LazyValue<GitLabProjectResourceMilestoneEventsApi> resourcemilestoneevents;
-    private final LazyValue<GitLabResourceStateEventsApi> resourcestateevents;
-    private final LazyValue<GitLabProjectResourceWeightEventsApi> resourceweightevents;
+    private final LazyValue<GitLabProjectRepositoryFilesApi> repositoryFiles;
+    private final LazyValue<GitLabProjectRepositorySubmodulesApi> repositorySubmodules;
+    private final LazyValue<GitLabProjectResourceGroupApi> resourceGroup;
+    private final LazyValue<GitLabProjectResourceIterationEventsApi> resourceIterationEvents;
+    private final LazyValue<GitLabResourceLabelEventsApi> resourceLabelEvents;
+    private final LazyValue<GitLabProjectResourceMilestoneEventsApi> resourceMilestoneEvents;
+    private final LazyValue<GitLabResourceStateEventsApi> resourceStateEvents;
+    private final LazyValue<GitLabProjectResourceWeightEventsApi> resourceWeightEvents;
     private final LazyValue<GitLabRolloutsApi> rollouts;
-    private final LazyValue<GitLabProjectRubyGemsApi> rubygems;
-    private final LazyValue<GitLabRunnerControllersApi> runnercontrollers;
-    private final LazyValue<GitLabRunnerControllerTokensApi> runnercontrollertokens;
+    private final LazyValue<GitLabProjectRubyGemsApi> rubyGems;
+    private final LazyValue<GitLabRunnerControllersApi> runnerControllers;
+    private final LazyValue<GitLabRunnerControllerTokensApi> runnerControllerTokens;
     private final LazyValue<GitLabRunnersApi> runners;
-    private final LazyValue<GitLabGroupSAMLApi> saml;
-    private final LazyValue<GitLabGroupSCIMApi> scim;
+    private final LazyValue<GitLabGroupSamlApi> saml;
+    private final LazyValue<GitLabGroupScimApi> scim;
     private final LazyValue<GitLabSearchApi> search;
-    private final LazyValue<GitLabSearchAdminApi> searchadmin;
-    private final LazyValue<GitLabServiceAccountsApi> serviceaccounts;
-    private final LazyValue<GitLabServiceDataApi> servicedata;
+    private final LazyValue<GitLabSearchAdminApi> searchAdmin;
+    private final LazyValue<GitLabServiceAccountsApi> serviceAccounts;
+    private final LazyValue<GitLabServiceDataApi> serviceData;
     private final LazyValue<GitLabSettingsApi> settings;
     private final LazyValue<GitLabSidekiqApi> sidekiq;
-    private final LazyValue<GitLabSidekiqMetricsApi> sidekiqmetrics;
-    private final LazyValue<GitLabSidekiqQueuesAdministrationApi> sidekiqqueuesadministration;
-    private final LazyValue<GitLabSnippetRepositoryStorageMovesApi> snippetrepositorystoragemoves;
-    private final LazyValue<GitLabSoftwareCompositionAnalysisApi> softwarecompositionanalysis;
+    private final LazyValue<GitLabSidekiqMetricsApi> sidekiqMetrics;
+    private final LazyValue<GitLabSidekiqQueuesAdministrationApi> sidekiqQueuesAdministration;
+    private final LazyValue<GitLabSnippetRepositoryStorageMovesApi> snippetRepositoryStorageMoves;
+    private final LazyValue<GitLabSoftwareCompositionAnalysisApi> softwareCompositionAnalysis;
     private final LazyValue<GitLabStatisticsApi> statistics;
     private final LazyValue<GitLabSuggestionsApi> suggestions;
-    private final LazyValue<GitLabSystemHooksApi> systemhooks;
+    private final LazyValue<GitLabSystemHooksApi> systemHooks;
     private final LazyValue<GitLabProjectTagsApi> tags;
-    private final LazyValue<GitLabProjectTerraformModulesApi> terraformmodules;
-    private final LazyValue<GitLabProjectTerraformStateApi> terraformstate;
-    private final LazyValue<GitLabToDosApi> todos;
-    private final LazyValue<GitLabTokenExchangeApi> tokenexchange;
+    private final LazyValue<GitLabProjectTerraformModulesApi> terraformModules;
+    private final LazyValue<GitLabProjectTerraformStateApi> terraformState;
+    private final LazyValue<GitLabTodosApi> todos;
+    private final LazyValue<GitLabTokenExchangeApi> tokenExchange;
+    private final LazyValue<GitLabTokenInformationApi> tokenInformation;
     private final LazyValue<GitLabTopicsApi> topics;
     private final LazyValue<GitLabUnleashApi> unleash;
-    private final LazyValue<GitLabUserApplicationsApi> userapplications;
-    private final LazyValue<GitLabUserEmailAddressesApi> useremailaddresses;
-    private final LazyValue<GitLabUserFollowAndUnfollowApi> userfollowandunfollow;
-    private final LazyValue<GitLabUserModerationApi> usermoderation;
+    private final LazyValue<GitLabUserApplicationsApi> userApplications;
+    private final LazyValue<GitLabUserEmailAddressesApi> userEmailAddresses;
+    private final LazyValue<GitLabUserFollowAndUnfollowApi> userFollowAndUnfollow;
+    private final LazyValue<GitLabUserModerationApi> userModeration;
     private final LazyValue<GitLabUsersApi> users;
-    private final LazyValue<GitLabUserSSHAndGPGKeysApi> usersshandgpgkeys;
-    private final LazyValue<GitLabUserTokensApi> usertokens;
-    private final LazyValue<GitLabProjectValidateGitlabCiYmlFileApi> validategitlabciymlfile;
-    private final LazyValue<GitLabVSCodeApi> vscode;
-    private final LazyValue<GitLabProjectVulnerabilitiesApi> vulnerabilities;
-    private final LazyValue<GitLabProjectVulnerabilityFindingsApi> vulnerabilityfindings;
-    private final LazyValue<GitLabWebCommitsApi> webcommits;
+    private final LazyValue<GitLabUserSshAndGpgKeysApi> userSshAndGpgKeys;
+    private final LazyValue<GitLabUserTokensApi> userTokens;
+    private final LazyValue<GitLabProjectValidateGitlabCiYmlFileApi> validateGitlabCiYmlFile;
+    private final LazyValue<GitLabVsCodeApi> vsCode;
+    private final LazyValue<GitLabVulnerabilitiesApi> vulnerabilities;
+    private final LazyValue<GitLabProjectVulnerabilityFindingsApi> vulnerabilityFindings;
+    private final LazyValue<GitLabWebCommitsApi> webCommits;
 
-    /**
-     * The APIs over {@code caller}; each is created when it is first asked for.
-     *
-     * @param caller sends the calls of every API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     @SuppressWarnings("PMD.NcssCount")
     public GitLab(final GitLabCaller caller) {
         requireNonNull(caller, "caller");
-        this.accessrequests = new LazyValue<>(() -> new GitLabAccessRequestsApi(caller));
-        this.accesstokens = new LazyValue<>(() -> new GitLabAccessTokensApi(caller));
-        this.activecontext = new LazyValue<>(() -> new GitLabActiveContextApi(caller));
-        this.advancedsearchrollout = new LazyValue<>(() -> new GitLabAdvancedSearchRolloutApi(caller));
+        this.accessRequests = new LazyValue<>(() -> new GitLabAccessRequestsApi(caller));
+        this.accessTokens = new LazyValue<>(() -> new GitLabAccessTokensApi(caller));
+        this.activeContext = new LazyValue<>(() -> new GitLabActiveContextApi(caller));
+        this.advancedSearchRollout = new LazyValue<>(() -> new GitLabAdvancedSearchRolloutApi(caller));
         this.agents = new LazyValue<>(() -> new GitLabProjectAgentsApi(caller));
-        this.alertmanagementalerts = new LazyValue<>(() -> new GitLabProjectAlertManagementAlertsApi(caller));
+        this.alertManagementAlerts = new LazyValue<>(() -> new GitLabProjectAlertManagementAlertsApi(caller));
         this.analytics = new LazyValue<>(() -> new GitLabAnalyticsApi(caller));
         this.appearance = new LazyValue<>(() -> new GitLabAppearanceApi(caller));
         this.applications = new LazyValue<>(() -> new GitLabApplicationsApi(caller));
         this.attestations = new LazyValue<>(() -> new GitLabProjectAttestationsApi(caller));
-        this.auditevents = new LazyValue<>(() -> new GitLabAuditEventsApi(caller));
+        this.auditEvents = new LazyValue<>(() -> new GitLabAuditEventsApi(caller));
         this.authn = new LazyValue<>(() -> new GitLabAuthnApi(caller));
         this.avatar = new LazyValue<>(() -> new GitLabAvatarApi(caller));
-        this.batchedbackgroundmigrations = new LazyValue<>(() -> new GitLabBatchedBackgroundMigrationsApi(caller));
+        this.batchedBackgroundMigrations = new LazyValue<>(() -> new GitLabBatchedBackgroundMigrationsApi(caller));
         this.branches = new LazyValue<>(() -> new GitLabProjectBranchesApi(caller));
-        this.broadcastmessages = new LazyValue<>(() -> new GitLabBroadcastMessagesApi(caller));
-        this.clusterdiscoverycertificatebaseddeprecated =
+        this.broadcastMessages = new LazyValue<>(() -> new GitLabBroadcastMessagesApi(caller));
+        this.clusterDiscoveryCertificateBasedDeprecated =
                 new LazyValue<>(() -> new GitLabClusterDiscoveryCertificateBasedDeprecatedApi(caller));
-        this.codereviewanalytics = new LazyValue<>(() -> new GitLabCodeReviewAnalyticsApi(caller));
-        this.codesearch = new LazyValue<>(() -> new GitLabCodeSearchApi(caller));
-        this.codesnippets = new LazyValue<>(() -> new GitLabCodeSnippetsApi(caller));
-        this.codesuggestions = new LazyValue<>(() -> new GitLabCodeSuggestionsApi(caller));
+        this.codeReviewAnalytics = new LazyValue<>(() -> new GitLabCodeReviewAnalyticsApi(caller));
+        this.codeSearch = new LazyValue<>(() -> new GitLabCodeSearchApi(caller));
+        this.codeSnippets = new LazyValue<>(() -> new GitLabCodeSnippetsApi(caller));
+        this.codeSuggestions = new LazyValue<>(() -> new GitLabCodeSuggestionsApi(caller));
         this.commits = new LazyValue<>(() -> new GitLabProjectCommitsApi(caller));
-        this.complianceandpolicysettings = new LazyValue<>(() -> new GitLabComplianceAndPolicySettingsApi(caller));
-        this.composerdistributions = new LazyValue<>(() -> new GitLabProjectComposerDistributionsApi(caller));
-        this.conanv1distributions = new LazyValue<>(() -> new GitLabProjectConanV1DistributionsApi(caller));
-        this.conanv2distributions = new LazyValue<>(() -> new GitLabProjectConanV2DistributionsApi(caller));
-        this.containerregistry = new LazyValue<>(() -> new GitLabProjectContainerRegistryApi(caller));
-        this.containerregistryprotectiontagrules =
+        this.complianceAndPolicySettings = new LazyValue<>(() -> new GitLabComplianceAndPolicySettingsApi(caller));
+        this.composerDistributions = new LazyValue<>(() -> new GitLabProjectComposerDistributionsApi(caller));
+        this.conanV1Distributions = new LazyValue<>(() -> new GitLabProjectConanV1DistributionsApi(caller));
+        this.conanV2Distributions = new LazyValue<>(() -> new GitLabProjectConanV2DistributionsApi(caller));
+        this.containerRegistry = new LazyValue<>(() -> new GitLabProjectContainerRegistryApi(caller));
+        this.containerRegistryProtectionTagRules =
                 new LazyValue<>(() -> new GitLabProjectContainerRegistryProtectionTagRulesApi(caller));
-        this.customattributes = new LazyValue<>(() -> new GitLabCustomAttributesApi(caller));
-        this.databasedictionary = new LazyValue<>(() -> new GitLabDatabaseDictionaryApi(caller));
-        this.databasemigrations = new LazyValue<>(() -> new GitLabDatabaseMigrationsApi(caller));
-        this.datamanagement = new LazyValue<>(() -> new GitLabDataManagementApi(caller));
-        this.debiandistributions = new LazyValue<>(() -> new GitLabDebianDistributionsApi(caller));
-        this.debianpackages = new LazyValue<>(() -> new GitLabProjectDebianPackagesApi(caller));
+        this.customAttributes = new LazyValue<>(() -> new GitLabCustomAttributesApi(caller));
+        this.databaseDictionary = new LazyValue<>(() -> new GitLabDatabaseDictionaryApi(caller));
+        this.databaseMigrations = new LazyValue<>(() -> new GitLabDatabaseMigrationsApi(caller));
+        this.dataManagement = new LazyValue<>(() -> new GitLabDataManagementApi(caller));
+        this.debianDistributions = new LazyValue<>(() -> new GitLabDebianDistributionsApi(caller));
+        this.debianPackages = new LazyValue<>(() -> new GitLabProjectDebianPackagesApi(caller));
         this.dependencies = new LazyValue<>(() -> new GitLabProjectDependenciesApi(caller));
-        this.dependencylistexports = new LazyValue<>(() -> new GitLabDependencyListExportsApi(caller));
-        this.dependencymanagement = new LazyValue<>(() -> new GitLabDependencyManagementApi(caller));
-        this.dependencyproxy = new LazyValue<>(() -> new GitLabGroupDependencyProxyApi(caller));
-        this.deploykeys = new LazyValue<>(() -> new GitLabDeployKeysApi(caller));
+        this.dependencyListExports = new LazyValue<>(() -> new GitLabDependencyListExportsApi(caller));
+        this.dependencyManagement = new LazyValue<>(() -> new GitLabDependencyManagementApi(caller));
+        this.dependencyProxy = new LazyValue<>(() -> new GitLabGroupDependencyProxyApi(caller));
+        this.deployKeys = new LazyValue<>(() -> new GitLabDeployKeysApi(caller));
         this.deployments = new LazyValue<>(() -> new GitLabProjectDeploymentsApi(caller));
-        this.deploytokens = new LazyValue<>(() -> new GitLabDeployTokensApi(caller));
-        this.devopsresearchandassessmentdorametrics =
-                new LazyValue<>(() -> new GitLabDevOpsResearchAndAssessmentDORAMetricsApi(caller));
+        this.deployTokens = new LazyValue<>(() -> new GitLabDeployTokensApi(caller));
+        this.devOpsResearchAndAssessmentDoraMetrics =
+                new LazyValue<>(() -> new GitLabDevOpsResearchAndAssessmentDoraMetricsApi(caller));
         this.discussions = new LazyValue<>(() -> new GitLabDiscussionsApi(caller));
-        this.dockerfiletemplates = new LazyValue<>(() -> new GitLabDockerfileTemplatesApi(caller));
-        this.draftnotes = new LazyValue<>(() -> new GitLabProjectDraftNotesApi(caller));
-        this.emojireactions = new LazyValue<>(() -> new GitLabProjectEmojiReactionsApi(caller));
+        this.dockerfileTemplates = new LazyValue<>(() -> new GitLabDockerfileTemplatesApi(caller));
+        this.draftNotes = new LazyValue<>(() -> new GitLabProjectDraftNotesApi(caller));
+        this.emojiReactions = new LazyValue<>(() -> new GitLabProjectEmojiReactionsApi(caller));
         this.environments = new LazyValue<>(() -> new GitLabProjectEnvironmentsApi(caller));
-        this.epicissues = new LazyValue<>(() -> new GitLabGroupEpicIssuesApi(caller));
-        this.epiclinks = new LazyValue<>(() -> new GitLabGroupEpicLinksApi(caller));
+        this.epicIssues = new LazyValue<>(() -> new GitLabGroupEpicIssuesApi(caller));
+        this.epicLinks = new LazyValue<>(() -> new GitLabGroupEpicLinksApi(caller));
         this.epics = new LazyValue<>(() -> new GitLabGroupEpicsApi(caller));
-        this.errortracking = new LazyValue<>(() -> new GitLabProjectErrorTrackingApi(caller));
+        this.errorTracking = new LazyValue<>(() -> new GitLabProjectErrorTrackingApi(caller));
         this.events = new LazyValue<>(() -> new GitLabEventsApi(caller));
         this.experiments = new LazyValue<>(() -> new GitLabExperimentsApi(caller));
-        this.externalstatuschecks = new LazyValue<>(() -> new GitLabProjectExternalStatusChecksApi(caller));
-        this.featureflags = new LazyValue<>(() -> new GitLabFeatureFlagsApi(caller));
-        this.featureflaguserlists = new LazyValue<>(() -> new GitLabProjectFeatureFlagUserListsApi(caller));
-        this.freezeperiods = new LazyValue<>(() -> new GitLabProjectFreezePeriodsApi(caller));
+        this.externalStatusChecks = new LazyValue<>(() -> new GitLabProjectExternalStatusChecksApi(caller));
+        this.featureFlags = new LazyValue<>(() -> new GitLabFeatureFlagsApi(caller));
+        this.featureFlagUserLists = new LazyValue<>(() -> new GitLabProjectFeatureFlagUserListsApi(caller));
+        this.freezePeriods = new LazyValue<>(() -> new GitLabProjectFreezePeriodsApi(caller));
+        this.generic = new LazyValue<>(() -> new GitLabGenericApi(caller));
         this.geo = new LazyValue<>(() -> new GitLabGeoApi(caller));
-        this.geonodes = new LazyValue<>(() -> new GitLabGeoNodesApi(caller));
-        this.geosites = new LazyValue<>(() -> new GitLabGeoSitesApi(caller));
-        this.gitignoretemplates = new LazyValue<>(() -> new GitLabGitignoreTemplatesApi(caller));
-        this.gitlabcicdyamltemplates = new LazyValue<>(() -> new GitLabCICDYAMLTemplatesApi(caller));
-        this.gitlabduo = new LazyValue<>(() -> new GitLabDuoApi(caller));
-        this.gitlabduoagentplatformflows = new LazyValue<>(() -> new GitLabDuoAgentPlatformFlowsApi(caller));
-        this.gitlabduochatcompletions = new LazyValue<>(() -> new GitLabDuoChatCompletionsApi(caller));
-        this.glql = new LazyValue<>(() -> new GitLabGLQLApi(caller));
-        this.googlecloudintegration = new LazyValue<>(() -> new GitLabProjectGoogleCloudIntegrationApi(caller));
-        this.goproxy = new LazyValue<>(() -> new GitLabProjectGoProxyApi(caller));
-        this.groupandprojectmigrationbydirecttransfer =
+        this.geoNodes = new LazyValue<>(() -> new GitLabGeoNodesApi(caller));
+        this.geoSites = new LazyValue<>(() -> new GitLabGeoSitesApi(caller));
+        this.gitignoreTemplates = new LazyValue<>(() -> new GitLabGitignoreTemplatesApi(caller));
+        this.ciCdYamlTemplates = new LazyValue<>(() -> new GitLabCiCdYamlTemplatesApi(caller));
+        this.duo = new LazyValue<>(() -> new GitLabDuoApi(caller));
+        this.duoAgentPlatformFlows = new LazyValue<>(() -> new GitLabDuoAgentPlatformFlowsApi(caller));
+        this.duoChatCompletions = new LazyValue<>(() -> new GitLabDuoChatCompletionsApi(caller));
+        this.glql = new LazyValue<>(() -> new GitLabGlqlApi(caller));
+        this.googleCloudIntegration = new LazyValue<>(() -> new GitLabProjectGoogleCloudIntegrationApi(caller));
+        this.goProxy = new LazyValue<>(() -> new GitLabProjectGoProxyApi(caller));
+        this.groupAndProjectMigrationByDirectTransfer =
                 new LazyValue<>(() -> new GitLabGroupAndProjectMigrationByDirectTransferApi(caller));
-        this.groupbadges = new LazyValue<>(() -> new GitLabGroupGroupBadgesApi(caller));
-        this.groupenterpriseusers = new LazyValue<>(() -> new GitLabGroupGroupEnterpriseUsersApi(caller));
-        this.groupepicboards = new LazyValue<>(() -> new GitLabGroupGroupEpicBoardsApi(caller));
-        this.groupimportandexport = new LazyValue<>(() -> new GitLabGroupGroupImportAndExportApi(caller));
-        this.groupintegrations = new LazyValue<>(() -> new GitLabGroupGroupIntegrationsApi(caller));
-        this.groupissueboards = new LazyValue<>(() -> new GitLabGroupGroupIssueBoardsApi(caller));
-        this.groupiterations = new LazyValue<>(() -> new GitLabGroupGroupIterationsApi(caller));
-        this.grouplabels = new LazyValue<>(() -> new GitLabGroupGroupLabelsApi(caller));
-        this.grouplevelprotectedbranches = new LazyValue<>(() -> new GitLabGroupGroupLevelProtectedBranchesApi(caller));
-        this.grouplevelprotectedenvironments =
-                new LazyValue<>(() -> new GitLabGroupGroupLevelProtectedEnvironmentsApi(caller));
-        this.grouplevelvariables = new LazyValue<>(() -> new GitLabGroupGroupLevelVariablesApi(caller));
-        this.groupmarkdownuploads = new LazyValue<>(() -> new GitLabGroupGroupMarkdownUploadsApi(caller));
-        this.groupmilestones = new LazyValue<>(() -> new GitLabGroupGroupMilestonesApi(caller));
-        this.groupplaceholderreassignments =
-                new LazyValue<>(() -> new GitLabGroupGroupPlaceholderReassignmentsApi(caller));
-        this.grouppushrules = new LazyValue<>(() -> new GitLabGroupGroupPushRulesApi(caller));
-        this.groupreleases = new LazyValue<>(() -> new GitLabGroupGroupReleasesApi(caller));
-        this.grouprepositorystoragemoves = new LazyValue<>(() -> new GitLabGroupRepositoryStorageMovesApi(caller));
-        this.groups = new LazyValue<>(() -> new GitLabGroupGroupsApi(caller));
-        this.groupsecuritysettings = new LazyValue<>(() -> new GitLabGroupGroupSecuritySettingsApi(caller));
-        this.groupsshcertificates = new LazyValue<>(() -> new GitLabGroupGroupSSHCertificatesApi(caller));
-        this.groupwebhooks = new LazyValue<>(() -> new GitLabGroupGroupWebhooksApi(caller));
-        this.groupwikis = new LazyValue<>(() -> new GitLabGroupGroupWikisApi(caller));
-        this.importrepositoryfrombitbucketserver =
+        this.groupApplications = new LazyValue<>(() -> new GitLabGroupApplicationsApi(caller));
+        this.groupBadges = new LazyValue<>(() -> new GitLabGroupBadgesApi(caller));
+        this.groupEnterpriseUsers = new LazyValue<>(() -> new GitLabGroupEnterpriseUsersApi(caller));
+        this.groupEpicBoards = new LazyValue<>(() -> new GitLabGroupEpicBoardsApi(caller));
+        this.groupImportAndExport = new LazyValue<>(() -> new GitLabGroupImportAndExportApi(caller));
+        this.groupIntegrations = new LazyValue<>(() -> new GitLabGroupIntegrationsApi(caller));
+        this.groupIssueBoards = new LazyValue<>(() -> new GitLabGroupIssueBoardsApi(caller));
+        this.groupIterations = new LazyValue<>(() -> new GitLabGroupIterationsApi(caller));
+        this.groupLabels = new LazyValue<>(() -> new GitLabGroupLabelsApi(caller));
+        this.groupLevelProtectedBranches = new LazyValue<>(() -> new GitLabGroupLevelProtectedBranchesApi(caller));
+        this.groupLevelProtectedEnvironments =
+                new LazyValue<>(() -> new GitLabGroupLevelProtectedEnvironmentsApi(caller));
+        this.groupLevelVariables = new LazyValue<>(() -> new GitLabGroupLevelVariablesApi(caller));
+        this.groupMarkdownUploads = new LazyValue<>(() -> new GitLabGroupMarkdownUploadsApi(caller));
+        this.groupMilestones = new LazyValue<>(() -> new GitLabGroupMilestonesApi(caller));
+        this.groupPlaceholderReassignments = new LazyValue<>(() -> new GitLabGroupPlaceholderReassignmentsApi(caller));
+        this.groupPushRules = new LazyValue<>(() -> new GitLabGroupPushRulesApi(caller));
+        this.groupReleases = new LazyValue<>(() -> new GitLabGroupReleasesApi(caller));
+        this.groupRepositoryStorageMoves = new LazyValue<>(() -> new GitLabGroupRepositoryStorageMovesApi(caller));
+        this.groups = new LazyValue<>(() -> new GitLabGroupApi(caller));
+        this.groupSecuritySettings = new LazyValue<>(() -> new GitLabGroupSecuritySettingsApi(caller));
+        this.groupSshCertificates = new LazyValue<>(() -> new GitLabGroupSshCertificatesApi(caller));
+        this.groupWebhooks = new LazyValue<>(() -> new GitLabGroupWebhooksApi(caller));
+        this.groupWikis = new LazyValue<>(() -> new GitLabGroupWikisApi(caller));
+        this.importRepositoryFromBitbucketServer =
                 new LazyValue<>(() -> new GitLabImportRepositoryFromBitbucketServerApi(caller));
-        this.importrepositoryfromgithub = new LazyValue<>(() -> new GitLabImportRepositoryFromGitHubApi(caller));
-        this.instanceclusters = new LazyValue<>(() -> new GitLabInstanceClustersApi(caller));
-        this.instancelevelcicdvariables = new LazyValue<>(() -> new GitLabInstanceLevelCICDVariablesApi(caller));
+        this.importRepositoryFromGitHub = new LazyValue<>(() -> new GitLabImportRepositoryFromGitHubApi(caller));
+        this.instanceClusters = new LazyValue<>(() -> new GitLabInstanceClustersApi(caller));
+        this.instanceLevelCiCdVariables = new LazyValue<>(() -> new GitLabInstanceLevelCiCdVariablesApi(caller));
         this.integrations = new LazyValue<>(() -> new GitLabProjectIntegrationsApi(caller));
         this.invitations = new LazyValue<>(() -> new GitLabInvitationsApi(caller));
-        this.issueboards = new LazyValue<>(() -> new GitLabProjectIssueBoardsApi(caller));
-        this.issuelinks = new LazyValue<>(() -> new GitLabProjectIssueLinksApi(caller));
+        this.issueBoards = new LazyValue<>(() -> new GitLabProjectIssueBoardsApi(caller));
+        this.issueLinks = new LazyValue<>(() -> new GitLabProjectIssueLinksApi(caller));
         this.issues = new LazyValue<>(() -> new GitLabIssuesApi(caller));
-        this.issuesstatistics = new LazyValue<>(() -> new GitLabIssuesStatisticsApi(caller));
+        this.issuesStatistics = new LazyValue<>(() -> new GitLabIssuesStatisticsApi(caller));
         this.iterations = new LazyValue<>(() -> new GitLabProjectIterationsApi(caller));
-        this.jiraconnectsubscriptions = new LazyValue<>(() -> new GitLabJiraConnectSubscriptionsApi(caller));
-        this.jiraforgeinstallation = new LazyValue<>(() -> new GitLabJiraForgeInstallationApi(caller));
-        this.jiraforgesubscriptions = new LazyValue<>(() -> new GitLabJiraForgeSubscriptionsApi(caller));
-        this.jiraforgeuserdelegation = new LazyValue<>(() -> new GitLabJiraForgeUserDelegationApi(caller));
+        this.jiraConnectSubscriptions = new LazyValue<>(() -> new GitLabJiraConnectSubscriptionsApi(caller));
+        this.jiraForgeInstallation = new LazyValue<>(() -> new GitLabJiraForgeInstallationApi(caller));
+        this.jiraForgeSubscriptions = new LazyValue<>(() -> new GitLabJiraForgeSubscriptionsApi(caller));
+        this.jiraForgeUserDelegation = new LazyValue<>(() -> new GitLabJiraForgeUserDelegationApi(caller));
         this.jobs = new LazyValue<>(() -> new GitLabJobsApi(caller));
-        this.jobsartifacts = new LazyValue<>(() -> new GitLabProjectJobsArtifactsApi(caller));
+        this.jobsArtifacts = new LazyValue<>(() -> new GitLabProjectJobsArtifactsApi(caller));
         this.keys = new LazyValue<>(() -> new GitLabKeysApi(caller));
-        this.knowledgegraph = new LazyValue<>(() -> new GitLabKnowledgeGraphApi(caller));
+        this.knowledgeGraph = new LazyValue<>(() -> new GitLabKnowledgeGraphApi(caller));
         this.labels = new LazyValue<>(() -> new GitLabProjectLabelsApi(caller));
-        this.ldap = new LazyValue<>(() -> new GitLabLDAPApi(caller));
-        this.ldapgrouplinks = new LazyValue<>(() -> new GitLabGroupLDAPGroupLinksApi(caller));
+        this.ldap = new LazyValue<>(() -> new GitLabLdapApi(caller));
+        this.ldapGroupLinks = new LazyValue<>(() -> new GitLabGroupLdapGroupLinksApi(caller));
         this.license = new LazyValue<>(() -> new GitLabLicenseApi(caller));
-        this.linkedepics = new LazyValue<>(() -> new GitLabGroupLinkedEpicsApi(caller));
+        this.linkedEpics = new LazyValue<>(() -> new GitLabGroupLinkedEpicsApi(caller));
         this.markdown = new LazyValue<>(() -> new GitLabMarkdownApi(caller));
-        this.markdownuploads = new LazyValue<>(() -> new GitLabProjectMarkdownUploadsApi(caller));
-        this.mavenrepository = new LazyValue<>(() -> new GitLabProjectMavenRepositoryApi(caller));
-        this.memberroles = new LazyValue<>(() -> new GitLabGroupMemberRolesApi(caller));
+        this.markdownUploads = new LazyValue<>(() -> new GitLabProjectMarkdownUploadsApi(caller));
+        this.mavenRepository = new LazyValue<>(() -> new GitLabProjectMavenRepositoryApi(caller));
+        this.mcp = new LazyValue<>(() -> new GitLabMcpApi(caller));
+        this.memberRoles = new LazyValue<>(() -> new GitLabGroupMemberRolesApi(caller));
         this.members = new LazyValue<>(() -> new GitLabMembersApi(caller));
-        this.mergerequestapprovals = new LazyValue<>(() -> new GitLabProjectMergeRequestApprovalsApi(caller));
-        this.mergerequestapprovalsettings = new LazyValue<>(() -> new GitLabMergeRequestApprovalSettingsApi(caller));
-        this.mergerequestcontextcommits = new LazyValue<>(() -> new GitLabProjectMergeRequestContextCommitsApi(caller));
-        this.mergerequests = new LazyValue<>(() -> new GitLabMergeRequestsApi(caller));
-        this.mergetrains = new LazyValue<>(() -> new GitLabProjectMergeTrainsApi(caller));
+        this.mergeRequestApprovals = new LazyValue<>(() -> new GitLabProjectMergeRequestApprovalsApi(caller));
+        this.mergeRequestApprovalSettings = new LazyValue<>(() -> new GitLabMergeRequestApprovalSettingsApi(caller));
+        this.mergeRequestContextCommits = new LazyValue<>(() -> new GitLabProjectMergeRequestContextCommitsApi(caller));
+        this.mergeRequests = new LazyValue<>(() -> new GitLabMergeRequestsApi(caller));
+        this.mergeTrains = new LazyValue<>(() -> new GitLabProjectMergeTrainsApi(caller));
         this.metadata = new LazyValue<>(() -> new GitLabProjectMetadataApi(caller));
         this.migrations = new LazyValue<>(() -> new GitLabMigrationsApi(caller));
-        this.mobilepushsubscriptions = new LazyValue<>(() -> new GitLabMobilePushSubscriptionsApi(caller));
-        this.modelregistry = new LazyValue<>(() -> new GitLabProjectModelRegistryApi(caller));
+        this.mobilePushSubscriptions = new LazyValue<>(() -> new GitLabMobilePushSubscriptionsApi(caller));
+        this.modelRegistry = new LazyValue<>(() -> new GitLabProjectModelRegistryApi(caller));
         this.namespaces = new LazyValue<>(() -> new GitLabNamespacesApi(caller));
         this.notes = new LazyValue<>(() -> new GitLabNotesApi(caller));
-        this.notificationsettings = new LazyValue<>(() -> new GitLabNotificationSettingsApi(caller));
-        this.npmrepository = new LazyValue<>(() -> new GitLabProjectNPMRepositoryApi(caller));
-        this.nugetpackages = new LazyValue<>(() -> new GitLabProjectNuGetPackagesApi(caller));
-        this.offlinetransfers = new LazyValue<>(() -> new GitLabOfflineTransfersApi(caller));
-        this.opensourcelicensetemplates = new LazyValue<>(() -> new GitLabOpenSourceLicenseTemplatesApi(caller));
+        this.notificationSettings = new LazyValue<>(() -> new GitLabNotificationSettingsApi(caller));
+        this.npmRepository = new LazyValue<>(() -> new GitLabProjectNpmRepositoryApi(caller));
+        this.nugetPackages = new LazyValue<>(() -> new GitLabProjectNugetPackagesApi(caller));
+        this.offlineTransfers = new LazyValue<>(() -> new GitLabOfflineTransfersApi(caller));
+        this.openSourceLicenseTemplates = new LazyValue<>(() -> new GitLabOpenSourceLicenseTemplatesApi(caller));
         this.orbit = new LazyValue<>(() -> new GitLabOrbitApi(caller));
         this.organizations = new LazyValue<>(() -> new GitLabOrganizationsApi(caller));
         this.packages = new LazyValue<>(() -> new GitLabProjectPackagesApi(caller));
-        this.pagesdomains = new LazyValue<>(() -> new GitLabPagesDomainsApi(caller));
-        this.pagessettings = new LazyValue<>(() -> new GitLabProjectPagesSettingsApi(caller));
-        this.personalaccesstokens = new LazyValue<>(() -> new GitLabPersonalAccessTokensApi(caller));
+        this.pagesDomains = new LazyValue<>(() -> new GitLabPagesDomainsApi(caller));
+        this.pagesSettings = new LazyValue<>(() -> new GitLabProjectPagesSettingsApi(caller));
+        this.personalAccessTokens = new LazyValue<>(() -> new GitLabPersonalAccessTokensApi(caller));
         this.pipelines = new LazyValue<>(() -> new GitLabProjectPipelinesApi(caller));
-        this.pipelineschedules = new LazyValue<>(() -> new GitLabProjectPipelineSchedulesApi(caller));
-        this.pipelinetriggers = new LazyValue<>(() -> new GitLabProjectPipelineTriggersApi(caller));
-        this.planlimits = new LazyValue<>(() -> new GitLabPlanLimitsApi(caller));
-        this.projectaliases = new LazyValue<>(() -> new GitLabProjectAliasesApi(caller));
-        this.projectbadges = new LazyValue<>(() -> new GitLabProjectProjectBadgesApi(caller));
-        this.projectcicdjobtokenscope = new LazyValue<>(() -> new GitLabProjectProjectCICDJobTokenScopeApi(caller));
-        this.projectclusters = new LazyValue<>(() -> new GitLabProjectProjectClustersApi(caller));
-        this.projectforks = new LazyValue<>(() -> new GitLabProjectProjectForksApi(caller));
-        this.projectimport = new LazyValue<>(() -> new GitLabProjectImportApi(caller));
-        this.projectimportexport = new LazyValue<>(() -> new GitLabProjectProjectImportExportApi(caller));
-        this.projectlevelsecurefiles = new LazyValue<>(() -> new GitLabProjectProjectLevelSecureFilesApi(caller));
-        this.projectlevelvariables = new LazyValue<>(() -> new GitLabProjectProjectLevelVariablesApi(caller));
-        this.projectmilestones = new LazyValue<>(() -> new GitLabProjectProjectMilestonesApi(caller));
-        this.projectpushrules = new LazyValue<>(() -> new GitLabProjectProjectPushRulesApi(caller));
-        this.projectrelationsexport = new LazyValue<>(() -> new GitLabProjectProjectRelationsExportApi(caller));
-        this.projectrepositorystoragemoves = new LazyValue<>(() -> new GitLabProjectRepositoryStorageMovesApi(caller));
+        this.pipelineSchedules = new LazyValue<>(() -> new GitLabProjectPipelineSchedulesApi(caller));
+        this.pipelineTriggers = new LazyValue<>(() -> new GitLabProjectPipelineTriggersApi(caller));
+        this.planLimits = new LazyValue<>(() -> new GitLabPlanLimitsApi(caller));
+        this.projectAliases = new LazyValue<>(() -> new GitLabProjectAliasesApi(caller));
+        this.projectBadges = new LazyValue<>(() -> new GitLabProjectBadgesApi(caller));
+        this.projectCiCdJobTokenScope = new LazyValue<>(() -> new GitLabProjectCiCdJobTokenScopeApi(caller));
+        this.projectClusters = new LazyValue<>(() -> new GitLabProjectClustersApi(caller));
+        this.projectForks = new LazyValue<>(() -> new GitLabProjectForksApi(caller));
+        this.projectImport = new LazyValue<>(() -> new GitLabProjectImportApi(caller));
+        this.projectImportExport = new LazyValue<>(() -> new GitLabProjectImportExportApi(caller));
+        this.projectLevelSecureFiles = new LazyValue<>(() -> new GitLabProjectLevelSecureFilesApi(caller));
+        this.projectLevelVariables = new LazyValue<>(() -> new GitLabProjectLevelVariablesApi(caller));
+        this.projectMilestones = new LazyValue<>(() -> new GitLabProjectMilestonesApi(caller));
+        this.projectPushRules = new LazyValue<>(() -> new GitLabProjectPushRulesApi(caller));
+        this.projectRelationsExport = new LazyValue<>(() -> new GitLabProjectRelationsExportApi(caller));
+        this.projectRepositoryStorageMoves = new LazyValue<>(() -> new GitLabProjectRepositoryStorageMovesApi(caller));
         this.projects = new LazyValue<>(() -> new GitLabProjectsApi(caller));
-        this.projectsecuritysettings = new LazyValue<>(() -> new GitLabProjectProjectSecuritySettingsApi(caller));
-        this.projectsnippets = new LazyValue<>(() -> new GitLabProjectProjectSnippetsApi(caller));
-        this.projectstarring = new LazyValue<>(() -> new GitLabProjectProjectStarringApi(caller));
-        this.projectstatistics = new LazyValue<>(() -> new GitLabProjectProjectStatisticsApi(caller));
-        this.projecttemplates = new LazyValue<>(() -> new GitLabProjectProjectTemplatesApi(caller));
-        this.projectvulnerabilities = new LazyValue<>(() -> new GitLabProjectProjectVulnerabilitiesApi(caller));
-        this.projectwebhooks = new LazyValue<>(() -> new GitLabProjectProjectWebhooksApi(caller));
-        this.projectwikis = new LazyValue<>(() -> new GitLabProjectProjectWikisApi(caller));
-        this.protectedbranches = new LazyValue<>(() -> new GitLabProjectProtectedBranchesApi(caller));
-        this.protectedcontainerregistry = new LazyValue<>(() -> new GitLabProjectProtectedContainerRegistryApi(caller));
-        this.protectedenvironments = new LazyValue<>(() -> new GitLabProjectProtectedEnvironmentsApi(caller));
-        this.protectedpackages = new LazyValue<>(() -> new GitLabProjectProtectedPackagesApi(caller));
-        this.protectedtags = new LazyValue<>(() -> new GitLabProjectProtectedTagsApi(caller));
-        this.pullmirroring = new LazyValue<>(() -> new GitLabProjectPullMirroringApi(caller));
-        this.pypipackages = new LazyValue<>(() -> new GitLabProjectPyPIPackagesApi(caller));
-        this.releaselinks = new LazyValue<>(() -> new GitLabProjectReleaseLinksApi(caller));
+        this.projectSecuritySettings = new LazyValue<>(() -> new GitLabProjectSecuritySettingsApi(caller));
+        this.projectSnippets = new LazyValue<>(() -> new GitLabProjectSnippetsApi(caller));
+        this.projectStarring = new LazyValue<>(() -> new GitLabProjectStarringApi(caller));
+        this.projectStatistics = new LazyValue<>(() -> new GitLabProjectStatisticsApi(caller));
+        this.projectTemplates = new LazyValue<>(() -> new GitLabProjectTemplatesApi(caller));
+        this.projectVulnerabilities = new LazyValue<>(() -> new GitLabProjectVulnerabilitiesApi(caller));
+        this.projectWebhooks = new LazyValue<>(() -> new GitLabProjectWebhooksApi(caller));
+        this.projectWikis = new LazyValue<>(() -> new GitLabProjectWikisApi(caller));
+        this.protectedBranches = new LazyValue<>(() -> new GitLabProjectProtectedBranchesApi(caller));
+        this.protectedContainerRegistry = new LazyValue<>(() -> new GitLabProjectProtectedContainerRegistryApi(caller));
+        this.protectedEnvironments = new LazyValue<>(() -> new GitLabProjectProtectedEnvironmentsApi(caller));
+        this.protectedPackages = new LazyValue<>(() -> new GitLabProjectProtectedPackagesApi(caller));
+        this.protectedTags = new LazyValue<>(() -> new GitLabProjectProtectedTagsApi(caller));
+        this.pullMirroring = new LazyValue<>(() -> new GitLabProjectPullMirroringApi(caller));
+        this.pypiPackages = new LazyValue<>(() -> new GitLabProjectPypiPackagesApi(caller));
+        this.releaseLinks = new LazyValue<>(() -> new GitLabProjectReleaseLinksApi(caller));
         this.releases = new LazyValue<>(() -> new GitLabProjectReleasesApi(caller));
-        this.remotemirrors = new LazyValue<>(() -> new GitLabProjectRemoteMirrorsApi(caller));
+        this.remoteMirrors = new LazyValue<>(() -> new GitLabProjectRemoteMirrorsApi(caller));
         this.repositories = new LazyValue<>(() -> new GitLabProjectRepositoriesApi(caller));
-        this.repositoryfiles = new LazyValue<>(() -> new GitLabProjectRepositoryFilesApi(caller));
-        this.repositorysubmodules = new LazyValue<>(() -> new GitLabProjectRepositorySubmodulesApi(caller));
-        this.resourcegroup = new LazyValue<>(() -> new GitLabProjectResourceGroupApi(caller));
-        this.resourceiterationevents = new LazyValue<>(() -> new GitLabProjectResourceIterationEventsApi(caller));
-        this.resourcelabelevents = new LazyValue<>(() -> new GitLabResourceLabelEventsApi(caller));
-        this.resourcemilestoneevents = new LazyValue<>(() -> new GitLabProjectResourceMilestoneEventsApi(caller));
-        this.resourcestateevents = new LazyValue<>(() -> new GitLabResourceStateEventsApi(caller));
-        this.resourceweightevents = new LazyValue<>(() -> new GitLabProjectResourceWeightEventsApi(caller));
+        this.repositoryFiles = new LazyValue<>(() -> new GitLabProjectRepositoryFilesApi(caller));
+        this.repositorySubmodules = new LazyValue<>(() -> new GitLabProjectRepositorySubmodulesApi(caller));
+        this.resourceGroup = new LazyValue<>(() -> new GitLabProjectResourceGroupApi(caller));
+        this.resourceIterationEvents = new LazyValue<>(() -> new GitLabProjectResourceIterationEventsApi(caller));
+        this.resourceLabelEvents = new LazyValue<>(() -> new GitLabResourceLabelEventsApi(caller));
+        this.resourceMilestoneEvents = new LazyValue<>(() -> new GitLabProjectResourceMilestoneEventsApi(caller));
+        this.resourceStateEvents = new LazyValue<>(() -> new GitLabResourceStateEventsApi(caller));
+        this.resourceWeightEvents = new LazyValue<>(() -> new GitLabProjectResourceWeightEventsApi(caller));
         this.rollouts = new LazyValue<>(() -> new GitLabRolloutsApi(caller));
-        this.rubygems = new LazyValue<>(() -> new GitLabProjectRubyGemsApi(caller));
-        this.runnercontrollers = new LazyValue<>(() -> new GitLabRunnerControllersApi(caller));
-        this.runnercontrollertokens = new LazyValue<>(() -> new GitLabRunnerControllerTokensApi(caller));
+        this.rubyGems = new LazyValue<>(() -> new GitLabProjectRubyGemsApi(caller));
+        this.runnerControllers = new LazyValue<>(() -> new GitLabRunnerControllersApi(caller));
+        this.runnerControllerTokens = new LazyValue<>(() -> new GitLabRunnerControllerTokensApi(caller));
         this.runners = new LazyValue<>(() -> new GitLabRunnersApi(caller));
-        this.saml = new LazyValue<>(() -> new GitLabGroupSAMLApi(caller));
-        this.scim = new LazyValue<>(() -> new GitLabGroupSCIMApi(caller));
+        this.saml = new LazyValue<>(() -> new GitLabGroupSamlApi(caller));
+        this.scim = new LazyValue<>(() -> new GitLabGroupScimApi(caller));
         this.search = new LazyValue<>(() -> new GitLabSearchApi(caller));
-        this.searchadmin = new LazyValue<>(() -> new GitLabSearchAdminApi(caller));
-        this.serviceaccounts = new LazyValue<>(() -> new GitLabServiceAccountsApi(caller));
-        this.servicedata = new LazyValue<>(() -> new GitLabServiceDataApi(caller));
+        this.searchAdmin = new LazyValue<>(() -> new GitLabSearchAdminApi(caller));
+        this.serviceAccounts = new LazyValue<>(() -> new GitLabServiceAccountsApi(caller));
+        this.serviceData = new LazyValue<>(() -> new GitLabServiceDataApi(caller));
         this.settings = new LazyValue<>(() -> new GitLabSettingsApi(caller));
         this.sidekiq = new LazyValue<>(() -> new GitLabSidekiqApi(caller));
-        this.sidekiqmetrics = new LazyValue<>(() -> new GitLabSidekiqMetricsApi(caller));
-        this.sidekiqqueuesadministration = new LazyValue<>(() -> new GitLabSidekiqQueuesAdministrationApi(caller));
-        this.snippetrepositorystoragemoves = new LazyValue<>(() -> new GitLabSnippetRepositoryStorageMovesApi(caller));
-        this.softwarecompositionanalysis = new LazyValue<>(() -> new GitLabSoftwareCompositionAnalysisApi(caller));
+        this.sidekiqMetrics = new LazyValue<>(() -> new GitLabSidekiqMetricsApi(caller));
+        this.sidekiqQueuesAdministration = new LazyValue<>(() -> new GitLabSidekiqQueuesAdministrationApi(caller));
+        this.snippetRepositoryStorageMoves = new LazyValue<>(() -> new GitLabSnippetRepositoryStorageMovesApi(caller));
+        this.softwareCompositionAnalysis = new LazyValue<>(() -> new GitLabSoftwareCompositionAnalysisApi(caller));
         this.statistics = new LazyValue<>(() -> new GitLabStatisticsApi(caller));
         this.suggestions = new LazyValue<>(() -> new GitLabSuggestionsApi(caller));
-        this.systemhooks = new LazyValue<>(() -> new GitLabSystemHooksApi(caller));
+        this.systemHooks = new LazyValue<>(() -> new GitLabSystemHooksApi(caller));
         this.tags = new LazyValue<>(() -> new GitLabProjectTagsApi(caller));
-        this.terraformmodules = new LazyValue<>(() -> new GitLabProjectTerraformModulesApi(caller));
-        this.terraformstate = new LazyValue<>(() -> new GitLabProjectTerraformStateApi(caller));
-        this.todos = new LazyValue<>(() -> new GitLabToDosApi(caller));
-        this.tokenexchange = new LazyValue<>(() -> new GitLabTokenExchangeApi(caller));
+        this.terraformModules = new LazyValue<>(() -> new GitLabProjectTerraformModulesApi(caller));
+        this.terraformState = new LazyValue<>(() -> new GitLabProjectTerraformStateApi(caller));
+        this.todos = new LazyValue<>(() -> new GitLabTodosApi(caller));
+        this.tokenExchange = new LazyValue<>(() -> new GitLabTokenExchangeApi(caller));
+        this.tokenInformation = new LazyValue<>(() -> new GitLabTokenInformationApi(caller));
         this.topics = new LazyValue<>(() -> new GitLabTopicsApi(caller));
         this.unleash = new LazyValue<>(() -> new GitLabUnleashApi(caller));
-        this.userapplications = new LazyValue<>(() -> new GitLabUserApplicationsApi(caller));
-        this.useremailaddresses = new LazyValue<>(() -> new GitLabUserEmailAddressesApi(caller));
-        this.userfollowandunfollow = new LazyValue<>(() -> new GitLabUserFollowAndUnfollowApi(caller));
-        this.usermoderation = new LazyValue<>(() -> new GitLabUserModerationApi(caller));
+        this.userApplications = new LazyValue<>(() -> new GitLabUserApplicationsApi(caller));
+        this.userEmailAddresses = new LazyValue<>(() -> new GitLabUserEmailAddressesApi(caller));
+        this.userFollowAndUnfollow = new LazyValue<>(() -> new GitLabUserFollowAndUnfollowApi(caller));
+        this.userModeration = new LazyValue<>(() -> new GitLabUserModerationApi(caller));
         this.users = new LazyValue<>(() -> new GitLabUsersApi(caller));
-        this.usersshandgpgkeys = new LazyValue<>(() -> new GitLabUserSSHAndGPGKeysApi(caller));
-        this.usertokens = new LazyValue<>(() -> new GitLabUserTokensApi(caller));
-        this.validategitlabciymlfile = new LazyValue<>(() -> new GitLabProjectValidateGitlabCiYmlFileApi(caller));
-        this.vscode = new LazyValue<>(() -> new GitLabVSCodeApi(caller));
-        this.vulnerabilities = new LazyValue<>(() -> new GitLabProjectVulnerabilitiesApi(caller));
-        this.vulnerabilityfindings = new LazyValue<>(() -> new GitLabProjectVulnerabilityFindingsApi(caller));
-        this.webcommits = new LazyValue<>(() -> new GitLabWebCommitsApi(caller));
+        this.userSshAndGpgKeys = new LazyValue<>(() -> new GitLabUserSshAndGpgKeysApi(caller));
+        this.userTokens = new LazyValue<>(() -> new GitLabUserTokensApi(caller));
+        this.validateGitlabCiYmlFile = new LazyValue<>(() -> new GitLabProjectValidateGitlabCiYmlFileApi(caller));
+        this.vsCode = new LazyValue<>(() -> new GitLabVsCodeApi(caller));
+        this.vulnerabilities = new LazyValue<>(() -> new GitLabVulnerabilitiesApi(caller));
+        this.vulnerabilityFindings = new LazyValue<>(() -> new GitLabProjectVulnerabilityFindingsApi(caller));
+        this.webCommits = new LazyValue<>(() -> new GitLabWebCommitsApi(caller));
     }
 
-    /**
-     * The APIs over the caller of {@code client}.
-     *
-     * @param client the client that sends the calls
-     * @return the facade
-     * @throws NullPointerException if {@code client} is {@code null}
-     */
     public static GitLab of(final GitLabClient client) {
         return new GitLab(GitLabCaller.of(client));
     }
 
-    /**
-     * The accessrequests API.
-     *
-     * @return the API
-     */
-    public GitLabAccessRequestsApi accessrequests() {
-        return accessrequests.get();
+    public GitLabAccessRequestsApi accessRequests() {
+        return accessRequests.get();
     }
 
-    /**
-     * The accesstokens API.
-     *
-     * @return the API
-     */
-    public GitLabAccessTokensApi accesstokens() {
-        return accesstokens.get();
+    public GitLabAccessTokensApi accessTokens() {
+        return accessTokens.get();
     }
 
-    /**
-     * The activecontext API.
-     *
-     * @return the API
-     */
-    public GitLabActiveContextApi activecontext() {
-        return activecontext.get();
+    public GitLabActiveContextApi activeContext() {
+        return activeContext.get();
     }
 
-    /**
-     * The advancedsearchrollout API.
-     *
-     * @return the API
-     */
-    public GitLabAdvancedSearchRolloutApi advancedsearchrollout() {
-        return advancedsearchrollout.get();
+    public GitLabAdvancedSearchRolloutApi advancedSearchRollout() {
+        return advancedSearchRollout.get();
     }
 
-    /**
-     * The agents API.
-     *
-     * @return the API
-     */
     public GitLabProjectAgentsApi agents() {
         return agents.get();
     }
 
-    /**
-     * The alertmanagementalerts API.
-     *
-     * @return the API
-     */
-    public GitLabProjectAlertManagementAlertsApi alertmanagementalerts() {
-        return alertmanagementalerts.get();
+    public GitLabProjectAlertManagementAlertsApi alertManagementAlerts() {
+        return alertManagementAlerts.get();
     }
 
-    /**
-     * The analytics API.
-     *
-     * @return the API
-     */
     public GitLabAnalyticsApi analytics() {
         return analytics.get();
     }
 
-    /**
-     * The appearance API.
-     *
-     * @return the API
-     */
     public GitLabAppearanceApi appearance() {
         return appearance.get();
     }
 
-    /**
-     * The applications API.
-     *
-     * @return the API
-     */
     public GitLabApplicationsApi applications() {
         return applications.get();
     }
 
-    /**
-     * The attestations API.
-     *
-     * @return the API
-     */
     public GitLabProjectAttestationsApi attestations() {
         return attestations.get();
     }
 
-    /**
-     * The auditevents API.
-     *
-     * @return the API
-     */
-    public GitLabAuditEventsApi auditevents() {
-        return auditevents.get();
+    public GitLabAuditEventsApi auditEvents() {
+        return auditEvents.get();
     }
 
-    /**
-     * The authn API.
-     *
-     * @return the API
-     */
     public GitLabAuthnApi authn() {
         return authn.get();
     }
 
-    /**
-     * The avatar API.
-     *
-     * @return the API
-     */
     public GitLabAvatarApi avatar() {
         return avatar.get();
     }
 
-    /**
-     * The batchedbackgroundmigrations API.
-     *
-     * @return the API
-     */
-    public GitLabBatchedBackgroundMigrationsApi batchedbackgroundmigrations() {
-        return batchedbackgroundmigrations.get();
+    public GitLabBatchedBackgroundMigrationsApi batchedBackgroundMigrations() {
+        return batchedBackgroundMigrations.get();
     }
 
-    /**
-     * The branches API.
-     *
-     * @return the API
-     */
     public GitLabProjectBranchesApi branches() {
         return branches.get();
     }
 
-    /**
-     * The broadcastmessages API.
-     *
-     * @return the API
-     */
-    public GitLabBroadcastMessagesApi broadcastmessages() {
-        return broadcastmessages.get();
+    public GitLabBroadcastMessagesApi broadcastMessages() {
+        return broadcastMessages.get();
     }
 
-    /**
-     * The clusterdiscoverycertificatebaseddeprecated API.
-     *
-     * @return the API
-     */
-    public GitLabClusterDiscoveryCertificateBasedDeprecatedApi clusterdiscoverycertificatebaseddeprecated() {
-        return clusterdiscoverycertificatebaseddeprecated.get();
+    public GitLabClusterDiscoveryCertificateBasedDeprecatedApi clusterDiscoveryCertificateBasedDeprecated() {
+        return clusterDiscoveryCertificateBasedDeprecated.get();
     }
 
-    /**
-     * The codereviewanalytics API.
-     *
-     * @return the API
-     */
-    public GitLabCodeReviewAnalyticsApi codereviewanalytics() {
-        return codereviewanalytics.get();
+    public GitLabCodeReviewAnalyticsApi codeReviewAnalytics() {
+        return codeReviewAnalytics.get();
     }
 
-    /**
-     * The codesearch API.
-     *
-     * @return the API
-     */
-    public GitLabCodeSearchApi codesearch() {
-        return codesearch.get();
+    public GitLabCodeSearchApi codeSearch() {
+        return codeSearch.get();
     }
 
-    /**
-     * The codesnippets API.
-     *
-     * @return the API
-     */
-    public GitLabCodeSnippetsApi codesnippets() {
-        return codesnippets.get();
+    public GitLabCodeSnippetsApi codeSnippets() {
+        return codeSnippets.get();
     }
 
-    /**
-     * The codesuggestions API.
-     *
-     * @return the API
-     */
-    public GitLabCodeSuggestionsApi codesuggestions() {
-        return codesuggestions.get();
+    public GitLabCodeSuggestionsApi codeSuggestions() {
+        return codeSuggestions.get();
     }
 
-    /**
-     * The commits API.
-     *
-     * @return the API
-     */
     public GitLabProjectCommitsApi commits() {
         return commits.get();
     }
 
-    /**
-     * The complianceandpolicysettings API.
-     *
-     * @return the API
-     */
-    public GitLabComplianceAndPolicySettingsApi complianceandpolicysettings() {
-        return complianceandpolicysettings.get();
+    public GitLabComplianceAndPolicySettingsApi complianceAndPolicySettings() {
+        return complianceAndPolicySettings.get();
     }
 
-    /**
-     * The composerdistributions API.
-     *
-     * @return the API
-     */
-    public GitLabProjectComposerDistributionsApi composerdistributions() {
-        return composerdistributions.get();
+    public GitLabProjectComposerDistributionsApi composerDistributions() {
+        return composerDistributions.get();
     }
 
-    /**
-     * The conanv1distributions API.
-     *
-     * @return the API
-     */
-    public GitLabProjectConanV1DistributionsApi conanv1distributions() {
-        return conanv1distributions.get();
+    public GitLabProjectConanV1DistributionsApi conanV1Distributions() {
+        return conanV1Distributions.get();
     }
 
-    /**
-     * The conanv2distributions API.
-     *
-     * @return the API
-     */
-    public GitLabProjectConanV2DistributionsApi conanv2distributions() {
-        return conanv2distributions.get();
+    public GitLabProjectConanV2DistributionsApi conanV2Distributions() {
+        return conanV2Distributions.get();
     }
 
-    /**
-     * The containerregistry API.
-     *
-     * @return the API
-     */
-    public GitLabProjectContainerRegistryApi containerregistry() {
-        return containerregistry.get();
+    public GitLabProjectContainerRegistryApi containerRegistry() {
+        return containerRegistry.get();
     }
 
-    /**
-     * The containerregistryprotectiontagrules API.
-     *
-     * @return the API
-     */
-    public GitLabProjectContainerRegistryProtectionTagRulesApi containerregistryprotectiontagrules() {
-        return containerregistryprotectiontagrules.get();
+    public GitLabProjectContainerRegistryProtectionTagRulesApi containerRegistryProtectionTagRules() {
+        return containerRegistryProtectionTagRules.get();
     }
 
-    /**
-     * The customattributes API.
-     *
-     * @return the API
-     */
-    public GitLabCustomAttributesApi customattributes() {
-        return customattributes.get();
+    public GitLabCustomAttributesApi customAttributes() {
+        return customAttributes.get();
     }
 
-    /**
-     * The databasedictionary API.
-     *
-     * @return the API
-     */
-    public GitLabDatabaseDictionaryApi databasedictionary() {
-        return databasedictionary.get();
+    public GitLabDatabaseDictionaryApi databaseDictionary() {
+        return databaseDictionary.get();
     }
 
-    /**
-     * The databasemigrations API.
-     *
-     * @return the API
-     */
-    public GitLabDatabaseMigrationsApi databasemigrations() {
-        return databasemigrations.get();
+    public GitLabDatabaseMigrationsApi databaseMigrations() {
+        return databaseMigrations.get();
     }
 
-    /**
-     * The datamanagement API.
-     *
-     * @return the API
-     */
-    public GitLabDataManagementApi datamanagement() {
-        return datamanagement.get();
+    public GitLabDataManagementApi dataManagement() {
+        return dataManagement.get();
     }
 
-    /**
-     * The debiandistributions API.
-     *
-     * @return the API
-     */
-    public GitLabDebianDistributionsApi debiandistributions() {
-        return debiandistributions.get();
+    public GitLabDebianDistributionsApi debianDistributions() {
+        return debianDistributions.get();
     }
 
-    /**
-     * The debianpackages API.
-     *
-     * @return the API
-     */
-    public GitLabProjectDebianPackagesApi debianpackages() {
-        return debianpackages.get();
+    public GitLabProjectDebianPackagesApi debianPackages() {
+        return debianPackages.get();
     }
 
-    /**
-     * The dependencies API.
-     *
-     * @return the API
-     */
     public GitLabProjectDependenciesApi dependencies() {
         return dependencies.get();
     }
 
-    /**
-     * The dependencylistexports API.
-     *
-     * @return the API
-     */
-    public GitLabDependencyListExportsApi dependencylistexports() {
-        return dependencylistexports.get();
+    public GitLabDependencyListExportsApi dependencyListExports() {
+        return dependencyListExports.get();
     }
 
-    /**
-     * The dependencymanagement API.
-     *
-     * @return the API
-     */
-    public GitLabDependencyManagementApi dependencymanagement() {
-        return dependencymanagement.get();
+    public GitLabDependencyManagementApi dependencyManagement() {
+        return dependencyManagement.get();
     }
 
-    /**
-     * The dependencyproxy API.
-     *
-     * @return the API
-     */
-    public GitLabGroupDependencyProxyApi dependencyproxy() {
-        return dependencyproxy.get();
+    public GitLabGroupDependencyProxyApi dependencyProxy() {
+        return dependencyProxy.get();
     }
 
-    /**
-     * The deploykeys API.
-     *
-     * @return the API
-     */
-    public GitLabDeployKeysApi deploykeys() {
-        return deploykeys.get();
+    public GitLabDeployKeysApi deployKeys() {
+        return deployKeys.get();
     }
 
-    /**
-     * The deployments API.
-     *
-     * @return the API
-     */
     public GitLabProjectDeploymentsApi deployments() {
         return deployments.get();
     }
 
-    /**
-     * The deploytokens API.
-     *
-     * @return the API
-     */
-    public GitLabDeployTokensApi deploytokens() {
-        return deploytokens.get();
+    public GitLabDeployTokensApi deployTokens() {
+        return deployTokens.get();
     }
 
-    /**
-     * The devopsresearchandassessmentdorametrics API.
-     *
-     * @return the API
-     */
-    public GitLabDevOpsResearchAndAssessmentDORAMetricsApi devopsresearchandassessmentdorametrics() {
-        return devopsresearchandassessmentdorametrics.get();
+    public GitLabDevOpsResearchAndAssessmentDoraMetricsApi devOpsResearchAndAssessmentDoraMetrics() {
+        return devOpsResearchAndAssessmentDoraMetrics.get();
     }
 
-    /**
-     * The discussions API.
-     *
-     * @return the API
-     */
     public GitLabDiscussionsApi discussions() {
         return discussions.get();
     }
 
-    /**
-     * The dockerfiletemplates API.
-     *
-     * @return the API
-     */
-    public GitLabDockerfileTemplatesApi dockerfiletemplates() {
-        return dockerfiletemplates.get();
+    public GitLabDockerfileTemplatesApi dockerfileTemplates() {
+        return dockerfileTemplates.get();
     }
 
-    /**
-     * The draftnotes API.
-     *
-     * @return the API
-     */
-    public GitLabProjectDraftNotesApi draftnotes() {
-        return draftnotes.get();
+    public GitLabProjectDraftNotesApi draftNotes() {
+        return draftNotes.get();
     }
 
-    /**
-     * The emojireactions API.
-     *
-     * @return the API
-     */
-    public GitLabProjectEmojiReactionsApi emojireactions() {
-        return emojireactions.get();
+    public GitLabProjectEmojiReactionsApi emojiReactions() {
+        return emojiReactions.get();
     }
 
-    /**
-     * The environments API.
-     *
-     * @return the API
-     */
     public GitLabProjectEnvironmentsApi environments() {
         return environments.get();
     }
 
-    /**
-     * The epicissues API.
-     *
-     * @return the API
-     */
-    public GitLabGroupEpicIssuesApi epicissues() {
-        return epicissues.get();
+    public GitLabGroupEpicIssuesApi epicIssues() {
+        return epicIssues.get();
     }
 
-    /**
-     * The epiclinks API.
-     *
-     * @return the API
-     */
-    public GitLabGroupEpicLinksApi epiclinks() {
-        return epiclinks.get();
+    public GitLabGroupEpicLinksApi epicLinks() {
+        return epicLinks.get();
     }
 
-    /**
-     * The epics API.
-     *
-     * @return the API
-     */
     public GitLabGroupEpicsApi epics() {
         return epics.get();
     }
 
-    /**
-     * The errortracking API.
-     *
-     * @return the API
-     */
-    public GitLabProjectErrorTrackingApi errortracking() {
-        return errortracking.get();
+    public GitLabProjectErrorTrackingApi errorTracking() {
+        return errorTracking.get();
     }
 
-    /**
-     * The events API.
-     *
-     * @return the API
-     */
     public GitLabEventsApi events() {
         return events.get();
     }
 
-    /**
-     * The experiments API.
-     *
-     * @return the API
-     */
     public GitLabExperimentsApi experiments() {
         return experiments.get();
     }
 
-    /**
-     * The externalstatuschecks API.
-     *
-     * @return the API
-     */
-    public GitLabProjectExternalStatusChecksApi externalstatuschecks() {
-        return externalstatuschecks.get();
+    public GitLabProjectExternalStatusChecksApi externalStatusChecks() {
+        return externalStatusChecks.get();
     }
 
-    /**
-     * The featureflags API.
-     *
-     * @return the API
-     */
-    public GitLabFeatureFlagsApi featureflags() {
-        return featureflags.get();
+    public GitLabFeatureFlagsApi featureFlags() {
+        return featureFlags.get();
     }
 
-    /**
-     * The featureflaguserlists API.
-     *
-     * @return the API
-     */
-    public GitLabProjectFeatureFlagUserListsApi featureflaguserlists() {
-        return featureflaguserlists.get();
+    public GitLabProjectFeatureFlagUserListsApi featureFlagUserLists() {
+        return featureFlagUserLists.get();
     }
 
-    /**
-     * The freezeperiods API.
-     *
-     * @return the API
-     */
-    public GitLabProjectFreezePeriodsApi freezeperiods() {
-        return freezeperiods.get();
+    public GitLabProjectFreezePeriodsApi freezePeriods() {
+        return freezePeriods.get();
     }
 
-    /**
-     * The geo API.
-     *
-     * @return the API
-     */
+    public GitLabGenericApi generic() {
+        return generic.get();
+    }
+
     public GitLabGeoApi geo() {
         return geo.get();
     }
 
-    /**
-     * The geonodes API.
-     *
-     * @return the API
-     */
-    public GitLabGeoNodesApi geonodes() {
-        return geonodes.get();
+    public GitLabGeoNodesApi geoNodes() {
+        return geoNodes.get();
     }
 
-    /**
-     * The geosites API.
-     *
-     * @return the API
-     */
-    public GitLabGeoSitesApi geosites() {
-        return geosites.get();
+    public GitLabGeoSitesApi geoSites() {
+        return geoSites.get();
     }
 
-    /**
-     * The gitignoretemplates API.
-     *
-     * @return the API
-     */
-    public GitLabGitignoreTemplatesApi gitignoretemplates() {
-        return gitignoretemplates.get();
+    public GitLabGitignoreTemplatesApi gitignoreTemplates() {
+        return gitignoreTemplates.get();
     }
 
-    /**
-     * The gitlabcicdyamltemplates API.
-     *
-     * @return the API
-     */
-    public GitLabCICDYAMLTemplatesApi gitlabcicdyamltemplates() {
-        return gitlabcicdyamltemplates.get();
+    public GitLabCiCdYamlTemplatesApi ciCdYamlTemplates() {
+        return ciCdYamlTemplates.get();
     }
 
-    /**
-     * The gitlabduo API.
-     *
-     * @return the API
-     */
-    public GitLabDuoApi gitlabduo() {
-        return gitlabduo.get();
+    public GitLabDuoApi duo() {
+        return duo.get();
     }
 
-    /**
-     * The gitlabduoagentplatformflows API.
-     *
-     * @return the API
-     */
-    public GitLabDuoAgentPlatformFlowsApi gitlabduoagentplatformflows() {
-        return gitlabduoagentplatformflows.get();
+    public GitLabDuoAgentPlatformFlowsApi duoAgentPlatformFlows() {
+        return duoAgentPlatformFlows.get();
     }
 
-    /**
-     * The gitlabduochatcompletions API.
-     *
-     * @return the API
-     */
-    public GitLabDuoChatCompletionsApi gitlabduochatcompletions() {
-        return gitlabduochatcompletions.get();
+    public GitLabDuoChatCompletionsApi duoChatCompletions() {
+        return duoChatCompletions.get();
     }
 
-    /**
-     * The glql API.
-     *
-     * @return the API
-     */
-    public GitLabGLQLApi glql() {
+    public GitLabGlqlApi glql() {
         return glql.get();
     }
 
-    /**
-     * The googlecloudintegration API.
-     *
-     * @return the API
-     */
-    public GitLabProjectGoogleCloudIntegrationApi googlecloudintegration() {
-        return googlecloudintegration.get();
+    public GitLabProjectGoogleCloudIntegrationApi googleCloudIntegration() {
+        return googleCloudIntegration.get();
     }
 
-    /**
-     * The goproxy API.
-     *
-     * @return the API
-     */
-    public GitLabProjectGoProxyApi goproxy() {
-        return goproxy.get();
+    public GitLabProjectGoProxyApi goProxy() {
+        return goProxy.get();
     }
 
-    /**
-     * The groupandprojectmigrationbydirecttransfer API.
-     *
-     * @return the API
-     */
-    public GitLabGroupAndProjectMigrationByDirectTransferApi groupandprojectmigrationbydirecttransfer() {
-        return groupandprojectmigrationbydirecttransfer.get();
+    public GitLabGroupAndProjectMigrationByDirectTransferApi groupAndProjectMigrationByDirectTransfer() {
+        return groupAndProjectMigrationByDirectTransfer.get();
     }
 
-    /**
-     * The groupbadges API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupBadgesApi groupbadges() {
-        return groupbadges.get();
+    public GitLabGroupApplicationsApi groupApplications() {
+        return groupApplications.get();
     }
 
-    /**
-     * The groupenterpriseusers API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupEnterpriseUsersApi groupenterpriseusers() {
-        return groupenterpriseusers.get();
+    public GitLabGroupBadgesApi groupBadges() {
+        return groupBadges.get();
     }
 
-    /**
-     * The groupepicboards API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupEpicBoardsApi groupepicboards() {
-        return groupepicboards.get();
+    public GitLabGroupEnterpriseUsersApi groupEnterpriseUsers() {
+        return groupEnterpriseUsers.get();
     }
 
-    /**
-     * The groupimportandexport API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupImportAndExportApi groupimportandexport() {
-        return groupimportandexport.get();
+    public GitLabGroupEpicBoardsApi groupEpicBoards() {
+        return groupEpicBoards.get();
     }
 
-    /**
-     * The groupintegrations API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupIntegrationsApi groupintegrations() {
-        return groupintegrations.get();
+    public GitLabGroupImportAndExportApi groupImportAndExport() {
+        return groupImportAndExport.get();
     }
 
-    /**
-     * The groupissueboards API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupIssueBoardsApi groupissueboards() {
-        return groupissueboards.get();
+    public GitLabGroupIntegrationsApi groupIntegrations() {
+        return groupIntegrations.get();
     }
 
-    /**
-     * The groupiterations API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupIterationsApi groupiterations() {
-        return groupiterations.get();
+    public GitLabGroupIssueBoardsApi groupIssueBoards() {
+        return groupIssueBoards.get();
     }
 
-    /**
-     * The grouplabels API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupLabelsApi grouplabels() {
-        return grouplabels.get();
+    public GitLabGroupIterationsApi groupIterations() {
+        return groupIterations.get();
     }
 
-    /**
-     * The grouplevelprotectedbranches API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupLevelProtectedBranchesApi grouplevelprotectedbranches() {
-        return grouplevelprotectedbranches.get();
+    public GitLabGroupLabelsApi groupLabels() {
+        return groupLabels.get();
     }
 
-    /**
-     * The grouplevelprotectedenvironments API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupLevelProtectedEnvironmentsApi grouplevelprotectedenvironments() {
-        return grouplevelprotectedenvironments.get();
+    public GitLabGroupLevelProtectedBranchesApi groupLevelProtectedBranches() {
+        return groupLevelProtectedBranches.get();
     }
 
-    /**
-     * The grouplevelvariables API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupLevelVariablesApi grouplevelvariables() {
-        return grouplevelvariables.get();
+    public GitLabGroupLevelProtectedEnvironmentsApi groupLevelProtectedEnvironments() {
+        return groupLevelProtectedEnvironments.get();
     }
 
-    /**
-     * The groupmarkdownuploads API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupMarkdownUploadsApi groupmarkdownuploads() {
-        return groupmarkdownuploads.get();
+    public GitLabGroupLevelVariablesApi groupLevelVariables() {
+        return groupLevelVariables.get();
     }
 
-    /**
-     * The groupmilestones API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupMilestonesApi groupmilestones() {
-        return groupmilestones.get();
+    public GitLabGroupMarkdownUploadsApi groupMarkdownUploads() {
+        return groupMarkdownUploads.get();
     }
 
-    /**
-     * The groupplaceholderreassignments API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupPlaceholderReassignmentsApi groupplaceholderreassignments() {
-        return groupplaceholderreassignments.get();
+    public GitLabGroupMilestonesApi groupMilestones() {
+        return groupMilestones.get();
     }
 
-    /**
-     * The grouppushrules API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupPushRulesApi grouppushrules() {
-        return grouppushrules.get();
+    public GitLabGroupPlaceholderReassignmentsApi groupPlaceholderReassignments() {
+        return groupPlaceholderReassignments.get();
     }
 
-    /**
-     * The groupreleases API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupReleasesApi groupreleases() {
-        return groupreleases.get();
+    public GitLabGroupPushRulesApi groupPushRules() {
+        return groupPushRules.get();
     }
 
-    /**
-     * The grouprepositorystoragemoves API.
-     *
-     * @return the API
-     */
-    public GitLabGroupRepositoryStorageMovesApi grouprepositorystoragemoves() {
-        return grouprepositorystoragemoves.get();
+    public GitLabGroupReleasesApi groupReleases() {
+        return groupReleases.get();
     }
 
-    /**
-     * The groups API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupsApi groups() {
+    public GitLabGroupRepositoryStorageMovesApi groupRepositoryStorageMoves() {
+        return groupRepositoryStorageMoves.get();
+    }
+
+    public GitLabGroupApi groups() {
         return groups.get();
     }
 
-    /**
-     * The groupsecuritysettings API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupSecuritySettingsApi groupsecuritysettings() {
-        return groupsecuritysettings.get();
+    public GitLabGroupSecuritySettingsApi groupSecuritySettings() {
+        return groupSecuritySettings.get();
     }
 
-    /**
-     * The groupsshcertificates API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupSSHCertificatesApi groupsshcertificates() {
-        return groupsshcertificates.get();
+    public GitLabGroupSshCertificatesApi groupSshCertificates() {
+        return groupSshCertificates.get();
     }
 
-    /**
-     * The groupwebhooks API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupWebhooksApi groupwebhooks() {
-        return groupwebhooks.get();
+    public GitLabGroupWebhooksApi groupWebhooks() {
+        return groupWebhooks.get();
     }
 
-    /**
-     * The groupwikis API.
-     *
-     * @return the API
-     */
-    public GitLabGroupGroupWikisApi groupwikis() {
-        return groupwikis.get();
+    public GitLabGroupWikisApi groupWikis() {
+        return groupWikis.get();
     }
 
-    /**
-     * The importrepositoryfrombitbucketserver API.
-     *
-     * @return the API
-     */
-    public GitLabImportRepositoryFromBitbucketServerApi importrepositoryfrombitbucketserver() {
-        return importrepositoryfrombitbucketserver.get();
+    public GitLabImportRepositoryFromBitbucketServerApi importRepositoryFromBitbucketServer() {
+        return importRepositoryFromBitbucketServer.get();
     }
 
-    /**
-     * The importrepositoryfromgithub API.
-     *
-     * @return the API
-     */
-    public GitLabImportRepositoryFromGitHubApi importrepositoryfromgithub() {
-        return importrepositoryfromgithub.get();
+    public GitLabImportRepositoryFromGitHubApi importRepositoryFromGitHub() {
+        return importRepositoryFromGitHub.get();
     }
 
-    /**
-     * The instanceclusters API.
-     *
-     * @return the API
-     */
-    public GitLabInstanceClustersApi instanceclusters() {
-        return instanceclusters.get();
+    public GitLabInstanceClustersApi instanceClusters() {
+        return instanceClusters.get();
     }
 
-    /**
-     * The instancelevelcicdvariables API.
-     *
-     * @return the API
-     */
-    public GitLabInstanceLevelCICDVariablesApi instancelevelcicdvariables() {
-        return instancelevelcicdvariables.get();
+    public GitLabInstanceLevelCiCdVariablesApi instanceLevelCiCdVariables() {
+        return instanceLevelCiCdVariables.get();
     }
 
-    /**
-     * The integrations API.
-     *
-     * @return the API
-     */
     public GitLabProjectIntegrationsApi integrations() {
         return integrations.get();
     }
 
-    /**
-     * The invitations API.
-     *
-     * @return the API
-     */
     public GitLabInvitationsApi invitations() {
         return invitations.get();
     }
 
-    /**
-     * The issueboards API.
-     *
-     * @return the API
-     */
-    public GitLabProjectIssueBoardsApi issueboards() {
-        return issueboards.get();
+    public GitLabProjectIssueBoardsApi issueBoards() {
+        return issueBoards.get();
     }
 
-    /**
-     * The issuelinks API.
-     *
-     * @return the API
-     */
-    public GitLabProjectIssueLinksApi issuelinks() {
-        return issuelinks.get();
+    public GitLabProjectIssueLinksApi issueLinks() {
+        return issueLinks.get();
     }
 
-    /**
-     * The issues API.
-     *
-     * @return the API
-     */
     public GitLabIssuesApi issues() {
         return issues.get();
     }
 
-    /**
-     * The issuesstatistics API.
-     *
-     * @return the API
-     */
-    public GitLabIssuesStatisticsApi issuesstatistics() {
-        return issuesstatistics.get();
+    public GitLabIssuesStatisticsApi issuesStatistics() {
+        return issuesStatistics.get();
     }
 
-    /**
-     * The iterations API.
-     *
-     * @return the API
-     */
     public GitLabProjectIterationsApi iterations() {
         return iterations.get();
     }
 
-    /**
-     * The jiraconnectsubscriptions API.
-     *
-     * @return the API
-     */
-    public GitLabJiraConnectSubscriptionsApi jiraconnectsubscriptions() {
-        return jiraconnectsubscriptions.get();
+    public GitLabJiraConnectSubscriptionsApi jiraConnectSubscriptions() {
+        return jiraConnectSubscriptions.get();
     }
 
-    /**
-     * The jiraforgeinstallation API.
-     *
-     * @return the API
-     */
-    public GitLabJiraForgeInstallationApi jiraforgeinstallation() {
-        return jiraforgeinstallation.get();
+    public GitLabJiraForgeInstallationApi jiraForgeInstallation() {
+        return jiraForgeInstallation.get();
     }
 
-    /**
-     * The jiraforgesubscriptions API.
-     *
-     * @return the API
-     */
-    public GitLabJiraForgeSubscriptionsApi jiraforgesubscriptions() {
-        return jiraforgesubscriptions.get();
+    public GitLabJiraForgeSubscriptionsApi jiraForgeSubscriptions() {
+        return jiraForgeSubscriptions.get();
     }
 
-    /**
-     * The jiraforgeuserdelegation API.
-     *
-     * @return the API
-     */
-    public GitLabJiraForgeUserDelegationApi jiraforgeuserdelegation() {
-        return jiraforgeuserdelegation.get();
+    public GitLabJiraForgeUserDelegationApi jiraForgeUserDelegation() {
+        return jiraForgeUserDelegation.get();
     }
 
-    /**
-     * The jobs API.
-     *
-     * @return the API
-     */
     public GitLabJobsApi jobs() {
         return jobs.get();
     }
 
-    /**
-     * The jobsartifacts API.
-     *
-     * @return the API
-     */
-    public GitLabProjectJobsArtifactsApi jobsartifacts() {
-        return jobsartifacts.get();
+    public GitLabProjectJobsArtifactsApi jobsArtifacts() {
+        return jobsArtifacts.get();
     }
 
-    /**
-     * The keys API.
-     *
-     * @return the API
-     */
     public GitLabKeysApi keys() {
         return keys.get();
     }
 
-    /**
-     * The knowledgegraph API.
-     *
-     * @return the API
-     */
-    public GitLabKnowledgeGraphApi knowledgegraph() {
-        return knowledgegraph.get();
+    public GitLabKnowledgeGraphApi knowledgeGraph() {
+        return knowledgeGraph.get();
     }
 
-    /**
-     * The labels API.
-     *
-     * @return the API
-     */
     public GitLabProjectLabelsApi labels() {
         return labels.get();
     }
 
-    /**
-     * The ldap API.
-     *
-     * @return the API
-     */
-    public GitLabLDAPApi ldap() {
+    public GitLabLdapApi ldap() {
         return ldap.get();
     }
 
-    /**
-     * The ldapgrouplinks API.
-     *
-     * @return the API
-     */
-    public GitLabGroupLDAPGroupLinksApi ldapgrouplinks() {
-        return ldapgrouplinks.get();
+    public GitLabGroupLdapGroupLinksApi ldapGroupLinks() {
+        return ldapGroupLinks.get();
     }
 
-    /**
-     * The license API.
-     *
-     * @return the API
-     */
     public GitLabLicenseApi license() {
         return license.get();
     }
 
-    /**
-     * The linkedepics API.
-     *
-     * @return the API
-     */
-    public GitLabGroupLinkedEpicsApi linkedepics() {
-        return linkedepics.get();
+    public GitLabGroupLinkedEpicsApi linkedEpics() {
+        return linkedEpics.get();
     }
 
-    /**
-     * The markdown API.
-     *
-     * @return the API
-     */
     public GitLabMarkdownApi markdown() {
         return markdown.get();
     }
 
-    /**
-     * The markdownuploads API.
-     *
-     * @return the API
-     */
-    public GitLabProjectMarkdownUploadsApi markdownuploads() {
-        return markdownuploads.get();
+    public GitLabProjectMarkdownUploadsApi markdownUploads() {
+        return markdownUploads.get();
     }
 
-    /**
-     * The mavenrepository API.
-     *
-     * @return the API
-     */
-    public GitLabProjectMavenRepositoryApi mavenrepository() {
-        return mavenrepository.get();
+    public GitLabProjectMavenRepositoryApi mavenRepository() {
+        return mavenRepository.get();
     }
 
-    /**
-     * The memberroles API.
-     *
-     * @return the API
-     */
-    public GitLabGroupMemberRolesApi memberroles() {
-        return memberroles.get();
+    public GitLabMcpApi mcp() {
+        return mcp.get();
     }
 
-    /**
-     * The members API.
-     *
-     * @return the API
-     */
+    public GitLabGroupMemberRolesApi memberRoles() {
+        return memberRoles.get();
+    }
+
     public GitLabMembersApi members() {
         return members.get();
     }
 
-    /**
-     * The mergerequestapprovals API.
-     *
-     * @return the API
-     */
-    public GitLabProjectMergeRequestApprovalsApi mergerequestapprovals() {
-        return mergerequestapprovals.get();
+    public GitLabProjectMergeRequestApprovalsApi mergeRequestApprovals() {
+        return mergeRequestApprovals.get();
     }
 
-    /**
-     * The mergerequestapprovalsettings API.
-     *
-     * @return the API
-     */
-    public GitLabMergeRequestApprovalSettingsApi mergerequestapprovalsettings() {
-        return mergerequestapprovalsettings.get();
+    public GitLabMergeRequestApprovalSettingsApi mergeRequestApprovalSettings() {
+        return mergeRequestApprovalSettings.get();
     }
 
-    /**
-     * The mergerequestcontextcommits API.
-     *
-     * @return the API
-     */
-    public GitLabProjectMergeRequestContextCommitsApi mergerequestcontextcommits() {
-        return mergerequestcontextcommits.get();
+    public GitLabProjectMergeRequestContextCommitsApi mergeRequestContextCommits() {
+        return mergeRequestContextCommits.get();
     }
 
-    /**
-     * The mergerequests API.
-     *
-     * @return the API
-     */
-    public GitLabMergeRequestsApi mergerequests() {
-        return mergerequests.get();
+    public GitLabMergeRequestsApi mergeRequests() {
+        return mergeRequests.get();
     }
 
-    /**
-     * The mergetrains API.
-     *
-     * @return the API
-     */
-    public GitLabProjectMergeTrainsApi mergetrains() {
-        return mergetrains.get();
+    public GitLabProjectMergeTrainsApi mergeTrains() {
+        return mergeTrains.get();
     }
 
-    /**
-     * The metadata API.
-     *
-     * @return the API
-     */
     public GitLabProjectMetadataApi metadata() {
         return metadata.get();
     }
 
-    /**
-     * The migrations API.
-     *
-     * @return the API
-     */
     public GitLabMigrationsApi migrations() {
         return migrations.get();
     }
 
-    /**
-     * The mobilepushsubscriptions API.
-     *
-     * @return the API
-     */
-    public GitLabMobilePushSubscriptionsApi mobilepushsubscriptions() {
-        return mobilepushsubscriptions.get();
+    public GitLabMobilePushSubscriptionsApi mobilePushSubscriptions() {
+        return mobilePushSubscriptions.get();
     }
 
-    /**
-     * The modelregistry API.
-     *
-     * @return the API
-     */
-    public GitLabProjectModelRegistryApi modelregistry() {
-        return modelregistry.get();
+    public GitLabProjectModelRegistryApi modelRegistry() {
+        return modelRegistry.get();
     }
 
-    /**
-     * The namespaces API.
-     *
-     * @return the API
-     */
     public GitLabNamespacesApi namespaces() {
         return namespaces.get();
     }
 
-    /**
-     * The notes API.
-     *
-     * @return the API
-     */
     public GitLabNotesApi notes() {
         return notes.get();
     }
 
-    /**
-     * The notificationsettings API.
-     *
-     * @return the API
-     */
-    public GitLabNotificationSettingsApi notificationsettings() {
-        return notificationsettings.get();
+    public GitLabNotificationSettingsApi notificationSettings() {
+        return notificationSettings.get();
     }
 
-    /**
-     * The npmrepository API.
-     *
-     * @return the API
-     */
-    public GitLabProjectNPMRepositoryApi npmrepository() {
-        return npmrepository.get();
+    public GitLabProjectNpmRepositoryApi npmRepository() {
+        return npmRepository.get();
     }
 
-    /**
-     * The nugetpackages API.
-     *
-     * @return the API
-     */
-    public GitLabProjectNuGetPackagesApi nugetpackages() {
-        return nugetpackages.get();
+    public GitLabProjectNugetPackagesApi nugetPackages() {
+        return nugetPackages.get();
     }
 
-    /**
-     * The offlinetransfers API.
-     *
-     * @return the API
-     */
-    public GitLabOfflineTransfersApi offlinetransfers() {
-        return offlinetransfers.get();
+    public GitLabOfflineTransfersApi offlineTransfers() {
+        return offlineTransfers.get();
     }
 
-    /**
-     * The opensourcelicensetemplates API.
-     *
-     * @return the API
-     */
-    public GitLabOpenSourceLicenseTemplatesApi opensourcelicensetemplates() {
-        return opensourcelicensetemplates.get();
+    public GitLabOpenSourceLicenseTemplatesApi openSourceLicenseTemplates() {
+        return openSourceLicenseTemplates.get();
     }
 
-    /**
-     * The orbit API.
-     *
-     * @return the API
-     */
     public GitLabOrbitApi orbit() {
         return orbit.get();
     }
 
-    /**
-     * The organizations API.
-     *
-     * @return the API
-     */
     public GitLabOrganizationsApi organizations() {
         return organizations.get();
     }
 
-    /**
-     * The packages API.
-     *
-     * @return the API
-     */
     public GitLabProjectPackagesApi packages() {
         return packages.get();
     }
 
-    /**
-     * The pagesdomains API.
-     *
-     * @return the API
-     */
-    public GitLabPagesDomainsApi pagesdomains() {
-        return pagesdomains.get();
+    public GitLabPagesDomainsApi pagesDomains() {
+        return pagesDomains.get();
     }
 
-    /**
-     * The pagessettings API.
-     *
-     * @return the API
-     */
-    public GitLabProjectPagesSettingsApi pagessettings() {
-        return pagessettings.get();
+    public GitLabProjectPagesSettingsApi pagesSettings() {
+        return pagesSettings.get();
     }
 
-    /**
-     * The personalaccesstokens API.
-     *
-     * @return the API
-     */
-    public GitLabPersonalAccessTokensApi personalaccesstokens() {
-        return personalaccesstokens.get();
+    public GitLabPersonalAccessTokensApi personalAccessTokens() {
+        return personalAccessTokens.get();
     }
 
-    /**
-     * The pipelines API.
-     *
-     * @return the API
-     */
     public GitLabProjectPipelinesApi pipelines() {
         return pipelines.get();
     }
 
-    /**
-     * The pipelineschedules API.
-     *
-     * @return the API
-     */
-    public GitLabProjectPipelineSchedulesApi pipelineschedules() {
-        return pipelineschedules.get();
+    public GitLabProjectPipelineSchedulesApi pipelineSchedules() {
+        return pipelineSchedules.get();
     }
 
-    /**
-     * The pipelinetriggers API.
-     *
-     * @return the API
-     */
-    public GitLabProjectPipelineTriggersApi pipelinetriggers() {
-        return pipelinetriggers.get();
+    public GitLabProjectPipelineTriggersApi pipelineTriggers() {
+        return pipelineTriggers.get();
     }
 
-    /**
-     * The planlimits API.
-     *
-     * @return the API
-     */
-    public GitLabPlanLimitsApi planlimits() {
-        return planlimits.get();
+    public GitLabPlanLimitsApi planLimits() {
+        return planLimits.get();
     }
 
-    /**
-     * The projectaliases API.
-     *
-     * @return the API
-     */
-    public GitLabProjectAliasesApi projectaliases() {
-        return projectaliases.get();
+    public GitLabProjectAliasesApi projectAliases() {
+        return projectAliases.get();
     }
 
-    /**
-     * The projectbadges API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectBadgesApi projectbadges() {
-        return projectbadges.get();
+    public GitLabProjectBadgesApi projectBadges() {
+        return projectBadges.get();
     }
 
-    /**
-     * The projectcicdjobtokenscope API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectCICDJobTokenScopeApi projectcicdjobtokenscope() {
-        return projectcicdjobtokenscope.get();
+    public GitLabProjectCiCdJobTokenScopeApi projectCiCdJobTokenScope() {
+        return projectCiCdJobTokenScope.get();
     }
 
-    /**
-     * The projectclusters API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectClustersApi projectclusters() {
-        return projectclusters.get();
+    public GitLabProjectClustersApi projectClusters() {
+        return projectClusters.get();
     }
 
-    /**
-     * The projectforks API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectForksApi projectforks() {
-        return projectforks.get();
+    public GitLabProjectForksApi projectForks() {
+        return projectForks.get();
     }
 
-    /**
-     * The projectimport API.
-     *
-     * @return the API
-     */
-    public GitLabProjectImportApi projectimport() {
-        return projectimport.get();
+    public GitLabProjectImportApi projectImport() {
+        return projectImport.get();
     }
 
-    /**
-     * The projectimportexport API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectImportExportApi projectimportexport() {
-        return projectimportexport.get();
+    public GitLabProjectImportExportApi projectImportExport() {
+        return projectImportExport.get();
     }
 
-    /**
-     * The projectlevelsecurefiles API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectLevelSecureFilesApi projectlevelsecurefiles() {
-        return projectlevelsecurefiles.get();
+    public GitLabProjectLevelSecureFilesApi projectLevelSecureFiles() {
+        return projectLevelSecureFiles.get();
     }
 
-    /**
-     * The projectlevelvariables API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectLevelVariablesApi projectlevelvariables() {
-        return projectlevelvariables.get();
+    public GitLabProjectLevelVariablesApi projectLevelVariables() {
+        return projectLevelVariables.get();
     }
 
-    /**
-     * The projectmilestones API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectMilestonesApi projectmilestones() {
-        return projectmilestones.get();
+    public GitLabProjectMilestonesApi projectMilestones() {
+        return projectMilestones.get();
     }
 
-    /**
-     * The projectpushrules API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectPushRulesApi projectpushrules() {
-        return projectpushrules.get();
+    public GitLabProjectPushRulesApi projectPushRules() {
+        return projectPushRules.get();
     }
 
-    /**
-     * The projectrelationsexport API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectRelationsExportApi projectrelationsexport() {
-        return projectrelationsexport.get();
+    public GitLabProjectRelationsExportApi projectRelationsExport() {
+        return projectRelationsExport.get();
     }
 
-    /**
-     * The projectrepositorystoragemoves API.
-     *
-     * @return the API
-     */
-    public GitLabProjectRepositoryStorageMovesApi projectrepositorystoragemoves() {
-        return projectrepositorystoragemoves.get();
+    public GitLabProjectRepositoryStorageMovesApi projectRepositoryStorageMoves() {
+        return projectRepositoryStorageMoves.get();
     }
 
-    /**
-     * The projects API.
-     *
-     * @return the API
-     */
     public GitLabProjectsApi projects() {
         return projects.get();
     }
 
-    /**
-     * The projectsecuritysettings API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectSecuritySettingsApi projectsecuritysettings() {
-        return projectsecuritysettings.get();
+    public GitLabProjectSecuritySettingsApi projectSecuritySettings() {
+        return projectSecuritySettings.get();
     }
 
-    /**
-     * The projectsnippets API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectSnippetsApi projectsnippets() {
-        return projectsnippets.get();
+    public GitLabProjectSnippetsApi projectSnippets() {
+        return projectSnippets.get();
     }
 
-    /**
-     * The projectstarring API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectStarringApi projectstarring() {
-        return projectstarring.get();
+    public GitLabProjectStarringApi projectStarring() {
+        return projectStarring.get();
     }
 
-    /**
-     * The projectstatistics API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectStatisticsApi projectstatistics() {
-        return projectstatistics.get();
+    public GitLabProjectStatisticsApi projectStatistics() {
+        return projectStatistics.get();
     }
 
-    /**
-     * The projecttemplates API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectTemplatesApi projecttemplates() {
-        return projecttemplates.get();
+    public GitLabProjectTemplatesApi projectTemplates() {
+        return projectTemplates.get();
     }
 
-    /**
-     * The projectvulnerabilities API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectVulnerabilitiesApi projectvulnerabilities() {
-        return projectvulnerabilities.get();
+    public GitLabProjectVulnerabilitiesApi projectVulnerabilities() {
+        return projectVulnerabilities.get();
     }
 
-    /**
-     * The projectwebhooks API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectWebhooksApi projectwebhooks() {
-        return projectwebhooks.get();
+    public GitLabProjectWebhooksApi projectWebhooks() {
+        return projectWebhooks.get();
     }
 
-    /**
-     * The projectwikis API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProjectWikisApi projectwikis() {
-        return projectwikis.get();
+    public GitLabProjectWikisApi projectWikis() {
+        return projectWikis.get();
     }
 
-    /**
-     * The protectedbranches API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProtectedBranchesApi protectedbranches() {
-        return protectedbranches.get();
+    public GitLabProjectProtectedBranchesApi protectedBranches() {
+        return protectedBranches.get();
     }
 
-    /**
-     * The protectedcontainerregistry API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProtectedContainerRegistryApi protectedcontainerregistry() {
-        return protectedcontainerregistry.get();
+    public GitLabProjectProtectedContainerRegistryApi protectedContainerRegistry() {
+        return protectedContainerRegistry.get();
     }
 
-    /**
-     * The protectedenvironments API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProtectedEnvironmentsApi protectedenvironments() {
-        return protectedenvironments.get();
+    public GitLabProjectProtectedEnvironmentsApi protectedEnvironments() {
+        return protectedEnvironments.get();
     }
 
-    /**
-     * The protectedpackages API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProtectedPackagesApi protectedpackages() {
-        return protectedpackages.get();
+    public GitLabProjectProtectedPackagesApi protectedPackages() {
+        return protectedPackages.get();
     }
 
-    /**
-     * The protectedtags API.
-     *
-     * @return the API
-     */
-    public GitLabProjectProtectedTagsApi protectedtags() {
-        return protectedtags.get();
+    public GitLabProjectProtectedTagsApi protectedTags() {
+        return protectedTags.get();
     }
 
-    /**
-     * The pullmirroring API.
-     *
-     * @return the API
-     */
-    public GitLabProjectPullMirroringApi pullmirroring() {
-        return pullmirroring.get();
+    public GitLabProjectPullMirroringApi pullMirroring() {
+        return pullMirroring.get();
     }
 
-    /**
-     * The pypipackages API.
-     *
-     * @return the API
-     */
-    public GitLabProjectPyPIPackagesApi pypipackages() {
-        return pypipackages.get();
+    public GitLabProjectPypiPackagesApi pypiPackages() {
+        return pypiPackages.get();
     }
 
-    /**
-     * The releaselinks API.
-     *
-     * @return the API
-     */
-    public GitLabProjectReleaseLinksApi releaselinks() {
-        return releaselinks.get();
+    public GitLabProjectReleaseLinksApi releaseLinks() {
+        return releaseLinks.get();
     }
 
-    /**
-     * The releases API.
-     *
-     * @return the API
-     */
     public GitLabProjectReleasesApi releases() {
         return releases.get();
     }
 
-    /**
-     * The remotemirrors API.
-     *
-     * @return the API
-     */
-    public GitLabProjectRemoteMirrorsApi remotemirrors() {
-        return remotemirrors.get();
+    public GitLabProjectRemoteMirrorsApi remoteMirrors() {
+        return remoteMirrors.get();
     }
 
-    /**
-     * The repositories API.
-     *
-     * @return the API
-     */
     public GitLabProjectRepositoriesApi repositories() {
         return repositories.get();
     }
 
-    /**
-     * The repositoryfiles API.
-     *
-     * @return the API
-     */
-    public GitLabProjectRepositoryFilesApi repositoryfiles() {
-        return repositoryfiles.get();
+    public GitLabProjectRepositoryFilesApi repositoryFiles() {
+        return repositoryFiles.get();
     }
 
-    /**
-     * The repositorysubmodules API.
-     *
-     * @return the API
-     */
-    public GitLabProjectRepositorySubmodulesApi repositorysubmodules() {
-        return repositorysubmodules.get();
+    public GitLabProjectRepositorySubmodulesApi repositorySubmodules() {
+        return repositorySubmodules.get();
     }
 
-    /**
-     * The resourcegroup API.
-     *
-     * @return the API
-     */
-    public GitLabProjectResourceGroupApi resourcegroup() {
-        return resourcegroup.get();
+    public GitLabProjectResourceGroupApi resourceGroup() {
+        return resourceGroup.get();
     }
 
-    /**
-     * The resourceiterationevents API.
-     *
-     * @return the API
-     */
-    public GitLabProjectResourceIterationEventsApi resourceiterationevents() {
-        return resourceiterationevents.get();
+    public GitLabProjectResourceIterationEventsApi resourceIterationEvents() {
+        return resourceIterationEvents.get();
     }
 
-    /**
-     * The resourcelabelevents API.
-     *
-     * @return the API
-     */
-    public GitLabResourceLabelEventsApi resourcelabelevents() {
-        return resourcelabelevents.get();
+    public GitLabResourceLabelEventsApi resourceLabelEvents() {
+        return resourceLabelEvents.get();
     }
 
-    /**
-     * The resourcemilestoneevents API.
-     *
-     * @return the API
-     */
-    public GitLabProjectResourceMilestoneEventsApi resourcemilestoneevents() {
-        return resourcemilestoneevents.get();
+    public GitLabProjectResourceMilestoneEventsApi resourceMilestoneEvents() {
+        return resourceMilestoneEvents.get();
     }
 
-    /**
-     * The resourcestateevents API.
-     *
-     * @return the API
-     */
-    public GitLabResourceStateEventsApi resourcestateevents() {
-        return resourcestateevents.get();
+    public GitLabResourceStateEventsApi resourceStateEvents() {
+        return resourceStateEvents.get();
     }
 
-    /**
-     * The resourceweightevents API.
-     *
-     * @return the API
-     */
-    public GitLabProjectResourceWeightEventsApi resourceweightevents() {
-        return resourceweightevents.get();
+    public GitLabProjectResourceWeightEventsApi resourceWeightEvents() {
+        return resourceWeightEvents.get();
     }
 
-    /**
-     * The rollouts API.
-     *
-     * @return the API
-     */
     public GitLabRolloutsApi rollouts() {
         return rollouts.get();
     }
 
-    /**
-     * The rubygems API.
-     *
-     * @return the API
-     */
-    public GitLabProjectRubyGemsApi rubygems() {
-        return rubygems.get();
+    public GitLabProjectRubyGemsApi rubyGems() {
+        return rubyGems.get();
     }
 
-    /**
-     * The runnercontrollers API.
-     *
-     * @return the API
-     */
-    public GitLabRunnerControllersApi runnercontrollers() {
-        return runnercontrollers.get();
+    public GitLabRunnerControllersApi runnerControllers() {
+        return runnerControllers.get();
     }
 
-    /**
-     * The runnercontrollertokens API.
-     *
-     * @return the API
-     */
-    public GitLabRunnerControllerTokensApi runnercontrollertokens() {
-        return runnercontrollertokens.get();
+    public GitLabRunnerControllerTokensApi runnerControllerTokens() {
+        return runnerControllerTokens.get();
     }
 
-    /**
-     * The runners API.
-     *
-     * @return the API
-     */
     public GitLabRunnersApi runners() {
         return runners.get();
     }
 
-    /**
-     * The saml API.
-     *
-     * @return the API
-     */
-    public GitLabGroupSAMLApi saml() {
+    public GitLabGroupSamlApi saml() {
         return saml.get();
     }
 
-    /**
-     * The scim API.
-     *
-     * @return the API
-     */
-    public GitLabGroupSCIMApi scim() {
+    public GitLabGroupScimApi scim() {
         return scim.get();
     }
 
-    /**
-     * The search API.
-     *
-     * @return the API
-     */
     public GitLabSearchApi search() {
         return search.get();
     }
 
-    /**
-     * The searchadmin API.
-     *
-     * @return the API
-     */
-    public GitLabSearchAdminApi searchadmin() {
-        return searchadmin.get();
+    public GitLabSearchAdminApi searchAdmin() {
+        return searchAdmin.get();
     }
 
-    /**
-     * The serviceaccounts API.
-     *
-     * @return the API
-     */
-    public GitLabServiceAccountsApi serviceaccounts() {
-        return serviceaccounts.get();
+    public GitLabServiceAccountsApi serviceAccounts() {
+        return serviceAccounts.get();
     }
 
-    /**
-     * The servicedata API.
-     *
-     * @return the API
-     */
-    public GitLabServiceDataApi servicedata() {
-        return servicedata.get();
+    public GitLabServiceDataApi serviceData() {
+        return serviceData.get();
     }
 
-    /**
-     * The settings API.
-     *
-     * @return the API
-     */
     public GitLabSettingsApi settings() {
         return settings.get();
     }
 
-    /**
-     * The sidekiq API.
-     *
-     * @return the API
-     */
     public GitLabSidekiqApi sidekiq() {
         return sidekiq.get();
     }
 
-    /**
-     * The sidekiqmetrics API.
-     *
-     * @return the API
-     */
-    public GitLabSidekiqMetricsApi sidekiqmetrics() {
-        return sidekiqmetrics.get();
+    public GitLabSidekiqMetricsApi sidekiqMetrics() {
+        return sidekiqMetrics.get();
     }
 
-    /**
-     * The sidekiqqueuesadministration API.
-     *
-     * @return the API
-     */
-    public GitLabSidekiqQueuesAdministrationApi sidekiqqueuesadministration() {
-        return sidekiqqueuesadministration.get();
+    public GitLabSidekiqQueuesAdministrationApi sidekiqQueuesAdministration() {
+        return sidekiqQueuesAdministration.get();
     }
 
-    /**
-     * The snippetrepositorystoragemoves API.
-     *
-     * @return the API
-     */
-    public GitLabSnippetRepositoryStorageMovesApi snippetrepositorystoragemoves() {
-        return snippetrepositorystoragemoves.get();
+    public GitLabSnippetRepositoryStorageMovesApi snippetRepositoryStorageMoves() {
+        return snippetRepositoryStorageMoves.get();
     }
 
-    /**
-     * The softwarecompositionanalysis API.
-     *
-     * @return the API
-     */
-    public GitLabSoftwareCompositionAnalysisApi softwarecompositionanalysis() {
-        return softwarecompositionanalysis.get();
+    public GitLabSoftwareCompositionAnalysisApi softwareCompositionAnalysis() {
+        return softwareCompositionAnalysis.get();
     }
 
-    /**
-     * The statistics API.
-     *
-     * @return the API
-     */
     public GitLabStatisticsApi statistics() {
         return statistics.get();
     }
 
-    /**
-     * The suggestions API.
-     *
-     * @return the API
-     */
     public GitLabSuggestionsApi suggestions() {
         return suggestions.get();
     }
 
-    /**
-     * The systemhooks API.
-     *
-     * @return the API
-     */
-    public GitLabSystemHooksApi systemhooks() {
-        return systemhooks.get();
+    public GitLabSystemHooksApi systemHooks() {
+        return systemHooks.get();
     }
 
-    /**
-     * The tags API.
-     *
-     * @return the API
-     */
     public GitLabProjectTagsApi tags() {
         return tags.get();
     }
 
-    /**
-     * The terraformmodules API.
-     *
-     * @return the API
-     */
-    public GitLabProjectTerraformModulesApi terraformmodules() {
-        return terraformmodules.get();
+    public GitLabProjectTerraformModulesApi terraformModules() {
+        return terraformModules.get();
     }
 
-    /**
-     * The terraformstate API.
-     *
-     * @return the API
-     */
-    public GitLabProjectTerraformStateApi terraformstate() {
-        return terraformstate.get();
+    public GitLabProjectTerraformStateApi terraformState() {
+        return terraformState.get();
     }
 
-    /**
-     * The todos API.
-     *
-     * @return the API
-     */
-    public GitLabToDosApi todos() {
+    public GitLabTodosApi todos() {
         return todos.get();
     }
 
-    /**
-     * The tokenexchange API.
-     *
-     * @return the API
-     */
-    public GitLabTokenExchangeApi tokenexchange() {
-        return tokenexchange.get();
+    public GitLabTokenExchangeApi tokenExchange() {
+        return tokenExchange.get();
     }
 
-    /**
-     * The topics API.
-     *
-     * @return the API
-     */
+    public GitLabTokenInformationApi tokenInformation() {
+        return tokenInformation.get();
+    }
+
     public GitLabTopicsApi topics() {
         return topics.get();
     }
 
-    /**
-     * The unleash API.
-     *
-     * @return the API
-     */
     public GitLabUnleashApi unleash() {
         return unleash.get();
     }
 
-    /**
-     * The userapplications API.
-     *
-     * @return the API
-     */
-    public GitLabUserApplicationsApi userapplications() {
-        return userapplications.get();
+    public GitLabUserApplicationsApi userApplications() {
+        return userApplications.get();
     }
 
-    /**
-     * The useremailaddresses API.
-     *
-     * @return the API
-     */
-    public GitLabUserEmailAddressesApi useremailaddresses() {
-        return useremailaddresses.get();
+    public GitLabUserEmailAddressesApi userEmailAddresses() {
+        return userEmailAddresses.get();
     }
 
-    /**
-     * The userfollowandunfollow API.
-     *
-     * @return the API
-     */
-    public GitLabUserFollowAndUnfollowApi userfollowandunfollow() {
-        return userfollowandunfollow.get();
+    public GitLabUserFollowAndUnfollowApi userFollowAndUnfollow() {
+        return userFollowAndUnfollow.get();
     }
 
-    /**
-     * The usermoderation API.
-     *
-     * @return the API
-     */
-    public GitLabUserModerationApi usermoderation() {
-        return usermoderation.get();
+    public GitLabUserModerationApi userModeration() {
+        return userModeration.get();
     }
 
-    /**
-     * The users API.
-     *
-     * @return the API
-     */
     public GitLabUsersApi users() {
         return users.get();
     }
 
-    /**
-     * The usersshandgpgkeys API.
-     *
-     * @return the API
-     */
-    public GitLabUserSSHAndGPGKeysApi usersshandgpgkeys() {
-        return usersshandgpgkeys.get();
+    public GitLabUserSshAndGpgKeysApi userSshAndGpgKeys() {
+        return userSshAndGpgKeys.get();
     }
 
-    /**
-     * The usertokens API.
-     *
-     * @return the API
-     */
-    public GitLabUserTokensApi usertokens() {
-        return usertokens.get();
+    public GitLabUserTokensApi userTokens() {
+        return userTokens.get();
     }
 
-    /**
-     * The validategitlabciymlfile API.
-     *
-     * @return the API
-     */
-    public GitLabProjectValidateGitlabCiYmlFileApi validategitlabciymlfile() {
-        return validategitlabciymlfile.get();
+    public GitLabProjectValidateGitlabCiYmlFileApi validateGitlabCiYmlFile() {
+        return validateGitlabCiYmlFile.get();
     }
 
-    /**
-     * The vscode API.
-     *
-     * @return the API
-     */
-    public GitLabVSCodeApi vscode() {
-        return vscode.get();
+    public GitLabVsCodeApi vsCode() {
+        return vsCode.get();
     }
 
-    /**
-     * The vulnerabilities API.
-     *
-     * @return the API
-     */
-    public GitLabProjectVulnerabilitiesApi vulnerabilities() {
+    public GitLabVulnerabilitiesApi vulnerabilities() {
         return vulnerabilities.get();
     }
 
-    /**
-     * The vulnerabilityfindings API.
-     *
-     * @return the API
-     */
-    public GitLabProjectVulnerabilityFindingsApi vulnerabilityfindings() {
-        return vulnerabilityfindings.get();
+    public GitLabProjectVulnerabilityFindingsApi vulnerabilityFindings() {
+        return vulnerabilityFindings.get();
     }
 
-    /**
-     * The webcommits API.
-     *
-     * @return the API
-     */
-    public GitLabWebCommitsApi webcommits() {
-        return webcommits.get();
+    public GitLabWebCommitsApi webCommits() {
+        return webCommits.get();
     }
 }

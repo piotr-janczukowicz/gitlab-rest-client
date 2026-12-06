@@ -2,7 +2,9 @@ package io.github.piotr_janczukowicz.gitlab.api.appearance;
 
 public final class AppearanceCatalogFixtures {
 
-    private AppearanceCatalogFixtures() {}
+    private AppearanceCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabAppearance appearance() {
         return GitLabAppearanceBuilder.builder()

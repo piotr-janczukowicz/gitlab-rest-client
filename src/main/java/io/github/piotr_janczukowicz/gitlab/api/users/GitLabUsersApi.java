@@ -8,12 +8,10 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDeployKey;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEmail;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserPublic;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserWithAdmin;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
@@ -25,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of users. */
 public final class GitLabUsersApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_PAYLOAD = "payload";
@@ -63,6 +60,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
     private static final PathTemplate GET_PREFERENCES = PathTemplate.of("/user/preferences");
     private static final PathTemplate LIST_ACTIVITIES = PathTemplate.of("/user/activities");
     private static final PathTemplate GET_USER_STATUS = PathTemplate.of("/user/status");
+    private static final PathTemplate DELETE_PHONE_NUMBER = PathTemplate.of("/users/{id}/phone_number");
     private static final PathTemplate CREATE_RUNNER = PathTemplate.of("/user/runners");
     private static final PathTemplate GET_USER_COUNTS = PathTemplate.of("/user_counts");
     private static final JsonType<List<GitLabUserBasic>> USER_BASIC_LIST_TYPE = JsonTypes.listOf(GitLabUserBasic.class);
@@ -75,22 +73,16 @@ public final class GitLabUsersApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabUserActivity>> USER_ACTIVITY_LIST_TYPE =
             JsonTypes.listOf(GitLabUserActivity.class);
     private static final GitLabListSpec<GitLabUserBasic> USER_BASIC_KEYSET_SPEC =
-            GitLabListSpec.offsetOrKeyset(USER_BASIC_LIST_TYPE);
-    private static final GitLabListSpec<GitLabUserBasic> USER_BASIC_SPEC = GitLabListSpec.offset(USER_BASIC_LIST_TYPE);
-    private static final GitLabListSpec<GitLabDeployKey> DEPLOY_KEY_SPEC = GitLabListSpec.offset(DEPLOY_KEY_LIST_TYPE);
-    private static final GitLabListSpec<GitLabEmail> EMAIL_SPEC = GitLabListSpec.offset(EMAIL_LIST_TYPE);
-    private static final GitLabListSpec<GitLabMembership> MEMBERSHIP_SPEC = GitLabListSpec.offset(MEMBERSHIP_LIST_TYPE);
+            GitLabListSpec.pagesAndKeyset(USER_BASIC_LIST_TYPE);
+    private static final GitLabListSpec<GitLabUserBasic> USER_BASIC_SPEC = GitLabListSpec.pages(USER_BASIC_LIST_TYPE);
+    private static final GitLabListSpec<GitLabDeployKey> DEPLOY_KEY_SPEC = GitLabListSpec.pages(DEPLOY_KEY_LIST_TYPE);
+    private static final GitLabListSpec<GitLabEmail> EMAIL_SPEC = GitLabListSpec.pages(EMAIL_LIST_TYPE);
+    private static final GitLabListSpec<GitLabMembership> MEMBERSHIP_SPEC = GitLabListSpec.pages(MEMBERSHIP_LIST_TYPE);
     private static final GitLabListSpec<GitLabImpersonationToken> IMPERSONATION_TOKEN_SPEC =
-            GitLabListSpec.offset(IMPERSONATION_TOKEN_LIST_TYPE);
+            GitLabListSpec.pages(IMPERSONATION_TOKEN_LIST_TYPE);
     private static final GitLabListSpec<GitLabUserActivity> USER_ACTIVITY_SPEC =
-            GitLabListSpec.offset(USER_ACTIVITY_LIST_TYPE);
+            GitLabListSpec.pages(USER_ACTIVITY_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabUsersApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -104,7 +96,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabUserSupportPin> getUsersSupportPin(final long id) throws IOException {
-        return caller.fetchOrEmpty(get(GET_USERS_SUPPORT_PIN, id), GitLabUserSupportPin.class);
+        return caller.find(get(GET_USERS_SUPPORT_PIN, id), GitLabUserSupportPin.class);
     }
 
     /**
@@ -169,9 +161,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, USER_BASIC_KEYSET_SPEC);
+        return list(LIST, filter.toQueryParameters(), request, USER_BASIC_KEYSET_SPEC);
     }
 
     /**
@@ -212,9 +202,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      */
     public Optional<GitLabUserProfile> get(final long id, final GitLabUsersGetFilter filter) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(get(GET, id).withQuery(queryParameters), GitLabUserProfile.class);
+        return caller.find(get(GET, id).withQuery(filter.toQueryParameters()), GitLabUserProfile.class);
     }
 
     /**
@@ -233,10 +221,22 @@ public final class GitLabUsersApi extends GitLabResourceApi {
     }
 
     /**
+     * Update ({@code PUT /users/{id}}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabUserWithAdmin update(final long id) throws IOException {
+        return caller.fetch(put(GET, id), GitLabUserWithAdmin.class);
+    }
+
+    /**
      * Delete ({@code DELETE /users/{id}}).
      *
      * @param id the id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -249,16 +249,14 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param filter the optional query parameters
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabEmail> delete(final long id, final GitLabUsersDeleteFilter filter) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOptional(delete(GET, id).withQuery(queryParameters), GitLabEmail.class);
+        return caller.fetchOptional(delete(GET, id).withQuery(filter.toQueryParameters()), GitLabEmail.class);
     }
 
     /**
@@ -272,7 +270,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      */
     public Optional<GitLabUserStatus> getUsersStatus(final String userId) throws IOException {
         requireNotBlank(userId, PARAM_USERID);
-        return caller.fetchOrEmpty(get(GET_USERS_STATUS, userId), GitLabUserStatus.class);
+        return caller.find(get(GET_USERS_STATUS, userId), GitLabUserStatus.class);
     }
 
     /**
@@ -300,7 +298,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
     public GitLabPage<GitLabUserBasic> listFollowing(final long id, final GitLabPageRequest request)
             throws IOException {
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_FOLLOWING, Map.of(), request, USER_BASIC_SPEC, id);
+        return list(LIST_FOLLOWING, Map.of(), request, USER_BASIC_SPEC, id);
     }
 
     /**
@@ -328,7 +326,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
     public GitLabPage<GitLabUserBasic> listFollowers(final long id, final GitLabPageRequest request)
             throws IOException {
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_FOLLOWERS, Map.of(), request, USER_BASIC_SPEC, id);
+        return list(LIST_FOLLOWERS, Map.of(), request, USER_BASIC_SPEC, id);
     }
 
     /**
@@ -348,7 +346,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param provider the provider
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code provider} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
@@ -386,7 +384,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(userId, PARAM_USERID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_PROJECT_DEPLOY_KEYS, Map.of(), request, DEPLOY_KEY_SPEC, userId);
+        return list(LIST_PROJECT_DEPLOY_KEYS, Map.of(), request, DEPLOY_KEY_SPEC, userId);
     }
 
     /**
@@ -413,7 +411,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      */
     public GitLabPage<GitLabEmail> listEmails(final long id, final GitLabPageRequest request) throws IOException {
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_EMAILS, Map.of(), request, EMAIL_SPEC, id);
+        return list(LIST_EMAILS, Map.of(), request, EMAIL_SPEC, id);
     }
 
     /**
@@ -436,7 +434,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param emailId the email id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
@@ -568,9 +566,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_MEMBERSHIPS, queryParameters, request, MEMBERSHIP_SPEC, userId);
+        return list(LIST_MEMBERSHIPS, filter.toQueryParameters(), request, MEMBERSHIP_SPEC, userId);
     }
 
     /**
@@ -582,7 +578,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabUserAssociationsCount> getAssociationsCount(final long id) throws IOException {
-        return caller.fetchOrEmpty(get(GET_ASSOCIATIONS_COUNT, id), GitLabUserAssociationsCount.class);
+        return caller.find(get(GET_ASSOCIATIONS_COUNT, id), GitLabUserAssociationsCount.class);
     }
 
     /**
@@ -644,9 +640,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_IMPERSONATION_TOKENS, queryParameters, request, IMPERSONATION_TOKEN_SPEC, userId);
+        return list(LIST_IMPERSONATION_TOKENS, filter.toQueryParameters(), request, IMPERSONATION_TOKEN_SPEC, userId);
     }
 
     /**
@@ -677,8 +671,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      */
     public Optional<GitLabImpersonationToken> getImpersonationToken(final long userId, final long impersonationTokenId)
             throws IOException {
-        return caller.fetchOrEmpty(
-                get(GET_IMPERSONATION_TOKEN, userId, impersonationTokenId), GitLabImpersonationToken.class);
+        return caller.find(get(GET_IMPERSONATION_TOKEN, userId, impersonationTokenId), GitLabImpersonationToken.class);
     }
 
     /**
@@ -714,7 +707,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
-     * @deprecated GitLab marks this operation as deprecated
+     * @deprecated Deprecated in the API description.
      */
     @Deprecated
     public GitLabUserCreditCardValidations creditCardValidation(
@@ -773,6 +766,17 @@ public final class GitLabUsersApi extends GitLabResourceApi {
     }
 
     /**
+     * Update preference ({@code PUT /user/preferences}).
+     *
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabUserPreferences updatePreference() throws IOException {
+        return caller.fetch(put(GET_PREFERENCES), GitLabUserPreferences.class);
+    }
+
+    /**
      * List activities ({@code GET /user/activities}).
      *
      * @return the first page; the others are requested when they are asked for
@@ -824,9 +828,7 @@ public final class GitLabUsersApi extends GitLabResourceApi {
             final GitLabUsersListActivitiesFilter filter, final GitLabPageRequest request) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_ACTIVITIES, queryParameters, request, USER_ACTIVITY_SPEC);
+        return list(LIST_ACTIVITIES, filter.toQueryParameters(), request, USER_ACTIVITY_SPEC);
     }
 
     /**
@@ -855,6 +857,17 @@ public final class GitLabUsersApi extends GitLabResourceApi {
     }
 
     /**
+     * Update status ({@code PUT /user/status}).
+     *
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabUserStatus updateStatus() throws IOException {
+        return caller.fetch(put(GET_USER_STATUS), GitLabUserStatus.class);
+    }
+
+    /**
      * Patch status ({@code PATCH /user/status}).
      *
      * @param payload the request body
@@ -866,6 +879,28 @@ public final class GitLabUsersApi extends GitLabResourceApi {
     public GitLabUserStatus patchStatus(final GitLabUsersPatchStatusPayload payload) throws IOException {
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(patch(GET_USER_STATUS), payload), GitLabUserStatus.class);
+    }
+
+    /**
+     * Patch status ({@code PATCH /user/status}).
+     *
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabUserStatus patchStatus() throws IOException {
+        return caller.fetch(patch(GET_USER_STATUS), GitLabUserStatus.class);
+    }
+
+    /**
+     * Delete phone number ({@code DELETE /users/{id}/phone_number}).
+     *
+     * @param id the id
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void deletePhoneNumber(final long id) throws IOException {
+        caller.send(delete(DELETE_PHONE_NUMBER, id));
     }
 
     /**

@@ -1,25 +1,14 @@
 package io.github.piotr_janczukowicz.gitlab.api.debiandistributions;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMatches;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.gitlab.api.GitLabSchemaPatterns;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4ProjectsIdDebianDistributionsCodename}.
- *
- * @param suite the suite
- * @param origin the origin
- * @param label the label
- * @param description the description
- * @param validTimeDurationSeconds the valid time duration seconds
- * @param components the components
- * @param architectures the architectures
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4ProjectsIdDebianDistributionsCodename/requestBody")
 public record GitLabProjectDebianDistributionsUpdatePayload(
         @Nullable String suite,
         @Nullable String origin,
@@ -29,11 +18,10 @@ public record GitLabProjectDebianDistributionsUpdatePayload(
         @Nullable List<String> components,
         @Nullable List<String> architectures) {
     public GitLabProjectDebianDistributionsUpdatePayload {
-        if (components != null) {
-            components = List.copyOf(components);
-        }
-        if (architectures != null) {
-            architectures = List.copyOf(architectures);
-        }
+        requireMatches(suite, GitLabSchemaPatterns.DEBIAN_NAME, "suite");
+        requireMatches(origin, GitLabSchemaPatterns.DEBIAN_NAME, "origin");
+        requireMatches(label, GitLabSchemaPatterns.DEBIAN_NAME, "label");
+        components = ListUtils.copy(components);
+        architectures = ListUtils.copy(architectures);
     }
 }

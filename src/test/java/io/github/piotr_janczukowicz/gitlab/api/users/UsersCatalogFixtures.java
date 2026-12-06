@@ -1,50 +1,54 @@
 package io.github.piotr_janczukowicz.gitlab.api.users;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRunnerType;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 public final class UsersCatalogFixtures {
 
-    private UsersCatalogFixtures() {}
+    private UsersCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabImpersonationToken impersonationToken() {
         return GitLabImpersonationTokenBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("John Doe")
                 .revoked(true)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .description("Token to manage api")
                 .scopes(List.of("api"))
-                .userId(1L)
+                .userId(3_000_000_000L)
                 .lastUsedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .lastUsedIps(List.of("127.0.0.1"))
                 .granularScopes(List.of(CommonCatalogFixtures.granularScope()))
                 .active(true)
                 .granular(true)
                 .expiresAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .impersonation("impersonation")
+                .impersonation(true)
                 .build();
     }
 
     public static GitLabImpersonationTokenWithToken impersonationTokenWithToken() {
         return GitLabImpersonationTokenWithTokenBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("John Doe")
                 .revoked(true)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .description("Token to manage api")
                 .scopes(List.of("api"))
-                .userId(1L)
+                .userId(3_000_000_000L)
                 .lastUsedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .lastUsedIps(List.of("127.0.0.1"))
                 .granularScopes(List.of(CommonCatalogFixtures.granularScope()))
                 .active(true)
                 .granular(true)
                 .expiresAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .impersonation("impersonation")
-                .token("token")
+                .impersonation(true)
+                .token("glpat-<example-token>")
                 .build();
     }
 
@@ -86,20 +90,20 @@ public final class UsersCatalogFixtures {
 
     public static GitLabUserCreditCardValidations userCreditCardValidations() {
         return GitLabUserCreditCardValidationsBuilder.builder()
-                .userId("user_id")
+                .userId(3_000_000_000L)
                 .creditCardValidatedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
 
     public static GitLabUserPreferences userPreferences() {
         return GitLabUserPreferencesBuilder.builder()
-                .id(1L)
-                .userId(1L)
+                .id(3_000_000_000L)
+                .userId(3_000_000_000L)
                 .viewDiffsFileByFile(true)
                 .showWhitespaceInDiffs(true)
                 .passUserIdentitiesToCiJwt(true)
                 .policyAdvancedEditor(true)
-                .emojiSkinTone("emoji_skin_tone")
+                .emojiSkinTone(GitLabUserPreferencesEmojiSkinTone.DEFAULT)
                 .mobilePushWorkingHoursEnabled(true)
                 .mobilePushWorkingHoursStart(1)
                 .mobilePushWorkingHoursEnd(1)
@@ -110,7 +114,7 @@ public final class UsersCatalogFixtures {
 
     public static GitLabUserProfile userProfile() {
         return GitLabUserProfileBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .username("admin")
                 .publicEmail("john@example.com")
                 .name("Administrator")
@@ -158,6 +162,67 @@ public final class UsersCatalogFixtures {
                 .build();
     }
 
+    public static GitLabUserWithAdmin userWithAdmin() {
+        return GitLabUserWithAdminBuilder.builder()
+                .id(3_000_000_000L)
+                .username("admin")
+                .publicEmail("john@example.com")
+                .name("Administrator")
+                .state("active")
+                .locked(true)
+                .avatarUrl("https://gravatar.com/avatar/1")
+                .avatarPath("/user/avatar/28/The-Big-Lebowski-400-400.png")
+                .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
+                .webUrl("https://gitlab.example.com/root")
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .bio("bio")
+                .location("location")
+                .linkedin("linkedin")
+                .twitter("twitter")
+                .discord("discord")
+                .websiteUrl("website_url")
+                .github("github")
+                .jobTitle("job_title")
+                .pronouns("pronouns")
+                .organization("organization")
+                .bot(true)
+                .workInformation("work_information")
+                .followers("followers")
+                .following("following")
+                .isFollowed("is_followed")
+                .localTime("local_time")
+                .lastSignInAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .confirmedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .lastActivityOn(LocalDate.parse("2026-01-01"))
+                .email("john@example.com")
+                .themeId(3_000_000_000L)
+                .colorSchemeId(3_000_000_000L)
+                .projectsLimit(1)
+                .currentSignInAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .identities(List.of(CommonCatalogFixtures.identity()))
+                .canCreateGroup(true)
+                .canCreateProject(true)
+                .twoFactorEnabled(true)
+                .external(true)
+                .privateProfile(true)
+                .commitEmail("commit_email")
+                .preferredLanguage("en")
+                .sharedRunnersMinutesLimit(1)
+                .extraSharedRunnersMinutesLimit(1)
+                .scimIdentities(List.of(CommonCatalogFixtures.scimIdentity()))
+                .isAdmin("is_admin")
+                .note("note")
+                .namespaceId("namespace_id")
+                .provisionedByProjectId(3_000_000_000L)
+                .createdBy(CommonCatalogFixtures.userBasic())
+                .usingLicenseSeat(true)
+                .isAuditor(true)
+                .provisionedByGroupId(3_000_000_000L)
+                .enterpriseGroupId("enterprise_group_id")
+                .enterpriseGroupAssociatedAt("enterprise_group_associated_at")
+                .build();
+    }
+
     public static GitLabUsersCreateEmailPayload usersCreateEmailPayload() {
         return GitLabUsersCreateEmailPayloadBuilder.builder()
                 .email("email")
@@ -168,9 +233,9 @@ public final class UsersCatalogFixtures {
     public static GitLabUsersCreateImpersonationTokenGranularScope usersCreateImpersonationTokenGranularScope() {
         return GitLabUsersCreateImpersonationTokenGranularScopeBuilder.builder()
                 .access(GitLabUsersCreateImpersonationTokenGranularScopeAccess.PERSONAL_PROJECTS)
-                .permissions(List.of("permissions"))
-                .projectIds(List.of(1L))
-                .groupIds(List.of(1L))
+                .permissions(List.of("permission"))
+                .projectIds(List.of(3_000_000_000L))
+                .groupIds(List.of(3_000_000_000L))
                 .build();
     }
 
@@ -179,16 +244,15 @@ public final class UsersCatalogFixtures {
                 .name("name")
                 .description("description")
                 .expiresAt(LocalDate.parse("2026-01-01"))
-                .scopes(List.of("scopes"))
-                .granularScopes(List.of(UsersCatalogFixtures.usersCreateImpersonationTokenGranularScope()))
+                .scopes(List.of("scope"))
                 .build();
     }
 
     public static GitLabUsersCreateRunnerPayload usersCreateRunnerPayload() {
         return GitLabUsersCreateRunnerPayloadBuilder.builder()
-                .runnerType(GitLabUsersCreateRunnerType.INSTANCE_TYPE)
-                .groupId(1L)
-                .projectId(1L)
+                .runnerType(GitLabRunnerType.INSTANCE_TYPE)
+                .groupId(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .description("description")
                 .maintenanceNote("maintenance_note")
                 .paused(true)
@@ -217,6 +281,72 @@ public final class UsersCatalogFixtures {
                 .build();
     }
 
+    public static GitLabUsersDeleteFilter usersDeleteFilter() {
+        return GitLabUsersDeleteFilterBuilder.builder().hardDelete(true).build();
+    }
+
+    public static GitLabUsersGetFilter usersGetFilter() {
+        return GitLabUsersGetFilterBuilder.builder()
+                .withCustomAttributes(true)
+                .customAttributes(Map.of("key", "value"))
+                .build();
+    }
+
+    public static GitLabUsersListActivitiesFilter usersListActivitiesFilter() {
+        return GitLabUsersListActivitiesFilterBuilder.builder()
+                .from(Instant.parse("2026-01-01T00:00:00Z"))
+                .build();
+    }
+
+    public static GitLabUsersListFilter usersListFilter() {
+        return GitLabUsersListFilterBuilder.builder()
+                .username("username")
+                .externUid("extern_uid")
+                .publicEmail("public_email")
+                .provider("provider")
+                .search("search")
+                .active(true)
+                .humans(true)
+                .external(true)
+                .blocked(true)
+                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .withoutProjects(true)
+                .withoutProjectBots(true)
+                .admins(true)
+                .twoFactor("two_factor")
+                .excludeActive(true)
+                .excludeExternal(true)
+                .excludeHumans(true)
+                .excludeInternal(true)
+                .withCustomAttributes(true)
+                .customAttributes(Map.of("key", "value"))
+                .skipLdap(true)
+                .auditors(true)
+                .build();
+    }
+
+    public static GitLabUsersListImpersonationTokensFilter usersListImpersonationTokensFilter() {
+        return GitLabUsersListImpersonationTokensFilterBuilder.builder()
+                .revoked(true)
+                .state(GitLabUsersListImpersonationTokensState.ALL)
+                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .lastUsedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .lastUsedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .expiresBefore(LocalDate.parse("2026-01-01"))
+                .expiresAfter(LocalDate.parse("2026-01-01"))
+                .search("search")
+                .sort("sort")
+                .build();
+    }
+
+    public static GitLabUsersListMembershipsFilter usersListMembershipsFilter() {
+        return GitLabUsersListMembershipsFilterBuilder.builder()
+                .type(GitLabUsersListMembershipsType.PROJECT)
+                .build();
+    }
+
     public static GitLabUsersPatchStatusPayload usersPatchStatusPayload() {
         return GitLabUsersPatchStatusPayloadBuilder.builder()
                 .emoji("emoji")
@@ -229,15 +359,6 @@ public final class UsersCatalogFixtures {
     public static GitLabUsersUpdatePreferencePayload usersUpdatePreferencePayload() {
         return GitLabUsersUpdatePreferencePayloadBuilder.builder()
                 .viewDiffsFileByFile(true)
-                .showWhitespaceInDiffs(true)
-                .passUserIdentitiesToCiJwt(true)
-                .policyAdvancedEditor(true)
-                .emojiSkinTone(GitLabUsersUpdatePreferenceEmojiSkinTone.DEFAULT)
-                .mobilePushWorkingHoursEnabled(true)
-                .mobilePushWorkingHoursStart(1)
-                .mobilePushWorkingHoursEnd(1)
-                .mobilePushWorkingDays(List.of(GitLabUsersUpdatePreferenceMobilePushWorkingDays.MONDAY))
-                .mobilePushWorkingHoursTimeZone("mobile_push_working_hours_time_zone")
                 .build();
     }
 

@@ -12,7 +12,6 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
 
-/** The GitLab operations of project protected container registry. */
 public final class GitLabProjectProtectedContainerRegistryApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST_REGISTRY_PROTECTION_REPOSITORY_RULE =
@@ -23,12 +22,6 @@ public final class GitLabProjectProtectedContainerRegistryApi extends GitLabReso
             PROJECT_CONTAINER_REGISTRY_PROTECTION_RULE_LIST_TYPE =
                     JsonTypes.listOf(GitLabProjectContainerRegistryProtectionRule.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectProtectedContainerRegistryApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -90,6 +83,25 @@ public final class GitLabProjectProtectedContainerRegistryApi extends GitLabReso
         requireNonNull(payload, "payload");
         return caller.fetch(
                 caller.json(patch(UPDATE_REGISTRY_PROTECTION_REPOSITORY_RU, id, protectionRuleId), payload),
+                GitLabProjectContainerRegistryProtectionRule.class);
+    }
+
+    /**
+     * Update registry protection repository rule ({@code PATCH
+     * /projects/{id}/registry/protection/repository/rules/{protection_rule_id}}).
+     *
+     * @param id the id
+     * @param protectionRuleId the protection rule id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabProjectContainerRegistryProtectionRule updateRegistryProtectionRepositoryRule(
+            final String id, final long protectionRuleId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(
+                patch(UPDATE_REGISTRY_PROTECTION_REPOSITORY_RU, id, protectionRuleId),
                 GitLabProjectContainerRegistryProtectionRule.class);
     }
 

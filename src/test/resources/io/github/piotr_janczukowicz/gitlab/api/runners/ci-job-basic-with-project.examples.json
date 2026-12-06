@@ -1,0 +1,48 @@
+{
+  "examples": [
+    {
+      "from": "runner-job-with-project",
+      "json": {
+        "id": 2,
+        "status": "running",
+        "stage": "test",
+        "name": "test",
+        "ref": "main",
+        "tag": false,
+        "coverage": 99.9,
+        "allow_failure": false,
+        "created_at": "2026-11-13T10:00:00.000Z",
+        "started_at": "2026-11-13T10:00:01.000Z",
+        "finished_at": null,
+        "erased_at": null,
+        "duration": null,
+        "queued_duration": 0.5,
+        "user": null,
+        "commit": null,
+        "pipeline": {
+          "id": 2,
+          "iid": 1,
+          "project_id": 1,
+          "sha": "97de212e",
+          "ref": "main",
+          "status": "running",
+          "source": "push",
+          "created_at": "2026-11-13T10:00:00.000Z",
+          "updated_at": "2026-11-13T10:00:00.000Z",
+          "web_url": "http://localhost/p/-/pipelines/2"
+        },
+        "failure_reason": null,
+        "web_url": "http://localhost/p/-/jobs/2",
+        "project": {
+          "id": 1,
+          "description": null,
+          "name": "gitlab-ce",
+          "name_with_namespace": "gitlab-org / gitlab-ce",
+          "path": "gitlab-ce",
+          "path_with_namespace": "gitlab-org/gitlab-ce",
+          "created_at": "2026-11-13T10:00:00.000Z"
+        }
+      }
+    }
+  ]
+}

@@ -4,12 +4,12 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.RequiresTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -20,21 +20,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project aliases. */
 public final class GitLabProjectAliasesApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/project_aliases");
     private static final PathTemplate GET = PathTemplate.of("/project_aliases/{name}");
     private static final JsonType<List<GitLabProjectAlias>> PROJECT_ALIAS_LIST_TYPE =
             JsonTypes.listOf(GitLabProjectAlias.class);
     private static final GitLabListSpec<GitLabProjectAlias> PROJECT_ALIAS_SPEC =
-            GitLabListSpec.offset(PROJECT_ALIAS_LIST_TYPE);
+            GitLabListSpec.pages(PROJECT_ALIAS_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectAliasesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -64,9 +57,9 @@ public final class GitLabProjectAliasesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabPage<GitLabProjectAlias> list(final GitLabPageRequest request) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4ProjectAliases");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectAliases");
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, PROJECT_ALIAS_SPEC);
+        return list(LIST, Map.of(), request, PROJECT_ALIAS_SPEC);
     }
 
     /**
@@ -81,7 +74,7 @@ public final class GitLabProjectAliasesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public GitLabProjectAlias create(final GitLabProjectAliasesCreatePayload payload) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "postApiV4ProjectAliases");
+        requireTier(GitLabTier.PREMIUM, "postApiV4ProjectAliases");
         requireNonNull(payload, "payload");
         return caller.fetch(caller.json(post(LIST), payload), GitLabProjectAlias.class);
     }
@@ -98,9 +91,9 @@ public final class GitLabProjectAliasesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public Optional<GitLabProjectAlias> get(final String name) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "getApiV4ProjectAliasesName");
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectAliasesName");
         requireNotBlank(name, "name");
-        return caller.fetchOrEmpty(get(GET, name), GitLabProjectAlias.class);
+        return caller.find(get(GET, name), GitLabProjectAlias.class);
     }
 
     /**
@@ -114,7 +107,7 @@ public final class GitLabProjectAliasesApi extends GitLabResourceApi {
      */
     @RequiresTier(GitLabTier.PREMIUM)
     public void delete(final String name) throws IOException {
-        caller.requireTier(GitLabTier.PREMIUM, "deleteApiV4ProjectAliasesName");
+        requireTier(GitLabTier.PREMIUM, "deleteApiV4ProjectAliasesName");
         requireNotBlank(name, "name");
         caller.send(delete(GET, name));
     }

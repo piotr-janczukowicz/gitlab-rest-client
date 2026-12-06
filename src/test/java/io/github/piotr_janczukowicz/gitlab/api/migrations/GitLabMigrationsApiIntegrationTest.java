@@ -10,6 +10,8 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -19,26 +21,29 @@ class GitLabMigrationsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static void run(final IoConsumer<GitLabMigrationsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabMigrationsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void callPending_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(GET, "/api/v4/admin/migrations/pending", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabMigrationsApi(GitLabCaller.of(client)).callPending();
-        }
+        run(GitLabMigrationsApi::callPending);
 
         HTTP.verifyRequested(GET, "/api/v4/admin/migrations/pending");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/admin/migrations/pending", "database");
+        HTTP.verifyAbsentBody(GET, "/api/v4/admin/migrations/pending");
     }
 
     @Test
-    void callPending_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callPending_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/admin/migrations/pending", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabMigrationsApi> request = GitLabMigrationsApi::callPending;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabMigrationsApi api = new GitLabMigrationsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callPending());
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/admin/migrations/pending");

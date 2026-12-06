@@ -1,0 +1,27 @@
+package io.github.piotr_janczukowicz.gitlab.api.groups;
+
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMatches;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import io.github.piotr_janczukowicz.gitlab.api.GitLabSchemaPatterns;
+import io.github.piotr_janczukowicz.util.ListUtils;
+import java.util.List;
+import org.jspecify.annotations.Nullable;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record GitLabGroupUpdateDebianDistributionPayload(
+        @Nullable String suite,
+        @Nullable String origin,
+        @Nullable String label,
+        @Nullable String description,
+        @Nullable Integer validTimeDurationSeconds,
+        @Nullable List<String> components,
+        @Nullable List<String> architectures) {
+    public GitLabGroupUpdateDebianDistributionPayload {
+        requireMatches(suite, GitLabSchemaPatterns.DEBIAN_NAME, "suite");
+        requireMatches(origin, GitLabSchemaPatterns.DEBIAN_NAME, "origin");
+        requireMatches(label, GitLabSchemaPatterns.DEBIAN_NAME, "label");
+        components = ListUtils.copy(components);
+        architectures = ListUtils.copy(architectures);
+    }
+}

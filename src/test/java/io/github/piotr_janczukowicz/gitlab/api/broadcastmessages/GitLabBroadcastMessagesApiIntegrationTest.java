@@ -13,7 +13,9 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -25,9 +27,15 @@ class GitLabBroadcastMessagesApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabBroadcastMessagesApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabBroadcastMessagesApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/broadcast_messages",
@@ -40,17 +48,12 @@ class GitLabBroadcastMessagesApiIntegrationTest {
                         "[" + FileUtils.readString(GitLabSystemBroadcastMessage.class, "system-broadcast-message.json")
                                 + "]"));
 
-        final List<GitLabSystemBroadcastMessage> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabBroadcastMessagesApi(GitLabCaller.of(client))
-                    .list()
-                    .all();
-        }
+        final List<GitLabSystemBroadcastMessage> items = call(api -> api.list().all());
 
         assertThat(items)
                 .containsExactly(
-                        BroadcastmessagesCatalogFixtures.systemBroadcastMessage(),
-                        BroadcastmessagesCatalogFixtures.systemBroadcastMessage());
+                        BroadcastMessagesCatalogFixtures.systemBroadcastMessage(),
+                        BroadcastMessagesCatalogFixtures.systemBroadcastMessage());
         HTTP.verifyRequested(GET, "/api/v4/broadcast_messages", 2);
     }
 
@@ -62,26 +65,25 @@ class GitLabBroadcastMessagesApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabSystemBroadcastMessage.class, "system-broadcast-message.json")));
 
-        final GitLabSystemBroadcastMessage result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabBroadcastMessagesApi(GitLabCaller.of(client))
-                    .create(BroadcastmessagesCatalogFixtures.broadcastMessagesCreatePayload());
-        }
+        final GitLabSystemBroadcastMessage result =
+                call(api -> api.create(BroadcastMessagesCatalogFixtures.broadcastMessagesCreatePayload()));
 
-        assertThat(result).isEqualTo(BroadcastmessagesCatalogFixtures.systemBroadcastMessage());
+        assertThat(result).isEqualTo(BroadcastMessagesCatalogFixtures.systemBroadcastMessage());
         HTTP.verifyRequested(POST, "/api/v4/broadcast_messages");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/broadcast_messages",
+                GitLabApiStubSupport.json(BroadcastMessagesCatalogFixtures.broadcastMessagesCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/broadcast_messages", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/broadcast_messages", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabBroadcastMessagesApi, Object> request =
+                api -> api.create(BroadcastMessagesCatalogFixtures.broadcastMessagesCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabBroadcastMessagesApi api = new GitLabBroadcastMessagesApi(GitLabCaller.of(client));
-            thrown =
-                    catchThrowable(() -> api.create(BroadcastmessagesCatalogFixtures.broadcastMessagesCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/broadcast_messages");
@@ -91,108 +93,119 @@ class GitLabBroadcastMessagesApiIntegrationTest {
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/broadcast_messages/1",
+                "/api/v4/broadcast_messages/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabSystemBroadcastMessage.class, "system-broadcast-message.json")));
 
-        final Optional<GitLabSystemBroadcastMessage> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabBroadcastMessagesApi(GitLabCaller.of(client)).get(1L);
-        }
+        final Optional<GitLabSystemBroadcastMessage> result = call(api -> api.get(3_000_000_000L));
 
-        assertThat(result).contains(BroadcastmessagesCatalogFixtures.systemBroadcastMessage());
-        HTTP.verifyRequested(GET, "/api/v4/broadcast_messages/1");
+        assertThat(result).contains(BroadcastMessagesCatalogFixtures.systemBroadcastMessage());
+        HTTP.verifyRequested(GET, "/api/v4/broadcast_messages/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/broadcast_messages/3000000000");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/broadcast_messages/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(GET, "/api/v4/broadcast_messages/3000000000", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabBroadcastMessagesApi(GitLabCaller.of(client))
-                    .get(1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabSystemBroadcastMessage> result = call(api -> api.get(3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/broadcast_messages/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/broadcast_messages/3000000000");
     }
 
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
-                "/api/v4/broadcast_messages/1",
+                "/api/v4/broadcast_messages/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabSystemBroadcastMessage.class, "system-broadcast-message.json")));
 
-        final GitLabSystemBroadcastMessage result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabBroadcastMessagesApi(GitLabCaller.of(client))
-                    .update(1L, BroadcastmessagesCatalogFixtures.broadcastMessagesUpdatePayload());
-        }
+        final GitLabSystemBroadcastMessage result = call(
+                api -> api.update(3_000_000_000L, BroadcastMessagesCatalogFixtures.broadcastMessagesUpdatePayload()));
 
-        assertThat(result).isEqualTo(BroadcastmessagesCatalogFixtures.systemBroadcastMessage());
-        HTTP.verifyRequested(PUT, "/api/v4/broadcast_messages/1");
+        assertThat(result).isEqualTo(BroadcastMessagesCatalogFixtures.systemBroadcastMessage());
+        HTTP.verifyRequested(PUT, "/api/v4/broadcast_messages/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/broadcast_messages/3000000000",
+                GitLabApiStubSupport.json(BroadcastMessagesCatalogFixtures.broadcastMessagesUpdatePayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/broadcast_messages/3000000000", "Content-Type", "application/json");
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(PUT, "/api/v4/broadcast_messages/1", GitLabApiStubSupport.notFound());
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/broadcast_messages/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabBroadcastMessagesApi, Object> request =
+                api -> api.update(3_000_000_000L, BroadcastMessagesCatalogFixtures.broadcastMessagesUpdatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabBroadcastMessagesApi api = new GitLabBroadcastMessagesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.update(1L, BroadcastmessagesCatalogFixtures.broadcastMessagesUpdatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/broadcast_messages/1");
+        HTTP.verifyRequested(PUT, "/api/v4/broadcast_messages/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/broadcast_messages/3000000000",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabSystemBroadcastMessage.class, "system-broadcast-message.json")));
+
+        final GitLabSystemBroadcastMessage result = call(api -> api.update(3_000_000_000L));
+
+        assertThat(result).isEqualTo(BroadcastMessagesCatalogFixtures.systemBroadcastMessage());
+        HTTP.verifyRequested(PUT, "/api/v4/broadcast_messages/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/broadcast_messages/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/broadcast_messages/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabBroadcastMessagesApi, Object> request = api -> api.update(3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/broadcast_messages/3000000000");
     }
 
     @Test
     void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 DELETE,
-                "/api/v4/broadcast_messages/1",
+                "/api/v4/broadcast_messages/3000000000",
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabSystemBroadcastMessage.class, "system-broadcast-message.json")));
 
-        final Optional<GitLabSystemBroadcastMessage> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabBroadcastMessagesApi(GitLabCaller.of(client)).delete(1L);
-        }
+        final Optional<GitLabSystemBroadcastMessage> result = call(api -> api.delete(3_000_000_000L));
 
-        assertThat(result).contains(BroadcastmessagesCatalogFixtures.systemBroadcastMessage());
-        HTTP.verifyRequested(DELETE, "/api/v4/broadcast_messages/1");
+        assertThat(result).contains(BroadcastMessagesCatalogFixtures.systemBroadcastMessage());
+        HTTP.verifyRequested(DELETE, "/api/v4/broadcast_messages/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/broadcast_messages/3000000000");
     }
 
     @Test
-    void delete_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/broadcast_messages/1", GitLabApiStubSupport.notFound());
+    void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(DELETE, "/api/v4/broadcast_messages/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabBroadcastMessagesApi, Object> request = api -> api.delete(3_000_000_000L);
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabBroadcastMessagesApi api = new GitLabBroadcastMessagesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.delete(1L));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(DELETE, "/api/v4/broadcast_messages/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/broadcast_messages/3000000000");
     }
 
     @Test
     void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/broadcast_messages/1", GitLabApiStubSupport.noContent());
+        HTTP.stub(DELETE, "/api/v4/broadcast_messages/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabSystemBroadcastMessage> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabBroadcastMessagesApi(GitLabCaller.of(client)).delete(1L);
-        }
+        final Optional<GitLabSystemBroadcastMessage> result = call(api -> api.delete(3_000_000_000L));
 
         assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/broadcast_messages/1");
+        HTTP.verifyRequested(DELETE, "/api/v4/broadcast_messages/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/broadcast_messages/3000000000");
     }
 }

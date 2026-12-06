@@ -4,9 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project resource label events. */
 public final class GitLabProjectResourceLabelEventsApi extends GitLabResourceApi {
     private static final String PARAM_EVENTABLEID = "eventableId";
     private static final String PARAM_ID = "id";
@@ -32,14 +31,8 @@ public final class GitLabProjectResourceLabelEventsApi extends GitLabResourceApi
     private static final JsonType<List<GitLabResourceLabelEvent>> RESOURCE_LABEL_EVENT_LIST_TYPE =
             JsonTypes.listOf(GitLabResourceLabelEvent.class);
     private static final GitLabListSpec<GitLabResourceLabelEvent> RESOURCE_LABEL_EVENT_SPEC =
-            GitLabListSpec.offset(RESOURCE_LABEL_EVENT_LIST_TYPE);
+            GitLabListSpec.pages(RESOURCE_LABEL_EVENT_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectResourceLabelEventsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -76,8 +69,7 @@ public final class GitLabProjectResourceLabelEventsApi extends GitLabResourceApi
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(eventableId, PARAM_EVENTABLEID);
         requireNonNull(request, "request");
-        return pageList(
-                LIST_ISSUES_RESOURCE_LABEL_EVENTS, Map.of(), request, RESOURCE_LABEL_EVENT_SPEC, id, eventableId);
+        return list(LIST_ISSUES_RESOURCE_LABEL_EVENTS, Map.of(), request, RESOURCE_LABEL_EVENT_SPEC, id, eventableId);
     }
 
     /**
@@ -97,7 +89,7 @@ public final class GitLabProjectResourceLabelEventsApi extends GitLabResourceApi
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(eventableId, PARAM_EVENTABLEID);
         requireNotBlank(eventId, "eventId");
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_ISSUES_RESOURCE_LABEL_EVENTS, id, eventableId, eventId), GitLabResourceLabelEvent.class);
     }
 
@@ -135,8 +127,7 @@ public final class GitLabProjectResourceLabelEventsApi extends GitLabResourceApi
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(eventableId, PARAM_EVENTABLEID);
         requireNonNull(request, "request");
-        return pageList(
-                LIST_REQUESTS_RESOURCE_LABEL_EVENTS, Map.of(), request, RESOURCE_LABEL_EVENT_SPEC, id, eventableId);
+        return list(LIST_REQUESTS_RESOURCE_LABEL_EVENTS, Map.of(), request, RESOURCE_LABEL_EVENT_SPEC, id, eventableId);
     }
 
     /**
@@ -156,7 +147,7 @@ public final class GitLabProjectResourceLabelEventsApi extends GitLabResourceApi
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(eventableId, PARAM_EVENTABLEID);
         requireNotBlank(eventId, "eventId");
-        return caller.fetchOrEmpty(
+        return caller.find(
                 get(GET_REQUESTS_RESOURCE_LABEL_EVENTS, id, eventableId, eventId), GitLabResourceLabelEvent.class);
     }
 }

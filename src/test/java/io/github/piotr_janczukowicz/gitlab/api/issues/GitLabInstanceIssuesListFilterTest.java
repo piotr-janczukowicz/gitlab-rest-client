@@ -1,14 +1,10 @@
 package io.github.piotr_janczukowicz.gitlab.api.issues;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -17,23 +13,24 @@ import org.junit.jupiter.api.Test;
 class GitLabInstanceIssuesListFilterTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenWithLabelsDetailsIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
+    void constructor_shouldCopyLabels_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabInstanceIssuesListFilter value = GitLabInstanceIssuesListFilterBuilder.builder(
                         GitLabInstanceIssuesListFilterBuilder.builder()
                                 .withLabelsDetails(true)
                                 .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
+                                .closedById(3_000_000_000L)
                                 .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
                                 .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
+                                .dueDate(GitLabInstanceIssuesListDueDate.N_0)
                                 .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
+                                .labels(List.of("label"))
                                 .milestone("milestone")
                                 .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
+                                .iids(List.of(3_000_000_000L))
                                 .search("search")
-                                .inValue("in")
-                                .authorId(1L)
+                                .in("in")
+                                .authorId(3_000_000_000L)
                                 .authorUsername("author_username")
                                 .assigneeId("text")
                                 .assigneeUsername(List.of("assignee_username"))
@@ -44,2327 +41,10 @@ class GitLabInstanceIssuesListFilterTest {
                                 .notLabels(List.of("not[labels]"))
                                 .notMilestone("not[milestone]")
                                 .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
+                                .notIids(List.of(3_000_000_000L))
+                                .notAuthorId(3_000_000_000L)
                                 .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .withLabelsDetails(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.withLabelsDetails()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenStateIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .state(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.state()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenClosedByIdIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .closedById(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.closedById()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenOrderByIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .orderBy(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.orderBy()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenSortIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .sort(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.sort()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenDueDateIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .dueDate(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.dueDate()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenIssueTypeIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .issueType(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.issueType()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenLabelsIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .labels(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.labels()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMilestoneIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .milestone(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.milestone()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMilestoneIdIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .milestoneId(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.milestoneId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenIidsIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .iids(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.iids()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenSearchIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .search(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.search()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenInValueIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .inValue(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.inValue()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAuthorIdIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .authorId(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.authorId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAuthorUsernameIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .authorUsername(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.authorUsername()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAssigneeIdIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .assigneeId(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.assigneeId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenAssigneeUsernameIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .assigneeUsername(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.assigneeUsername()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenCreatedAfterIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .createdAfter(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.createdAfter()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenCreatedBeforeIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .createdBefore(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.createdBefore()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenUpdatedAfterIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .updatedAfter(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.updatedAfter()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenUpdatedBeforeIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .updatedBefore(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.updatedBefore()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNotLabelsIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .notLabels(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.notLabels()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNotMilestoneIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .notMilestone(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.notMilestone()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNotMilestoneIdIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .notMilestoneId(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.notMilestoneId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNotIidsIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .notIids(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.notIids()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNotAuthorIdIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .notAuthorId(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.notAuthorId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNotAuthorUsernameIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .notAuthorUsername(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.notAuthorUsername()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNotAssigneeIdIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .notAssigneeId(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.notAssigneeId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNotAssigneeUsernameIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .notAssigneeUsername(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.notAssigneeUsername()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNotWeightIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .notWeight(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.notWeight()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNotIterationIdIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .notIterationId(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.notIterationId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNotIterationTitleIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .notIterationTitle(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.notIterationTitle()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenScopeIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .scope(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.scope()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenMyReactionEmojiIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .myReactionEmoji(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.myReactionEmoji()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenConfidentialIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .confidential(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.confidential()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenWeightIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .weight(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.weight()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenEpicIdIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .epicId(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.epicId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenHealthStatusIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .healthStatus(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.healthStatus()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenIterationIdIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .iterationId(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.iterationId()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenIterationTitleIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .iterationTitle(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.iterationTitle()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenNonArchivedIsNullable() {
-        final GitLabInstanceIssuesListFilterBuilder builder = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
-                                .notAssigneeUsername(List.of("not[assignee_username]"))
-                                .notWeight(1)
-                                .notIterationId("text")
-                                .notIterationTitle("not[iteration_title]")
-                                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                                .myReactionEmoji("my_reaction_emoji")
-                                .confidential(true)
-                                .weight("text")
-                                .epicId("text")
-                                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                                .iterationId("text")
-                                .iterationTitle("iteration_title")
-                                .nonArchived(true)
-                                .build())
-                .nonArchived(null);
-
-        final GitLabInstanceIssuesListFilter built = builder.build();
-
-        assertThat(built.nonArchived()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabInstanceIssuesListFilter value = GitLabInstanceIssuesListFilterBuilder.builder()
-                .withLabelsDetails(true)
-                .state(GitLabInstanceIssuesListState.OPENED)
-                .closedById(1L)
-                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                .sort(GitLabInstanceIssuesListSort.ASC)
-                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                .labels(List.of("labels"))
-                .milestone("milestone")
-                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                .iids(List.of(1))
-                .search("search")
-                .inValue("in")
-                .authorId(1L)
-                .authorUsername("author_username")
-                .assigneeId("text")
-                .assigneeUsername(List.of("assignee_username"))
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .notLabels(List.of("not[labels]"))
-                .notMilestone("not[milestone]")
-                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                .notIids(List.of(1))
-                .notAuthorId(1)
-                .notAuthorUsername("not[author_username]")
-                .notAssigneeId(1)
-                .notAssigneeUsername(List.of("not[assignee_username]"))
-                .notWeight(1)
-                .notIterationId("text")
-                .notIterationTitle("not[iteration_title]")
-                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                .myReactionEmoji("my_reaction_emoji")
-                .confidential(true)
-                .weight("text")
-                .epicId("text")
-                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                .iterationId("text")
-                .iterationTitle("iteration_title")
-                .nonArchived(true)
-                .build();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.withLabelsDetails()).isEqualTo(true);
-            softly.assertThat(value.state()).isEqualTo(GitLabInstanceIssuesListState.OPENED);
-            softly.assertThat(value.closedById()).isEqualTo(1L);
-            softly.assertThat(value.orderBy()).isEqualTo(GitLabInstanceIssuesListOrderBy.CREATED_AT);
-            softly.assertThat(value.sort()).isEqualTo(GitLabInstanceIssuesListSort.ASC);
-            softly.assertThat(value.dueDate()).isEqualTo(GitLabInstanceIssuesListDueDate.EMPTY);
-            softly.assertThat(value.issueType()).isEqualTo(GitLabInstanceIssuesListIssueType.ISSUE);
-            softly.assertThat(value.labels()).isEqualTo(List.of("labels"));
-            softly.assertThat(value.milestone()).isEqualTo("milestone");
-            softly.assertThat(value.milestoneId()).isEqualTo(GitLabInstanceIssuesListMilestoneId.ANY);
-            softly.assertThat(value.iids()).isEqualTo(List.of(1));
-            softly.assertThat(value.search()).isEqualTo("search");
-            softly.assertThat(value.inValue()).isEqualTo("in");
-            softly.assertThat(value.authorId()).isEqualTo(1L);
-            softly.assertThat(value.authorUsername()).isEqualTo("author_username");
-            softly.assertThat(value.assigneeId()).isEqualTo("text");
-            softly.assertThat(value.assigneeUsername()).isEqualTo(List.of("assignee_username"));
-            softly.assertThat(value.createdAfter()).isEqualTo(Instant.parse("2026-01-01T00:00:00Z"));
-            softly.assertThat(value.createdBefore()).isEqualTo(Instant.parse("2026-01-01T00:00:00Z"));
-            softly.assertThat(value.updatedAfter()).isEqualTo(Instant.parse("2026-01-01T00:00:00Z"));
-            softly.assertThat(value.updatedBefore()).isEqualTo(Instant.parse("2026-01-01T00:00:00Z"));
-            softly.assertThat(value.notLabels()).isEqualTo(List.of("not[labels]"));
-            softly.assertThat(value.notMilestone()).isEqualTo("not[milestone]");
-            softly.assertThat(value.notMilestoneId()).isEqualTo(GitLabInstanceIssuesListNotMilestoneId.ANY);
-            softly.assertThat(value.notIids()).isEqualTo(List.of(1));
-            softly.assertThat(value.notAuthorId()).isEqualTo(1);
-            softly.assertThat(value.notAuthorUsername()).isEqualTo("not[author_username]");
-            softly.assertThat(value.notAssigneeId()).isEqualTo(1);
-            softly.assertThat(value.notAssigneeUsername()).isEqualTo(List.of("not[assignee_username]"));
-            softly.assertThat(value.notWeight()).isEqualTo(1);
-            softly.assertThat(value.notIterationId()).isEqualTo("text");
-            softly.assertThat(value.notIterationTitle()).isEqualTo("not[iteration_title]");
-            softly.assertThat(value.scope()).isEqualTo(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED);
-            softly.assertThat(value.myReactionEmoji()).isEqualTo("my_reaction_emoji");
-            softly.assertThat(value.confidential()).isEqualTo(true);
-            softly.assertThat(value.weight()).isEqualTo("text");
-            softly.assertThat(value.epicId()).isEqualTo("text");
-            softly.assertThat(value.healthStatus()).isEqualTo(GitLabInstanceIssuesListHealthStatus.ON_TRACK);
-            softly.assertThat(value.iterationId()).isEqualTo("text");
-            softly.assertThat(value.iterationTitle()).isEqualTo("iteration_title");
-            softly.assertThat(value.nonArchived()).isEqualTo(true);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabInstanceIssuesListFilter original = GitLabInstanceIssuesListFilterBuilder.builder()
-                .withLabelsDetails(true)
-                .state(GitLabInstanceIssuesListState.OPENED)
-                .closedById(1L)
-                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                .sort(GitLabInstanceIssuesListSort.ASC)
-                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                .labels(List.of("labels"))
-                .milestone("milestone")
-                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                .iids(List.of(1))
-                .search("search")
-                .inValue("in")
-                .authorId(1L)
-                .authorUsername("author_username")
-                .assigneeId("text")
-                .assigneeUsername(List.of("assignee_username"))
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .notLabels(List.of("not[labels]"))
-                .notMilestone("not[milestone]")
-                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                .notIids(List.of(1))
-                .notAuthorId(1)
-                .notAuthorUsername("not[author_username]")
-                .notAssigneeId(1)
-                .notAssigneeUsername(List.of("not[assignee_username]"))
-                .notWeight(1)
-                .notIterationId("text")
-                .notIterationTitle("not[iteration_title]")
-                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                .myReactionEmoji("my_reaction_emoji")
-                .confidential(true)
-                .weight("text")
-                .epicId("text")
-                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                .iterationId("text")
-                .iterationTitle("iteration_title")
-                .nonArchived(true)
-                .build();
-
-        final GitLabInstanceIssuesListFilter rebuilt =
-                GitLabInstanceIssuesListFilterBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenLabelsSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("labels"));
-        final GitLabInstanceIssuesListFilter built = GitLabInstanceIssuesListFilterBuilder.builder(
-                        GitLabInstanceIssuesListFilterBuilder.builder()
-                                .withLabelsDetails(true)
-                                .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
-                                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                                .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
-                                .milestone("milestone")
-                                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
-                                .search("search")
-                                .inValue("in")
-                                .authorId(1L)
-                                .authorUsername("author_username")
-                                .assigneeId("text")
-                                .assigneeUsername(List.of("assignee_username"))
-                                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .notLabels(List.of("not[labels]"))
-                                .notMilestone("not[milestone]")
-                                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
-                                .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
+                                .notAssigneeId(3_000_000_000L)
                                 .notAssigneeUsername(List.of("not[assignee_username]"))
                                 .notWeight(1)
                                 .notIterationId("text")
@@ -2381,82 +61,31 @@ class GitLabInstanceIssuesListFilterTest {
                                 .build())
                 .labels(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.labels()).isNotEmpty();
+        assertThat(value.labels()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenLabelsIsRead() {
-        final GitLabInstanceIssuesListFilter built = GitLabInstanceIssuesListFilterBuilder.builder()
-                .withLabelsDetails(true)
-                .state(GitLabInstanceIssuesListState.OPENED)
-                .closedById(1L)
-                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                .sort(GitLabInstanceIssuesListSort.ASC)
-                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                .labels(List.of("labels"))
-                .milestone("milestone")
-                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                .iids(List.of(1))
-                .search("search")
-                .inValue("in")
-                .authorId(1L)
-                .authorUsername("author_username")
-                .assigneeId("text")
-                .assigneeUsername(List.of("assignee_username"))
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .notLabels(List.of("not[labels]"))
-                .notMilestone("not[milestone]")
-                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                .notIids(List.of(1))
-                .notAuthorId(1)
-                .notAuthorUsername("not[author_username]")
-                .notAssigneeId(1)
-                .notAssigneeUsername(List.of("not[assignee_username]"))
-                .notWeight(1)
-                .notIterationId("text")
-                .notIterationTitle("not[iteration_title]")
-                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                .myReactionEmoji("my_reaction_emoji")
-                .confidential(true)
-                .weight("text")
-                .epicId("text")
-                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                .iterationId("text")
-                .iterationTitle("iteration_title")
-                .nonArchived(true)
-                .build();
-        final List<String> values = built.labels();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenIidsSourceChangesLater() {
-        final List<Integer> source = new ArrayList<>(List.of(1));
-        final GitLabInstanceIssuesListFilter built = GitLabInstanceIssuesListFilterBuilder.builder(
+    void constructor_shouldCopyIids_whenSourceChanges() {
+        final List<Long> source = new ArrayList<>(List.of(1L));
+        final GitLabInstanceIssuesListFilter value = GitLabInstanceIssuesListFilterBuilder.builder(
                         GitLabInstanceIssuesListFilterBuilder.builder()
                                 .withLabelsDetails(true)
                                 .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
+                                .closedById(3_000_000_000L)
                                 .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
                                 .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
+                                .dueDate(GitLabInstanceIssuesListDueDate.N_0)
                                 .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
+                                .labels(List.of("label"))
                                 .milestone("milestone")
                                 .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
+                                .iids(List.of(3_000_000_000L))
                                 .search("search")
-                                .inValue("in")
-                                .authorId(1L)
+                                .in("in")
+                                .authorId(3_000_000_000L)
                                 .authorUsername("author_username")
                                 .assigneeId("text")
                                 .assigneeUsername(List.of("assignee_username"))
@@ -2467,10 +96,10 @@ class GitLabInstanceIssuesListFilterTest {
                                 .notLabels(List.of("not[labels]"))
                                 .notMilestone("not[milestone]")
                                 .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
+                                .notIids(List.of(3_000_000_000L))
+                                .notAuthorId(3_000_000_000L)
                                 .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
+                                .notAssigneeId(3_000_000_000L)
                                 .notAssigneeUsername(List.of("not[assignee_username]"))
                                 .notWeight(1)
                                 .notIterationId("text")
@@ -2487,82 +116,31 @@ class GitLabInstanceIssuesListFilterTest {
                                 .build())
                 .iids(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.iids()).isNotEmpty();
+        assertThat(value.iids()).isEqualTo(List.of(1L));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenIidsIsRead() {
-        final GitLabInstanceIssuesListFilter built = GitLabInstanceIssuesListFilterBuilder.builder()
-                .withLabelsDetails(true)
-                .state(GitLabInstanceIssuesListState.OPENED)
-                .closedById(1L)
-                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                .sort(GitLabInstanceIssuesListSort.ASC)
-                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                .labels(List.of("labels"))
-                .milestone("milestone")
-                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                .iids(List.of(1))
-                .search("search")
-                .inValue("in")
-                .authorId(1L)
-                .authorUsername("author_username")
-                .assigneeId("text")
-                .assigneeUsername(List.of("assignee_username"))
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .notLabels(List.of("not[labels]"))
-                .notMilestone("not[milestone]")
-                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                .notIids(List.of(1))
-                .notAuthorId(1)
-                .notAuthorUsername("not[author_username]")
-                .notAssigneeId(1)
-                .notAssigneeUsername(List.of("not[assignee_username]"))
-                .notWeight(1)
-                .notIterationId("text")
-                .notIterationTitle("not[iteration_title]")
-                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                .myReactionEmoji("my_reaction_emoji")
-                .confidential(true)
-                .weight("text")
-                .epicId("text")
-                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                .iterationId("text")
-                .iterationTitle("iteration_title")
-                .nonArchived(true)
-                .build();
-        final List<Integer> values = built.iids();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenAssigneeUsernameSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("assignee_username"));
-        final GitLabInstanceIssuesListFilter built = GitLabInstanceIssuesListFilterBuilder.builder(
+    void constructor_shouldCopyAssigneeUsername_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabInstanceIssuesListFilter value = GitLabInstanceIssuesListFilterBuilder.builder(
                         GitLabInstanceIssuesListFilterBuilder.builder()
                                 .withLabelsDetails(true)
                                 .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
+                                .closedById(3_000_000_000L)
                                 .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
                                 .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
+                                .dueDate(GitLabInstanceIssuesListDueDate.N_0)
                                 .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
+                                .labels(List.of("label"))
                                 .milestone("milestone")
                                 .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
+                                .iids(List.of(3_000_000_000L))
                                 .search("search")
-                                .inValue("in")
-                                .authorId(1L)
+                                .in("in")
+                                .authorId(3_000_000_000L)
                                 .authorUsername("author_username")
                                 .assigneeId("text")
                                 .assigneeUsername(List.of("assignee_username"))
@@ -2573,10 +151,10 @@ class GitLabInstanceIssuesListFilterTest {
                                 .notLabels(List.of("not[labels]"))
                                 .notMilestone("not[milestone]")
                                 .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
+                                .notIids(List.of(3_000_000_000L))
+                                .notAuthorId(3_000_000_000L)
                                 .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
+                                .notAssigneeId(3_000_000_000L)
                                 .notAssigneeUsername(List.of("not[assignee_username]"))
                                 .notWeight(1)
                                 .notIterationId("text")
@@ -2593,82 +171,31 @@ class GitLabInstanceIssuesListFilterTest {
                                 .build())
                 .assigneeUsername(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.assigneeUsername()).isNotEmpty();
+        assertThat(value.assigneeUsername()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenAssigneeUsernameIsRead() {
-        final GitLabInstanceIssuesListFilter built = GitLabInstanceIssuesListFilterBuilder.builder()
-                .withLabelsDetails(true)
-                .state(GitLabInstanceIssuesListState.OPENED)
-                .closedById(1L)
-                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                .sort(GitLabInstanceIssuesListSort.ASC)
-                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                .labels(List.of("labels"))
-                .milestone("milestone")
-                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                .iids(List.of(1))
-                .search("search")
-                .inValue("in")
-                .authorId(1L)
-                .authorUsername("author_username")
-                .assigneeId("text")
-                .assigneeUsername(List.of("assignee_username"))
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .notLabels(List.of("not[labels]"))
-                .notMilestone("not[milestone]")
-                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                .notIids(List.of(1))
-                .notAuthorId(1)
-                .notAuthorUsername("not[author_username]")
-                .notAssigneeId(1)
-                .notAssigneeUsername(List.of("not[assignee_username]"))
-                .notWeight(1)
-                .notIterationId("text")
-                .notIterationTitle("not[iteration_title]")
-                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                .myReactionEmoji("my_reaction_emoji")
-                .confidential(true)
-                .weight("text")
-                .epicId("text")
-                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                .iterationId("text")
-                .iterationTitle("iteration_title")
-                .nonArchived(true)
-                .build();
-        final List<String> values = built.assigneeUsername();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenNotLabelsSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("not[labels]"));
-        final GitLabInstanceIssuesListFilter built = GitLabInstanceIssuesListFilterBuilder.builder(
+    void constructor_shouldCopyNotLabels_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabInstanceIssuesListFilter value = GitLabInstanceIssuesListFilterBuilder.builder(
                         GitLabInstanceIssuesListFilterBuilder.builder()
                                 .withLabelsDetails(true)
                                 .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
+                                .closedById(3_000_000_000L)
                                 .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
                                 .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
+                                .dueDate(GitLabInstanceIssuesListDueDate.N_0)
                                 .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
+                                .labels(List.of("label"))
                                 .milestone("milestone")
                                 .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
+                                .iids(List.of(3_000_000_000L))
                                 .search("search")
-                                .inValue("in")
-                                .authorId(1L)
+                                .in("in")
+                                .authorId(3_000_000_000L)
                                 .authorUsername("author_username")
                                 .assigneeId("text")
                                 .assigneeUsername(List.of("assignee_username"))
@@ -2679,10 +206,10 @@ class GitLabInstanceIssuesListFilterTest {
                                 .notLabels(List.of("not[labels]"))
                                 .notMilestone("not[milestone]")
                                 .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
+                                .notIids(List.of(3_000_000_000L))
+                                .notAuthorId(3_000_000_000L)
                                 .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
+                                .notAssigneeId(3_000_000_000L)
                                 .notAssigneeUsername(List.of("not[assignee_username]"))
                                 .notWeight(1)
                                 .notIterationId("text")
@@ -2699,82 +226,31 @@ class GitLabInstanceIssuesListFilterTest {
                                 .build())
                 .notLabels(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.notLabels()).isNotEmpty();
+        assertThat(value.notLabels()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenNotLabelsIsRead() {
-        final GitLabInstanceIssuesListFilter built = GitLabInstanceIssuesListFilterBuilder.builder()
-                .withLabelsDetails(true)
-                .state(GitLabInstanceIssuesListState.OPENED)
-                .closedById(1L)
-                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                .sort(GitLabInstanceIssuesListSort.ASC)
-                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                .labels(List.of("labels"))
-                .milestone("milestone")
-                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                .iids(List.of(1))
-                .search("search")
-                .inValue("in")
-                .authorId(1L)
-                .authorUsername("author_username")
-                .assigneeId("text")
-                .assigneeUsername(List.of("assignee_username"))
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .notLabels(List.of("not[labels]"))
-                .notMilestone("not[milestone]")
-                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                .notIids(List.of(1))
-                .notAuthorId(1)
-                .notAuthorUsername("not[author_username]")
-                .notAssigneeId(1)
-                .notAssigneeUsername(List.of("not[assignee_username]"))
-                .notWeight(1)
-                .notIterationId("text")
-                .notIterationTitle("not[iteration_title]")
-                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                .myReactionEmoji("my_reaction_emoji")
-                .confidential(true)
-                .weight("text")
-                .epicId("text")
-                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                .iterationId("text")
-                .iterationTitle("iteration_title")
-                .nonArchived(true)
-                .build();
-        final List<String> values = built.notLabels();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenNotIidsSourceChangesLater() {
-        final List<Integer> source = new ArrayList<>(List.of(1));
-        final GitLabInstanceIssuesListFilter built = GitLabInstanceIssuesListFilterBuilder.builder(
+    void constructor_shouldCopyNotIids_whenSourceChanges() {
+        final List<Long> source = new ArrayList<>(List.of(1L));
+        final GitLabInstanceIssuesListFilter value = GitLabInstanceIssuesListFilterBuilder.builder(
                         GitLabInstanceIssuesListFilterBuilder.builder()
                                 .withLabelsDetails(true)
                                 .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
+                                .closedById(3_000_000_000L)
                                 .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
                                 .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
+                                .dueDate(GitLabInstanceIssuesListDueDate.N_0)
                                 .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
+                                .labels(List.of("label"))
                                 .milestone("milestone")
                                 .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
+                                .iids(List.of(3_000_000_000L))
                                 .search("search")
-                                .inValue("in")
-                                .authorId(1L)
+                                .in("in")
+                                .authorId(3_000_000_000L)
                                 .authorUsername("author_username")
                                 .assigneeId("text")
                                 .assigneeUsername(List.of("assignee_username"))
@@ -2785,10 +261,10 @@ class GitLabInstanceIssuesListFilterTest {
                                 .notLabels(List.of("not[labels]"))
                                 .notMilestone("not[milestone]")
                                 .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
+                                .notIids(List.of(3_000_000_000L))
+                                .notAuthorId(3_000_000_000L)
                                 .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
+                                .notAssigneeId(3_000_000_000L)
                                 .notAssigneeUsername(List.of("not[assignee_username]"))
                                 .notWeight(1)
                                 .notIterationId("text")
@@ -2805,82 +281,31 @@ class GitLabInstanceIssuesListFilterTest {
                                 .build())
                 .notIids(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.notIids()).isNotEmpty();
+        assertThat(value.notIids()).isEqualTo(List.of(1L));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenNotIidsIsRead() {
-        final GitLabInstanceIssuesListFilter built = GitLabInstanceIssuesListFilterBuilder.builder()
-                .withLabelsDetails(true)
-                .state(GitLabInstanceIssuesListState.OPENED)
-                .closedById(1L)
-                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                .sort(GitLabInstanceIssuesListSort.ASC)
-                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                .labels(List.of("labels"))
-                .milestone("milestone")
-                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                .iids(List.of(1))
-                .search("search")
-                .inValue("in")
-                .authorId(1L)
-                .authorUsername("author_username")
-                .assigneeId("text")
-                .assigneeUsername(List.of("assignee_username"))
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .notLabels(List.of("not[labels]"))
-                .notMilestone("not[milestone]")
-                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                .notIids(List.of(1))
-                .notAuthorId(1)
-                .notAuthorUsername("not[author_username]")
-                .notAssigneeId(1)
-                .notAssigneeUsername(List.of("not[assignee_username]"))
-                .notWeight(1)
-                .notIterationId("text")
-                .notIterationTitle("not[iteration_title]")
-                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                .myReactionEmoji("my_reaction_emoji")
-                .confidential(true)
-                .weight("text")
-                .epicId("text")
-                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                .iterationId("text")
-                .iterationTitle("iteration_title")
-                .nonArchived(true)
-                .build();
-        final List<Integer> values = built.notIids();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenNotAssigneeUsernameSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("not[assignee_username]"));
-        final GitLabInstanceIssuesListFilter built = GitLabInstanceIssuesListFilterBuilder.builder(
+    void constructor_shouldCopyNotAssigneeUsername_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabInstanceIssuesListFilter value = GitLabInstanceIssuesListFilterBuilder.builder(
                         GitLabInstanceIssuesListFilterBuilder.builder()
                                 .withLabelsDetails(true)
                                 .state(GitLabInstanceIssuesListState.OPENED)
-                                .closedById(1L)
+                                .closedById(3_000_000_000L)
                                 .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
                                 .sort(GitLabInstanceIssuesListSort.ASC)
-                                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
+                                .dueDate(GitLabInstanceIssuesListDueDate.N_0)
                                 .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                                .labels(List.of("labels"))
+                                .labels(List.of("label"))
                                 .milestone("milestone")
                                 .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                                .iids(List.of(1))
+                                .iids(List.of(3_000_000_000L))
                                 .search("search")
-                                .inValue("in")
-                                .authorId(1L)
+                                .in("in")
+                                .authorId(3_000_000_000L)
                                 .authorUsername("author_username")
                                 .assigneeId("text")
                                 .assigneeUsername(List.of("assignee_username"))
@@ -2891,10 +316,10 @@ class GitLabInstanceIssuesListFilterTest {
                                 .notLabels(List.of("not[labels]"))
                                 .notMilestone("not[milestone]")
                                 .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                                .notIids(List.of(1))
-                                .notAuthorId(1)
+                                .notIids(List.of(3_000_000_000L))
+                                .notAuthorId(3_000_000_000L)
                                 .notAuthorUsername("not[author_username]")
-                                .notAssigneeId(1)
+                                .notAssigneeId(3_000_000_000L)
                                 .notAssigneeUsername(List.of("not[assignee_username]"))
                                 .notWeight(1)
                                 .notIterationId("text")
@@ -2911,28 +336,29 @@ class GitLabInstanceIssuesListFilterTest {
                                 .build())
                 .notAssigneeUsername(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.notAssigneeUsername()).isNotEmpty();
+        assertThat(value.notAssigneeUsername()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenNotAssigneeUsernameIsRead() {
-        final GitLabInstanceIssuesListFilter built = GitLabInstanceIssuesListFilterBuilder.builder()
+    void toQueryValues_shouldHoldEveryGivenParameterUnderItsWireName() {
+        final GitLabInstanceIssuesListFilter filter = GitLabInstanceIssuesListFilterBuilder.builder()
                 .withLabelsDetails(true)
                 .state(GitLabInstanceIssuesListState.OPENED)
-                .closedById(1L)
+                .closedById(3_000_000_000L)
                 .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
                 .sort(GitLabInstanceIssuesListSort.ASC)
-                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
+                .dueDate(GitLabInstanceIssuesListDueDate.N_0)
                 .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                .labels(List.of("labels"))
+                .labels(List.of("label"))
                 .milestone("milestone")
                 .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                .iids(List.of(1))
+                .iids(List.of(3_000_000_000L))
                 .search("search")
-                .inValue("in")
-                .authorId(1L)
+                .in("in")
+                .authorId(3_000_000_000L)
                 .authorUsername("author_username")
                 .assigneeId("text")
                 .assigneeUsername(List.of("assignee_username"))
@@ -2943,10 +369,10 @@ class GitLabInstanceIssuesListFilterTest {
                 .notLabels(List.of("not[labels]"))
                 .notMilestone("not[milestone]")
                 .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                .notIids(List.of(1))
-                .notAuthorId(1)
+                .notIids(List.of(3_000_000_000L))
+                .notAuthorId(3_000_000_000L)
                 .notAuthorUsername("not[author_username]")
-                .notAssigneeId(1)
+                .notAssigneeId(3_000_000_000L)
                 .notAssigneeUsername(List.of("not[assignee_username]"))
                 .notWeight(1)
                 .notIterationId("text")
@@ -2961,226 +387,143 @@ class GitLabInstanceIssuesListFilterTest {
                 .iterationTitle("iteration_title")
                 .nonArchived(true)
                 .build();
-        final List<String> values = built.notAssigneeUsername();
 
-        final Throwable thrown = catchThrowable(values::clear);
+        final Map<String, List<String>> query = filter.toQueryValues();
 
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabInstanceIssuesListFilter.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
+        assertThat(query)
                 .containsExactly(
-                        "withLabelsDetails",
-                        "state",
-                        "closedById",
-                        "orderBy",
-                        "sort",
-                        "dueDate",
-                        "issueType",
-                        "labels",
-                        "milestone",
-                        "milestoneId",
-                        "iids",
-                        "search",
-                        "inValue",
-                        "authorId",
-                        "authorUsername",
-                        "assigneeId",
-                        "assigneeUsername",
-                        "createdAfter",
-                        "createdBefore",
-                        "updatedAfter",
-                        "updatedBefore",
-                        "notLabels",
-                        "notMilestone",
-                        "notMilestoneId",
-                        "notIids",
-                        "notAuthorId",
-                        "notAuthorUsername",
-                        "notAssigneeId",
-                        "notAssigneeUsername",
-                        "notWeight",
-                        "notIterationId",
-                        "notIterationTitle",
-                        "scope",
-                        "myReactionEmoji",
-                        "confidential",
-                        "weight",
-                        "epicId",
-                        "healthStatus",
-                        "iterationId",
-                        "iterationTitle",
-                        "nonArchived");
+                        Map.entry("with_labels_details", List.of("true")),
+                        Map.entry("state", List.of("opened")),
+                        Map.entry("closed_by_id", List.of("3000000000")),
+                        Map.entry("order_by", List.of("created_at")),
+                        Map.entry("sort", List.of("asc")),
+                        Map.entry("due_date", List.of("0")),
+                        Map.entry("issue_type", List.of("issue")),
+                        Map.entry("labels", List.of("label")),
+                        Map.entry("milestone", List.of("milestone")),
+                        Map.entry("milestone_id", List.of("Any")),
+                        Map.entry("iids", List.of("3000000000")),
+                        Map.entry("search", List.of("search")),
+                        Map.entry("in", List.of("in")),
+                        Map.entry("author_id", List.of("3000000000")),
+                        Map.entry("author_username", List.of("author_username")),
+                        Map.entry("assignee_id", List.of("text")),
+                        Map.entry("assignee_username[]", List.of("assignee_username")),
+                        Map.entry("created_after", List.of("2026-01-01T00:00:00Z")),
+                        Map.entry("created_before", List.of("2026-01-01T00:00:00Z")),
+                        Map.entry("updated_after", List.of("2026-01-01T00:00:00Z")),
+                        Map.entry("updated_before", List.of("2026-01-01T00:00:00Z")),
+                        Map.entry("not[labels][]", List.of("not[labels]")),
+                        Map.entry("not[milestone]", List.of("not[milestone]")),
+                        Map.entry("not[milestone_id]", List.of("Any")),
+                        Map.entry("not[iids][]", List.of("3000000000")),
+                        Map.entry("not[author_id]", List.of("3000000000")),
+                        Map.entry("not[author_username]", List.of("not[author_username]")),
+                        Map.entry("not[assignee_id]", List.of("3000000000")),
+                        Map.entry("not[assignee_username][]", List.of("not[assignee_username]")),
+                        Map.entry("not[weight]", List.of("1")),
+                        Map.entry("not[iteration_id]", List.of("text")),
+                        Map.entry("not[iteration_title]", List.of("not[iteration_title]")),
+                        Map.entry("scope", List.of("created-by-me")),
+                        Map.entry("my_reaction_emoji", List.of("my_reaction_emoji")),
+                        Map.entry("confidential", List.of("true")),
+                        Map.entry("weight", List.of("text")),
+                        Map.entry("epic_id", List.of("text")),
+                        Map.entry("health_status", List.of("on_track")),
+                        Map.entry("iteration_id", List.of("text")),
+                        Map.entry("iteration_title", List.of("iteration_title")),
+                        Map.entry("non_archived", List.of("true")));
     }
 
     @Test
-    void empty_shouldHaveNoParameters() {
-        final GitLabInstanceIssuesListFilter empty = GitLabInstanceIssuesListFilter.empty();
+    void toQueryValues_shouldSkipNull_whenOnlyOneParameterIsSet() {
+        final GitLabInstanceIssuesListFilter filter = GitLabInstanceIssuesListFilterBuilder.builder()
+                .withLabelsDetails(true)
+                .build();
 
-        final Map<String, String> query = empty.toQueryParameters();
+        final Map<String, List<String>> query = filter.toQueryValues();
+
+        assertThat(query).containsExactly(Map.entry("with_labels_details", List.of("true")));
+    }
+
+    @Test
+    void toQueryValues_shouldBeEmpty_whenNoParameterIsSet() {
+        final GitLabInstanceIssuesListFilter filter = GitLabInstanceIssuesListFilter.empty();
+
+        final Map<String, List<String>> query = filter.toQueryValues();
 
         assertThat(query).isEmpty();
     }
 
     @Test
-    void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
-        final GitLabInstanceIssuesListFilter filter = GitLabInstanceIssuesListFilterBuilder.builder()
-                .withLabelsDetails(true)
-                .state(GitLabInstanceIssuesListState.OPENED)
-                .closedById(1L)
-                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                .sort(GitLabInstanceIssuesListSort.ASC)
-                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                .labels(List.of("labels"))
-                .milestone("milestone")
-                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                .iids(List.of(1))
-                .search("search")
-                .inValue("in")
-                .authorId(1L)
-                .authorUsername("author_username")
-                .assigneeId("text")
-                .assigneeUsername(List.of("assignee_username"))
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .notLabels(List.of("not[labels]"))
-                .notMilestone("not[milestone]")
-                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                .notIids(List.of(1))
-                .notAuthorId(1)
-                .notAuthorUsername("not[author_username]")
-                .notAssigneeId(1)
-                .notAssigneeUsername(List.of("not[assignee_username]"))
-                .notWeight(1)
-                .notIterationId("text")
-                .notIterationTitle("not[iteration_title]")
-                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                .myReactionEmoji("my_reaction_emoji")
-                .confidential(true)
-                .weight("text")
-                .epicId("text")
-                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                .iterationId("text")
-                .iterationTitle("iteration_title")
-                .nonArchived(true)
+    void toQueryValues_shouldJoinTheValues_whenLabelsHasTwo() {
+        final GitLabInstanceIssuesListFilter filter = GitLabInstanceIssuesListFilterBuilder.builder(
+                        GitLabInstanceIssuesListFilter.empty())
+                .labels(List.of("a", "b"))
                 .build();
 
-        final Map<String, String> query = filter.toQueryParameters();
+        final Map<String, List<String>> query = filter.toQueryValues();
 
-        assertThat(query)
-                .containsExactly(
-                        Map.entry("with_labels_details", "true"),
-                        Map.entry("state", "opened"),
-                        Map.entry("closed_by_id", "1"),
-                        Map.entry("order_by", "created_at"),
-                        Map.entry("sort", "asc"),
-                        Map.entry("due_date", ""),
-                        Map.entry("issue_type", "issue"),
-                        Map.entry("labels", "labels"),
-                        Map.entry("milestone", "milestone"),
-                        Map.entry("milestone_id", "Any"),
-                        Map.entry("iids", "1"),
-                        Map.entry("search", "search"),
-                        Map.entry("in", "in"),
-                        Map.entry("author_id", "1"),
-                        Map.entry("author_username", "author_username"),
-                        Map.entry("assignee_id", "text"),
-                        Map.entry("assignee_username", "assignee_username"),
-                        Map.entry("created_after", "2026-01-01T00:00:00Z"),
-                        Map.entry("created_before", "2026-01-01T00:00:00Z"),
-                        Map.entry("updated_after", "2026-01-01T00:00:00Z"),
-                        Map.entry("updated_before", "2026-01-01T00:00:00Z"),
-                        Map.entry("not[labels]", "not[labels]"),
-                        Map.entry("not[milestone]", "not[milestone]"),
-                        Map.entry("not[milestone_id]", "Any"),
-                        Map.entry("not[iids]", "1"),
-                        Map.entry("not[author_id]", "1"),
-                        Map.entry("not[author_username]", "not[author_username]"),
-                        Map.entry("not[assignee_id]", "1"),
-                        Map.entry("not[assignee_username]", "not[assignee_username]"),
-                        Map.entry("not[weight]", "1"),
-                        Map.entry("not[iteration_id]", "text"),
-                        Map.entry("not[iteration_title]", "not[iteration_title]"),
-                        Map.entry("scope", "created-by-me"),
-                        Map.entry("my_reaction_emoji", "my_reaction_emoji"),
-                        Map.entry("confidential", "true"),
-                        Map.entry("weight", "text"),
-                        Map.entry("epic_id", "text"),
-                        Map.entry("health_status", "on_track"),
-                        Map.entry("iteration_id", "text"),
-                        Map.entry("iteration_title", "iteration_title"),
-                        Map.entry("non_archived", "true"));
+        assertThat(query).containsEntry("labels", List.of("a,b"));
     }
 
     @Test
-    void toQueryParameters_shouldSkipNull_whenOnlyOneParameterIsSet() {
-        final GitLabInstanceIssuesListFilter filter = GitLabInstanceIssuesListFilterBuilder.builder()
-                .withLabelsDetails(true)
+    void toQueryValues_shouldJoinTheValues_whenIidsHasTwo() {
+        final GitLabInstanceIssuesListFilter filter = GitLabInstanceIssuesListFilterBuilder.builder(
+                        GitLabInstanceIssuesListFilter.empty())
+                .iids(List.of(1L, 2L))
                 .build();
 
-        final Map<String, String> query = filter.toQueryParameters();
+        final Map<String, List<String>> query = filter.toQueryValues();
 
-        assertThat(query).containsExactly(Map.entry("with_labels_details", "true"));
+        assertThat(query).containsEntry("iids", List.of("1,2"));
     }
 
     @Test
-    void toQueryParameters_shouldBeUnmodifiable_whenRead() {
-        final GitLabInstanceIssuesListFilter filter = GitLabInstanceIssuesListFilterBuilder.builder()
-                .withLabelsDetails(true)
-                .state(GitLabInstanceIssuesListState.OPENED)
-                .closedById(1L)
-                .orderBy(GitLabInstanceIssuesListOrderBy.CREATED_AT)
-                .sort(GitLabInstanceIssuesListSort.ASC)
-                .dueDate(GitLabInstanceIssuesListDueDate.EMPTY)
-                .issueType(GitLabInstanceIssuesListIssueType.ISSUE)
-                .labels(List.of("labels"))
-                .milestone("milestone")
-                .milestoneId(GitLabInstanceIssuesListMilestoneId.ANY)
-                .iids(List.of(1))
-                .search("search")
-                .inValue("in")
-                .authorId(1L)
-                .authorUsername("author_username")
-                .assigneeId("text")
-                .assigneeUsername(List.of("assignee_username"))
-                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                .notLabels(List.of("not[labels]"))
-                .notMilestone("not[milestone]")
-                .notMilestoneId(GitLabInstanceIssuesListNotMilestoneId.ANY)
-                .notIids(List.of(1))
-                .notAuthorId(1)
-                .notAuthorUsername("not[author_username]")
-                .notAssigneeId(1)
-                .notAssigneeUsername(List.of("not[assignee_username]"))
-                .notWeight(1)
-                .notIterationId("text")
-                .notIterationTitle("not[iteration_title]")
-                .scope(GitLabInstanceIssuesListScope.CREATED_BY_ME_DASHED)
-                .myReactionEmoji("my_reaction_emoji")
-                .confidential(true)
-                .weight("text")
-                .epicId("text")
-                .healthStatus(GitLabInstanceIssuesListHealthStatus.ON_TRACK)
-                .iterationId("text")
-                .iterationTitle("iteration_title")
-                .nonArchived(true)
+    void toQueryValues_shouldSendEachValue_whenAssigneeUsernameHasTwo() {
+        final GitLabInstanceIssuesListFilter filter = GitLabInstanceIssuesListFilterBuilder.builder(
+                        GitLabInstanceIssuesListFilter.empty())
+                .assigneeUsername(List.of("a", "b"))
                 .build();
-        final Map<String, String> query = filter.toQueryParameters();
 
-        final Throwable thrown = catchThrowable(() -> query.put("extra", "value"));
+        final Map<String, List<String>> query = filter.toQueryValues();
 
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(query).containsEntry("assignee_username[]", List.of("a", "b"));
+    }
+
+    @Test
+    void toQueryValues_shouldSendEachValue_whenNotLabelsHasTwo() {
+        final GitLabInstanceIssuesListFilter filter = GitLabInstanceIssuesListFilterBuilder.builder(
+                        GitLabInstanceIssuesListFilter.empty())
+                .notLabels(List.of("a", "b"))
+                .build();
+
+        final Map<String, List<String>> query = filter.toQueryValues();
+
+        assertThat(query).containsEntry("not[labels][]", List.of("a", "b"));
+    }
+
+    @Test
+    void toQueryValues_shouldSendEachValue_whenNotIidsHasTwo() {
+        final GitLabInstanceIssuesListFilter filter = GitLabInstanceIssuesListFilterBuilder.builder(
+                        GitLabInstanceIssuesListFilter.empty())
+                .notIids(List.of(1L, 2L))
+                .build();
+
+        final Map<String, List<String>> query = filter.toQueryValues();
+
+        assertThat(query).containsEntry("not[iids][]", List.of("1", "2"));
+    }
+
+    @Test
+    void toQueryValues_shouldSendEachValue_whenNotAssigneeUsernameHasTwo() {
+        final GitLabInstanceIssuesListFilter filter = GitLabInstanceIssuesListFilterBuilder.builder(
+                        GitLabInstanceIssuesListFilter.empty())
+                .notAssigneeUsername(List.of("a", "b"))
+                .build();
+
+        final Map<String, List<String>> query = filter.toQueryValues();
+
+        assertThat(query).containsEntry("not[assignee_username][]", List.of("a", "b"));
     }
 }

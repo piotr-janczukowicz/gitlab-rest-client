@@ -1,15 +1,9 @@
 package io.github.piotr_janczukowicz.gitlab.api.conanv2distributions;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab project conan v2 distributions update v2 conans revisions file name. */
-@CatalogSchema(
-        "operations/putApiV4ProjectsIdPackagesConanV2ConansPackageNamePackageVersionPackageUsernamePackageChannelRevisionsRecipeRevisionFilesFileName/parameters/file_name/schema")
 public enum GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName {
     CONANFILE_PY("conanfile.py"),
     CONANMANIFEST_TXT("conanmanifest.txt"),
@@ -18,39 +12,32 @@ public enum GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName {
     CONANINFO_TXT("conaninfo.txt"),
     CONAN_PACKAGE_TGZ("conan_package.tgz");
 
-    private static final EnumUtils.WireIndex<GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName>
-            WIRE_INDEX = EnumUtils.index(
+    private static final EnumUtils.ValueIndex<GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName>
+            VALUE_INDEX = EnumUtils.index(
                     GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName.class,
-                    GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName::wireValue);
+                    GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabProjectConanV2DistributionsUpdateV2ConansRevisionsFileName of(final String value) {
+        return VALUE_INDEX.require(value, "project conan v2 distributions update v2 conans revisions file name");
     }
 }

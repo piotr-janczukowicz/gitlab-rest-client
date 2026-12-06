@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
-/** The GitLab operations of project custom attributes. */
 public final class GitLabProjectCustomAttributesApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_KEY = "key";
@@ -23,12 +22,6 @@ public final class GitLabProjectCustomAttributesApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabCustomAttribute>> CUSTOM_ATTRIBUTE_LIST_TYPE =
             JsonTypes.listOf(GitLabCustomAttribute.class);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectCustomAttributesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -60,7 +53,7 @@ public final class GitLabProjectCustomAttributesApi extends GitLabResourceApi {
     public Optional<GitLabCustomAttribute> get(final String id, final String key) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(key, PARAM_KEY);
-        return caller.fetchOrEmpty(get(GET, id, key), GitLabCustomAttribute.class);
+        return caller.find(get(GET, id, key), GitLabCustomAttribute.class);
     }
 
     /**

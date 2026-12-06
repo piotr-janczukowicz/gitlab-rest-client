@@ -1,42 +1,17 @@
 package io.github.piotr_janczukowicz.gitlab.api.grouplevelprotectedenvironments;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.util.Arrays;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import io.github.piotr_janczukowicz.testsupport.enums.AbstractClosedEnumTest;
 
 @UnitTest
-class GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceTypeTest {
+class GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceTypeTest
+        extends AbstractClosedEnumTest<GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceType, Integer> {
 
-    @Test
-    void values_shouldMatchTheSpecEnum() {
-        final int[] wires = Arrays.stream(
-                        GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceType.values())
-                .mapToInt(GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceType::wireValue)
-                .toArray();
-
-        assertThat(wires).containsExactly(0, 1);
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceType.class)
-    void fromWire_shouldReturnTheConstant_whenTheWireValueIsGiven(
-            final GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceType constant) {
-        final GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceType decoded =
-                GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceType.fromWire(constant.wireValue());
-
-        assertThat(decoded).isEqualTo(constant);
-    }
-
-    @Test
-    void fromWire_shouldRefuse_whenTheValueIsUnknown() {
-        final Throwable thrown = catchThrowable(
-                () -> GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceType.fromWire(-12345));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceTypeTest() {
+        super(
+                GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceType.class,
+                GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceType::of,
+                GitLabGroupProtectedEnvironmentUpdateApprovalRuleGroupInheritanceType::value,
+                -12_345);
     }
 }

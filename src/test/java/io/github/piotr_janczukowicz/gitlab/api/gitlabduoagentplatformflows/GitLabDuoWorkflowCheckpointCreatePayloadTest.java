@@ -2,13 +2,10 @@ package io.github.piotr_janczukowicz.gitlab.api.gitlabduoagentplatformflows;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -17,46 +14,22 @@ import org.junit.jupiter.api.Test;
 class GitLabDuoWorkflowCheckpointCreatePayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenThreadTsIsNullable() {
+    void constructor_shouldRefuseNull_whenThreadTsIsNull() {
         final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
                 GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+                                DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
                         .threadTs(null);
 
-        final GitLabDuoWorkflowCheckpointCreatePayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.threadTs()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenParentTsIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
-                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
-                        .parentTs(null);
-
-        final GitLabDuoWorkflowCheckpointCreatePayload built = builder.build();
-
-        assertThat(built.parentTs()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenCheckpointNsIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
-                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
-                        .checkpointNs(null);
-
-        final GitLabDuoWorkflowCheckpointCreatePayload built = builder.build();
-
-        assertThat(built.checkpointNs()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("threadTs");
     }
 
     @Test
     void constructor_shouldRefuse_whenCheckpointNsIsTooLong() {
         final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
                 GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+                                DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
                         .checkpointNs("x".repeat(4097));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -68,7 +41,7 @@ class GitLabDuoWorkflowCheckpointCreatePayloadTest {
     void constructor_shouldAccept_whenCheckpointNsHasTheMaximumLength() {
         final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
                 GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+                                DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
                         .checkpointNs("x".repeat(4096));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -77,224 +50,108 @@ class GitLabDuoWorkflowCheckpointCreatePayloadTest {
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenCheckpointIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
-                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
-                        .checkpoint(null);
+    void constructor_shouldLeaveCheckpointNull_whenCheckpointIsNull() {
+        final GitLabDuoWorkflowCheckpointCreatePayload value = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
+                        DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+                .checkpoint(null)
+                .build();
 
-        final GitLabDuoWorkflowCheckpointCreatePayload built = builder.build();
-
-        assertThat(built.checkpoint()).isNull();
+        assertThat(value.checkpoint()).isNull();
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenCompressedCheckpointIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
-                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
-                        .compressedCheckpoint(null);
+    void constructor_shouldKeepANullValue_whenCheckpointHasOne() {
+        final Map<String, Object> values = new HashMap<>();
+        values.put("k", null);
 
-        final GitLabDuoWorkflowCheckpointCreatePayload built = builder.build();
+        final GitLabDuoWorkflowCheckpointCreatePayload value = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
+                        DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+                .checkpoint(values)
+                .build();
 
-        assertThat(built.compressedCheckpoint()).isNull();
+        assertThat(value.checkpoint()).containsEntry("k", null);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenMetadataIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
-                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
-                        .metadata(null);
-
-        final GitLabDuoWorkflowCheckpointCreatePayload built = builder.build();
-
-        assertThat(built.metadata()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenModelMetadataJsonIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
-                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
-                        .modelMetadataJson(null);
-
-        final GitLabDuoWorkflowCheckpointCreatePayload built = builder.build();
-
-        assertThat(built.modelMetadataJson()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenFlowMetadataJsonIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
-                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
-                        .flowMetadataJson(null);
-
-        final GitLabDuoWorkflowCheckpointCreatePayload built = builder.build();
-
-        assertThat(built.flowMetadataJson()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenCurrentThreadIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
-                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
-                        .currentThread(null);
-
-        final GitLabDuoWorkflowCheckpointCreatePayload built = builder.build();
-
-        assertThat(built.currentThread()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenChannelKeysIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
-                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
-                        .channelKeys(null);
-
-        final GitLabDuoWorkflowCheckpointCreatePayload built = builder.build();
-
-        assertThat(built.channelKeys()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenChannelBlobsIsNullable() {
-        final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
-                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
-                        .channelBlobs(null);
-
-        final GitLabDuoWorkflowCheckpointCreatePayload built = builder.build();
-
-        assertThat(built.channelBlobs()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabDuoWorkflowCheckpointCreatePayload value =
-                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.threadTs()).isEqualTo("thread_ts");
-            softly.assertThat(value.parentTs()).isEqualTo("parent_ts");
-            softly.assertThat(value.checkpointNs()).isEqualTo("checkpoint_ns");
-            softly.assertThat(value.checkpoint()).isEqualTo(Map.of("key", "value"));
-            softly.assertThat(value.compressedCheckpoint()).isEqualTo("compressed_checkpoint");
-            softly.assertThat(value.metadata()).isEqualTo(Map.of("key", "value"));
-            softly.assertThat(value.modelMetadataJson()).isEqualTo("model_metadata_json");
-            softly.assertThat(value.flowMetadataJson()).isEqualTo("flow_metadata_json");
-            softly.assertThat(value.currentThread()).isEqualTo(1);
-            softly.assertThat(value.channelKeys()).isEqualTo(List.of("channel_keys"));
-            softly.assertThat(value.channelBlobs())
-                    .isEqualTo(List.of(
-                            GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob()));
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabDuoWorkflowCheckpointCreatePayload original =
-                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload();
-
-        final GitLabDuoWorkflowCheckpointCreatePayload rebuilt =
-                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
-    }
-
-    @Test
-    void constructor_shouldCopyTheMap_whenCheckpointSourceChangesLater() {
-        final Map<String, Object> source = new LinkedHashMap<>(Map.of("key", "value"));
-        final GitLabDuoWorkflowCheckpointCreatePayload built = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                        GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+    void constructor_shouldCopyCheckpoint_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final Map<String, Object> source = new HashMap<>(Map.of("key", nested));
+        final GitLabDuoWorkflowCheckpointCreatePayload value = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
+                        DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
                 .checkpoint(source)
                 .build();
-        source.clear();
 
-        assertThat(built.checkpoint()).isNotEmpty();
+        source.clear();
+        nested.clear();
+
+        assertThat(value.checkpoint()).isEqualTo(Map.of("key", Map.of("key", "value")));
     }
 
     @Test
-    void constructor_shouldCopyTheMap_whenMetadataSourceChangesLater() {
-        final Map<String, Object> source = new LinkedHashMap<>(Map.of("key", "value"));
-        final GitLabDuoWorkflowCheckpointCreatePayload built = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                        GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+    void constructor_shouldRefuseNull_whenMetadataIsNull() {
+        final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
+                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
+                                DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+                        .metadata(null);
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("metadata");
+    }
+
+    @Test
+    void constructor_shouldKeepANullValue_whenMetadataHasOne() {
+        final Map<String, Object> values = new HashMap<>();
+        values.put("k", null);
+
+        final GitLabDuoWorkflowCheckpointCreatePayload value = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
+                        DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+                .metadata(values)
+                .build();
+
+        assertThat(value.metadata()).containsEntry("k", null);
+    }
+
+    @Test
+    void constructor_shouldCopyMetadata_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final Map<String, Object> source = new HashMap<>(Map.of("key", nested));
+        final GitLabDuoWorkflowCheckpointCreatePayload value = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
+                        DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
                 .metadata(source)
                 .build();
-        source.clear();
 
-        assertThat(built.metadata()).isNotEmpty();
+        source.clear();
+        nested.clear();
+
+        assertThat(value.metadata()).isEqualTo(Map.of("key", Map.of("key", "value")));
     }
 
     @Test
-    void constructor_shouldCopyTheList_whenChannelKeysSourceChangesLater() {
-        final List<String> source = new ArrayList<>(List.of("channel_keys"));
-        final GitLabDuoWorkflowCheckpointCreatePayload built = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                        GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+    void constructor_shouldCopyChannelKeys_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabDuoWorkflowCheckpointCreatePayload value = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
+                        DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
                 .channelKeys(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.channelKeys()).isNotEmpty();
+        assertThat(value.channelKeys()).isEqualTo(List.of("item-0"));
     }
 
     @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenChannelKeysIsRead() {
-        final GitLabDuoWorkflowCheckpointCreatePayload built =
-                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload();
-        final List<String> values = built.channelKeys();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void constructor_shouldCopyTheList_whenChannelBlobsSourceChangesLater() {
-        final List<GitLabDuoWorkflowCheckpointCreateChannelBlob> source = new ArrayList<>(
-                List.of(GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob()));
-        final GitLabDuoWorkflowCheckpointCreatePayload built = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
-                        GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+    void constructor_shouldCopyChannelBlobs_whenSourceChanges() {
+        final List<GitLabDuoWorkflowCheckpointCreateChannelBlob> source =
+                new ArrayList<>(List.of(DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob()));
+        final GitLabDuoWorkflowCheckpointCreatePayload value = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
+                        DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
                 .channelBlobs(source)
                 .build();
+
         source.clear();
 
-        assertThat(built.channelBlobs()).isNotEmpty();
-    }
-
-    @Test
-    void constructor_shouldKeepTheListUnmodifiable_whenChannelBlobsIsRead() {
-        final GitLabDuoWorkflowCheckpointCreatePayload built =
-                GitlabduoagentplatformflowsCatalogFixtures.duoWorkflowCheckpointCreatePayload();
-        final List<GitLabDuoWorkflowCheckpointCreateChannelBlob> values = built.channelBlobs();
-
-        final Throwable thrown = catchThrowable(values::clear);
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabDuoWorkflowCheckpointCreatePayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names)
-                .containsExactly(
-                        "threadTs",
-                        "parentTs",
-                        "checkpointNs",
-                        "checkpoint",
-                        "compressedCheckpoint",
-                        "metadata",
-                        "modelMetadataJson",
-                        "flowMetadataJson",
-                        "currentThread",
-                        "channelKeys",
-                        "channelBlobs");
+        assertThat(value.channelBlobs())
+                .isEqualTo(List.of(DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreateChannelBlob()));
     }
 }

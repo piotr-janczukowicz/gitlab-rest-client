@@ -21,7 +21,7 @@
   },
   "web_url": "https://gitlab.example.com/janedoe/gitlab-foss/-/commit/ed899a2f4b50b4370feeea94676502b42383c746",
   "author": {
-    "id": 1,
+    "id": 3000000000,
     "username": "admin",
     "public_email": "john@example.com",
     "name": "Administrator",
@@ -39,7 +39,7 @@
     "status_tooltip_html": "status_tooltip_html",
     "show_status": "show_status",
     "availability": "availability",
-    "path": "path"
+    "path": "/root"
   },
   "author_gravatar_url": "https://www.gravatar.com/avatar/abc",
   "commit_url": "https://gitlab.example.com/project/-/commit/abc",

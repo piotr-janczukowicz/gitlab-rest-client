@@ -13,7 +13,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -25,9 +28,21 @@ class GitLabGroupRepositoryStorageMovesApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabGroupRepositoryStorageMovesApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabGroupRepositoryStorageMovesApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabGroupRepositoryStorageMovesApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabGroupRepositoryStorageMovesApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
-        final String base = HTTP.baseUri().toString().replaceAll("/$", "");
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/group_repository_storage_moves",
@@ -41,12 +56,8 @@ class GitLabGroupRepositoryStorageMovesApiIntegrationTest {
                                 GitLabGroupRepositoryStorageMove.class, "group-repository-storage-move.json")
                         + "]"));
 
-        final List<GitLabGroupRepositoryStorageMove> items;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            items = new GitLabGroupRepositoryStorageMovesApi(GitLabCaller.of(client))
-                    .list()
-                    .all();
-        }
+        final List<GitLabGroupRepositoryStorageMove> items =
+                call(api -> api.list().all());
 
         assertThat(items)
                 .containsExactly(
@@ -59,25 +70,24 @@ class GitLabGroupRepositoryStorageMovesApiIntegrationTest {
     void create_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(POST, "/api/v4/group_repository_storage_moves", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupRepositoryStorageMovesApi(GitLabCaller.of(client))
-                    .create(GrouprepositorystoragemovesCatalogFixtures.groupRepositoryStorageMovesCreatePayload());
-        }
+        run(api -> api.create(GroupRepositoryStorageMovesCatalogFixtures.groupRepositoryStorageMovesCreatePayload()));
 
         HTTP.verifyRequested(POST, "/api/v4/group_repository_storage_moves");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/group_repository_storage_moves",
+                GitLabApiStubSupport.json(
+                        GroupRepositoryStorageMovesCatalogFixtures.groupRepositoryStorageMovesCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/group_repository_storage_moves", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/group_repository_storage_moves", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupRepositoryStorageMovesApi> request = api ->
+                api.create(GroupRepositoryStorageMovesCatalogFixtures.groupRepositoryStorageMovesCreatePayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupRepositoryStorageMovesApi api =
-                    new GitLabGroupRepositoryStorageMovesApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() ->
-                    api.create(GrouprepositorystoragemovesCatalogFixtures.groupRepositoryStorageMovesCreatePayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/group_repository_storage_moves");
@@ -87,31 +97,24 @@ class GitLabGroupRepositoryStorageMovesApiIntegrationTest {
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/group_repository_storage_moves/1",
+                "/api/v4/group_repository_storage_moves/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabGroupRepositoryStorageMove.class, "group-repository-storage-move.json")));
 
-        final Optional<GitLabGroupRepositoryStorageMove> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabGroupRepositoryStorageMovesApi(GitLabCaller.of(client)).get(1L);
-        }
+        final Optional<GitLabGroupRepositoryStorageMove> result = call(api -> api.get(3_000_000_000L));
 
         assertThat(result).contains(CommonCatalogFixtures.groupRepositoryStorageMove());
-        HTTP.verifyRequested(GET, "/api/v4/group_repository_storage_moves/1");
+        HTTP.verifyRequested(GET, "/api/v4/group_repository_storage_moves/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/group_repository_storage_moves/3000000000");
     }
 
     @Test
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(GET, "/api/v4/group_repository_storage_moves/1", GitLabApiStubSupport.notFound());
+        HTTP.stub(GET, "/api/v4/group_repository_storage_moves/3000000000", GitLabApiStubSupport.notFound());
 
-        final boolean empty;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            empty = new GitLabGroupRepositoryStorageMovesApi(GitLabCaller.of(client))
-                    .get(1L)
-                    .isEmpty();
-        }
+        final Optional<GitLabGroupRepositoryStorageMove> result = call(api -> api.get(3_000_000_000L));
 
-        assertThat(empty).isTrue();
-        HTTP.verifyRequested(GET, "/api/v4/group_repository_storage_moves/1");
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/group_repository_storage_moves/3000000000");
     }
 }

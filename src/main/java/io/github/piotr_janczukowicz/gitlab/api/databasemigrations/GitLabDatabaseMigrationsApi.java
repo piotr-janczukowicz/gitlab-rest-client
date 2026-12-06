@@ -8,16 +8,9 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
-/** The GitLab operations of database migrations. */
 public final class GitLabDatabaseMigrationsApi extends GitLabResourceApi {
     private static final PathTemplate CREATE = PathTemplate.of("/admin/migrations/{timestamp}/mark");
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabDatabaseMigrationsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -31,8 +24,19 @@ public final class GitLabDatabaseMigrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void create(final int timestamp, final GitLabDatabaseMigrationsCreatePayload payload) throws IOException {
+    public void create(final long timestamp, final GitLabDatabaseMigrationsCreatePayload payload) throws IOException {
         requireNonNull(payload, "payload");
         caller.send(caller.json(post(CREATE, timestamp), payload));
+    }
+
+    /**
+     * Create ({@code POST /admin/migrations/{timestamp}/mark}).
+     *
+     * @param timestamp the timestamp
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void create(final long timestamp) throws IOException {
+        caller.send(post(CREATE, timestamp));
     }
 }

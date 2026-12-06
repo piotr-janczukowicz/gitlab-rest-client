@@ -1,6 +1,6 @@
 {
-  "id": 1,
-  "group_id": 1,
+  "id": 3000000000,
+  "group_id": 3000000000,
   "name": "Custom guest",
   "description": "Guest user who can also read_code",
   "base_access_level": 5,

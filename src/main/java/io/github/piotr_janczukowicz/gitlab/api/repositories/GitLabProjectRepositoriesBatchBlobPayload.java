@@ -1,24 +1,14 @@
 package io.github.piotr_janczukowicz.gitlab.api.repositories;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import java.util.List;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireSizeAtMost;
 
-/**
- * Request body of the operation {@code postApiV4ProjectsIdRepositoryBlobsBatch}.
- *
- * @param files the files
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+import io.github.piotr_janczukowicz.util.ListUtils;
+import java.util.List;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4ProjectsIdRepositoryBlobsBatch/requestBody")
-public record GitLabProjectRepositoriesBatchBlobPayload(
-        @Nullable List<GitLabProjectRepositoriesBatchBlobFile> files) {
+public record GitLabProjectRepositoriesBatchBlobPayload(List<GitLabProjectRepositoriesBatchBlobFile> files) {
     public GitLabProjectRepositoriesBatchBlobPayload {
-        if (files != null) {
-            files = List.copyOf(files);
-        }
+        files = ListUtils.copyOf(requireSizeAtMost(files, 20, "files"), "files");
     }
 }

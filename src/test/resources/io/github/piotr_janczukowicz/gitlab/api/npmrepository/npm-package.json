@@ -3,6 +3,9 @@
   "versions": {
     "key": "value"
   },
+  "time": {
+    "key": "value"
+  },
   "dist-tags": {
     "key": "value"
   }

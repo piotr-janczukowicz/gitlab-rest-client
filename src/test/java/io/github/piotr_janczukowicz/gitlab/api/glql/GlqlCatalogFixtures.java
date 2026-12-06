@@ -5,20 +5,19 @@ import java.util.Map;
 
 public final class GlqlCatalogFixtures {
 
-    private GlqlCatalogFixtures() {}
+    private GlqlCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
-    public static GitLabGLQLCreatePayload glqlcreatePayload() {
-        return GitLabGLQLCreatePayloadBuilder.builder()
+    public static GitLabGlqlCreatePayload glqlCreatePayload() {
+        return GitLabGlqlCreatePayloadBuilder.builder()
                 .glqlYaml("glql_yaml")
                 .after("after")
                 .build();
     }
 
     public static GitLabGlqlData glqlData() {
-        return GitLabGlqlDataBuilder.builder()
-                .count(1)
-                .pageInfo(GlqlCatalogFixtures.glqlPageInfo())
-                .build();
+        return GitLabGlqlDataBuilder.builder().count(1).pageInfo(glqlPageInfo()).build();
     }
 
     public static GitLabGlqlField glqlField() {
@@ -43,9 +42,9 @@ public final class GlqlCatalogFixtures {
 
     public static GitLabGlqlResult glqlResult() {
         return GitLabGlqlResultBuilder.builder()
-                .data(GlqlCatalogFixtures.glqlData())
+                .data(glqlData())
                 .error("error")
-                .fields(List.of(GlqlCatalogFixtures.glqlField()))
+                .fields(List.of(glqlField()))
                 .success(true)
                 .build();
     }

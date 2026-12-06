@@ -1,0 +1,29 @@
+{
+  "examples": [
+    {
+      "from": "runner-details-two-tags",
+      "json": {
+        "id": 1,
+        "tag_list": [
+          "a",
+          "b"
+        ],
+        "run_untagged": true,
+        "locked": false,
+        "maximum_timeout": 3600,
+        "access_level": "not_protected"
+      }
+    },
+    {
+      "from": "runner-details-no-tags",
+      "json": {
+        "id": 1,
+        "tag_list": [],
+        "run_untagged": true,
+        "locked": false,
+        "maximum_timeout": 3600,
+        "access_level": "not_protected"
+      }
+    }
+  ]
+}

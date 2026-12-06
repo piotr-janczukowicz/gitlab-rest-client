@@ -10,6 +10,8 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -19,26 +21,28 @@ class GitLabWebCommitsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static void run(final IoConsumer<GitLabWebCommitsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabWebCommitsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void call_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(GET, "/api/v4/web_commits/public_key", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabWebCommitsApi(GitLabCaller.of(client)).call();
-        }
+        run(GitLabWebCommitsApi::call);
 
         HTTP.verifyRequested(GET, "/api/v4/web_commits/public_key");
+        HTTP.verifyAbsentBody(GET, "/api/v4/web_commits/public_key");
     }
 
     @Test
-    void call_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void call_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/web_commits/public_key", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabWebCommitsApi> request = GitLabWebCommitsApi::call;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabWebCommitsApi api = new GitLabWebCommitsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.call());
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/web_commits/public_key");

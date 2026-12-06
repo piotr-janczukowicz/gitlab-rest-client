@@ -10,10 +10,16 @@ import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
+import io.github.piotr_janczukowicz.http.client.HttpAcceptedPolling;
+import io.github.piotr_janczukowicz.http.client.HttpComputed;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import java.util.List;
+import java.io.IOException;
+import java.time.Duration;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -23,134 +29,197 @@ class GitLabSoftwareCompositionAnalysisApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
-    @Test
-    void authorize_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(POST, "/api/v4/jobs/1/sbom_scans/authorize", GitLabApiStubSupport.noContent());
-
+    private static <R> R call(final IoFunction<GitLabSoftwareCompositionAnalysisApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabSoftwareCompositionAnalysisApi(GitLabCaller.of(client))
-                    .authorize(
-                            1L,
-                            SoftwarecompositionanalysisCatalogFixtures.softwareCompositionAnalysisAuthorizePayload());
+            return request.apply(new GitLabSoftwareCompositionAnalysisApi(GitLabCaller.of(client)));
         }
+    }
 
-        HTTP.verifyRequested(POST, "/api/v4/jobs/1/sbom_scans/authorize");
+    private static void run(final IoConsumer<GitLabSoftwareCompositionAnalysisApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabSoftwareCompositionAnalysisApi(GitLabCaller.of(client)));
+        }
     }
 
     @Test
-    void authorize_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/jobs/1/sbom_scans/authorize", GitLabApiStubSupport.notFound());
+    void authorize_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(POST, "/api/v4/jobs/3000000000/sbom_scans/authorize", GitLabApiStubSupport.noContent());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSoftwareCompositionAnalysisApi api =
-                    new GitLabSoftwareCompositionAnalysisApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.authorize(
-                    1L, SoftwarecompositionanalysisCatalogFixtures.softwareCompositionAnalysisAuthorizePayload()));
-        }
+        run(api -> api.authorize(
+                3_000_000_000L,
+                SoftwareCompositionAnalysisCatalogFixtures.softwareCompositionAnalysisAuthorizePayload()));
+
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/sbom_scans/authorize");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/jobs/3000000000/sbom_scans/authorize",
+                GitLabApiStubSupport.json(
+                        SoftwareCompositionAnalysisCatalogFixtures.softwareCompositionAnalysisAuthorizePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/jobs/3000000000/sbom_scans/authorize", "Content-Type", "application/json");
+    }
+
+    @Test
+    void authorize_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/jobs/3000000000/sbom_scans/authorize", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabSoftwareCompositionAnalysisApi> request = api -> api.authorize(
+                3_000_000_000L,
+                SoftwareCompositionAnalysisCatalogFixtures.softwareCompositionAnalysisAuthorizePayload());
+
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/jobs/1/sbom_scans/authorize");
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/sbom_scans/authorize");
+    }
+
+    @Test
+    void authorizeWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(POST, "/api/v4/jobs/3000000000/sbom_scans/authorize", GitLabApiStubSupport.noContent());
+
+        run(api -> api.authorize(3_000_000_000L));
+
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/sbom_scans/authorize");
+        HTTP.verifyAbsentBody(POST, "/api/v4/jobs/3000000000/sbom_scans/authorize");
+    }
+
+    @Test
+    void authorizeWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/jobs/3000000000/sbom_scans/authorize", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabSoftwareCompositionAnalysisApi> request = api -> api.authorize(3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/sbom_scans/authorize");
     }
 
     @Test
     void create_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/jobs/1/sbom_scans",
+                "/api/v4/jobs/3000000000/sbom_scans",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabSecurityVulnerabilityScanningSbomScan.class,
                         "security-vulnerability-scanning-sbom-scan.json")));
 
-        final GitLabSecurityVulnerabilityScanningSbomScan result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabSoftwareCompositionAnalysisApi(GitLabCaller.of(client))
-                    .create(
-                            1L,
-                            MultipartFormData.builder().text("field", "value").build());
-        }
+        final GitLabSecurityVulnerabilityScanningSbomScan result = call(api -> api.create(
+                3_000_000_000L,
+                MultipartFormData.builder().text("field", "value").build()));
 
         assertThat(result)
-                .isEqualTo(SoftwarecompositionanalysisCatalogFixtures.securityVulnerabilityScanningSbomScan());
-        HTTP.verifyRequested(POST, "/api/v4/jobs/1/sbom_scans");
+                .isEqualTo(SoftwareCompositionAnalysisCatalogFixtures.securityVulnerabilityScanningSbomScan());
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/sbom_scans");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/jobs/1/sbom_scans", GitLabApiStubSupport.notFound());
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/jobs/3000000000/sbom_scans", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabSoftwareCompositionAnalysisApi, Object> request = api -> api.create(
+                3_000_000_000L,
+                MultipartFormData.builder().text("field", "value").build());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSoftwareCompositionAnalysisApi api =
-                    new GitLabSoftwareCompositionAnalysisApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.create(
-                    1L, MultipartFormData.builder().text("field", "value").build()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/jobs/1/sbom_scans");
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/sbom_scans");
     }
 
     @Test
-    void list_shouldReturnTheItems_whenResponseIsOk() throws Exception {
+    void get_shouldReturnTheResult_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/jobs/1/sbom_scans/1",
-                GitLabApiStubSupport.okJson("["
-                        + FileUtils.readString(
-                                GitLabSecurityVulnerabilityScanningSbomScan.class,
-                                "security-vulnerability-scanning-sbom-scan.json")
-                        + "]"));
+                "/api/v4/jobs/3000000000/sbom_scans/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabSecurityVulnerabilityScanningSbomScan.class,
+                        "security-vulnerability-scanning-sbom-scan.json")));
 
-        final List<GitLabSecurityVulnerabilityScanningSbomScan> result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabSoftwareCompositionAnalysisApi(GitLabCaller.of(client)).list(1L, 1);
-        }
+        final Optional<GitLabSecurityVulnerabilityScanningSbomScan> result =
+                call(api -> api.get(3_000_000_000L, 3_000_000_000L));
+
+        assertThat(result).contains(SoftwareCompositionAnalysisCatalogFixtures.securityVulnerabilityScanningSbomScan());
+        HTTP.verifyRequested(GET, "/api/v4/jobs/3000000000/sbom_scans/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/jobs/3000000000/sbom_scans/3000000000");
+    }
+
+    @Test
+    void get_shouldReturnNothing_whenResponseIsAccepted() throws Exception {
+        HTTP.stub(GET, "/api/v4/jobs/3000000000/sbom_scans/3000000000", StubHttpServer.status(202));
+
+        final Optional<GitLabSecurityVulnerabilityScanningSbomScan> result =
+                call(api -> api.get(3_000_000_000L, 3_000_000_000L));
+
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(GET, "/api/v4/jobs/3000000000/sbom_scans/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/jobs/3000000000/sbom_scans/3000000000");
+    }
+
+    @Test
+    void get_shouldReturnReady_whenResponseIsOkAndPollingIsGiven() throws Exception {
+        HTTP.stub(
+                GET,
+                "/api/v4/jobs/3000000000/sbom_scans/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabSecurityVulnerabilityScanningSbomScan.class,
+                        "security-vulnerability-scanning-sbom-scan.json")));
+
+        final HttpComputed<GitLabSecurityVulnerabilityScanningSbomScan> result =
+                call(api -> api.get(3_000_000_000L, 3_000_000_000L, new HttpAcceptedPolling(1, Duration.ZERO)));
 
         assertThat(result)
-                .containsExactly(SoftwarecompositionanalysisCatalogFixtures.securityVulnerabilityScanningSbomScan());
-        HTTP.verifyRequested(GET, "/api/v4/jobs/1/sbom_scans/1");
+                .isEqualTo(new HttpComputed.Ready<>(
+                        SoftwareCompositionAnalysisCatalogFixtures.securityVulnerabilityScanningSbomScan()));
+        HTTP.verifyRequested(GET, "/api/v4/jobs/3000000000/sbom_scans/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/jobs/3000000000/sbom_scans/3000000000");
+    }
+
+    @Test
+    void get_shouldReturnNotReady_whenResponseStaysAccepted() throws Exception {
+        HTTP.stub(GET, "/api/v4/jobs/3000000000/sbom_scans/3000000000", StubHttpServer.status(202));
+
+        final HttpComputed<GitLabSecurityVulnerabilityScanningSbomScan> result =
+                call(api -> api.get(3_000_000_000L, 3_000_000_000L, new HttpAcceptedPolling(1, Duration.ZERO)));
+
+        assertThat(result).isInstanceOf(HttpComputed.NotReady.class);
+        HTTP.verifyRequested(GET, "/api/v4/jobs/3000000000/sbom_scans/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/jobs/3000000000/sbom_scans/3000000000");
     }
 
     @Test
     void createBySbomDigest_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
-                "/api/v4/jobs/1/sbom_scans/sbom_digest",
+                "/api/v4/jobs/3000000000/sbom_scans/sbom_digest",
                 GitLabApiStubSupport.okJson(FileUtils.readString(
                         GitLabSecurityVulnerabilityScanningSbomScan.class,
                         "security-vulnerability-scanning-sbom-scan.json")));
 
-        final GitLabSecurityVulnerabilityScanningSbomScan result;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            result = new GitLabSoftwareCompositionAnalysisApi(GitLabCaller.of(client))
-                    .createBySbomDigest(
-                            1L,
-                            "sbom_digest",
-                            SoftwarecompositionanalysisCatalogFixtures
-                                    .softwareCompositionAnalysisCreateBySbomDigestPayload());
-        }
+        final GitLabSecurityVulnerabilityScanningSbomScan result = call(api -> api.createBySbomDigest(
+                3_000_000_000L,
+                "sbom_digest",
+                SoftwareCompositionAnalysisCatalogFixtures.softwareCompositionAnalysisCreateBySbomDigestPayload()));
 
         assertThat(result)
-                .isEqualTo(SoftwarecompositionanalysisCatalogFixtures.securityVulnerabilityScanningSbomScan());
-        HTTP.verifyRequested(POST, "/api/v4/jobs/1/sbom_scans/sbom_digest");
+                .isEqualTo(SoftwareCompositionAnalysisCatalogFixtures.securityVulnerabilityScanningSbomScan());
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/sbom_scans/sbom_digest");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/jobs/3000000000/sbom_scans/sbom_digest",
+                GitLabApiStubSupport.json(
+                        SoftwareCompositionAnalysisCatalogFixtures
+                                .softwareCompositionAnalysisCreateBySbomDigestPayload()));
+        HTTP.verifyHeader(POST, "/api/v4/jobs/3000000000/sbom_scans/sbom_digest", "Content-Type", "application/json");
     }
 
     @Test
-    void createBySbomDigest_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
-        HTTP.stub(POST, "/api/v4/jobs/1/sbom_scans/sbom_digest", GitLabApiStubSupport.notFound());
+    void createBySbomDigest_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/jobs/3000000000/sbom_scans/sbom_digest", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabSoftwareCompositionAnalysisApi, Object> request = api -> api.createBySbomDigest(
+                3_000_000_000L,
+                "sbom_digest",
+                SoftwareCompositionAnalysisCatalogFixtures.softwareCompositionAnalysisCreateBySbomDigestPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabSoftwareCompositionAnalysisApi api =
-                    new GitLabSoftwareCompositionAnalysisApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createBySbomDigest(
-                    1L,
-                    "sbom_digest",
-                    SoftwarecompositionanalysisCatalogFixtures.softwareCompositionAnalysisCreateBySbomDigestPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/jobs/1/sbom_scans/sbom_digest");
+        HTTP.verifyRequested(POST, "/api/v4/jobs/3000000000/sbom_scans/sbom_digest");
     }
 }

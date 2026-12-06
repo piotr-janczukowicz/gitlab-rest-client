@@ -1,21 +1,16 @@
 package io.github.piotr_janczukowicz.gitlab.api.groupandprojectmigrationbydirecttransfer;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * The git lab group and project migration by direct transfer create configuration of a GitLab resource.
- *
- * @param url the url
- * @param accessToken the access token
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4BulkImports/requestBody/properties/configuration")
-public record GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration(
-        @Nullable String url, @Nullable String accessToken) {
+public record GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration(String url, String accessToken) {
+    public GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration {
+        requireNonNull(url, "url");
+        requireNonNull(accessToken, "accessToken");
+    }
+
     /**
      * Describes this record without its secret.
      *
@@ -23,7 +18,7 @@ public record GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration(
      */
     @Override
     public String toString() {
-        return "GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration[" + "url=" + url
-                + ", accessToken=<redacted>" + "]";
+        return "GitLabGroupAndProjectMigrationByDirectTransferCreateConfiguration[url=" + url
+                + ", accessToken=<redacted>]";
     }
 }

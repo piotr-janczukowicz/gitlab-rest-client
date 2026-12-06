@@ -5,10 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMember;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -19,7 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of group members. */
 public final class GitLabGroupMembersApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_ID = "id";
@@ -32,7 +30,7 @@ public final class GitLabGroupMembersApi extends GitLabResourceApi {
     private static final PathTemplate CREATE_OVERRIDE = PathTemplate.of("/groups/{id}/members/{user_id}/override");
     private static final PathTemplate APPROVE = PathTemplate.of("/groups/{id}/members/{member_id}/approve");
     private static final PathTemplate APPROVE_ALL = PathTemplate.of("/groups/{id}/members/approve_all");
-    private static final PathTemplate CALL_PENDING_MEMBERS = PathTemplate.of("/groups/{id}/pending_members");
+    private static final PathTemplate LIST_PENDING_MEMBERS = PathTemplate.of("/groups/{id}/pending_members");
     private static final PathTemplate STATE = PathTemplate.of("/groups/{id}/members/{user_id}/state");
     private static final PathTemplate LIST_BILLABLE_MEMBERS_MEMBERSHIPS =
             PathTemplate.of("/groups/{id}/billable_members/{user_id}/memberships");
@@ -41,18 +39,16 @@ public final class GitLabGroupMembersApi extends GitLabResourceApi {
     private static final PathTemplate DELETE_BILLABLE_MEMBER =
             PathTemplate.of("/groups/{id}/billable_members/{user_id}");
     private static final JsonType<List<GitLabMember>> MEMBER_LIST_TYPE = JsonTypes.listOf(GitLabMember.class);
+    private static final JsonType<List<GitLabPendingMember>> PENDING_MEMBER_LIST_TYPE =
+            JsonTypes.listOf(GitLabPendingMember.class);
     private static final JsonType<List<GitLabBillableMembership>> BILLABLE_MEMBERSHIP_LIST_TYPE =
             JsonTypes.listOf(GitLabBillableMembership.class);
-    private static final GitLabListSpec<GitLabMember> MEMBER_SPEC = GitLabListSpec.offset(MEMBER_LIST_TYPE);
+    private static final GitLabListSpec<GitLabMember> MEMBER_SPEC = GitLabListSpec.pages(MEMBER_LIST_TYPE);
+    private static final GitLabListSpec<GitLabPendingMember> PENDING_MEMBER_SPEC =
+            GitLabListSpec.pages(PENDING_MEMBER_LIST_TYPE);
     private static final GitLabListSpec<GitLabBillableMembership> BILLABLE_MEMBERSHIP_SPEC =
-            GitLabListSpec.offset(BILLABLE_MEMBERSHIP_LIST_TYPE);
+            GitLabListSpec.pages(BILLABLE_MEMBERSHIP_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupMembersApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -119,9 +115,7 @@ public final class GitLabGroupMembersApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, MEMBER_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, MEMBER_SPEC, id);
     }
 
     /**
@@ -203,9 +197,7 @@ public final class GitLabGroupMembersApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_ALL, queryParameters, request, MEMBER_SPEC, id);
+        return list(LIST_ALL, filter.toQueryParameters(), request, MEMBER_SPEC, id);
     }
 
     /**
@@ -220,7 +212,7 @@ public final class GitLabGroupMembersApi extends GitLabResourceApi {
      */
     public Optional<GitLabMember> get(final String id, final long userId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, userId), GitLabMember.class);
+        return caller.find(get(GET, id, userId), GitLabMember.class);
     }
 
     /**
@@ -270,9 +262,7 @@ public final class GitLabGroupMembersApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        caller.send(delete(GET, id, userId).withQuery(queryParameters));
+        caller.send(delete(GET, id, userId).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -287,7 +277,7 @@ public final class GitLabGroupMembersApi extends GitLabResourceApi {
      */
     public Optional<GitLabMember> getAll(final String id, final long userId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET_ALL, id, userId), GitLabMember.class);
+        return caller.find(get(GET_ALL, id, userId), GitLabMember.class);
     }
 
     /**
@@ -310,7 +300,7 @@ public final class GitLabGroupMembersApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param userId the user id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
@@ -348,16 +338,34 @@ public final class GitLabGroupMembersApi extends GitLabResourceApi {
     }
 
     /**
-     * Call pending members ({@code GET /groups/{id}/pending_members}).
+     * List pending members ({@code GET /groups/{id}/pending_members}).
      *
      * @param id the id
+     * @return the first page; the others are requested when they are asked for
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callPendingMembers(final String id) throws IOException {
+    public GitLabPage<GitLabPendingMember> listPendingMembers(final String id) throws IOException {
+        return listPendingMembers(id, GitLabPageRequest.byPage());
+    }
+
+    /**
+     * List pending members ({@code GET /groups/{id}/pending_members}).
+     *
+     * @param id the id
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code request} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPage<GitLabPendingMember> listPendingMembers(final String id, final GitLabPageRequest request)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
-        caller.send(get(CALL_PENDING_MEMBERS, id));
+        requireNonNull(request, PARAM_REQUEST);
+        return list(LIST_PENDING_MEMBERS, Map.of(), request, PENDING_MEMBER_SPEC, id);
     }
 
     /**
@@ -409,7 +417,7 @@ public final class GitLabGroupMembersApi extends GitLabResourceApi {
             final String id, final long userId, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_BILLABLE_MEMBERS_MEMBERSHIPS, Map.of(), request, BILLABLE_MEMBERSHIP_SPEC, id, userId);
+        return list(LIST_BILLABLE_MEMBERS_MEMBERSHIPS, Map.of(), request, BILLABLE_MEMBERSHIP_SPEC, id, userId);
     }
 
     /**
@@ -443,7 +451,7 @@ public final class GitLabGroupMembersApi extends GitLabResourceApi {
             final String id, final long userId, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_BILLABLE_MEMBERS_INDIRECT, Map.of(), request, BILLABLE_MEMBERSHIP_SPEC, id, userId);
+        return list(LIST_BILLABLE_MEMBERS_INDIRECT, Map.of(), request, BILLABLE_MEMBERSHIP_SPEC, id, userId);
     }
 
     /**

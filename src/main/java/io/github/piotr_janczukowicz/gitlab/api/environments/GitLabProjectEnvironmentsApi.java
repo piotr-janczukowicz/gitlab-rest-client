@@ -5,10 +5,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEnvironmentBasic;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -16,10 +15,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project environments. */
 public final class GitLabProjectEnvironmentsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final String PARAM_PAYLOAD = "payload";
@@ -31,14 +28,8 @@ public final class GitLabProjectEnvironmentsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabEnvironment>> ENVIRONMENT_LIST_TYPE =
             JsonTypes.listOf(GitLabEnvironment.class);
     private static final GitLabListSpec<GitLabEnvironment> ENVIRONMENT_SPEC =
-            GitLabListSpec.offset(ENVIRONMENT_LIST_TYPE);
+            GitLabListSpec.pages(ENVIRONMENT_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectEnvironmentsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -105,9 +96,7 @@ public final class GitLabProjectEnvironmentsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, ENVIRONMENT_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, ENVIRONMENT_SPEC, id);
     }
 
     /**
@@ -140,7 +129,7 @@ public final class GitLabProjectEnvironmentsApi extends GitLabResourceApi {
      */
     public Optional<GitLabEnvironment> get(final String id, final long environmentId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOrEmpty(get(GET, id, environmentId), GitLabEnvironment.class);
+        return caller.find(get(GET, id, environmentId), GitLabEnvironment.class);
     }
 
     /**
@@ -164,25 +153,39 @@ public final class GitLabProjectEnvironmentsApi extends GitLabResourceApi {
     }
 
     /**
-     * Delete ({@code DELETE /projects/{id}/environments/{environment_id}}).
+     * Update ({@code PUT /projects/{id}/environments/{environment_id}}).
      *
      * @param id the id
      * @param environmentId the environment id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabEnvironment> delete(final String id, final long environmentId) throws IOException {
+    public GitLabEnvironment update(final String id, final long environmentId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(delete(GET, id, environmentId), GitLabEnvironment.class);
+        return caller.fetch(put(GET, id, environmentId), GitLabEnvironment.class);
+    }
+
+    /**
+     * Delete ({@code DELETE /projects/{id}/environments/{environment_id}}).
+     *
+     * @param id the id
+     * @param environmentId the environment id
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void delete(final String id, final long environmentId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        caller.send(delete(GET, id, environmentId));
     }
 
     /**
      * Delete review app ({@code DELETE /projects/{id}/environments/review_apps}).
      *
      * @param id the id
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
@@ -196,7 +199,7 @@ public final class GitLabProjectEnvironmentsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param filter the optional query parameters
-     * @return the deleted resource, or empty when GitLab answers with no body
+     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
@@ -206,10 +209,8 @@ public final class GitLabProjectEnvironmentsApi extends GitLabResourceApi {
             final String id, final GitLabProjectEnvironmentsDeleteReviewAppFilter filter) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
         return caller.fetchOptional(
-                delete(DELETE_REVIEW_APP, id).withQuery(queryParameters), GitLabEnvironmentBasic.class);
+                delete(DELETE_REVIEW_APP, id).withQuery(filter.toQueryParameters()), GitLabEnvironmentBasic.class);
     }
 
     /**
@@ -230,6 +231,21 @@ public final class GitLabProjectEnvironmentsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(post(STOP, id, environmentId), payload), GitLabEnvironment.class);
+    }
+
+    /**
+     * Stop ({@code POST /projects/{id}/environments/{environment_id}/stop}).
+     *
+     * @param id the id
+     * @param environmentId the environment id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabEnvironment stop(final String id, final long environmentId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(post(STOP, id, environmentId), GitLabEnvironment.class);
     }
 
     /**

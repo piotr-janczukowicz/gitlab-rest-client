@@ -1,13 +1,13 @@
 {
   "domain": "domain",
   "url": "url",
-  "project_id": "project_id",
-  "verified": "verified",
+  "project_id": 3000000000,
+  "verified": true,
   "verification_code": "verification_code",
-  "enabled_until": "enabled_until",
-  "auto_ssl_enabled": "auto_ssl_enabled",
+  "enabled_until": "2026-01-01T00:00:00Z",
+  "auto_ssl_enabled": true,
   "certificate_expiration": {
-    "expired": "expired",
-    "expiration": "expiration"
+    "expired": true,
+    "expiration": "2026-01-01T00:00:00Z"
   }
 }

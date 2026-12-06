@@ -1,0 +1,36 @@
+{
+  "examples": [
+    {
+      "from": "runner-managers-two #1",
+      "json": {
+        "id": 1,
+        "system_id": "s_89e5e9956577",
+        "version": "16.11.1",
+        "revision": "535ced5f",
+        "platform": "linux",
+        "architecture": "amd64",
+        "created_at": "2026-11-13T10:00:00.000Z",
+        "contacted_at": "2026-11-13T10:05:00.000+01:00",
+        "ip_address": "127.0.0.1",
+        "status": "online",
+        "job_execution_status": "active"
+      }
+    },
+    {
+      "from": "runner-managers-two #2",
+      "json": {
+        "id": 2,
+        "system_id": "runner-2",
+        "version": null,
+        "revision": null,
+        "platform": null,
+        "architecture": null,
+        "created_at": "2026-11-13T10:00:00.000Z",
+        "contacted_at": null,
+        "ip_address": null,
+        "status": "never_contacted",
+        "job_execution_status": "idle"
+      }
+    }
+  ]
+}

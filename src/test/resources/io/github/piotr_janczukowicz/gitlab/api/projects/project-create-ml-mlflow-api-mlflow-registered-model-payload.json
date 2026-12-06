@@ -1,0 +1,10 @@
+{
+  "name": "name",
+  "description": "description",
+  "tags": [
+    {
+      "key": "key",
+      "value": "value"
+    }
+  ]
+}

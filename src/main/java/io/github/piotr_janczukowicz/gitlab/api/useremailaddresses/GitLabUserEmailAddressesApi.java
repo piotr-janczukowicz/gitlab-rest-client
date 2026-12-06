@@ -4,9 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEmail;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,19 +17,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of user email addresses. */
 public final class GitLabUserEmailAddressesApi extends GitLabResourceApi {
     private static final PathTemplate LIST = PathTemplate.of("/user/emails");
     private static final PathTemplate GET = PathTemplate.of("/user/emails/{email_id}");
     private static final JsonType<List<GitLabEmail>> EMAIL_LIST_TYPE = JsonTypes.listOf(GitLabEmail.class);
-    private static final GitLabListSpec<GitLabEmail> EMAIL_SPEC = GitLabListSpec.offset(EMAIL_LIST_TYPE);
+    private static final GitLabListSpec<GitLabEmail> EMAIL_SPEC = GitLabListSpec.pages(EMAIL_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabUserEmailAddressesApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -56,7 +49,7 @@ public final class GitLabUserEmailAddressesApi extends GitLabResourceApi {
      */
     public GitLabPage<GitLabEmail> list(final GitLabPageRequest request) throws IOException {
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, EMAIL_SPEC);
+        return list(LIST, Map.of(), request, EMAIL_SPEC);
     }
 
     /**
@@ -82,7 +75,7 @@ public final class GitLabUserEmailAddressesApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabEmail> get(final long emailId) throws IOException {
-        return caller.fetchOrEmpty(get(GET, emailId), GitLabEmail.class);
+        return caller.find(get(GET, emailId), GitLabEmail.class);
     }
 
     /**

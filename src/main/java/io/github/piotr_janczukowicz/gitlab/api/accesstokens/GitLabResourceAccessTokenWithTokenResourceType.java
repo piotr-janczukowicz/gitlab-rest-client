@@ -1,52 +1,39 @@
 package io.github.piotr_janczukowicz.gitlab.api.accesstokens;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab resource access token with token resource type. */
-@CatalogSchema("components/schemas/APIEntitiesResourceAccessTokenWithToken/properties/resource_type")
 public enum GitLabResourceAccessTokenWithTokenResourceType {
     PROJECT("project"),
     GROUP("group"),
-    /** A value this library version does not know. */
     UNRECOGNIZED("unrecognized");
 
-    private static final EnumUtils.WireIndex<GitLabResourceAccessTokenWithTokenResourceType> WIRE_INDEX =
+    private static final EnumUtils.ValueIndex<GitLabResourceAccessTokenWithTokenResourceType> VALUE_INDEX =
             EnumUtils.index(
                     GitLabResourceAccessTokenWithTokenResourceType.class,
-                    GitLabResourceAccessTokenWithTokenResourceType::wireValue);
+                    GitLabResourceAccessTokenWithTokenResourceType::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabResourceAccessTokenWithTokenResourceType(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabResourceAccessTokenWithTokenResourceType(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant, or {@link #UNRECOGNIZED} if no constant has {@code value}
      * @throws NullPointerException if {@code value} is {@code null}
      */
     @JsonCreator
-    public static GitLabResourceAccessTokenWithTokenResourceType fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value, UNRECOGNIZED);
+    public static GitLabResourceAccessTokenWithTokenResourceType of(final String value) {
+        return VALUE_INDEX.of(value, UNRECOGNIZED);
     }
 }

@@ -1,6 +1,8 @@
 package io.github.piotr_janczukowicz.gitlab.api.projects;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAccessLevel;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabVisibility;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -8,11 +10,13 @@ import java.util.Map;
 
 public final class ProjectsCatalogFixtures {
 
-    private ProjectsCatalogFixtures() {}
+    private ProjectsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabAiExternalAgentsIdentity aiExternalAgentsIdentity() {
         return GitLabAiExternalAgentsIdentityBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .agentType("claude-code")
                 .revokedAt("revoked_at")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
@@ -21,15 +25,16 @@ public final class ProjectsCatalogFixtures {
 
     public static GitLabAiExternalAgentsSession aiExternalAgentsSession() {
         return GitLabAiExternalAgentsSessionBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .agentType("claude-code")
-                .userId(1L)
+                .userId(3_000_000_000L)
                 .status("running")
                 .flowType("external_agent")
                 .glabVersion("glab 1.121.0 (abc1234)")
                 .agentVersion("2.1.295")
                 .syncType("hook")
                 .externalXid("uuid")
+                .parentExternalXid("agent-session-1")
                 .sessionStartedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .sessionFinishedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
@@ -40,7 +45,7 @@ public final class ProjectsCatalogFixtures {
     public static GitLabAnalyticsDeploymentFrequency analyticsDeploymentFrequency() {
         return GitLabAnalyticsDeploymentFrequencyBuilder.builder()
                 .value(1)
-                .fromValue(LocalDate.parse("2026-01-01"))
+                .from(LocalDate.parse("2026-01-01"))
                 .to(LocalDate.parse("2026-01-01"))
                 .build();
     }
@@ -51,9 +56,16 @@ public final class ProjectsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabGroupAccess groupAccess() {
+        return GitLabGroupAccessBuilder.builder()
+                .accessLevel(1)
+                .notificationLevel(1)
+                .build();
+    }
+
     public static GitLabManagedLicense managedLicense() {
         return GitLabManagedLicenseBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("name")
                 .approvalStatus("approval_status")
                 .build();
@@ -65,7 +77,7 @@ public final class ProjectsCatalogFixtures {
                 .name("my_experiment")
                 .lifecycleStage("active")
                 .artifactLocation("artifact_location")
-                .tags(List.of(ProjectsCatalogFixtures.mlMlflowKeyValue()))
+                .tags(List.of(mlMlflowKeyValue()))
                 .build();
     }
 
@@ -77,14 +89,32 @@ public final class ProjectsCatalogFixtures {
 
     public static GitLabMlMlflowGetExperiment mlMlflowGetExperiment() {
         return GitLabMlMlflowGetExperimentBuilder.builder()
-                .experiment(ProjectsCatalogFixtures.mlMlflowExperiment())
+                .experiment(mlMlflowExperiment())
+                .build();
+    }
+
+    public static GitLabMlMlflowGetLatestVersions mlMlflowGetLatestVersions() {
+        return GitLabMlMlflowGetLatestVersionsBuilder.builder()
+                .modelVersions(List.of(mlMlflowModelVersion()))
                 .build();
     }
 
     public static GitLabMlMlflowGetMetricHistory mlMlflowGetMetricHistory() {
         return GitLabMlMlflowGetMetricHistoryBuilder.builder()
-                .metrics(List.of(ProjectsCatalogFixtures.mlMlflowMetric()))
+                .metrics(List.of(mlMlflowMetric()))
                 .nextPageToken("next_page_token")
+                .build();
+    }
+
+    public static GitLabMlMlflowGetModelVersion mlMlflowGetModelVersion() {
+        return GitLabMlMlflowGetModelVersionBuilder.builder()
+                .modelVersion(mlMlflowModelVersion())
+                .build();
+    }
+
+    public static GitLabMlMlflowGetRegisteredModel mlMlflowGetRegisteredModel() {
+        return GitLabMlMlflowGetRegisteredModelBuilder.builder()
+                .registeredModel(mlMlflowRegisteredModel())
                 .build();
     }
 
@@ -94,14 +124,14 @@ public final class ProjectsCatalogFixtures {
 
     public static GitLabMlMlflowListExperiment mlMlflowListExperiment() {
         return GitLabMlMlflowListExperimentBuilder.builder()
-                .experiments(List.of(ProjectsCatalogFixtures.mlMlflowExperiment()))
+                .experiments(List.of(mlMlflowExperiment()))
                 .nextPageToken("next_page_token")
                 .build();
     }
 
     public static GitLabMlMlflowListRegisteredModels mlMlflowListRegisteredModels() {
         return GitLabMlMlflowListRegisteredModelsBuilder.builder()
-                .registeredModels(List.of(ProjectsCatalogFixtures.mlMlflowRegisteredModel()))
+                .registeredModels(List.of(mlMlflowRegisteredModel()))
                 .nextPageToken("next_page_token")
                 .build();
     }
@@ -110,7 +140,7 @@ public final class ProjectsCatalogFixtures {
         return GitLabMlMlflowMetricBuilder.builder()
                 .key("key")
                 .value(1.5)
-                .timestamp(1)
+                .timestamp(Instant.ofEpochMilli(1767225600000L))
                 .step(1)
                 .build();
     }
@@ -119,8 +149,8 @@ public final class ProjectsCatalogFixtures {
         return GitLabMlMlflowModelVersionBuilder.builder()
                 .name("name")
                 .version("version")
-                .creationTimestamp(1)
-                .lastUpdatedTimestamp(1)
+                .creationTimestamp(3_000_000_000L)
+                .lastUpdatedTimestamp(3_000_000_000L)
                 .userId("user_id")
                 .currentStage("development")
                 .description("description")
@@ -128,9 +158,9 @@ public final class ProjectsCatalogFixtures {
                 .runId("run_id")
                 .status("READY")
                 .statusMessage("status_message")
-                .tags(List.of(ProjectsCatalogFixtures.mlMlflowKeyValue()))
+                .tags(List.of(mlMlflowKeyValue()))
                 .runLink("run_link")
-                .aliases(List.of("aliases"))
+                .aliases(List.of("alias"))
                 .build();
     }
 
@@ -141,27 +171,27 @@ public final class ProjectsCatalogFixtures {
     public static GitLabMlMlflowRegisteredModel mlMlflowRegisteredModel() {
         return GitLabMlMlflowRegisteredModelBuilder.builder()
                 .name("name")
-                .creationTimestamp(1)
-                .lastUpdatedTimestamp(1)
+                .creationTimestamp(3_000_000_000L)
+                .lastUpdatedTimestamp(3_000_000_000L)
                 .description("description")
                 .userId("user_id")
-                .tags(List.of(ProjectsCatalogFixtures.mlMlflowKeyValue()))
-                .latestVersions(List.of(ProjectsCatalogFixtures.mlMlflowModelVersion()))
+                .tags(List.of(mlMlflowKeyValue()))
+                .latestVersions(List.of(mlMlflowModelVersion()))
                 .build();
     }
 
     public static GitLabMlMlflowRun mlMlflowRun() {
         return GitLabMlMlflowRunBuilder.builder()
-                .info(ProjectsCatalogFixtures.mlMlflowRunInfo())
-                .data(ProjectsCatalogFixtures.mlMlflowRunData())
+                .info(mlMlflowRunInfo())
+                .data(mlMlflowRunData())
                 .build();
     }
 
     public static GitLabMlMlflowRunData mlMlflowRunData() {
         return GitLabMlMlflowRunDataBuilder.builder()
-                .metrics(List.of(ProjectsCatalogFixtures.mlMlflowMetric()))
-                .params(List.of(ProjectsCatalogFixtures.mlMlflowKeyValue()))
-                .tags(List.of(ProjectsCatalogFixtures.mlMlflowKeyValue()))
+                .metrics(List.of(mlMlflowMetric()))
+                .params(List.of(mlMlflowKeyValue()))
+                .tags(List.of(mlMlflowKeyValue()))
                 .build();
     }
 
@@ -170,8 +200,8 @@ public final class ProjectsCatalogFixtures {
                 .runId("run_id")
                 .runUuid("run_uuid")
                 .experimentId("experiment_id")
-                .startTime(1)
-                .endTime(1)
+                .startTime(Instant.ofEpochMilli(1767225600000L))
+                .endTime(Instant.ofEpochMilli(1767225600000L))
                 .runName("run_name")
                 .status("FINISHED")
                 .artifactUri("artifact_uri")
@@ -182,13 +212,20 @@ public final class ProjectsCatalogFixtures {
 
     public static GitLabMlMlflowUpdateRun mlMlflowUpdateRun() {
         return GitLabMlMlflowUpdateRunBuilder.builder()
-                .runInfo(ProjectsCatalogFixtures.mlMlflowRunInfo())
+                .runInfo(mlMlflowRunInfo())
+                .build();
+    }
+
+    public static GitLabProjectAccess projectAccess() {
+        return GitLabProjectAccessBuilder.builder()
+                .accessLevel(1)
+                .notificationLevel(1)
                 .build();
     }
 
     public static GitLabProjectApprovalRule projectApprovalRule() {
         return GitLabProjectApprovalRuleBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("QA")
                 .ruleType("regular")
                 .eligibleApprovers(List.of(CommonCatalogFixtures.userBasic()))
@@ -205,7 +242,7 @@ public final class ProjectsCatalogFixtures {
 
     public static GitLabProjectApprovalSettingRule projectApprovalSettingRule() {
         return GitLabProjectApprovalSettingRuleBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .name("QA")
                 .ruleType("regular")
                 .approvalsRequired(1)
@@ -217,28 +254,486 @@ public final class ProjectsCatalogFixtures {
                 .appliesToAllProtectedBranches(true)
                 .coverageMinimumThreshold(1.5)
                 .approvers(List.of(CommonCatalogFixtures.userBasic()))
-                .scanners(List.of("scanners"))
+                .scanners(List.of("scanner"))
                 .vulnerabilitiesAllowed(1)
-                .severityLevels(List.of("severity_levels"))
-                .vulnerabilityStates(List.of("vulnerability_states"))
+                .severityLevels(List.of("severity_level"))
+                .vulnerabilityStates(List.of("vulnerability_state"))
                 .build();
     }
 
     public static GitLabProjectApprovalSettings projectApprovalSettings() {
         return GitLabProjectApprovalSettingsBuilder.builder()
-                .rules(List.of(ProjectsCatalogFixtures.projectApprovalSettingRule()))
+                .rules(List.of(projectApprovalSettingRule()))
                 .fallbackApprovalsRequired(1)
                 .build();
     }
 
+    public static GitLabProjectCallMlMlflowApiMlflowArtifactsArtifactsFilter
+            projectCallMlMlflowApiMlflowArtifactsArtifactsFilter() {
+        return GitLabProjectCallMlMlflowApiMlflowArtifactsArtifactsFilterBuilder.builder()
+                .path("path")
+                .build();
+    }
+
+    public static GitLabProjectCreateAiAgentAuditEvent projectCreateAiAgentAuditEvent() {
+        return GitLabProjectCreateAiAgentAuditEventBuilder.builder()
+                .eventName("event_name")
+                .cloudEventId("123e4567-e89b-12d3-a456-426614174000")
+                .occurredAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .details(Map.of("key", "value"))
+                .build();
+    }
+
+    public static GitLabProjectCreateAiAgentAuditEventPayload projectCreateAiAgentAuditEventPayload() {
+        return GitLabProjectCreateAiAgentAuditEventPayloadBuilder.builder()
+                .sessionId(3_000_000_000L)
+                .events(List.of(projectCreateAiAgentAuditEvent()))
+                .build();
+    }
+
+    public static GitLabProjectCreateAiAgentIdentityPayload projectCreateAiAgentIdentityPayload() {
+        return GitLabProjectCreateAiAgentIdentityPayloadBuilder.builder()
+                .agentType(GitLabProjectCreateAiAgentIdentityAgentType.CLAUDE_CODE)
+                .machineFingerprint("machine_fingerprint")
+                .build();
+    }
+
+    public static GitLabProjectCreateAiAgentSessionPayload projectCreateAiAgentSessionPayload() {
+        return GitLabProjectCreateAiAgentSessionPayloadBuilder.builder()
+                .agentType(GitLabProjectCreateAiAgentSessionAgentType.CLAUDE_CODE)
+                .agentIdentityId(3_000_000_000L)
+                .syncType(GitLabProjectCreateAiAgentSessionSyncType.HOOK)
+                .goal("goal")
+                .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .idempotencyKey("idempotency_key")
+                .workflowDefinition("workflow_definition")
+                .glabVersion("glab_version")
+                .agentVersion("agent_version")
+                .parentIdempotencyKey("parent_idempotency_key")
+                .build();
+    }
+
+    public static GitLabProjectCreateApprovalRulePayload projectCreateApprovalRulePayload() {
+        return GitLabProjectCreateApprovalRulePayloadBuilder.builder()
+                .name("name")
+                .approvalsRequired(1)
+                .ruleType("regular")
+                .users(List.of(3_000_000_000L))
+                .userIds(List.of(3_000_000_000L))
+                .groups(List.of(3_000_000_000L))
+                .groupIds(List.of(3_000_000_000L))
+                .usernames(List.of("username"))
+                .protectedBranchIds(List.of(3_000_000_000L))
+                .appliesToAllProtectedBranches(true)
+                .reportType(GitLabProjectCreateApprovalRuleReportType.CODE_COVERAGE)
+                .coverageMinimumThreshold(1.5)
+                .vulnerabilitiesAllowed(1)
+                .scanners(List.of("scanner"))
+                .severityLevels(List.of("severity_level"))
+                .vulnerabilityStates(List.of("vulnerability_state"))
+                .build();
+    }
+
+    public static GitLabProjectCreateApprovalSettingsRulePayload projectCreateApprovalSettingsRulePayload() {
+        return GitLabProjectCreateApprovalSettingsRulePayloadBuilder.builder()
+                .name("name")
+                .approvalsRequired(1)
+                .ruleType("regular")
+                .users(List.of(3_000_000_000L))
+                .userIds(List.of(3_000_000_000L))
+                .groups(List.of(3_000_000_000L))
+                .groupIds(List.of(3_000_000_000L))
+                .usernames(List.of("username"))
+                .protectedBranchIds(List.of(3_000_000_000L))
+                .appliesToAllProtectedBranches(true)
+                .reportType(GitLabProjectCreateApprovalSettingsRuleReportType.CODE_COVERAGE)
+                .coverageMinimumThreshold(1.5)
+                .vulnerabilitiesAllowed(1)
+                .scanners(List.of("scanner"))
+                .severityLevels(List.of("severity_level"))
+                .vulnerabilityStates(List.of("vulnerability_state"))
+                .build();
+    }
+
+    public static GitLabProjectCreateDependencyListExportPayload projectCreateDependencyListExportPayload() {
+        return GitLabProjectCreateDependencyListExportPayloadBuilder.builder()
+                .sendEmail(true)
+                .exportType(GitLabProjectCreateDependencyListExportType.DEPENDENCY_LIST)
+                .separateComponentGroupAndName(true)
+                .build();
+    }
+
+    public static GitLabProjectCreateManagedLicensePayload projectCreateManagedLicensePayload() {
+        return GitLabProjectCreateManagedLicensePayloadBuilder.builder()
+                .name("MIT")
+                .approvalStatus(GitLabProjectCreateManagedLicenseApprovalStatus.ALLOWED)
+                .build();
+    }
+
+    public static GitLabProjectCreateMlMlflowApiMlflowExperimentPayload
+            projectCreateMlMlflowApiMlflowExperimentPayload() {
+        return GitLabProjectCreateMlMlflowApiMlflowExperimentPayloadBuilder.builder()
+                .name("name")
+                .tags(List.of(projectCreateMlMlflowApiMlflowExperimentTag()))
+                .artifactLocation("artifact_location")
+                .build();
+    }
+
+    public static GitLabProjectCreateMlMlflowApiMlflowExperimentTag projectCreateMlMlflowApiMlflowExperimentTag() {
+        return GitLabProjectCreateMlMlflowApiMlflowExperimentTagBuilder.builder()
+                .key("key")
+                .value("value")
+                .build();
+    }
+
+    public static GitLabProjectCreateMlMlflowApiMlflowModelVersionPayload
+            projectCreateMlMlflowApiMlflowModelVersionPayload() {
+        return GitLabProjectCreateMlMlflowApiMlflowModelVersionPayloadBuilder.builder()
+                .name("name")
+                .description("description")
+                .tags(List.of(projectCreateMlMlflowApiMlflowModelVersionTag()))
+                .runId("run_id")
+                .build();
+    }
+
+    public static GitLabProjectCreateMlMlflowApiMlflowModelVersionTag projectCreateMlMlflowApiMlflowModelVersionTag() {
+        return GitLabProjectCreateMlMlflowApiMlflowModelVersionTagBuilder.builder()
+                .key("key")
+                .value("value")
+                .build();
+    }
+
+    public static GitLabProjectCreateMlMlflowApiMlflowRegisteredModelPayload
+            projectCreateMlMlflowApiMlflowRegisteredModelPayload() {
+        return GitLabProjectCreateMlMlflowApiMlflowRegisteredModelPayloadBuilder.builder()
+                .name("name")
+                .description("description")
+                .tags(List.of(projectCreateMlMlflowApiMlflowRegisteredModelTag()))
+                .build();
+    }
+
+    public static GitLabProjectCreateMlMlflowApiMlflowRegisteredModelTag
+            projectCreateMlMlflowApiMlflowRegisteredModelTag() {
+        return GitLabProjectCreateMlMlflowApiMlflowRegisteredModelTagBuilder.builder()
+                .key("key")
+                .value("value")
+                .build();
+    }
+
+    public static GitLabProjectCreateMlMlflowApiMlflowRunPayload projectCreateMlMlflowApiMlflowRunPayload() {
+        return GitLabProjectCreateMlMlflowApiMlflowRunPayloadBuilder.builder()
+                .experimentId(3_000_000_000L)
+                .startTime(Instant.ofEpochMilli(1767225600000L))
+                .userId("user_id")
+                .tags(List.of(projectCreateMlMlflowApiMlflowRunTag()))
+                .runName("run_name")
+                .build();
+    }
+
+    public static GitLabProjectCreateMlMlflowApiMlflowRunTag projectCreateMlMlflowApiMlflowRunTag() {
+        return GitLabProjectCreateMlMlflowApiMlflowRunTagBuilder.builder()
+                .key("key")
+                .value("value")
+                .build();
+    }
+
+    public static GitLabProjectCreateRepositoryStorageMovePayload projectCreateRepositoryStorageMovePayload() {
+        return GitLabProjectCreateRepositoryStorageMovePayloadBuilder.builder()
+                .destinationStorageName("destination_storage_name")
+                .build();
+    }
+
+    public static GitLabProjectCreateSecurityScansSastPayload projectCreateSecurityScansSastPayload() {
+        return GitLabProjectCreateSecurityScansSastPayloadBuilder.builder()
+                .filePath("file_path")
+                .content("content")
+                .build();
+    }
+
+    public static GitLabProjectDeleteMlMlflowApiMlflowExperimentPayload
+            projectDeleteMlMlflowApiMlflowExperimentPayload() {
+        return GitLabProjectDeleteMlMlflowApiMlflowExperimentPayloadBuilder.builder()
+                .experimentId("experiment_id")
+                .build();
+    }
+
+    public static GitLabProjectDeleteMlMlflowApiMlflowRegisteredModelsDeleteFilter
+            projectDeleteMlMlflowApiMlflowRegisteredModelsDeleteFilter() {
+        return GitLabProjectDeleteMlMlflowApiMlflowRegisteredModelsDeleteFilterBuilder.builder()
+                .name("name")
+                .build();
+    }
+
+    public static GitLabProjectDeleteMlMlflowApiMlflowRunPayload projectDeleteMlMlflowApiMlflowRunPayload() {
+        return GitLabProjectDeleteMlMlflowApiMlflowRunPayloadBuilder.builder()
+                .runId("run_id")
+                .build();
+    }
+
+    public static GitLabProjectGetApprovalSettingsFilter projectGetApprovalSettingsFilter() {
+        return GitLabProjectGetApprovalSettingsFilterBuilder.builder()
+                .targetBranch("target_branch")
+                .build();
+    }
+
+    public static GitLabProjectGetFilter projectGetFilter() {
+        return GitLabProjectGetFilterBuilder.builder()
+                .statistics(true)
+                .withCustomAttributes(true)
+                .customAttributes(Map.of("key", "value"))
+                .license(true)
+                .build();
+    }
+
+    public static GitLabProjectGetMlMlflowApiMlflowExperimentsGetByNameFilter
+            projectGetMlMlflowApiMlflowExperimentsGetByNameFilter() {
+        return GitLabProjectGetMlMlflowApiMlflowExperimentsGetByNameFilterBuilder.builder()
+                .experimentName("experiment_name")
+                .build();
+    }
+
+    public static GitLabProjectGetMlMlflowApiMlflowExperimentsGetFilter
+            projectGetMlMlflowApiMlflowExperimentsGetFilter() {
+        return GitLabProjectGetMlMlflowApiMlflowExperimentsGetFilterBuilder.builder()
+                .experimentId("experiment_id")
+                .build();
+    }
+
+    public static GitLabProjectGetMlMlflowApiMlflowExperimentsListFilter
+            projectGetMlMlflowApiMlflowExperimentsListFilter() {
+        return GitLabProjectGetMlMlflowApiMlflowExperimentsListFilterBuilder.builder()
+                .maxResults(1)
+                .pageToken("page_token")
+                .build();
+    }
+
+    public static GitLabProjectGetMlMlflowApiMlflowMetricsGetHistoryFilter
+            projectGetMlMlflowApiMlflowMetricsGetHistoryFilter() {
+        return GitLabProjectGetMlMlflowApiMlflowMetricsGetHistoryFilterBuilder.builder()
+                .runId("run_id")
+                .metricKey("metric_key")
+                .maxResults(1)
+                .pageToken("page_token")
+                .build();
+    }
+
+    public static GitLabProjectGetMlMlflowApiMlflowModelVersionsGetDownloadUriFilter
+            projectGetMlMlflowApiMlflowModelVersionsGetDownloadUriFilter() {
+        return GitLabProjectGetMlMlflowApiMlflowModelVersionsGetDownloadUriFilterBuilder.builder()
+                .name("name")
+                .version(1)
+                .build();
+    }
+
+    public static GitLabProjectGetMlMlflowApiMlflowModelVersionsGetFilter
+            projectGetMlMlflowApiMlflowModelVersionsGetFilter() {
+        return GitLabProjectGetMlMlflowApiMlflowModelVersionsGetFilterBuilder.builder()
+                .name("name")
+                .version("version")
+                .build();
+    }
+
+    public static GitLabProjectGetMlMlflowApiMlflowRegisteredModelsAliasFilter
+            projectGetMlMlflowApiMlflowRegisteredModelsAliasFilter() {
+        return GitLabProjectGetMlMlflowApiMlflowRegisteredModelsAliasFilterBuilder.builder()
+                .name("name")
+                .alias("alias")
+                .build();
+    }
+
+    public static GitLabProjectGetMlMlflowApiMlflowRegisteredModelsGetFilter
+            projectGetMlMlflowApiMlflowRegisteredModelsGetFilter() {
+        return GitLabProjectGetMlMlflowApiMlflowRegisteredModelsGetFilterBuilder.builder()
+                .name("name")
+                .build();
+    }
+
+    public static GitLabProjectGetMlMlflowApiMlflowRegisteredModelsSearchFilter
+            projectGetMlMlflowApiMlflowRegisteredModelsSearchFilter() {
+        return GitLabProjectGetMlMlflowApiMlflowRegisteredModelsSearchFilterBuilder.builder()
+                .filter("filter")
+                .maxResults(1)
+                .orderBy(List.of("text"))
+                .pageToken("page_token")
+                .build();
+    }
+
+    public static GitLabProjectGetMlMlflowApiMlflowRunsGetFilter projectGetMlMlflowApiMlflowRunsGetFilter() {
+        return GitLabProjectGetMlMlflowApiMlflowRunsGetFilterBuilder.builder()
+                .runId("run_id")
+                .runUuid("run_uuid")
+                .build();
+    }
+
+    public static GitLabProjectGetSnapshotFilter projectGetSnapshotFilter() {
+        return GitLabProjectGetSnapshotFilterBuilder.builder().wiki(true).build();
+    }
+
     public static GitLabProjectGroupLink projectGroupLink() {
         return GitLabProjectGroupLinkBuilder.builder()
-                .id(1L)
-                .projectId(1L)
-                .groupId(1L)
-                .groupAccess(1)
+                .id(3_000_000_000L)
+                .projectId(3_000_000_000L)
+                .groupId(3_000_000_000L)
+                .groupAccess(GitLabAccessLevel.MINIMAL_ACCESS)
                 .expiresAt(LocalDate.parse("2026-01-01"))
-                .memberRoleId(1L)
+                .memberRoleId(3_000_000_000L)
+                .build();
+    }
+
+    public static GitLabProjectHousekeepingPayload projectHousekeepingPayload() {
+        return GitLabProjectHousekeepingPayloadBuilder.builder()
+                .task(GitLabProjectHousekeepingTask.EAGER)
+                .build();
+    }
+
+    public static GitLabProjectListAiAgentSessionsFilter projectListAiAgentSessionsFilter() {
+        return GitLabProjectListAiAgentSessionsFilterBuilder.builder()
+                .agentType(GitLabProjectListAiAgentSessionsAgentType.CLAUDE_CODE)
+                .status(GitLabProjectListAiAgentSessionsStatus.CREATED)
+                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .build();
+    }
+
+    public static GitLabProjectListAnalyticsDeploymentFrequencyFilter projectListAnalyticsDeploymentFrequencyFilter() {
+        return GitLabProjectListAnalyticsDeploymentFrequencyFilterBuilder.builder()
+                .environment("environment")
+                .from(Instant.parse("2026-01-01T00:00:00Z"))
+                .to(Instant.parse("2026-01-01T00:00:00Z"))
+                .interval(GitLabProjectListAnalyticsDeploymentFrequencyInterval.ALL)
+                .build();
+    }
+
+    public static GitLabProjectListAuditEventsFilter projectListAuditEventsFilter() {
+        return GitLabProjectListAuditEventsFilterBuilder.builder()
+                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .build();
+    }
+
+    public static GitLabProjectListFilter projectListFilter() {
+        return GitLabProjectListFilterBuilder.builder()
+                .archived(true)
+                .visibility(GitLabVisibility.PRIVATE)
+                .search("search")
+                .searchNamespaces(true)
+                .owned(true)
+                .starred(true)
+                .imported(true)
+                .membership(true)
+                .withIssuesEnabled(true)
+                .withMergeRequestsEnabled(true)
+                .withProgrammingLanguage("with_programming_language")
+                .minAccessLevel(GitLabProjectListMinAccessLevel.GUEST)
+                .idAfter(1)
+                .idBefore(1)
+                .lastActivityAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .lastActivityBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .repositoryStorage("repository_storage")
+                .topic(List.of("topic"))
+                .topicId(3_000_000_000L)
+                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .includePendingDelete(true)
+                .markedForDeletionOn(LocalDate.parse("2026-01-01"))
+                .active(true)
+                .wikiChecksumFailed(true)
+                .repositoryChecksumFailed(true)
+                .includeHidden(true)
+                .simple(true)
+                .statistics(true)
+                .withCustomAttributes(true)
+                .customAttributes(Map.of("key", "value"))
+                .build();
+    }
+
+    public static GitLabProjectListGroupsFilter projectListGroupsFilter() {
+        return GitLabProjectListGroupsFilterBuilder.builder()
+                .search("search")
+                .skipGroups(List.of(1))
+                .withShared(true)
+                .sharedVisibleOnly(true)
+                .sharedMinAccessLevel(GitLabProjectListGroupsSharedMinAccessLevel.GUEST)
+                .build();
+    }
+
+    public static GitLabProjectListInvitedGroupsFilter projectListInvitedGroupsFilter() {
+        return GitLabProjectListInvitedGroupsFilterBuilder.builder()
+                .relation(List.of(GitLabProjectListInvitedGroupsRelation.DIRECT))
+                .search("search")
+                .minAccessLevel(GitLabProjectListInvitedGroupsMinAccessLevel.GUEST)
+                .withCustomAttributes(true)
+                .customAttributes(Map.of("key", "value"))
+                .build();
+    }
+
+    public static GitLabProjectListShareLocationsFilter projectListShareLocationsFilter() {
+        return GitLabProjectListShareLocationsFilterBuilder.builder()
+                .search("search")
+                .build();
+    }
+
+    public static GitLabProjectListTransferLocationsFilter projectListTransferLocationsFilter() {
+        return GitLabProjectListTransferLocationsFilterBuilder.builder()
+                .search("search")
+                .build();
+    }
+
+    public static GitLabProjectListUsersFilter projectListUsersFilter() {
+        return GitLabProjectListUsersFilterBuilder.builder()
+                .search("search")
+                .skipUsers(List.of(1))
+                .build();
+    }
+
+    public static GitLabProjectLogBatchMlMlflowApiMlflowRunMetric projectLogBatchMlMlflowApiMlflowRunMetric() {
+        return GitLabProjectLogBatchMlMlflowApiMlflowRunMetricBuilder.builder()
+                .key("key")
+                .value(1.5)
+                .timestamp(Instant.ofEpochMilli(1767225600000L))
+                .step(1)
+                .build();
+    }
+
+    public static GitLabProjectLogBatchMlMlflowApiMlflowRunParam projectLogBatchMlMlflowApiMlflowRunParam() {
+        return GitLabProjectLogBatchMlMlflowApiMlflowRunParamBuilder.builder()
+                .key("key")
+                .value("value")
+                .build();
+    }
+
+    public static GitLabProjectLogBatchMlMlflowApiMlflowRunPayload projectLogBatchMlMlflowApiMlflowRunPayload() {
+        return GitLabProjectLogBatchMlMlflowApiMlflowRunPayloadBuilder.builder()
+                .runId("run_id")
+                .metrics(List.of(projectLogBatchMlMlflowApiMlflowRunMetric()))
+                .params(List.of(projectLogBatchMlMlflowApiMlflowRunParam()))
+                .tags(List.of(projectLogBatchMlMlflowApiMlflowRunTag()))
+                .build();
+    }
+
+    public static GitLabProjectLogBatchMlMlflowApiMlflowRunTag projectLogBatchMlMlflowApiMlflowRunTag() {
+        return GitLabProjectLogBatchMlMlflowApiMlflowRunTagBuilder.builder()
+                .key("key")
+                .value("value")
+                .build();
+    }
+
+    public static GitLabProjectLogMetricMlMlflowApiMlflowRunPayload projectLogMetricMlMlflowApiMlflowRunPayload() {
+        return GitLabProjectLogMetricMlMlflowApiMlflowRunPayloadBuilder.builder()
+                .runId("run_id")
+                .key("key")
+                .value(1.5)
+                .timestamp(Instant.ofEpochMilli(1767225600000L))
+                .step(1)
+                .build();
+    }
+
+    public static GitLabProjectLogParameterMlMlflowApiMlflowRunPayload
+            projectLogParameterMlMlflowApiMlflowRunPayload() {
+        return GitLabProjectLogParameterMlMlflowApiMlflowRunPayloadBuilder.builder()
+                .runId("run_id")
+                .key("key")
+                .value("value")
                 .build();
     }
 
@@ -249,404 +744,173 @@ public final class ProjectsCatalogFixtures {
                 .build();
     }
 
-    public static GitLabProjectProjectsCreateAiAgentAuditEventEvent projectProjectsCreateAiAgentAuditEventEvent() {
-        return GitLabProjectProjectsCreateAiAgentAuditEventEventBuilder.builder()
-                .eventName("event_name")
-                .cloudEventId("123e4567-e89b-12d3-a456-426614174000")
-                .occurredAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .details(Map.of("key", "value"))
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateAiAgentAuditEventPayload projectProjectsCreateAiAgentAuditEventPayload() {
-        return GitLabProjectProjectsCreateAiAgentAuditEventPayloadBuilder.builder()
-                .sessionId(1L)
-                .events(List.of(ProjectsCatalogFixtures.projectProjectsCreateAiAgentAuditEventEvent()))
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateAiAgentIdentityPayload projectProjectsCreateAiAgentIdentityPayload() {
-        return GitLabProjectProjectsCreateAiAgentIdentityPayloadBuilder.builder()
-                .agentType(GitLabProjectProjectsCreateAiAgentIdentityAgentType.CLAUDE_CODE)
-                .machineFingerprint("machine_fingerprint")
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateAiAgentSessionPayload projectProjectsCreateAiAgentSessionPayload() {
-        return GitLabProjectProjectsCreateAiAgentSessionPayloadBuilder.builder()
-                .agentType(GitLabProjectProjectsCreateAiAgentSessionAgentType.CLAUDE_CODE)
-                .agentIdentityId(1L)
-                .syncType(GitLabProjectProjectsCreateAiAgentSessionSyncType.HOOK)
-                .goal("goal")
-                .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .idempotencyKey("idempotency_key")
-                .workflowDefinition("workflow_definition")
-                .glabVersion("glab_version")
-                .agentVersion("agent_version")
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateApprovalRulePayload projectProjectsCreateApprovalRulePayload() {
-        return GitLabProjectProjectsCreateApprovalRulePayloadBuilder.builder()
-                .name("name")
-                .approvalsRequired(1)
-                .ruleType("regular")
-                .users(List.of(1))
-                .userIds(List.of(1L))
-                .groups(List.of(1))
-                .groupIds(List.of(1L))
-                .usernames(List.of("usernames"))
-                .protectedBranchIds(List.of(1L))
-                .appliesToAllProtectedBranches(true)
-                .reportType(GitLabProjectProjectsCreateApprovalRuleReportType.CODE_COVERAGE)
-                .coverageMinimumThreshold(1.5)
-                .vulnerabilitiesAllowed(1)
-                .scanners(List.of("scanners"))
-                .severityLevels(List.of("severity_levels"))
-                .vulnerabilityStates(List.of("vulnerability_states"))
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateApprovalSettingsRulePayload
-            projectProjectsCreateApprovalSettingsRulePayload() {
-        return GitLabProjectProjectsCreateApprovalSettingsRulePayloadBuilder.builder()
-                .name("name")
-                .approvalsRequired(1)
-                .ruleType("regular")
-                .users(List.of(1))
-                .userIds(List.of(1L))
-                .groups(List.of(1))
-                .groupIds(List.of(1L))
-                .usernames(List.of("usernames"))
-                .protectedBranchIds(List.of(1L))
-                .appliesToAllProtectedBranches(true)
-                .reportType(GitLabProjectProjectsCreateApprovalSettingsRuleReportType.CODE_COVERAGE)
-                .coverageMinimumThreshold(1.5)
-                .vulnerabilitiesAllowed(1)
-                .scanners(List.of("scanners"))
-                .severityLevels(List.of("severity_levels"))
-                .vulnerabilityStates(List.of("vulnerability_states"))
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateDependencyListExportPayload
-            projectProjectsCreateDependencyListExportPayload() {
-        return GitLabProjectProjectsCreateDependencyListExportPayloadBuilder.builder()
-                .sendEmail(true)
-                .exportType(GitLabProjectProjectsCreateDependencyListExportType.DEPENDENCY_LIST)
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateManagedLicensePayload projectProjectsCreateManagedLicensePayload() {
-        return GitLabProjectProjectsCreateManagedLicensePayloadBuilder.builder()
-                .name("MIT")
-                .approvalStatus(GitLabProjectProjectsCreateManagedLicenseApprovalStatus.ALLOWED)
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateMlMlflowApiMlflowExperimentPayload
-            projectProjectsCreateMlMlflowApiMlflowExperimentPayload() {
-        return GitLabProjectProjectsCreateMlMlflowApiMlflowExperimentPayloadBuilder.builder()
-                .name("name")
-                .tags(List.of(Map.of("key", "value")))
-                .artifactLocation("artifact_location")
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateMlMlflowApiMlflowModelVersionPayload
-            projectProjectsCreateMlMlflowApiMlflowModelVersionPayload() {
-        return GitLabProjectProjectsCreateMlMlflowApiMlflowModelVersionPayloadBuilder.builder()
-                .name("name")
-                .description("description")
-                .tags(List.of(Map.of("key", "value")))
-                .runId("run_id")
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateMlMlflowApiMlflowRegisteredModelPayload
-            projectProjectsCreateMlMlflowApiMlflowRegisteredModelPayload() {
-        return GitLabProjectProjectsCreateMlMlflowApiMlflowRegisteredModelPayloadBuilder.builder()
-                .name("name")
-                .description("description")
-                .tags(List.of(Map.of("key", "value")))
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateMlMlflowApiMlflowRunPayload
-            projectProjectsCreateMlMlflowApiMlflowRunPayload() {
-        return GitLabProjectProjectsCreateMlMlflowApiMlflowRunPayloadBuilder.builder()
-                .experimentId(1L)
-                .startTime(1)
-                .userId("user_id")
-                .tags(List.of(Map.of("key", "value")))
-                .runName("run_name")
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateRepositoryStorageMovePayload
-            projectProjectsCreateRepositoryStorageMovePayload() {
-        return GitLabProjectProjectsCreateRepositoryStorageMovePayloadBuilder.builder()
-                .destinationStorageName("destination_storage_name")
-                .build();
-    }
-
-    public static GitLabProjectProjectsCreateSecurityScansSastPayload projectProjectsCreateSecurityScansSastPayload() {
-        return GitLabProjectProjectsCreateSecurityScansSastPayloadBuilder.builder()
-                .filePath("file_path")
-                .content("content")
-                .build();
-    }
-
-    public static GitLabProjectProjectsDeleteMlMlflowApiMlflowExperimentPayload
-            projectProjectsDeleteMlMlflowApiMlflowExperimentPayload() {
-        return GitLabProjectProjectsDeleteMlMlflowApiMlflowExperimentPayloadBuilder.builder()
-                .experimentId("experiment_id")
-                .build();
-    }
-
-    public static GitLabProjectProjectsDeleteMlMlflowApiMlflowRunPayload
-            projectProjectsDeleteMlMlflowApiMlflowRunPayload() {
-        return GitLabProjectProjectsDeleteMlMlflowApiMlflowRunPayloadBuilder.builder()
-                .runId("run_id")
-                .build();
-    }
-
-    public static GitLabProjectProjectsHousekeepingPayload projectProjectsHousekeepingPayload() {
-        return GitLabProjectProjectsHousekeepingPayloadBuilder.builder()
-                .task(GitLabProjectProjectsHousekeepingTask.EAGER)
-                .build();
-    }
-
-    public static GitLabProjectProjectsLogBatchMlMlflowApiMlflowRunMetric
-            projectProjectsLogBatchMlMlflowApiMlflowRunMetric() {
-        return GitLabProjectProjectsLogBatchMlMlflowApiMlflowRunMetricBuilder.builder()
-                .key("key")
-                .value(1.5)
-                .timestamp(1)
-                .step(1)
-                .build();
-    }
-
-    public static GitLabProjectProjectsLogBatchMlMlflowApiMlflowRunParam
-            projectProjectsLogBatchMlMlflowApiMlflowRunParam() {
-        return GitLabProjectProjectsLogBatchMlMlflowApiMlflowRunParamBuilder.builder()
-                .key("key")
-                .value("value")
-                .build();
-    }
-
-    public static GitLabProjectProjectsLogBatchMlMlflowApiMlflowRunPayload
-            projectProjectsLogBatchMlMlflowApiMlflowRunPayload() {
-        return GitLabProjectProjectsLogBatchMlMlflowApiMlflowRunPayloadBuilder.builder()
-                .runId("run_id")
-                .metrics(List.of(ProjectsCatalogFixtures.projectProjectsLogBatchMlMlflowApiMlflowRunMetric()))
-                .params(List.of(ProjectsCatalogFixtures.projectProjectsLogBatchMlMlflowApiMlflowRunParam()))
-                .tags(List.of(ProjectsCatalogFixtures.projectProjectsLogBatchMlMlflowApiMlflowRunTag()))
-                .build();
-    }
-
-    public static GitLabProjectProjectsLogBatchMlMlflowApiMlflowRunTag
-            projectProjectsLogBatchMlMlflowApiMlflowRunTag() {
-        return GitLabProjectProjectsLogBatchMlMlflowApiMlflowRunTagBuilder.builder()
-                .key("key")
-                .value("value")
-                .build();
-    }
-
-    public static GitLabProjectProjectsLogMetricMlMlflowApiMlflowRunPayload
-            projectProjectsLogMetricMlMlflowApiMlflowRunPayload() {
-        return GitLabProjectProjectsLogMetricMlMlflowApiMlflowRunPayloadBuilder.builder()
-                .runId("run_id")
-                .key("key")
-                .value(1.5)
-                .timestamp(1)
-                .step(1)
-                .build();
-    }
-
-    public static GitLabProjectProjectsLogParameterMlMlflowApiMlflowRunPayload
-            projectProjectsLogParameterMlMlflowApiMlflowRunPayload() {
-        return GitLabProjectProjectsLogParameterMlMlflowApiMlflowRunPayloadBuilder.builder()
-                .runId("run_id")
-                .key("key")
-                .value("value")
-                .build();
-    }
-
-    public static GitLabProjectProjectsPipelineRefTriggerPayload projectProjectsPipelineRefTriggerPayload() {
-        return GitLabProjectProjectsPipelineRefTriggerPayloadBuilder.builder()
+    public static GitLabProjectPipelineRefTriggerPayload projectPipelineRefTriggerPayload() {
+        return GitLabProjectPipelineRefTriggerPayloadBuilder.builder()
                 .token("6d056f63e50fe6f8c5f8f4aa10edb7")
                 .variables(Map.of("key", "value"))
                 .inputs(Map.of("key", "value"))
                 .build();
     }
 
-    public static GitLabProjectProjectsPipelineTriggerPayload projectProjectsPipelineTriggerPayload() {
-        return GitLabProjectProjectsPipelineTriggerPayloadBuilder.builder()
+    public static GitLabProjectPipelineTriggerPayload projectPipelineTriggerPayload() {
+        return GitLabProjectPipelineTriggerPayloadBuilder.builder()
                 .token("6d056f63e50fe6f8c5f8f4aa10edb7")
                 .variables(Map.of("key", "value"))
                 .inputs(Map.of("key", "value"))
                 .build();
     }
 
-    public static GitLabProjectProjectsPublishCatalogPayload projectProjectsPublishCatalogPayload() {
-        return GitLabProjectProjectsPublishCatalogPayloadBuilder.builder()
+    public static GitLabProjectPublishCatalogPayload projectPublishCatalogPayload() {
+        return GitLabProjectPublishCatalogPayloadBuilder.builder()
                 .metadata(Map.of("key", "value"))
-                .build();
-    }
-
-    public static GitLabProjectProjectsSearchMlMlflowApiMlflowExperimentPayload
-            projectProjectsSearchMlMlflowApiMlflowExperimentPayload() {
-        return GitLabProjectProjectsSearchMlMlflowApiMlflowExperimentPayloadBuilder.builder()
-                .maxResults(1)
-                .orderBy(List.of("text"))
-                .pageToken("page_token")
-                .filter("filter")
-                .build();
-    }
-
-    public static GitLabProjectProjectsSearchMlMlflowApiMlflowRunPayload
-            projectProjectsSearchMlMlflowApiMlflowRunPayload() {
-        return GitLabProjectProjectsSearchMlMlflowApiMlflowRunPayloadBuilder.builder()
-                .experimentIds(List.of("experiment_ids"))
-                .maxResults(1)
-                .orderBy(List.of("text"))
-                .pageToken("page_token")
-                .build();
-    }
-
-    public static GitLabProjectProjectsSetExperimentTagMlMlflowApiMlflowExperimentPayload
-            projectProjectsSetExperimentTagMlMlflowApiMlflowExperimentPayload() {
-        return GitLabProjectProjectsSetExperimentTagMlMlflowApiMlflowExperimentPayloadBuilder.builder()
-                .experimentId("experiment_id")
-                .key("key")
-                .value("value")
-                .build();
-    }
-
-    public static GitLabProjectProjectsSetTagMlMlflowApiMlflowRunPayload
-            projectProjectsSetTagMlMlflowApiMlflowRunPayload() {
-        return GitLabProjectProjectsSetTagMlMlflowApiMlflowRunPayloadBuilder.builder()
-                .runId("run_id")
-                .key("key")
-                .value("value")
-                .build();
-    }
-
-    public static GitLabProjectProjectsSharePayload projectProjectsSharePayload() {
-        return GitLabProjectProjectsSharePayloadBuilder.builder()
-                .groupId(1L)
-                .groupAccess(GitLabProjectProjectsShareGroupAccess.N_10)
-                .expiresAt(LocalDate.parse("2026-01-01"))
-                .memberRoleId(1L)
-                .build();
-    }
-
-    public static GitLabProjectProjectsStatusComplianceExternalControlPayload
-            projectProjectsStatusComplianceExternalControlPayload() {
-        return GitLabProjectProjectsStatusComplianceExternalControlPayloadBuilder.builder()
-                .status(GitLabProjectProjectsStatusComplianceExternalControlStatus.PASS)
-                .build();
-    }
-
-    public static GitLabProjectProjectsTransferPayload projectProjectsTransferPayload() {
-        return GitLabProjectProjectsTransferPayloadBuilder.builder()
-                .namespace("gitlab")
-                .build();
-    }
-
-    public static GitLabProjectProjectsUpdateAiAgentSessionPayload projectProjectsUpdateAiAgentSessionPayload() {
-        return GitLabProjectProjectsUpdateAiAgentSessionPayloadBuilder.builder()
-                .status(GitLabProjectProjectsUpdateAiAgentSessionStatus.COMPLETED)
-                .jsonlSha256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-                .build();
-    }
-
-    public static GitLabProjectProjectsUpdateApprovalRulePayload projectProjectsUpdateApprovalRulePayload() {
-        return GitLabProjectProjectsUpdateApprovalRulePayloadBuilder.builder()
-                .name("name")
-                .approvalsRequired(1)
-                .users(List.of(1))
-                .userIds(List.of(1L))
-                .groups(List.of(1))
-                .groupIds(List.of(1L))
-                .usernames(List.of("usernames"))
-                .protectedBranchIds(List.of(1L))
-                .appliesToAllProtectedBranches(true)
-                .removeHiddenGroups(true)
-                .coverageMinimumThreshold(1.5)
-                .vulnerabilitiesAllowed(1)
-                .scanners(List.of("scanners"))
-                .severityLevels(List.of("severity_levels"))
-                .vulnerabilityStates(List.of("vulnerability_states"))
-                .build();
-    }
-
-    public static GitLabProjectProjectsUpdateApprovalSettingsRulePayload
-            projectProjectsUpdateApprovalSettingsRulePayload() {
-        return GitLabProjectProjectsUpdateApprovalSettingsRulePayloadBuilder.builder()
-                .name("name")
-                .approvalsRequired(1)
-                .users(List.of(1))
-                .userIds(List.of(1L))
-                .groups(List.of(1))
-                .groupIds(List.of(1L))
-                .usernames(List.of("usernames"))
-                .protectedBranchIds(List.of(1L))
-                .appliesToAllProtectedBranches(true)
-                .removeHiddenGroups(true)
-                .coverageMinimumThreshold(1.5)
-                .vulnerabilitiesAllowed(1)
-                .scanners(List.of("scanners"))
-                .severityLevels(List.of("severity_levels"))
-                .vulnerabilityStates(List.of("vulnerability_states"))
-                .build();
-    }
-
-    public static GitLabProjectProjectsUpdateManagedLicensePayload projectProjectsUpdateManagedLicensePayload() {
-        return GitLabProjectProjectsUpdateManagedLicensePayloadBuilder.builder()
-                .name("MIT")
-                .approvalStatus(GitLabProjectProjectsUpdateManagedLicenseApprovalStatus.ALLOWED)
-                .build();
-    }
-
-    public static GitLabProjectProjectsUpdateMlMlflowApiMlflowModelVersionPayload
-            projectProjectsUpdateMlMlflowApiMlflowModelVersionPayload() {
-        return GitLabProjectProjectsUpdateMlMlflowApiMlflowModelVersionPayloadBuilder.builder()
-                .name("name")
-                .description("description")
-                .build();
-    }
-
-    public static GitLabProjectProjectsUpdateMlMlflowApiMlflowRegisteredModelPayload
-            projectProjectsUpdateMlMlflowApiMlflowRegisteredModelPayload() {
-        return GitLabProjectProjectsUpdateMlMlflowApiMlflowRegisteredModelPayloadBuilder.builder()
-                .name("name")
-                .description("description")
-                .build();
-    }
-
-    public static GitLabProjectProjectsUpdateMlMlflowApiMlflowRunPayload
-            projectProjectsUpdateMlMlflowApiMlflowRunPayload() {
-        return GitLabProjectProjectsUpdateMlMlflowApiMlflowRunPayloadBuilder.builder()
-                .runId("run_id")
-                .status(GitLabProjectProjectsUpdateMlMlflowApiMlflowRunStatus.RUNNING)
-                .endTime(1)
                 .build();
     }
 
     public static GitLabProjectRepositoryStorage projectRepositoryStorage() {
         return GitLabProjectRepositoryStorageBuilder.builder()
                 .diskPath("@hashed/6b/86/6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b")
-                .projectId(1L)
+                .projectId(3_000_000_000L)
                 .repositoryStorage("default")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .build();
+    }
+
+    public static GitLabProjectSearchMlMlflowApiMlflowExperimentPayload
+            projectSearchMlMlflowApiMlflowExperimentPayload() {
+        return GitLabProjectSearchMlMlflowApiMlflowExperimentPayloadBuilder.builder()
+                .maxResults(1)
+                .orderBy(GitLabProjectSearchMlMlflowApiMlflowExperimentOrderBy.of("text"))
+                .pageToken("page_token")
+                .filter("filter")
+                .build();
+    }
+
+    public static GitLabProjectSearchMlMlflowApiMlflowRunPayload projectSearchMlMlflowApiMlflowRunPayload() {
+        return GitLabProjectSearchMlMlflowApiMlflowRunPayloadBuilder.builder()
+                .experimentIds(List.of("experiment_id"))
+                .maxResults(1)
+                .orderBy(GitLabProjectSearchMlMlflowApiMlflowRunOrderBy.of("text"))
+                .pageToken("page_token")
+                .build();
+    }
+
+    public static GitLabProjectSetExperimentTagMlMlflowApiMlflowExperimentPayload
+            projectSetExperimentTagMlMlflowApiMlflowExperimentPayload() {
+        return GitLabProjectSetExperimentTagMlMlflowApiMlflowExperimentPayloadBuilder.builder()
+                .experimentId("experiment_id")
+                .key("key")
+                .value("value")
+                .build();
+    }
+
+    public static GitLabProjectSetTagMlMlflowApiMlflowRunPayload projectSetTagMlMlflowApiMlflowRunPayload() {
+        return GitLabProjectSetTagMlMlflowApiMlflowRunPayloadBuilder.builder()
+                .runId("run_id")
+                .key("key")
+                .value("value")
+                .build();
+    }
+
+    public static GitLabProjectSharePayload projectSharePayload() {
+        return GitLabProjectSharePayloadBuilder.builder()
+                .groupId(3_000_000_000L)
+                .groupAccess(GitLabAccessLevel.GUEST)
+                .expiresAt(LocalDate.parse("2026-01-01"))
+                .memberRoleId(3_000_000_000L)
+                .build();
+    }
+
+    public static GitLabProjectStatusComplianceExternalControlPayload projectStatusComplianceExternalControlPayload() {
+        return GitLabProjectStatusComplianceExternalControlPayloadBuilder.builder()
+                .status(GitLabProjectStatusComplianceExternalControlStatus.PASS)
+                .build();
+    }
+
+    public static GitLabProjectTransferPayload projectTransferPayload() {
+        return GitLabProjectTransferPayloadBuilder.builder().namespace("gitlab").build();
+    }
+
+    public static GitLabProjectUpdateAiAgentSessionPayload projectUpdateAiAgentSessionPayload() {
+        return GitLabProjectUpdateAiAgentSessionPayloadBuilder.builder()
+                .status(GitLabProjectUpdateAiAgentSessionStatus.COMPLETED)
+                .jsonlSha256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+                .build();
+    }
+
+    public static GitLabProjectUpdateApprovalRulePayload projectUpdateApprovalRulePayload() {
+        return GitLabProjectUpdateApprovalRulePayloadBuilder.builder()
+                .name("name")
+                .approvalsRequired(1)
+                .users(List.of(3_000_000_000L))
+                .userIds(List.of(3_000_000_000L))
+                .groups(List.of(3_000_000_000L))
+                .groupIds(List.of(3_000_000_000L))
+                .usernames(List.of("username"))
+                .protectedBranchIds(List.of(3_000_000_000L))
+                .appliesToAllProtectedBranches(true)
+                .removeHiddenGroups(true)
+                .coverageMinimumThreshold(1.5)
+                .vulnerabilitiesAllowed(1)
+                .scanners(List.of("scanner"))
+                .severityLevels(List.of("severity_level"))
+                .vulnerabilityStates(List.of("vulnerability_state"))
+                .build();
+    }
+
+    public static GitLabProjectUpdateApprovalSettingsRulePayload projectUpdateApprovalSettingsRulePayload() {
+        return GitLabProjectUpdateApprovalSettingsRulePayloadBuilder.builder()
+                .name("name")
+                .approvalsRequired(1)
+                .users(List.of(3_000_000_000L))
+                .userIds(List.of(3_000_000_000L))
+                .groups(List.of(3_000_000_000L))
+                .groupIds(List.of(3_000_000_000L))
+                .usernames(List.of("username"))
+                .protectedBranchIds(List.of(3_000_000_000L))
+                .appliesToAllProtectedBranches(true)
+                .removeHiddenGroups(true)
+                .coverageMinimumThreshold(1.5)
+                .vulnerabilitiesAllowed(1)
+                .scanners(List.of("scanner"))
+                .severityLevels(List.of("severity_level"))
+                .vulnerabilityStates(List.of("vulnerability_state"))
+                .build();
+    }
+
+    public static GitLabProjectUpdateManagedLicensePayload projectUpdateManagedLicensePayload() {
+        return GitLabProjectUpdateManagedLicensePayloadBuilder.builder()
+                .name("MIT")
+                .approvalStatus(GitLabProjectUpdateManagedLicenseApprovalStatus.ALLOWED)
+                .build();
+    }
+
+    public static GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayload
+            projectUpdateMlMlflowApiMlflowModelVersionPayload() {
+        return GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayloadBuilder.builder()
+                .name("name")
+                .description("description")
+                .build();
+    }
+
+    public static GitLabProjectUpdateMlMlflowApiMlflowRegisteredModelPayload
+            projectUpdateMlMlflowApiMlflowRegisteredModelPayload() {
+        return GitLabProjectUpdateMlMlflowApiMlflowRegisteredModelPayloadBuilder.builder()
+                .name("name")
+                .description("description")
+                .build();
+    }
+
+    public static GitLabProjectUpdateMlMlflowApiMlflowRunPayload projectUpdateMlMlflowApiMlflowRunPayload() {
+        return GitLabProjectUpdateMlMlflowApiMlflowRunPayloadBuilder.builder()
+                .runId("run_id")
+                .status(GitLabProjectUpdateMlMlflowApiMlflowRunStatus.RUNNING)
+                .endTime(Instant.ofEpochMilli(1767225600000L))
                 .build();
     }
 
     public static GitLabProjectWithAccess projectWithAccess() {
         return GitLabProjectWithAccessBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .description("desc")
                 .name("project1")
                 .nameWithNamespace("John Doe / project1")
@@ -666,15 +930,15 @@ public final class ProjectsCatalogFixtures {
                 .avatarUrl("http://example.com/uploads/project/avatar/3/uploads/avatar.png")
                 .starCount(1)
                 .lastActivityAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .visibility("public")
+                .visibility(GitLabVisibility.PRIVATE)
                 .namespace(CommonCatalogFixtures.namespaceBasic())
-                .customAttributes(CommonCatalogFixtures.customAttribute())
+                .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
                 .repositoryStorage("default")
                 .forkedFromProject(CommonCatalogFixtures.basicProjectDetails())
                 .containerRegistryImagePrefix("registry.gitlab.example.com/gitlab/gitlab-client")
-                .links(ProjectsCatalogFixtures.projectWithAccessLinks())
-                .markedForDeletionAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .markedForDeletionOn(Instant.parse("2026-01-01T00:00:00Z"))
+                .links(projectWithAccessLinks())
+                .markedForDeletionAt(LocalDate.parse("2026-01-01"))
+                .markedForDeletionOn(LocalDate.parse("2026-01-01"))
                 .packagesEnabled(true)
                 .emptyRepo(true)
                 .archived(true)
@@ -715,7 +979,7 @@ public final class ProjectsCatalogFixtures {
                 .showDiffPreviewInEmail(true)
                 .sharedRunnersEnabled(true)
                 .lfsEnabled(true)
-                .creatorId(1L)
+                .creatorId(3_000_000_000L)
                 .mrDefaultTargetSelf(true)
                 .importUrl("https://gitlab.com/gitlab/gitlab.git")
                 .importType("git")
@@ -731,7 +995,7 @@ public final class ProjectsCatalogFixtures {
                 .ciJobTokenScopeEnabled(true)
                 .ciSeparatedCaches(true)
                 .ciAllowForkPipelinesToRunInParentProject(true)
-                .ciIdTokenSubClaimComponents(List.of("ci_id_token_sub_claim_components"))
+                .ciIdTokenSubClaimComponents(List.of("ci_id_token_sub_claim_component"))
                 .buildGitStrategy("fetch")
                 .keepLatestArtifact(true)
                 .restrictUserDefinedVariables(true)
@@ -769,191 +1033,20 @@ public final class ProjectsCatalogFixtures {
                 .statistics(CommonCatalogFixtures.projectStatistics())
                 .warnAboutPotentiallyUnwantedCharacters(true)
                 .autocloseReferencedIssues(true)
-                .maxArtifactsSize(1L)
-                .approvalsBeforeMerge("approvals_before_merge")
-                .mirror("mirror")
-                .mirrorUserId("mirror_user_id")
-                .mirrorTriggerBuilds("mirror_trigger_builds")
-                .onlyMirrorProtectedBranches("only_mirror_protected_branches")
-                .mirrorOverwritesDivergedBranches("mirror_overwrites_diverged_branches")
-                .externalAuthorizationClassificationLabel("external_authorization_classification_label")
-                .requirementsEnabled("requirements_enabled")
-                .requirementsAccessLevel("requirements_access_level")
-                .securityAndComplianceEnabled("security_and_compliance_enabled")
-                .secretPushProtectionEnabled(true)
-                .preReceiveSecretDetectionEnabled(true)
-                .complianceFrameworks("compliance_frameworks")
-                .issuesTemplate("issues_template")
-                .mergeRequestsTemplate("merge_requests_template")
-                .ciRestrictPipelineCancellationRole("ci_restrict_pipeline_cancellation_role")
-                .mergePipelinesEnabled("merge_pipelines_enabled")
-                .mergeTrainsEnabled("merge_trains_enabled")
-                .mergeTrainsSkipTrainAllowed("merge_trains_skip_train_allowed")
-                .mergeTrainEnforcement("merge_train_enforcement")
-                .maxPipelinesPerMergeTrain("max_pipelines_per_merge_train")
-                .onlyAllowMergeIfAllStatusChecksPassed("only_allow_merge_if_all_status_checks_passed")
-                .allowPipelineTriggerApproveDeployment(true)
-                .preventMergeWithoutJiraIssue("prevent_merge_without_jira_issue")
-                .autoDuoCodeReviewEnabled("auto_duo_code_review_enabled")
-                .duoCodeReviewDecisionsEnabled("duo_code_review_decisions_enabled")
-                .duoCodeReviewDepthAllowed(true)
-                .duoCodeReviewDefaultDepth("standard")
-                .reviewerAssignmentStrategy("code_owners")
-                .duoRemoteFlowsEnabled("duo_remote_flows_enabled")
-                .duoFoundationalFlowsEnabled("duo_foundational_flows_enabled")
-                .duoScheduledAutomationsEnabled("duo_scheduled_automations_enabled")
-                .duoSastFpDetectionEnabled("duo_sast_fp_detection_enabled")
-                .duoSecretDetectionFpEnabled("duo_secret_detection_fp_enabled")
-                .duoDependencyBumpBreakingChangesEnabled("duo_dependency_bump_breaking_changes_enabled")
-                .duoSastVrWorkflowEnabled("duo_sast_vr_workflow_enabled")
-                .webBasedCommitSigningEnabled("web_based_commit_signing_enabled")
-                .sppRepositoryPipelineAccess(true)
-                .securityPolicyPipelineMustSucceed(true)
-                .mergeRequestTitleRegex("/Title of merge request/")
-                .mergeRequestTitleRegexDescription("This requires the title to include a Jira label")
-                .permissions(ProjectsCatalogFixtures.projectWithAccessPermissions())
-                .build();
-    }
-
-    public static GitLabProjectWithAccessAndCatalog projectWithAccessAndCatalog() {
-        return GitLabProjectWithAccessAndCatalogBuilder.builder()
-                .id(1L)
-                .description("desc")
-                .name("project1")
-                .nameWithNamespace("John Doe / project1")
-                .path("project1")
-                .pathWithNamespace("namespace1/project1")
-                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .defaultBranch("main")
-                .tagList(List.of("tag"))
-                .topics(List.of("topic"))
-                .sshUrlToRepo("git@gitlab.example.com:gitlab/gitlab.git")
-                .httpUrlToRepo("https://gitlab.example.com/gitlab/gitlab.git")
-                .webUrl("https://gitlab.example.com/gitlab/gitlab")
-                .readmeUrl("https://gitlab.example.com/gitlab/gitlab/blob/master/README.md")
-                .forksCount(1)
-                .licenseUrl("https://gitlab.example.com/gitlab/gitlab/blob/master/LICENCE")
-                .license(CommonCatalogFixtures.licenseBasic())
-                .avatarUrl("http://example.com/uploads/project/avatar/3/uploads/avatar.png")
-                .starCount(1)
-                .lastActivityAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .visibility("public")
-                .namespace(CommonCatalogFixtures.namespaceBasic())
-                .customAttributes(CommonCatalogFixtures.customAttribute())
-                .repositoryStorage("default")
-                .forkedFromProject(CommonCatalogFixtures.basicProjectDetails())
-                .containerRegistryImagePrefix("registry.gitlab.example.com/gitlab/gitlab-client")
-                .links(ProjectsCatalogFixtures.projectWithAccessAndCatalogLinks())
-                .markedForDeletionAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .markedForDeletionOn(Instant.parse("2026-01-01T00:00:00Z"))
-                .packagesEnabled(true)
-                .emptyRepo(true)
-                .archived(true)
-                .owner(CommonCatalogFixtures.userBasic())
-                .resolveOutdatedDiffDiscussions(true)
-                .containerExpirationPolicy(CommonCatalogFixtures.containerExpirationPolicy())
-                .repositoryObjectFormat("sha1")
-                .issuesEnabled(true)
-                .mergeRequestsEnabled(true)
-                .wikiEnabled(true)
-                .jobsEnabled(true)
-                .snippetsEnabled(true)
-                .containerRegistryEnabled(true)
-                .serviceDeskEnabled(true)
-                .serviceDeskAddress("address@example.com")
-                .canCreateMergeRequestIn(true)
-                .issuesAccessLevel("enabled")
-                .repositoryAccessLevel("enabled")
-                .mergeRequestsAccessLevel("enabled")
-                .forkingAccessLevel("enabled")
-                .wikiAccessLevel("enabled")
-                .buildsAccessLevel("enabled")
-                .snippetsAccessLevel("enabled")
-                .pagesAccessLevel("enabled")
-                .analyticsAccessLevel("enabled")
-                .containerRegistryAccessLevel("enabled")
-                .securityAndComplianceAccessLevel("enabled")
-                .releasesAccessLevel("enabled")
-                .environmentsAccessLevel("enabled")
-                .featureFlagsAccessLevel("enabled")
-                .infrastructureAccessLevel("enabled")
-                .monitorAccessLevel("enabled")
-                .modelExperimentsAccessLevel("enabled")
-                .modelRegistryAccessLevel("enabled")
-                .packageRegistryAccessLevel("enabled")
-                .emailsDisabled(true)
-                .emailsEnabled(true)
-                .showDiffPreviewInEmail(true)
-                .sharedRunnersEnabled(true)
-                .lfsEnabled(true)
-                .creatorId(1L)
-                .mrDefaultTargetSelf(true)
-                .importUrl("https://gitlab.com/gitlab/gitlab.git")
-                .importType("git")
-                .importStatus("none")
-                .importError("Import error")
-                .openIssuesCount(1)
-                .descriptionHtml("description_html")
-                .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .ciDefaultGitDepth(1)
-                .ciDeletePipelinesInSeconds(1)
-                .ciForwardDeploymentEnabled(true)
-                .ciForwardDeploymentRollbackAllowed(true)
-                .ciJobTokenScopeEnabled(true)
-                .ciSeparatedCaches(true)
-                .ciAllowForkPipelinesToRunInParentProject(true)
-                .ciIdTokenSubClaimComponents(List.of("ci_id_token_sub_claim_components"))
-                .buildGitStrategy("fetch")
-                .keepLatestArtifact(true)
-                .restrictUserDefinedVariables(true)
-                .ciPipelineVariablesMinimumOverrideRole("ci_pipeline_variables_minimum_override_role")
-                .runnerTokenExpirationInterval(1)
-                .groupRunnersEnabled(true)
-                .resourceGroupDefaultProcessMode("unordered")
-                .autoCancelPendingPipelines("enabled")
-                .buildTimeout(1)
-                .autoDevopsEnabled(true)
-                .autoDevopsDeployStrategy("continuous")
-                .ciPushRepositoryForJobTokenAllowed(true)
-                .protectMergeRequestPipelines(true)
-                .ciDisplayPipelineVariables(true)
-                .ciSkipBranchPipelinesForMrs(true)
-                .runnersToken("b8547b1dc37721d05889db52fa2f02")
-                .ciConfigPath("")
-                .publicJobs(true)
-                .sharedWithGroups(List.of(Map.of("key", "value")))
-                .onlyAllowMergeIfPipelineSucceeds(true)
-                .allowMergeOnSkippedPipeline(true)
-                .requestAccessEnabled(true)
-                .onlyAllowMergeIfAllDiscussionsAreResolved(true)
-                .removeSourceBranchAfterMerge(true)
-                .printingMergeRequestLinkEnabled(true)
-                .mergeMethod("merge")
-                .squashOption("default_off")
-                .automaticRebaseEnabled(true)
-                .enforceAuthChecksOnUploads(true)
-                .suggestionCommitMessage("Suggestion message")
-                .mergeCommitTemplate("%(title)")
-                .squashCommitTemplate("%(source_branch)")
-                .mrDefaultTitleTemplate("%(source_branch)")
-                .issueBranchTemplate("%(title)")
-                .statistics(CommonCatalogFixtures.projectStatistics())
-                .warnAboutPotentiallyUnwantedCharacters(true)
-                .autocloseReferencedIssues(true)
-                .maxArtifactsSize(1L)
+                .maxArtifactsSize(3_000_000_000L)
                 .approvalsBeforeMerge(1)
                 .mirror(true)
-                .mirrorUserId("mirror_user_id")
-                .mirrorTriggerBuilds("mirror_trigger_builds")
-                .onlyMirrorProtectedBranches("only_mirror_protected_branches")
-                .mirrorOverwritesDivergedBranches("mirror_overwrites_diverged_branches")
+                .mirrorUserId(3_000_000_000L)
+                .mirrorTriggerBuilds(true)
+                .onlyMirrorProtectedBranches(true)
+                .mirrorOverwritesDivergedBranches(true)
                 .externalAuthorizationClassificationLabel("external_authorization_classification_label")
                 .requirementsEnabled(true)
                 .requirementsAccessLevel("requirements_access_level")
                 .securityAndComplianceEnabled(true)
                 .secretPushProtectionEnabled(true)
                 .preReceiveSecretDetectionEnabled(true)
-                .complianceFrameworks(List.of("compliance_frameworks"))
+                .complianceFrameworks(List.of("compliance_framework"))
                 .issuesTemplate("issues_template")
                 .mergeRequestsTemplate("merge_requests_template")
                 .ciRestrictPipelineCancellationRole("ci_restrict_pipeline_cancellation_role")
@@ -961,28 +1054,199 @@ public final class ProjectsCatalogFixtures {
                 .mergeTrainsEnabled(true)
                 .mergeTrainsSkipTrainAllowed(true)
                 .mergeTrainEnforcement("merge_train_enforcement")
-                .maxPipelinesPerMergeTrain("max_pipelines_per_merge_train")
+                .maxPipelinesPerMergeTrain(1)
+                .onlyAllowMergeIfAllStatusChecksPassed(true)
+                .allowPipelineTriggerApproveDeployment(true)
+                .preventMergeWithoutJiraIssue(true)
+                .autoDuoCodeReviewEnabled("auto_duo_code_review_enabled")
+                .duoCodeReviewDecisionsEnabled("duo_code_review_decisions_enabled")
+                .duoCodeReviewLevelAllowed(true)
+                .duoCodeReviewDefaultLevel("lite")
+                .reviewerAssignmentStrategy("code_owners")
+                .duoRemoteFlowsEnabled(true)
+                .duoFoundationalFlowsEnabled(true)
+                .duoScheduledAutomationsEnabled(true)
+                .duoSastFpDetectionEnabled(true)
+                .duoSecretDetectionFpEnabled(true)
+                .duoDependencyBumpBreakingChangesEnabled(true)
+                .duoSastVrWorkflowEnabled(true)
+                .webBasedCommitSigningEnabled(true)
+                .sppRepositoryPipelineAccess(true)
+                .securityPolicyPipelineMustSucceed(true)
+                .mergeRequestTitleRegex("/Title of merge request/")
+                .mergeRequestTitleRegexDescription("This requires the title to include a Jira label")
+                .permissions(projectWithAccessPermissions())
+                .build();
+    }
+
+    public static GitLabProjectWithAccessAndCatalog projectWithAccessAndCatalog() {
+        return GitLabProjectWithAccessAndCatalogBuilder.builder()
+                .id(3_000_000_000L)
+                .description("desc")
+                .name("project1")
+                .nameWithNamespace("John Doe / project1")
+                .path("project1")
+                .pathWithNamespace("namespace1/project1")
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .defaultBranch("main")
+                .tagList(List.of("tag"))
+                .topics(List.of("topic"))
+                .sshUrlToRepo("git@gitlab.example.com:gitlab/gitlab.git")
+                .httpUrlToRepo("https://gitlab.example.com/gitlab/gitlab.git")
+                .webUrl("https://gitlab.example.com/gitlab/gitlab")
+                .readmeUrl("https://gitlab.example.com/gitlab/gitlab/blob/master/README.md")
+                .forksCount(1)
+                .licenseUrl("https://gitlab.example.com/gitlab/gitlab/blob/master/LICENCE")
+                .license(CommonCatalogFixtures.licenseBasic())
+                .avatarUrl("http://example.com/uploads/project/avatar/3/uploads/avatar.png")
+                .starCount(1)
+                .lastActivityAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .visibility(GitLabVisibility.PRIVATE)
+                .namespace(CommonCatalogFixtures.namespaceBasic())
+                .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
+                .repositoryStorage("default")
+                .forkedFromProject(CommonCatalogFixtures.basicProjectDetails())
+                .containerRegistryImagePrefix("registry.gitlab.example.com/gitlab/gitlab-client")
+                .links(projectWithAccessAndCatalogLinks())
+                .markedForDeletionAt(LocalDate.parse("2026-01-01"))
+                .markedForDeletionOn(LocalDate.parse("2026-01-01"))
+                .packagesEnabled(true)
+                .emptyRepo(true)
+                .archived(true)
+                .owner(CommonCatalogFixtures.userBasic())
+                .resolveOutdatedDiffDiscussions(true)
+                .containerExpirationPolicy(CommonCatalogFixtures.containerExpirationPolicy())
+                .repositoryObjectFormat("sha1")
+                .issuesEnabled(true)
+                .mergeRequestsEnabled(true)
+                .wikiEnabled(true)
+                .jobsEnabled(true)
+                .snippetsEnabled(true)
+                .containerRegistryEnabled(true)
+                .serviceDeskEnabled(true)
+                .serviceDeskAddress("address@example.com")
+                .canCreateMergeRequestIn(true)
+                .issuesAccessLevel("enabled")
+                .repositoryAccessLevel("enabled")
+                .mergeRequestsAccessLevel("enabled")
+                .forkingAccessLevel("enabled")
+                .wikiAccessLevel("enabled")
+                .buildsAccessLevel("enabled")
+                .snippetsAccessLevel("enabled")
+                .pagesAccessLevel("enabled")
+                .analyticsAccessLevel("enabled")
+                .containerRegistryAccessLevel("enabled")
+                .securityAndComplianceAccessLevel("enabled")
+                .releasesAccessLevel("enabled")
+                .environmentsAccessLevel("enabled")
+                .featureFlagsAccessLevel("enabled")
+                .infrastructureAccessLevel("enabled")
+                .monitorAccessLevel("enabled")
+                .modelExperimentsAccessLevel("enabled")
+                .modelRegistryAccessLevel("enabled")
+                .packageRegistryAccessLevel("enabled")
+                .emailsDisabled(true)
+                .emailsEnabled(true)
+                .showDiffPreviewInEmail(true)
+                .sharedRunnersEnabled(true)
+                .lfsEnabled(true)
+                .creatorId(3_000_000_000L)
+                .mrDefaultTargetSelf(true)
+                .importUrl("https://gitlab.com/gitlab/gitlab.git")
+                .importType("git")
+                .importStatus("none")
+                .importError("Import error")
+                .openIssuesCount(1)
+                .descriptionHtml("description_html")
+                .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .ciDefaultGitDepth(1)
+                .ciDeletePipelinesInSeconds(1)
+                .ciForwardDeploymentEnabled(true)
+                .ciForwardDeploymentRollbackAllowed(true)
+                .ciJobTokenScopeEnabled(true)
+                .ciSeparatedCaches(true)
+                .ciAllowForkPipelinesToRunInParentProject(true)
+                .ciIdTokenSubClaimComponents(List.of("ci_id_token_sub_claim_component"))
+                .buildGitStrategy("fetch")
+                .keepLatestArtifact(true)
+                .restrictUserDefinedVariables(true)
+                .ciPipelineVariablesMinimumOverrideRole("ci_pipeline_variables_minimum_override_role")
+                .runnerTokenExpirationInterval(1)
+                .groupRunnersEnabled(true)
+                .resourceGroupDefaultProcessMode("unordered")
+                .autoCancelPendingPipelines("enabled")
+                .buildTimeout(1)
+                .autoDevopsEnabled(true)
+                .autoDevopsDeployStrategy("continuous")
+                .ciPushRepositoryForJobTokenAllowed(true)
+                .protectMergeRequestPipelines(true)
+                .ciDisplayPipelineVariables(true)
+                .ciSkipBranchPipelinesForMrs(true)
+                .runnersToken("b8547b1dc37721d05889db52fa2f02")
+                .ciConfigPath("")
+                .publicJobs(true)
+                .sharedWithGroups(List.of(Map.of("key", "value")))
+                .onlyAllowMergeIfPipelineSucceeds(true)
+                .allowMergeOnSkippedPipeline(true)
+                .requestAccessEnabled(true)
+                .onlyAllowMergeIfAllDiscussionsAreResolved(true)
+                .removeSourceBranchAfterMerge(true)
+                .printingMergeRequestLinkEnabled(true)
+                .mergeMethod("merge")
+                .squashOption("default_off")
+                .automaticRebaseEnabled(true)
+                .enforceAuthChecksOnUploads(true)
+                .suggestionCommitMessage("Suggestion message")
+                .mergeCommitTemplate("%(title)")
+                .squashCommitTemplate("%(source_branch)")
+                .mrDefaultTitleTemplate("%(source_branch)")
+                .issueBranchTemplate("%(title)")
+                .statistics(CommonCatalogFixtures.projectStatistics())
+                .warnAboutPotentiallyUnwantedCharacters(true)
+                .autocloseReferencedIssues(true)
+                .maxArtifactsSize(3_000_000_000L)
+                .approvalsBeforeMerge(1)
+                .mirror(true)
+                .mirrorUserId(3_000_000_000L)
+                .mirrorTriggerBuilds(true)
+                .onlyMirrorProtectedBranches(true)
+                .mirrorOverwritesDivergedBranches(true)
+                .externalAuthorizationClassificationLabel("external_authorization_classification_label")
+                .requirementsEnabled(true)
+                .requirementsAccessLevel("requirements_access_level")
+                .securityAndComplianceEnabled(true)
+                .secretPushProtectionEnabled(true)
+                .preReceiveSecretDetectionEnabled(true)
+                .complianceFrameworks(List.of("compliance_framework"))
+                .issuesTemplate("issues_template")
+                .mergeRequestsTemplate("merge_requests_template")
+                .ciRestrictPipelineCancellationRole("ci_restrict_pipeline_cancellation_role")
+                .mergePipelinesEnabled(true)
+                .mergeTrainsEnabled(true)
+                .mergeTrainsSkipTrainAllowed(true)
+                .mergeTrainEnforcement("merge_train_enforcement")
+                .maxPipelinesPerMergeTrain(1)
                 .onlyAllowMergeIfAllStatusChecksPassed(true)
                 .allowPipelineTriggerApproveDeployment(true)
                 .preventMergeWithoutJiraIssue(true)
                 .autoDuoCodeReviewEnabled(true)
                 .duoCodeReviewDecisionsEnabled(true)
-                .duoCodeReviewDepthAllowed(true)
-                .duoCodeReviewDefaultDepth("standard")
+                .duoCodeReviewLevelAllowed(true)
+                .duoCodeReviewDefaultLevel("lite")
                 .reviewerAssignmentStrategy("code_owners")
                 .duoRemoteFlowsEnabled(true)
                 .duoFoundationalFlowsEnabled(true)
-                .duoScheduledAutomationsEnabled("duo_scheduled_automations_enabled")
+                .duoScheduledAutomationsEnabled(true)
                 .duoSastFpDetectionEnabled(true)
                 .duoSecretDetectionFpEnabled(true)
                 .duoDependencyBumpBreakingChangesEnabled(true)
                 .duoSastVrWorkflowEnabled(true)
-                .webBasedCommitSigningEnabled("web_based_commit_signing_enabled")
+                .webBasedCommitSigningEnabled(true)
                 .sppRepositoryPipelineAccess(true)
                 .securityPolicyPipelineMustSucceed(true)
                 .mergeRequestTitleRegex("/Title of merge request/")
                 .mergeRequestTitleRegexDescription("This requires the title to include a Jira label")
-                .permissions(ProjectsCatalogFixtures.projectWithAccessAndCatalogPermissions())
+                .permissions(projectWithAccessAndCatalogPermissions())
                 .cicdCatalogEnabled(true)
                 .build();
     }
@@ -1002,8 +1266,8 @@ public final class ProjectsCatalogFixtures {
 
     public static GitLabProjectWithAccessAndCatalogPermissions projectWithAccessAndCatalogPermissions() {
         return GitLabProjectWithAccessAndCatalogPermissionsBuilder.builder()
-                .projectAccess(CommonCatalogFixtures.projectAccess())
-                .groupAccess(CommonCatalogFixtures.groupAccess())
+                .projectAccess(projectAccess())
+                .groupAccess(groupAccess())
                 .build();
     }
 
@@ -1022,14 +1286,14 @@ public final class ProjectsCatalogFixtures {
 
     public static GitLabProjectWithAccessPermissions projectWithAccessPermissions() {
         return GitLabProjectWithAccessPermissionsBuilder.builder()
-                .projectAccess(CommonCatalogFixtures.projectAccess())
-                .groupAccess(CommonCatalogFixtures.groupAccess())
+                .projectAccess(projectAccess())
+                .groupAccess(groupAccess())
                 .build();
     }
 
     public static GitLabProjectWithCatalog projectWithCatalog() {
         return GitLabProjectWithCatalogBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .description("desc")
                 .name("project1")
                 .nameWithNamespace("John Doe / project1")
@@ -1049,15 +1313,15 @@ public final class ProjectsCatalogFixtures {
                 .avatarUrl("http://example.com/uploads/project/avatar/3/uploads/avatar.png")
                 .starCount(1)
                 .lastActivityAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .visibility("public")
+                .visibility(GitLabVisibility.PRIVATE)
                 .namespace(CommonCatalogFixtures.namespaceBasic())
-                .customAttributes(CommonCatalogFixtures.customAttribute())
+                .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
                 .repositoryStorage("default")
                 .forkedFromProject(CommonCatalogFixtures.basicProjectDetails())
                 .containerRegistryImagePrefix("registry.gitlab.example.com/gitlab/gitlab-client")
-                .links(ProjectsCatalogFixtures.projectWithCatalogLinks())
-                .markedForDeletionAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .markedForDeletionOn(Instant.parse("2026-01-01T00:00:00Z"))
+                .links(projectWithCatalogLinks())
+                .markedForDeletionAt(LocalDate.parse("2026-01-01"))
+                .markedForDeletionOn(LocalDate.parse("2026-01-01"))
                 .packagesEnabled(true)
                 .emptyRepo(true)
                 .archived(true)
@@ -1098,7 +1362,7 @@ public final class ProjectsCatalogFixtures {
                 .showDiffPreviewInEmail(true)
                 .sharedRunnersEnabled(true)
                 .lfsEnabled(true)
-                .creatorId(1L)
+                .creatorId(3_000_000_000L)
                 .mrDefaultTargetSelf(true)
                 .importUrl("https://gitlab.com/gitlab/gitlab.git")
                 .importType("git")
@@ -1114,7 +1378,7 @@ public final class ProjectsCatalogFixtures {
                 .ciJobTokenScopeEnabled(true)
                 .ciSeparatedCaches(true)
                 .ciAllowForkPipelinesToRunInParentProject(true)
-                .ciIdTokenSubClaimComponents(List.of("ci_id_token_sub_claim_components"))
+                .ciIdTokenSubClaimComponents(List.of("ci_id_token_sub_claim_component"))
                 .buildGitStrategy("fetch")
                 .keepLatestArtifact(true)
                 .restrictUserDefinedVariables(true)
@@ -1152,43 +1416,43 @@ public final class ProjectsCatalogFixtures {
                 .statistics(CommonCatalogFixtures.projectStatistics())
                 .warnAboutPotentiallyUnwantedCharacters(true)
                 .autocloseReferencedIssues(true)
-                .maxArtifactsSize(1L)
-                .approvalsBeforeMerge("approvals_before_merge")
-                .mirror("mirror")
-                .mirrorUserId("mirror_user_id")
-                .mirrorTriggerBuilds("mirror_trigger_builds")
-                .onlyMirrorProtectedBranches("only_mirror_protected_branches")
-                .mirrorOverwritesDivergedBranches("mirror_overwrites_diverged_branches")
+                .maxArtifactsSize(3_000_000_000L)
+                .approvalsBeforeMerge(1)
+                .mirror(true)
+                .mirrorUserId(3_000_000_000L)
+                .mirrorTriggerBuilds(true)
+                .onlyMirrorProtectedBranches(true)
+                .mirrorOverwritesDivergedBranches(true)
                 .externalAuthorizationClassificationLabel("external_authorization_classification_label")
                 .requirementsEnabled(true)
                 .requirementsAccessLevel("requirements_access_level")
                 .securityAndComplianceEnabled(true)
                 .secretPushProtectionEnabled(true)
                 .preReceiveSecretDetectionEnabled(true)
-                .complianceFrameworks(List.of("compliance_frameworks"))
+                .complianceFrameworks(List.of("compliance_framework"))
                 .issuesTemplate("issues_template")
                 .mergeRequestsTemplate("merge_requests_template")
                 .ciRestrictPipelineCancellationRole("ci_restrict_pipeline_cancellation_role")
-                .mergePipelinesEnabled("merge_pipelines_enabled")
-                .mergeTrainsEnabled("merge_trains_enabled")
-                .mergeTrainsSkipTrainAllowed("merge_trains_skip_train_allowed")
+                .mergePipelinesEnabled(true)
+                .mergeTrainsEnabled(true)
+                .mergeTrainsSkipTrainAllowed(true)
                 .mergeTrainEnforcement("merge_train_enforcement")
-                .maxPipelinesPerMergeTrain("max_pipelines_per_merge_train")
-                .onlyAllowMergeIfAllStatusChecksPassed("only_allow_merge_if_all_status_checks_passed")
+                .maxPipelinesPerMergeTrain(1)
+                .onlyAllowMergeIfAllStatusChecksPassed(true)
                 .allowPipelineTriggerApproveDeployment(true)
-                .preventMergeWithoutJiraIssue("prevent_merge_without_jira_issue")
+                .preventMergeWithoutJiraIssue(true)
                 .autoDuoCodeReviewEnabled("auto_duo_code_review_enabled")
                 .duoCodeReviewDecisionsEnabled("duo_code_review_decisions_enabled")
-                .duoCodeReviewDepthAllowed(true)
-                .duoCodeReviewDefaultDepth("standard")
+                .duoCodeReviewLevelAllowed(true)
+                .duoCodeReviewDefaultLevel("lite")
                 .reviewerAssignmentStrategy("code_owners")
-                .duoRemoteFlowsEnabled("duo_remote_flows_enabled")
-                .duoFoundationalFlowsEnabled("duo_foundational_flows_enabled")
-                .duoScheduledAutomationsEnabled("duo_scheduled_automations_enabled")
-                .duoSastFpDetectionEnabled("duo_sast_fp_detection_enabled")
+                .duoRemoteFlowsEnabled(true)
+                .duoFoundationalFlowsEnabled(true)
+                .duoScheduledAutomationsEnabled(true)
+                .duoSastFpDetectionEnabled(true)
                 .duoSecretDetectionFpEnabled("duo_secret_detection_fp_enabled")
                 .duoDependencyBumpBreakingChangesEnabled("duo_dependency_bump_breaking_changes_enabled")
-                .duoSastVrWorkflowEnabled("duo_sast_vr_workflow_enabled")
+                .duoSastVrWorkflowEnabled(true)
                 .webBasedCommitSigningEnabled(true)
                 .sppRepositoryPipelineAccess(true)
                 .securityPolicyPipelineMustSucceed(true)
@@ -1213,7 +1477,7 @@ public final class ProjectsCatalogFixtures {
 
     public static GitLabPublicGroupDetails publicGroupDetails() {
         return GitLabPublicGroupDetailsBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .webUrl("http://gitlab.example.com/groups/diaspora")
                 .name("Diaspora")
                 .avatarUrl("http://gitlab.example.com/uploads/group/avatar/1/avatar.png")
@@ -1224,12 +1488,96 @@ public final class ProjectsCatalogFixtures {
 
     public static GitLabRelationImportTracker relationImportTracker() {
         return GitLabRelationImportTrackerBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .projectPath("namespace1/project1")
                 .relation("issues")
                 .status("pending")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .build();
+    }
+
+    public static GitLabUserContributedProjectsListFilter userContributedProjectsListFilter() {
+        return GitLabUserContributedProjectsListFilterBuilder.builder()
+                .orderBy(GitLabUserContributedProjectsListOrderBy.ID)
+                .sort(GitLabUserContributedProjectsListSort.ASC)
+                .simple(true)
+                .build();
+    }
+
+    public static GitLabUserProjectsListFilter userProjectsListFilter() {
+        return GitLabUserProjectsListFilterBuilder.builder()
+                .orderBy(GitLabUserProjectsListOrderBy.ID)
+                .sort(GitLabUserProjectsListSort.ASC)
+                .archived(true)
+                .visibility(GitLabVisibility.PRIVATE)
+                .search("search")
+                .searchNamespaces(true)
+                .owned(true)
+                .starred(true)
+                .imported(true)
+                .membership(true)
+                .withIssuesEnabled(true)
+                .withMergeRequestsEnabled(true)
+                .withProgrammingLanguage("with_programming_language")
+                .minAccessLevel(GitLabUserProjectsListMinAccessLevel.GUEST)
+                .idAfter(1)
+                .idBefore(1)
+                .lastActivityAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .lastActivityBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .repositoryStorage("repository_storage")
+                .topic(List.of("topic"))
+                .topicId(3_000_000_000L)
+                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .includePendingDelete(true)
+                .markedForDeletionOn(LocalDate.parse("2026-01-01"))
+                .active(true)
+                .wikiChecksumFailed(true)
+                .repositoryChecksumFailed(true)
+                .includeHidden(true)
+                .simple(true)
+                .statistics(true)
+                .withCustomAttributes(true)
+                .customAttributes(Map.of("key", "value"))
+                .build();
+    }
+
+    public static GitLabUserStarredProjectsListFilter userStarredProjectsListFilter() {
+        return GitLabUserStarredProjectsListFilterBuilder.builder()
+                .orderBy(GitLabUserStarredProjectsListOrderBy.ID)
+                .sort(GitLabUserStarredProjectsListSort.ASC)
+                .archived(true)
+                .visibility(GitLabVisibility.PRIVATE)
+                .search("search")
+                .searchNamespaces(true)
+                .owned(true)
+                .starred(true)
+                .imported(true)
+                .membership(true)
+                .withIssuesEnabled(true)
+                .withMergeRequestsEnabled(true)
+                .withProgrammingLanguage("with_programming_language")
+                .minAccessLevel(GitLabUserStarredProjectsListMinAccessLevel.GUEST)
+                .idAfter(1)
+                .idBefore(1)
+                .lastActivityAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .lastActivityBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .repositoryStorage("repository_storage")
+                .topic(List.of("topic"))
+                .topicId(3_000_000_000L)
+                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .includePendingDelete(true)
+                .markedForDeletionOn(LocalDate.parse("2026-01-01"))
+                .active(true)
+                .wikiChecksumFailed(true)
+                .repositoryChecksumFailed(true)
+                .includeHidden(true)
+                .simple(true)
+                .statistics(true)
+                .withCustomAttributes(true)
+                .customAttributes(Map.of("key", "value"))
                 .build();
     }
 }

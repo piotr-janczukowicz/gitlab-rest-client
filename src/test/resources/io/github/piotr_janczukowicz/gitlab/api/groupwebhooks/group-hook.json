@@ -1,5 +1,5 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "url": "https://webhook.site",
   "name": "Hook name",
   "description": "Hook description",
@@ -9,7 +9,7 @@
   "merge_requests_events": true,
   "repository_update_events": true,
   "enable_ssl_verification": true,
-  "organization_id": 1,
+  "organization_id": 3000000000,
   "alert_status": "executable",
   "disabled_until": "2026-01-01T00:00:00Z",
   "url_variables": [
@@ -27,7 +27,7 @@
   ],
   "token_present": true,
   "signing_token_present": true,
-  "group_id": 1,
+  "group_id": 3000000000,
   "issues_events": true,
   "confidential_issues_events": true,
   "note_events": true,

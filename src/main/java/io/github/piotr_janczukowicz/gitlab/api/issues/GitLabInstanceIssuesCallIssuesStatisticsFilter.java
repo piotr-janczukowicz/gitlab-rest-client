@@ -2,180 +2,105 @@ package io.github.piotr_janczukowicz.gitlab.api.issues;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.gitlab.api.GitLabAnnotationValues;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSimpleXor;
+import io.github.piotr_janczukowicz.http.uri.QueryParameters;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Optional query parameters of the operation {@code getApiV4IssuesStatistics}, without paging.
- *
- * @param labels the labels
- * @param milestone the milestone
- * @param milestoneId the milestone id
- * @param iids the iids
- * @param search the search
- * @param inValue the in
- * @param authorId the author id
- * @param authorUsername the author username
- * @param assigneeId the assignee id
- * @param assigneeUsername the assignee username
- * @param createdAfter the created after
- * @param createdBefore the created before
- * @param updatedAfter the updated after
- * @param updatedBefore the updated before
- * @param notLabels the not labels
- * @param notMilestone the not milestone
- * @param notMilestoneId the not milestone id
- * @param notIids the not iids
- * @param notAuthorId the not author id
- * @param notAuthorUsername the not author username
- * @param notAssigneeId the not assignee id
- * @param notAssigneeUsername the not assignee username
- * @param notWeight the not weight
- * @param notIterationId the not iteration id
- * @param notIterationTitle the not iteration title
- * @param scope the scope
- * @param myReactionEmoji the my reaction emoji
- * @param confidential the confidential
- * @param weight the weight
- * @param epicId the epic id
- * @param healthStatus the health status
- * @param iterationId the iteration id
- * @param iterationTitle the iteration title
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/getApiV4IssuesStatistics/parameters")
 public record GitLabInstanceIssuesCallIssuesStatisticsFilter(
         @Nullable List<String> labels,
         @Nullable String milestone,
         @Nullable GitLabInstanceIssuesCallIssuesStatisticsMilestoneId milestoneId,
-        @Nullable List<Integer> iids,
+        @Nullable List<Long> iids,
         @Nullable String search,
-        @Nullable @JsonProperty("in") String inValue,
+        @Nullable String in,
         @Nullable Long authorId,
         @Nullable String authorUsername,
 
-        @Nullable @CatalogSimpleXor(GitLabAnnotationValues.XOR_INTEGER_STRING)
-        String assigneeId,
-
+        @Nullable String assigneeId,
         @Nullable List<String> assigneeUsername,
         @Nullable Instant createdAfter,
         @Nullable Instant createdBefore,
         @Nullable Instant updatedAfter,
         @Nullable Instant updatedBefore,
-        @Nullable @JsonProperty("not[labels]") List<String> notLabels,
-        @Nullable @JsonProperty("not[milestone]") String notMilestone,
+        @JsonProperty("not[labels]") @Nullable List<String> notLabels,
+        @JsonProperty("not[milestone]") @Nullable String notMilestone,
 
-        @Nullable @JsonProperty("not[milestone_id]")
-        GitLabInstanceIssuesCallIssuesStatisticsNotMilestoneId notMilestoneId,
+        @JsonProperty("not[milestone_id]") @Nullable GitLabInstanceIssuesCallIssuesStatisticsNotMilestoneId notMilestoneId,
 
-        @Nullable @JsonProperty("not[iids]") List<Integer> notIids,
-        @Nullable @JsonProperty("not[author_id]") Integer notAuthorId,
-        @Nullable @JsonProperty("not[author_username]") String notAuthorUsername,
-        @Nullable @JsonProperty("not[assignee_id]") Integer notAssigneeId,
-        @Nullable @JsonProperty("not[assignee_username]") List<String> notAssigneeUsername,
-        @Nullable @JsonProperty("not[weight]") Integer notWeight,
+        @JsonProperty("not[iids]") @Nullable List<Long> notIids,
+        @JsonProperty("not[author_id]") @Nullable Long notAuthorId,
+        @JsonProperty("not[author_username]") @Nullable String notAuthorUsername,
+        @JsonProperty("not[assignee_id]") @Nullable Long notAssigneeId,
+        @JsonProperty("not[assignee_username]") @Nullable List<String> notAssigneeUsername,
+        @JsonProperty("not[weight]") @Nullable Integer notWeight,
 
-        @Nullable @JsonProperty("not[iteration_id]") @CatalogSimpleXor(GitLabAnnotationValues.XOR_INTEGER_STRING)
-        String notIterationId,
-
-        @Nullable @JsonProperty("not[iteration_title]") String notIterationTitle,
+        @JsonProperty("not[iteration_id]") @Nullable String notIterationId,
+        @JsonProperty("not[iteration_title]") @Nullable String notIterationTitle,
         @Nullable GitLabInstanceIssuesCallIssuesStatisticsScope scope,
         @Nullable String myReactionEmoji,
         @Nullable Boolean confidential,
 
-        @Nullable @CatalogSimpleXor(GitLabAnnotationValues.XOR_INTEGER_STRING)
-        String weight,
-
-        @Nullable @CatalogSimpleXor(GitLabAnnotationValues.XOR_INTEGER_STRING)
-        String epicId,
-
+        @Nullable String weight,
+        @Nullable String epicId,
         @Nullable GitLabInstanceIssuesCallIssuesStatisticsHealthStatus healthStatus,
 
-        @Nullable @CatalogSimpleXor(GitLabAnnotationValues.XOR_INTEGER_STRING)
-        String iterationId,
-
+        @Nullable String iterationId,
         @Nullable String iterationTitle) {
     public GitLabInstanceIssuesCallIssuesStatisticsFilter {
-        if (labels != null) {
-            labels = List.copyOf(labels);
-        }
-        if (iids != null) {
-            iids = List.copyOf(iids);
-        }
-        if (assigneeUsername != null) {
-            assigneeUsername = List.copyOf(assigneeUsername);
-        }
-        if (notLabels != null) {
-            notLabels = List.copyOf(notLabels);
-        }
-        if (notIids != null) {
-            notIids = List.copyOf(notIids);
-        }
-        if (notAssigneeUsername != null) {
-            notAssigneeUsername = List.copyOf(notAssigneeUsername);
-        }
+        labels = ListUtils.copy(labels);
+        iids = ListUtils.copy(iids);
+        assigneeUsername = ListUtils.copy(assigneeUsername);
+        notLabels = ListUtils.copy(notLabels);
+        notIids = ListUtils.copy(notIids);
+        notAssigneeUsername = ListUtils.copy(notAssigneeUsername);
     }
 
-    /**
-     * A filter with no parameter set.
-     *
-     * @return the empty filter
-     */
     public static GitLabInstanceIssuesCallIssuesStatisticsFilter empty() {
         return GitLabInstanceIssuesCallIssuesStatisticsFilterBuilder.builder().build();
     }
 
-    /**
-     * The query parameters that are set, in declaration order.
-     *
-     * @return an unmodifiable map
-     */
-    public Map<String, String> toQueryParameters() {
-        return GitLabQueryParameters.builder()
+    public Map<String, List<String>> toQueryValues() {
+        return QueryParameters.builder()
                 .list("labels", labels)
                 .text("milestone", milestone)
-                .wire("milestone_id", milestoneId, GitLabInstanceIssuesCallIssuesStatisticsMilestoneId::wireValue)
+                .value("milestone_id", milestoneId, GitLabInstanceIssuesCallIssuesStatisticsMilestoneId::value)
                 .list("iids", iids)
                 .text("search", search)
-                .text("in", inValue)
+                .text("in", in)
                 .value("author_id", authorId)
                 .text("author_username", authorUsername)
                 .text("assignee_id", assigneeId)
-                .list("assignee_username", assigneeUsername)
+                .repeated("assignee_username[]", assigneeUsername)
                 .value("created_after", createdAfter)
                 .value("created_before", createdBefore)
                 .value("updated_after", updatedAfter)
                 .value("updated_before", updatedBefore)
-                .list("not[labels]", notLabels)
+                .repeated("not[labels][]", notLabels)
                 .text("not[milestone]", notMilestone)
-                .wire(
+                .value(
                         "not[milestone_id]",
                         notMilestoneId,
-                        GitLabInstanceIssuesCallIssuesStatisticsNotMilestoneId::wireValue)
-                .list("not[iids]", notIids)
+                        GitLabInstanceIssuesCallIssuesStatisticsNotMilestoneId::value)
+                .repeated("not[iids][]", notIids)
                 .value("not[author_id]", notAuthorId)
                 .text("not[author_username]", notAuthorUsername)
                 .value("not[assignee_id]", notAssigneeId)
-                .list("not[assignee_username]", notAssigneeUsername)
+                .repeated("not[assignee_username][]", notAssigneeUsername)
                 .value("not[weight]", notWeight)
                 .text("not[iteration_id]", notIterationId)
                 .text("not[iteration_title]", notIterationTitle)
-                .wire("scope", scope, GitLabInstanceIssuesCallIssuesStatisticsScope::wireValue)
+                .value("scope", scope, GitLabInstanceIssuesCallIssuesStatisticsScope::value)
                 .text("my_reaction_emoji", myReactionEmoji)
                 .value("confidential", confidential)
                 .text("weight", weight)
                 .text("epic_id", epicId)
-                .wire("health_status", healthStatus, GitLabInstanceIssuesCallIssuesStatisticsHealthStatus::wireValue)
+                .value("health_status", healthStatus, GitLabInstanceIssuesCallIssuesStatisticsHealthStatus::value)
                 .text("iteration_id", iterationId)
                 .text("iteration_title", iterationTitle)
-                .build();
+                .buildValues();
     }
 }

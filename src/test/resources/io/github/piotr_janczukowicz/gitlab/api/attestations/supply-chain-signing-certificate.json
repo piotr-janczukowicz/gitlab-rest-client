@@ -1,0 +1,7 @@
+{
+  "id": 3000000000,
+  "certificate": "-----BEGIN CERTIFICATE-----\nMIIBszCCAVqgAwIBAgIUJ...\n-----END CERTIFICATE-----\n",
+  "active": true,
+  "expires_at": "2026-01-01T00:00:00Z",
+  "created_at": "2026-01-01T00:00:00Z"
+}

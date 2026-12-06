@@ -11,6 +11,9 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -20,26 +23,34 @@ class GitLabServiceDataApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabServiceDataApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabServiceDataApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabServiceDataApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabServiceDataApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void callQueries_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(GET, "/api/v4/usage_data/queries", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabServiceDataApi(GitLabCaller.of(client)).callQueries();
-        }
+        run(GitLabServiceDataApi::callQueries);
 
         HTTP.verifyRequested(GET, "/api/v4/usage_data/queries");
+        HTTP.verifyAbsentBody(GET, "/api/v4/usage_data/queries");
     }
 
     @Test
-    void callQueries_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callQueries_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/usage_data/queries", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabServiceDataApi> request = GitLabServiceDataApi::callQueries;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabServiceDataApi api = new GitLabServiceDataApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callQueries());
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/usage_data/queries");
@@ -49,22 +60,18 @@ class GitLabServiceDataApiIntegrationTest {
     void callNonSqlMetrics_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(GET, "/api/v4/usage_data/non_sql_metrics", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabServiceDataApi(GitLabCaller.of(client)).callNonSqlMetrics();
-        }
+        run(GitLabServiceDataApi::callNonSqlMetrics);
 
         HTTP.verifyRequested(GET, "/api/v4/usage_data/non_sql_metrics");
+        HTTP.verifyAbsentBody(GET, "/api/v4/usage_data/non_sql_metrics");
     }
 
     @Test
-    void callNonSqlMetrics_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callNonSqlMetrics_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/usage_data/non_sql_metrics", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabServiceDataApi> request = GitLabServiceDataApi::callNonSqlMetrics;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabServiceDataApi api = new GitLabServiceDataApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callNonSqlMetrics());
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/usage_data/non_sql_metrics");
@@ -74,24 +81,23 @@ class GitLabServiceDataApiIntegrationTest {
     void incrementCounter_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(POST, "/api/v4/usage_data/increment_counter", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabServiceDataApi(GitLabCaller.of(client))
-                    .incrementCounter(ServicedataCatalogFixtures.serviceDataIncrementCounterPayload());
-        }
+        run(api -> api.incrementCounter(ServiceDataCatalogFixtures.serviceDataIncrementCounterPayload()));
 
         HTTP.verifyRequested(POST, "/api/v4/usage_data/increment_counter");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/usage_data/increment_counter",
+                GitLabApiStubSupport.json(ServiceDataCatalogFixtures.serviceDataIncrementCounterPayload()));
+        HTTP.verifyHeader(POST, "/api/v4/usage_data/increment_counter", "Content-Type", "application/json");
     }
 
     @Test
-    void incrementCounter_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void incrementCounter_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/usage_data/increment_counter", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabServiceDataApi> request =
+                api -> api.incrementCounter(ServiceDataCatalogFixtures.serviceDataIncrementCounterPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabServiceDataApi api = new GitLabServiceDataApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.incrementCounter(ServicedataCatalogFixtures.serviceDataIncrementCounterPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/usage_data/increment_counter");
@@ -101,25 +107,24 @@ class GitLabServiceDataApiIntegrationTest {
     void createIncrementUniqueUser_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(POST, "/api/v4/usage_data/increment_unique_users", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabServiceDataApi(GitLabCaller.of(client))
-                    .createIncrementUniqueUser(
-                            ServicedataCatalogFixtures.serviceDataCreateIncrementUniqueUserPayload());
-        }
+        run(api -> api.createIncrementUniqueUser(
+                ServiceDataCatalogFixtures.serviceDataCreateIncrementUniqueUserPayload()));
 
         HTTP.verifyRequested(POST, "/api/v4/usage_data/increment_unique_users");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/usage_data/increment_unique_users",
+                GitLabApiStubSupport.json(ServiceDataCatalogFixtures.serviceDataCreateIncrementUniqueUserPayload()));
+        HTTP.verifyHeader(POST, "/api/v4/usage_data/increment_unique_users", "Content-Type", "application/json");
     }
 
     @Test
-    void createIncrementUniqueUser_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createIncrementUniqueUser_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/usage_data/increment_unique_users", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabServiceDataApi> request = api ->
+                api.createIncrementUniqueUser(ServiceDataCatalogFixtures.serviceDataCreateIncrementUniqueUserPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabServiceDataApi api = new GitLabServiceDataApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.createIncrementUniqueUser(
-                    ServicedataCatalogFixtures.serviceDataCreateIncrementUniqueUserPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/usage_data/increment_unique_users");
@@ -129,24 +134,23 @@ class GitLabServiceDataApiIntegrationTest {
     void createTrackEvent_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(POST, "/api/v4/usage_data/track_events", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabServiceDataApi(GitLabCaller.of(client))
-                    .createTrackEvent(ServicedataCatalogFixtures.serviceDataCreateTrackEventPayload());
-        }
+        run(api -> api.createTrackEvent(ServiceDataCatalogFixtures.serviceDataCreateTrackEventPayload()));
 
         HTTP.verifyRequested(POST, "/api/v4/usage_data/track_events");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/usage_data/track_events",
+                GitLabApiStubSupport.json(ServiceDataCatalogFixtures.serviceDataCreateTrackEventPayload()));
+        HTTP.verifyHeader(POST, "/api/v4/usage_data/track_events", "Content-Type", "application/json");
     }
 
     @Test
-    void createTrackEvent_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void createTrackEvent_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/usage_data/track_events", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabServiceDataApi> request =
+                api -> api.createTrackEvent(ServiceDataCatalogFixtures.serviceDataCreateTrackEventPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabServiceDataApi api = new GitLabServiceDataApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.createTrackEvent(ServicedataCatalogFixtures.serviceDataCreateTrackEventPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/usage_data/track_events");
@@ -156,36 +160,35 @@ class GitLabServiceDataApiIntegrationTest {
     void getMetricDefinitions_shouldReturnTheText_whenResponseIsOk() throws Exception {
         HTTP.stub(GET, "/api/v4/usage_data/metric_definitions", GitLabApiStubSupport.okJson("echo hi"));
 
-        final String text;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            text = new GitLabServiceDataApi(GitLabCaller.of(client)).getMetricDefinitions();
-        }
+        final String text = call(GitLabServiceDataApi::getMetricDefinitions);
 
         assertThat(text).isEqualTo("echo hi");
         HTTP.verifyRequested(GET, "/api/v4/usage_data/metric_definitions");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/usage_data/metric_definitions", "include_paths");
+        HTTP.verifyAbsentBody(GET, "/api/v4/usage_data/metric_definitions");
     }
 
     @Test
     void trackEvent_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(POST, "/api/v4/usage_data/track_event", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabServiceDataApi(GitLabCaller.of(client))
-                    .trackEvent(ServicedataCatalogFixtures.serviceDataTrackEventPayload());
-        }
+        run(api -> api.trackEvent(ServiceDataCatalogFixtures.serviceDataTrackEventPayload()));
 
         HTTP.verifyRequested(POST, "/api/v4/usage_data/track_event");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/usage_data/track_event",
+                GitLabApiStubSupport.json(ServiceDataCatalogFixtures.serviceDataTrackEventPayload()));
+        HTTP.verifyHeader(POST, "/api/v4/usage_data/track_event", "Content-Type", "application/json");
     }
 
     @Test
-    void trackEvent_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void trackEvent_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/usage_data/track_event", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabServiceDataApi> request =
+                api -> api.trackEvent(ServiceDataCatalogFixtures.serviceDataTrackEventPayload());
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabServiceDataApi api = new GitLabServiceDataApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.trackEvent(ServicedataCatalogFixtures.serviceDataTrackEventPayload()));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/usage_data/track_event");
@@ -195,22 +198,18 @@ class GitLabServiceDataApiIntegrationTest {
     void callServicePing_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(GET, "/api/v4/usage_data/service_ping", GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabServiceDataApi(GitLabCaller.of(client)).callServicePing();
-        }
+        run(GitLabServiceDataApi::callServicePing);
 
         HTTP.verifyRequested(GET, "/api/v4/usage_data/service_ping");
+        HTTP.verifyAbsentBody(GET, "/api/v4/usage_data/service_ping");
     }
 
     @Test
-    void callServicePing_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callServicePing_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(GET, "/api/v4/usage_data/service_ping", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabServiceDataApi> request = GitLabServiceDataApi::callServicePing;
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabServiceDataApi api = new GitLabServiceDataApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callServicePing());
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/usage_data/service_ping");

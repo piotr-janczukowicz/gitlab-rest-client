@@ -1,8 +1,9 @@
 module io.github.piotr_janczukowicz.gitlabrestclient {
     requires transitive io.github.piotr_janczukowicz.gitlabclient;
     requires org.jspecify;
-    requires static io.soabase.recordbuilder.core;
     requires static java.compiler;
+
+    exports io.github.piotr_janczukowicz.gitlab.api.generic;
 
     // generated:exports begin
     exports io.github.piotr_janczukowicz.gitlab.api;
@@ -76,6 +77,7 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     exports io.github.piotr_janczukowicz.gitlab.api.googlecloudintegration;
     exports io.github.piotr_janczukowicz.gitlab.api.goproxy;
     exports io.github.piotr_janczukowicz.gitlab.api.groupandprojectmigrationbydirecttransfer;
+    exports io.github.piotr_janczukowicz.gitlab.api.groupapplications;
     exports io.github.piotr_janczukowicz.gitlab.api.groupbadges;
     exports io.github.piotr_janczukowicz.gitlab.api.groupenterpriseusers;
     exports io.github.piotr_janczukowicz.gitlab.api.groupepicboards;
@@ -125,6 +127,7 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     exports io.github.piotr_janczukowicz.gitlab.api.markdown;
     exports io.github.piotr_janczukowicz.gitlab.api.markdownuploads;
     exports io.github.piotr_janczukowicz.gitlab.api.mavenrepository;
+    exports io.github.piotr_janczukowicz.gitlab.api.mcp;
     exports io.github.piotr_janczukowicz.gitlab.api.memberroles;
     exports io.github.piotr_janczukowicz.gitlab.api.members;
     exports io.github.piotr_janczukowicz.gitlab.api.mergerequestapprovals;
@@ -219,6 +222,7 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     exports io.github.piotr_janczukowicz.gitlab.api.terraformstate;
     exports io.github.piotr_janczukowicz.gitlab.api.todos;
     exports io.github.piotr_janczukowicz.gitlab.api.tokenexchange;
+    exports io.github.piotr_janczukowicz.gitlab.api.tokeninformation;
     exports io.github.piotr_janczukowicz.gitlab.api.topics;
     exports io.github.piotr_janczukowicz.gitlab.api.unleash;
     exports io.github.piotr_janczukowicz.gitlab.api.userapplications;
@@ -265,9 +269,6 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.auditevents to
-            tools.jackson.databind,
-            common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.authn to
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.avatar to
@@ -348,9 +349,6 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     opens io.github.piotr_janczukowicz.gitlab.api.dependencymanagement to
             tools.jackson.databind,
             common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.dependencyproxy to
-            tools.jackson.databind,
-            common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.deploykeys to
             tools.jackson.databind,
             common.core;
@@ -364,9 +362,6 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.discussions to
-            tools.jackson.databind,
-            common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.dockerfiletemplates to
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.draftnotes to
@@ -417,12 +412,6 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     opens io.github.piotr_janczukowicz.gitlab.api.geosites to
             tools.jackson.databind,
             common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.gitignoretemplates to
-            tools.jackson.databind,
-            common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.gitlabcicdyamltemplates to
-            tools.jackson.databind,
-            common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.gitlabduo to
             tools.jackson.databind,
             common.core;
@@ -442,6 +431,9 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.groupandprojectmigrationbydirecttransfer to
+            tools.jackson.databind,
+            common.core;
+    opens io.github.piotr_janczukowicz.gitlab.api.groupapplications to
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.groupbadges to
@@ -481,9 +473,6 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.groupmilestones to
-            tools.jackson.databind,
-            common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.groupplaceholderreassignments to
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.grouppushrules to
@@ -588,7 +577,7 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     opens io.github.piotr_janczukowicz.gitlab.api.markdownuploads to
             tools.jackson.databind,
             common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.mavenrepository to
+    opens io.github.piotr_janczukowicz.gitlab.api.mcp to
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.memberroles to
@@ -759,9 +748,6 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     opens io.github.piotr_janczukowicz.gitlab.api.pullmirroring to
             tools.jackson.databind,
             common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.pypipackages to
-            tools.jackson.databind,
-            common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.releaselinks to
             tools.jackson.databind,
             common.core;
@@ -816,9 +802,6 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     opens io.github.piotr_janczukowicz.gitlab.api.saml to
             tools.jackson.databind,
             common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.scim to
-            tools.jackson.databind,
-            common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.search to
             tools.jackson.databind,
             common.core;
@@ -835,9 +818,6 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.sidekiq to
-            tools.jackson.databind,
-            common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.sidekiqmetrics to
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.sidekiqqueuesadministration to
@@ -873,6 +853,9 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     opens io.github.piotr_janczukowicz.gitlab.api.tokenexchange to
             tools.jackson.databind,
             common.core;
+    opens io.github.piotr_janczukowicz.gitlab.api.tokeninformation to
+            tools.jackson.databind,
+            common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.topics to
             tools.jackson.databind,
             common.core;
@@ -883,12 +866,6 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.useremailaddresses to
-            tools.jackson.databind,
-            common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.userfollowandunfollow to
-            tools.jackson.databind,
-            common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.usermoderation to
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.users to
@@ -910,9 +887,6 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.vulnerabilityfindings to
-            tools.jackson.databind,
-            common.core;
-    opens io.github.piotr_janczukowicz.gitlab.api.webcommits to
             tools.jackson.databind,
             common.core;
 // generated:exports end

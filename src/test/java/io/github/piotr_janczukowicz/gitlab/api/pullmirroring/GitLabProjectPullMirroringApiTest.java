@@ -16,32 +16,28 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectPullMirroringApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectPullMirroringApi api() {
         return new GitLabProjectPullMirroringApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectPullMirroringApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
     }
 
     @Test
-    void get_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void get_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabProjectPullMirroringApi lowTier =
                 new GitLabProjectPullMirroringApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
@@ -70,9 +66,10 @@ class GitLabProjectPullMirroringApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(PullmirroringCatalogFixtures.pullMirror());
+            softly.assertThat(result).isEqualTo(PullMirroringCatalogFixtures.pullMirror());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/mirror/pull");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -85,13 +82,24 @@ class GitLabProjectPullMirroringApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectPullMirroringApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
-    void create_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void create_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabProjectPullMirroringApi lowTier =
                 new GitLabProjectPullMirroringApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown = catchThrowable(() ->
-                lowTier.create("group/sub/project", PullmirroringCatalogFixtures.projectPullMirroringCreatePayload()));
+                lowTier.create("group/sub/project", PullMirroringCatalogFixtures.projectPullMirroringCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -102,7 +110,7 @@ class GitLabProjectPullMirroringApiTest {
                 new GitLabProjectPullMirroringApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown = catchThrowable(() ->
-                lowTier.create("group/sub/project", PullmirroringCatalogFixtures.projectPullMirroringCreatePayload()));
+                lowTier.create("group/sub/project", PullMirroringCatalogFixtures.projectPullMirroringCreatePayload()));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -112,13 +120,14 @@ class GitLabProjectPullMirroringApiTest {
     void create_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        api().create("group/sub/project", PullmirroringCatalogFixtures.projectPullMirroringCreatePayload());
+        api().create("group/sub/project", PullMirroringCatalogFixtures.projectPullMirroringCreatePayload());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/mirror/pull");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"action\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -127,18 +136,96 @@ class GitLabProjectPullMirroringApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->
-                api().create("group/sub/project", PullmirroringCatalogFixtures.projectPullMirroringCreatePayload()));
+                api().create("group/sub/project", PullMirroringCatalogFixtures.projectPullMirroringCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
     @Test
-    void update_shouldRefuse_whenTheTierIsTooLow() throws Exception {
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectPullMirroringApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void create_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectPullMirroringApi api = api();
+        final GitLabProjectPullMirroringCreatePayload payload =
+                PullMirroringCatalogFixtures.projectPullMirroringCreatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.create(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createWithoutBody_shouldRefuse_whenTheTierIsTooLow() {
+        final GitLabProjectPullMirroringApi lowTier =
+                new GitLabProjectPullMirroringApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown = catchThrowable(() -> lowTier.create("group/sub/project"));
+
+        assertThat(thrown).isInstanceOf(GitLabTierException.class);
+    }
+
+    @Test
+    void createWithoutBody_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
+        final GitLabProjectPullMirroringApi lowTier =
+                new GitLabProjectPullMirroringApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown = catchThrowable(() -> lowTier.create("group/sub/project"));
+
+        GitLabApiTestClients.verifyNoRequest(transport);
+        assertThat(thrown).isNotNull();
+    }
+
+    @Test
+    void createWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().create("group/sub/project");
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/mirror/pull");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void createWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().create("group/sub/project"));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void createWithoutBody_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectPullMirroringApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void update_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabProjectPullMirroringApi lowTier =
                 new GitLabProjectPullMirroringApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown = catchThrowable(() ->
-                lowTier.update("group/sub/project", PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload()));
+                lowTier.update("group/sub/project", PullMirroringCatalogFixtures.projectPullMirroringUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -149,7 +236,7 @@ class GitLabProjectPullMirroringApiTest {
                 new GitLabProjectPullMirroringApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
         final Throwable thrown = catchThrowable(() ->
-                lowTier.update("group/sub/project", PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload()));
+                lowTier.update("group/sub/project", PullMirroringCatalogFixtures.projectPullMirroringUpdatePayload()));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
@@ -161,14 +248,15 @@ class GitLabProjectPullMirroringApiTest {
                 .thenReturn(response(200, FileUtils.readString(GitLabPullMirror.class, "pull-mirror.json")));
 
         final GitLabPullMirror result =
-                api().update("group/sub/project", PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload());
+                api().update("group/sub/project", PullMirroringCatalogFixtures.projectPullMirroringUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(PullmirroringCatalogFixtures.pullMirror());
+            softly.assertThat(result).isEqualTo(PullMirroringCatalogFixtures.pullMirror());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/mirror/pull");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"enabled\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -177,8 +265,88 @@ class GitLabProjectPullMirroringApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->
-                api().update("group/sub/project", PullmirroringCatalogFixtures.projectPullMirroringUpdatePayload()));
+                api().update("group/sub/project", PullMirroringCatalogFixtures.projectPullMirroringUpdatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectPullMirroringApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectPullMirroringApi api = api();
+        final GitLabProjectPullMirroringUpdatePayload payload =
+                PullMirroringCatalogFixtures.projectPullMirroringUpdatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithoutBody_shouldRefuse_whenTheTierIsTooLow() {
+        final GitLabProjectPullMirroringApi lowTier =
+                new GitLabProjectPullMirroringApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown = catchThrowable(() -> lowTier.update("group/sub/project"));
+
+        assertThat(thrown).isInstanceOf(GitLabTierException.class);
+    }
+
+    @Test
+    void updateWithoutBody_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
+        final GitLabProjectPullMirroringApi lowTier =
+                new GitLabProjectPullMirroringApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown = catchThrowable(() -> lowTier.update("group/sub/project"));
+
+        GitLabApiTestClients.verifyNoRequest(transport);
+        assertThat(thrown).isNotNull();
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabPullMirror.class, "pull-mirror.json")));
+
+        final GitLabPullMirror result = api().update("group/sub/project");
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(PullMirroringCatalogFixtures.pullMirror());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/mirror/pull");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updateWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().update("group/sub/project"));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateWithoutBody_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectPullMirroringApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

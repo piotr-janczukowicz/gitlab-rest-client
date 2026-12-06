@@ -15,25 +15,19 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabAvatarApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabAvatarApi api() {
         return new GitLabAvatarApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabAvatarApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -51,6 +45,7 @@ class GitLabAvatarApiTest {
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(AvatarCatalogFixtures.avatar());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/user/avatar");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
         });
     }
 
@@ -69,12 +64,13 @@ class GitLabAvatarApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabAvatar.class, "avatar.json")));
 
-        final GitLabAvatar result = api().get("email");
+        final GitLabAvatar result = api().get(GitLabAvatarGetFilter.of("email"));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(AvatarCatalogFixtures.avatar());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/avatar");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
             softly.assertThat(request.uri()).hasParameter("email", "email");
         });
     }
@@ -83,7 +79,7 @@ class GitLabAvatarApiTest {
     void get_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().get("email"));
+        final Throwable thrown = catchThrowable(() -> api().get(GitLabAvatarGetFilter.of("email")));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -93,9 +89,19 @@ class GitLabAvatarApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabAvatar.class, "avatar.json")));
 
-        api().get("email", GitLabAvatarGetFilterBuilder.builder().size(1L).build());
+        api().get(AvatarCatalogFixtures.avatarGetFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
-        assertThat(request.uri()).hasParameter("size", "1");
+        assertThat(request.uri()).hasParameter("size", "3000000000");
+    }
+
+    @Test
+    void get_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabAvatarApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

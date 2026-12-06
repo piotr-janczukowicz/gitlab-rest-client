@@ -1,117 +1,53 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @UnitTest
 class GitLabProjectIntegrationsZentaoPayloadTest {
 
-    @Test
-    void constructor_shouldAcceptNull_whenUrlIsNullable() {
-        final GitLabProjectIntegrationsZentaoPayloadBuilder builder =
-                GitLabProjectIntegrationsZentaoPayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsZentaoPayload())
-                        .url(null);
-
-        final GitLabProjectIntegrationsZentaoPayload built = builder.build();
-
-        assertThat(built.url()).isNull();
+    private static GitLabProjectIntegrationsZentaoPayloadBuilder valid() {
+        return GitLabProjectIntegrationsZentaoPayloadBuilder.builder(
+                IntegrationsCatalogFixtures.projectIntegrationsZentaoPayload());
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenApiUrlIsNullable() {
-        final GitLabProjectIntegrationsZentaoPayloadBuilder builder =
-                GitLabProjectIntegrationsZentaoPayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsZentaoPayload())
-                        .apiUrl(null);
-
-        final GitLabProjectIntegrationsZentaoPayload built = builder.build();
-
-        assertThat(built.apiUrl()).isNull();
+    private static Stream<Arguments> requiredComponents() {
+        return Stream.of(
+                Arguments.of("url", valid().url(null)),
+                Arguments.of("apiToken", valid().apiToken(null)),
+                Arguments.of("zentaoProductXid", valid().zentaoProductXid(null)));
     }
 
-    @Test
-    void constructor_shouldAcceptNull_whenApiTokenIsNullable() {
-        final GitLabProjectIntegrationsZentaoPayloadBuilder builder =
-                GitLabProjectIntegrationsZentaoPayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsZentaoPayload())
-                        .apiToken(null);
+    @MethodSource("requiredComponents")
+    @ParameterizedTest(name = "{0}")
+    void constructor_shouldRefuseNull_whenARequiredComponentIsNull(
+            final String component, final GitLabProjectIntegrationsZentaoPayloadBuilder builder) {
+        final Throwable thrown = catchThrowable(builder::build);
 
-        final GitLabProjectIntegrationsZentaoPayload built = builder.build();
-
-        assertThat(built.apiToken()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenZentaoProductXidIsNullable() {
-        final GitLabProjectIntegrationsZentaoPayloadBuilder builder =
-                GitLabProjectIntegrationsZentaoPayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsZentaoPayload())
-                        .zentaoProductXid(null);
-
-        final GitLabProjectIntegrationsZentaoPayload built = builder.build();
-
-        assertThat(built.zentaoProductXid()).isNull();
-    }
-
-    @Test
-    void constructor_shouldAcceptNull_whenUseInheritedSettingsIsNullable() {
-        final GitLabProjectIntegrationsZentaoPayloadBuilder builder =
-                GitLabProjectIntegrationsZentaoPayloadBuilder.builder(
-                                IntegrationsCatalogFixtures.projectIntegrationsZentaoPayload())
-                        .useInheritedSettings(null);
-
-        final GitLabProjectIntegrationsZentaoPayload built = builder.build();
-
-        assertThat(built.useInheritedSettings()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectIntegrationsZentaoPayload value =
-                IntegrationsCatalogFixtures.projectIntegrationsZentaoPayload();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.url()).isEqualTo("url");
-            softly.assertThat(value.apiUrl()).isEqualTo("api_url");
-            softly.assertThat(value.apiToken()).isEqualTo("api_token");
-            softly.assertThat(value.zentaoProductXid()).isEqualTo("zentao_product_xid");
-            softly.assertThat(value.useInheritedSettings()).isEqualTo(true);
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectIntegrationsZentaoPayload original =
-                IntegrationsCatalogFixtures.projectIntegrationsZentaoPayload();
-
-        final GitLabProjectIntegrationsZentaoPayload rebuilt =
-                GitLabProjectIntegrationsZentaoPayloadBuilder.builder(original).build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining(component);
     }
 
     @Test
     void toString_shouldMaskTheValue_whenApiTokenIsACredential() {
-        final GitLabProjectIntegrationsZentaoPayload value =
-                IntegrationsCatalogFixtures.projectIntegrationsZentaoPayload();
+        final GitLabProjectIntegrationsZentaoPayload value = GitLabProjectIntegrationsZentaoPayloadBuilder.builder(
+                        IntegrationsCatalogFixtures.projectIntegrationsZentaoPayload())
+                .apiToken("s3cr3t-pr0be")
+                .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectIntegrationsZentaoPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("url", "apiUrl", "apiToken", "zentaoProductXid", "useInheritedSettings");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("apiToken=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.apiToken()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

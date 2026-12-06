@@ -10,35 +10,32 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelease;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
-import io.github.piotr_janczukowicz.gitlab.pagination.GitLabOffsetRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
+import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import java.time.Instant;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectReleasesApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectReleasesApi api() {
         return new GitLabProjectReleasesApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectReleasesApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -56,6 +53,8 @@ class GitLabProjectReleasesApiTest {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.release());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/releases");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
     }
 
@@ -64,21 +63,16 @@ class GitLabProjectReleasesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabRelease.class, "release.json") + "]"));
 
-        final GitLabPage<GitLabRelease> page = api().list(
-                        "group/sub/project",
-                        GitLabProjectReleasesListFilterBuilder.builder()
-                                .orderBy(GitLabProjectReleasesListOrderBy.RELEASED_AT)
-                                .sort(GitLabProjectReleasesListSort.ASC)
-                                .includeHtmlDescription(true)
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .build());
+        final GitLabPage<GitLabRelease> page =
+                api().list("group/sub/project", ReleasesCatalogFixtures.projectReleasesListFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.release());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/releases");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("order_by", "released_at");
         });
     }
@@ -88,13 +82,14 @@ class GitLabProjectReleasesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, "[" + FileUtils.readString(GitLabRelease.class, "release.json") + "]"));
 
-        final GitLabPage<GitLabRelease> page = api().list("group/sub/project", GitLabOffsetRequest.of(2));
+        final GitLabPage<GitLabRelease> page = api().list("group/sub/project", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.release());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/releases");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
         });
     }
@@ -106,23 +101,63 @@ class GitLabProjectReleasesApiTest {
 
         final GitLabPage<GitLabRelease> page = api().list(
                         "group/sub/project",
-                        GitLabProjectReleasesListFilterBuilder.builder()
-                                .orderBy(GitLabProjectReleasesListOrderBy.RELEASED_AT)
-                                .sort(GitLabProjectReleasesListSort.ASC)
-                                .includeHtmlDescription(true)
-                                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
-                                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
-                                .build(),
-                        GitLabOffsetRequest.of(2));
+                        ReleasesCatalogFixtures.projectReleasesListFilter(),
+                        GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.release());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/releases");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
             softly.assertThat(request.uri()).hasParameter("order_by", "released_at");
         });
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.list("group/sub/project", (GitLabProjectReleasesListFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list("group/sub/project", (GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void list_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabProjectReleasesApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.list("group/sub/project", request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void list_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -139,6 +174,7 @@ class GitLabProjectReleasesApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/releases");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"tag_name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -153,6 +189,28 @@ class GitLabProjectReleasesApiTest {
     }
 
     @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void create_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectReleasesApi api = api();
+        final GitLabProjectReleasesCreatePayload payload = ReleasesCatalogFixtures.projectReleasesCreatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.create(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabRelease.class, "release.json")));
@@ -164,6 +222,7 @@ class GitLabProjectReleasesApiTest {
             softly.assertThat(result).contains(CommonCatalogFixtures.release());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/releases/tag_name");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -181,15 +240,31 @@ class GitLabProjectReleasesApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabRelease.class, "release.json")));
 
-        api().get(
-                        "group/sub/project",
-                        "tag_name",
-                        GitLabProjectReleasesGetFilterBuilder.builder()
-                                .includeHtmlDescription(true)
-                                .build());
+        api().get("group/sub/project", "tag_name", ReleasesCatalogFixtures.projectReleasesGetFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertThat(request.uri()).hasParameter("include_html_description", "true");
+    }
+
+    @Test
+    void get_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get("group/sub/project", "tag_name", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(value, "tag_name"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -206,6 +281,7 @@ class GitLabProjectReleasesApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/releases/tag_name");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -220,6 +296,64 @@ class GitLabProjectReleasesApiTest {
     }
 
     @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update("group/sub/project", "tag_name", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectReleasesApi api = api();
+        final GitLabProjectReleasesUpdatePayload payload = ReleasesCatalogFixtures.projectReleasesUpdatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, "tag_name", payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabRelease.class, "release.json")));
+
+        final GitLabRelease result = api().update("group/sub/project", "tag_name");
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.release());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/releases/tag_name");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updateWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().update("group/sub/project", "tag_name"));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void updateWithoutBody_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, "tag_name"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabRelease.class, "release.json")));
@@ -231,6 +365,7 @@ class GitLabProjectReleasesApiTest {
             softly.assertThat(result).contains(CommonCatalogFixtures.release());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/releases/tag_name");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -252,6 +387,17 @@ class GitLabProjectReleasesApiTest {
         assertThat(result).isEmpty();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void delete_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.delete(value, "tag_name"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callDownload_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -259,8 +405,12 @@ class GitLabProjectReleasesApiTest {
         api().callDownload("group/sub/project", "tag_name", "direct_asset_path");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/releases/tag_name/downloads/direct_asset_path");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/projects/group%2Fsub%2Fproject/releases/tag_name/downloads/direct_asset_path");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -273,6 +423,17 @@ class GitLabProjectReleasesApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callDownload_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callDownload(value, "tag_name", "direct_asset_path"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callPermalinkLatest_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -280,8 +441,11 @@ class GitLabProjectReleasesApiTest {
         api().callPermalinkLatest("group/sub/project");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -293,6 +457,17 @@ class GitLabProjectReleasesApiTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callPermalinkLatest_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callPermalinkLatest(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
     @Test
     void callPermalinkLatestBySuffixPath_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
@@ -300,8 +475,11 @@ class GitLabProjectReleasesApiTest {
         api().callPermalinkLatestBySuffixPath("group/sub/project", "suffix_path");
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(GitLabApiTestClients.line(request))
-                .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest/suffix_path");
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest/suffix_path");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
     }
 
     @Test
@@ -312,6 +490,17 @@ class GitLabProjectReleasesApiTest {
                 catchThrowable(() -> api().callPermalinkLatestBySuffixPath("group/sub/project", "suffix_path"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callPermalinkLatestBySuffixPath_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callPermalinkLatestBySuffixPath(value, "suffix_path"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -326,6 +515,7 @@ class GitLabProjectReleasesApiTest {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.release());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/releases/tag_name/evidence");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -336,5 +526,16 @@ class GitLabProjectReleasesApiTest {
         final Throwable thrown = catchThrowable(() -> api().evidence("group/sub/project", "tag_name"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void evidence_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectReleasesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.evidence(value, "tag_name"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

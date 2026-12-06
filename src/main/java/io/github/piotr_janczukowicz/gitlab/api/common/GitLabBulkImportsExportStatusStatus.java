@@ -1,52 +1,39 @@
 package io.github.piotr_janczukowicz.gitlab.api.common;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab bulk imports export status status. */
-@CatalogSchema("components/schemas/APIEntitiesBulkImportsExportStatus/properties/status")
 public enum GitLabBulkImportsExportStatusStatus {
     PENDING("pending"),
     STARTED("started"),
     FINISHED("finished"),
     FAILED("failed"),
-    /** A value this library version does not know. */
     UNRECOGNIZED("unrecognized");
 
-    private static final EnumUtils.WireIndex<GitLabBulkImportsExportStatusStatus> WIRE_INDEX =
-            EnumUtils.index(GitLabBulkImportsExportStatusStatus.class, GitLabBulkImportsExportStatusStatus::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabBulkImportsExportStatusStatus> VALUE_INDEX =
+            EnumUtils.index(GitLabBulkImportsExportStatusStatus.class, GitLabBulkImportsExportStatusStatus::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabBulkImportsExportStatusStatus(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabBulkImportsExportStatusStatus(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant, or {@link #UNRECOGNIZED} if no constant has {@code value}
      * @throws NullPointerException if {@code value} is {@code null}
      */
     @JsonCreator
-    public static GitLabBulkImportsExportStatusStatus fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value, UNRECOGNIZED);
+    public static GitLabBulkImportsExportStatusStatus of(final String value) {
+        return VALUE_INDEX.of(value, UNRECOGNIZED);
     }
 }

@@ -1,49 +1,39 @@
 package io.github.piotr_janczukowicz.gitlab.api.repositories;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab project repositories call archive ref type. */
-@CatalogSchema("operations/getApiV4ProjectsIdRepositoryArchive/parameters/ref_type/schema")
 public enum GitLabProjectRepositoriesCallArchiveRefType {
     HEADS("heads"),
     TAGS("tags");
 
-    private static final EnumUtils.WireIndex<GitLabProjectRepositoriesCallArchiveRefType> WIRE_INDEX = EnumUtils.index(
-            GitLabProjectRepositoriesCallArchiveRefType.class, GitLabProjectRepositoriesCallArchiveRefType::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabProjectRepositoriesCallArchiveRefType> VALUE_INDEX =
+            EnumUtils.index(
+                    GitLabProjectRepositoriesCallArchiveRefType.class,
+                    GitLabProjectRepositoriesCallArchiveRefType::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabProjectRepositoriesCallArchiveRefType(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabProjectRepositoriesCallArchiveRefType(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabProjectRepositoriesCallArchiveRefType fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabProjectRepositoriesCallArchiveRefType of(final String value) {
+        return VALUE_INDEX.require(value, "project repositories call archive ref type");
     }
 }

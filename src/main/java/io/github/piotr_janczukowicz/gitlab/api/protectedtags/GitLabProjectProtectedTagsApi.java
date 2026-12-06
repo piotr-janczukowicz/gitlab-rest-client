@@ -4,9 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project protected tags. */
 public final class GitLabProjectProtectedTagsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/protected_tags");
@@ -25,14 +24,8 @@ public final class GitLabProjectProtectedTagsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabProtectedTag>> PROTECTED_TAG_LIST_TYPE =
             JsonTypes.listOf(GitLabProtectedTag.class);
     private static final GitLabListSpec<GitLabProtectedTag> PROTECTED_TAG_SPEC =
-            GitLabListSpec.offset(PROTECTED_TAG_LIST_TYPE);
+            GitLabListSpec.pages(PROTECTED_TAG_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectProtectedTagsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -64,7 +57,7 @@ public final class GitLabProjectProtectedTagsApi extends GitLabResourceApi {
     public GitLabPage<GitLabProtectedTag> list(final String id, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return pageList(LIST, Map.of(), request, PROTECTED_TAG_SPEC, id);
+        return list(LIST, Map.of(), request, PROTECTED_TAG_SPEC, id);
     }
 
     /**
@@ -98,7 +91,7 @@ public final class GitLabProjectProtectedTagsApi extends GitLabResourceApi {
     public Optional<GitLabProtectedTag> get(final String id, final String name) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(name, "name");
-        return caller.fetchOrEmpty(get(GET, id, name), GitLabProtectedTag.class);
+        return caller.find(get(GET, id, name), GitLabProtectedTag.class);
     }
 
     /**

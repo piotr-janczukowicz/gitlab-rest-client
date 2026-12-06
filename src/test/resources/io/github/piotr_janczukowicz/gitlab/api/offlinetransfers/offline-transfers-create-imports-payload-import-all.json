@@ -1,0 +1,13 @@
+{
+  "bucket": "bucket",
+  "aws_s3_configuration": {
+    "aws_access_key_id": "aws_access_key_id",
+    "aws_secret_access_key": "aws_secret_access_key",
+    "region": "region",
+    "path_style": true
+  },
+  "export_prefix": "export_prefix",
+  "import_all": {
+    "destination_namespace": "destination-group/subgroup"
+  }
+}

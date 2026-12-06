@@ -1,0 +1,19 @@
+{
+  "bucket": "bucket",
+  "s3_compatible_configuration": {
+    "aws_access_key_id": "aws_access_key_id",
+    "aws_secret_access_key": "aws_secret_access_key",
+    "region": "region",
+    "endpoint": "endpoint",
+    "path_style": true
+  },
+  "export_prefix": "export_prefix",
+  "entities": [
+    {
+      "source_type": "group_entity",
+      "source_full_path": "source_full_path",
+      "destination_namespace": "destination_namespace",
+      "destination_slug": "destination_slug"
+    }
+  ]
+}

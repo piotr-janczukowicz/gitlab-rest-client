@@ -1,7 +1,7 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "name": "gitlab_active_context_code",
-  "connection_id": 1,
+  "connection_id": 3000000000,
   "options": {
     "key": "value"
   },

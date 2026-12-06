@@ -1,4 +1,4 @@
 {
-  "expired": "expired",
-  "expiration": "expiration"
+  "expired": true,
+  "expiration": "2026-01-01T00:00:00Z"
 }

@@ -1,0 +1,5 @@
+{
+  "name": "deploy_strategy",
+  "destroy": true,
+  "value": 1.5
+}

@@ -1,49 +1,37 @@
 package io.github.piotr_janczukowicz.gitlab.api.tags;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
-/** The values of git lab project tags list sort. */
-@CatalogSchema("operations/getApiV4ProjectsIdRepositoryTags/parameters/sort/schema")
 public enum GitLabProjectTagsListSort {
     ASC("asc"),
     DESC("desc");
 
-    private static final EnumUtils.WireIndex<GitLabProjectTagsListSort> WIRE_INDEX =
-            EnumUtils.index(GitLabProjectTagsListSort.class, GitLabProjectTagsListSort::wireValue);
+    private static final EnumUtils.ValueIndex<GitLabProjectTagsListSort> VALUE_INDEX =
+            EnumUtils.index(GitLabProjectTagsListSort.class, GitLabProjectTagsListSort::value);
 
-    private final String wireValue;
+    private final String value;
 
-    GitLabProjectTagsListSort(final String wireValue) {
-        this.wireValue = wireValue;
+    GitLabProjectTagsListSort(final String value) {
+        this.value = value;
     }
 
-    /**
-     * Value GitLab sends and expects in JSON.
-     *
-     * @return wire value
-     */
     @JsonValue
-    public String wireValue() {
-        return wireValue;
+    public String value() {
+        return value;
     }
 
     /**
-     * Resolves the constant from its wire value.
+     * Resolves the constant that has {@code value}.
      *
-     * @param value JSON value
-     * @return matching constant
+     * @param value the value of a constant
+     * @return the matching constant
      * @throws NullPointerException if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is not a known value
+     * @throws IllegalArgumentException if no constant has {@code value}
      */
     @JsonCreator
-    public static GitLabProjectTagsListSort fromWire(final String value) {
-        requireNonNull(value, "value");
-
-        return WIRE_INDEX.fromWire(value).orElseThrow(() -> new IllegalArgumentException("Unknown value: " + value));
+    public static GitLabProjectTagsListSort of(final String value) {
+        return VALUE_INDEX.require(value, "project tags list sort");
     }
 }

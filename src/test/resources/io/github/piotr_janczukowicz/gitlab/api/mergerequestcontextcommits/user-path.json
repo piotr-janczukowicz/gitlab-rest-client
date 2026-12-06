@@ -1,5 +1,5 @@
 {
-  "id": 1,
+  "id": 3000000000,
   "username": "admin",
   "public_email": "john@example.com",
   "name": "Administrator",
@@ -17,5 +17,5 @@
   "status_tooltip_html": "status_tooltip_html",
   "show_status": "show_status",
   "availability": "availability",
-  "path": "path"
+  "path": "/root"
 }

@@ -2,11 +2,8 @@ package io.github.piotr_janczukowicz.gitlab.api.repositoryfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -14,129 +11,163 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectRepositoryFilesDeleteFilterTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenStartBranchIsNullable() {
+    void constructor_shouldRefuseNull_whenBranchIsNull() {
         final GitLabProjectRepositoryFilesDeleteFilterBuilder builder =
                 GitLabProjectRepositoryFilesDeleteFilterBuilder.builder(
                                 GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
+                                        .branch("branch")
+                                        .commitMessage("commit_message")
                                         .startBranch("start_branch")
                                         .authorEmail("author_email")
                                         .authorName("author_name")
                                         .lastCommitId("last_commit_id")
                                         .build())
-                        .startBranch(null);
+                        .branch(null);
 
-        final GitLabProjectRepositoryFilesDeleteFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.startBranch()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("branch");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenAuthorEmailIsNullable() {
+    void constructor_shouldRefuseBlank_whenBranchIsBlank() {
         final GitLabProjectRepositoryFilesDeleteFilterBuilder builder =
                 GitLabProjectRepositoryFilesDeleteFilterBuilder.builder(
                                 GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
+                                        .branch("branch")
+                                        .commitMessage("commit_message")
                                         .startBranch("start_branch")
                                         .authorEmail("author_email")
                                         .authorName("author_name")
                                         .lastCommitId("last_commit_id")
                                         .build())
-                        .authorEmail(null);
+                        .branch(" ");
 
-        final GitLabProjectRepositoryFilesDeleteFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.authorEmail()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("branch");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenAuthorNameIsNullable() {
+    void constructor_shouldRefuse_whenBranchIsTooShort() {
         final GitLabProjectRepositoryFilesDeleteFilterBuilder builder =
                 GitLabProjectRepositoryFilesDeleteFilterBuilder.builder(
                                 GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
+                                        .branch("branch")
+                                        .commitMessage("commit_message")
                                         .startBranch("start_branch")
                                         .authorEmail("author_email")
                                         .authorName("author_name")
                                         .lastCommitId("last_commit_id")
                                         .build())
-                        .authorName(null);
+                        .branch("");
 
-        final GitLabProjectRepositoryFilesDeleteFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.authorName()).isNull();
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenLastCommitIdIsNullable() {
+    void constructor_shouldAccept_whenBranchHasTheMinimumLength() {
         final GitLabProjectRepositoryFilesDeleteFilterBuilder builder =
                 GitLabProjectRepositoryFilesDeleteFilterBuilder.builder(
                                 GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
+                                        .branch("branch")
+                                        .commitMessage("commit_message")
                                         .startBranch("start_branch")
                                         .authorEmail("author_email")
                                         .authorName("author_name")
                                         .lastCommitId("last_commit_id")
                                         .build())
-                        .lastCommitId(null);
+                        .branch("x".repeat(1));
 
-        final GitLabProjectRepositoryFilesDeleteFilter built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.lastCommitId()).isNull();
+        assertThat(thrown).isNull();
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabProjectRepositoryFilesDeleteFilter value = GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
-                .startBranch("start_branch")
-                .authorEmail("author_email")
-                .authorName("author_name")
-                .lastCommitId("last_commit_id")
-                .build();
+    void constructor_shouldRefuseNull_whenCommitMessageIsNull() {
+        final GitLabProjectRepositoryFilesDeleteFilterBuilder builder =
+                GitLabProjectRepositoryFilesDeleteFilterBuilder.builder(
+                                GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
+                                        .branch("branch")
+                                        .commitMessage("commit_message")
+                                        .startBranch("start_branch")
+                                        .authorEmail("author_email")
+                                        .authorName("author_name")
+                                        .lastCommitId("last_commit_id")
+                                        .build())
+                        .commitMessage(null);
 
-        assertSoftly(softly -> {
-            softly.assertThat(value.startBranch()).isEqualTo("start_branch");
-            softly.assertThat(value.authorEmail()).isEqualTo("author_email");
-            softly.assertThat(value.authorName()).isEqualTo("author_name");
-            softly.assertThat(value.lastCommitId()).isEqualTo("last_commit_id");
-        });
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("commitMessage");
     }
 
     @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectRepositoryFilesDeleteFilter original =
-                GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
-                        .startBranch("start_branch")
-                        .authorEmail("author_email")
-                        .authorName("author_name")
-                        .lastCommitId("last_commit_id")
-                        .build();
+    void constructor_shouldRefuseBlank_whenCommitMessageIsBlank() {
+        final GitLabProjectRepositoryFilesDeleteFilterBuilder builder =
+                GitLabProjectRepositoryFilesDeleteFilterBuilder.builder(
+                                GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
+                                        .branch("branch")
+                                        .commitMessage("commit_message")
+                                        .startBranch("start_branch")
+                                        .authorEmail("author_email")
+                                        .authorName("author_name")
+                                        .lastCommitId("last_commit_id")
+                                        .build())
+                        .commitMessage(" ");
 
-        final GitLabProjectRepositoryFilesDeleteFilter rebuilt =
-                GitLabProjectRepositoryFilesDeleteFilterBuilder.builder(original)
-                        .build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("commitMessage");
     }
 
     @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectRepositoryFilesDeleteFilter.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
+    void constructor_shouldRefuse_whenCommitMessageIsTooShort() {
+        final GitLabProjectRepositoryFilesDeleteFilterBuilder builder =
+                GitLabProjectRepositoryFilesDeleteFilterBuilder.builder(
+                                GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
+                                        .branch("branch")
+                                        .commitMessage("commit_message")
+                                        .startBranch("start_branch")
+                                        .authorEmail("author_email")
+                                        .authorName("author_name")
+                                        .lastCommitId("last_commit_id")
+                                        .build())
+                        .commitMessage("");
 
-        assertThat(names).containsExactly("startBranch", "authorEmail", "authorName", "lastCommitId");
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    void empty_shouldHaveNoParameters() {
-        final GitLabProjectRepositoryFilesDeleteFilter empty = GitLabProjectRepositoryFilesDeleteFilter.empty();
+    void constructor_shouldAccept_whenCommitMessageHasTheMinimumLength() {
+        final GitLabProjectRepositoryFilesDeleteFilterBuilder builder =
+                GitLabProjectRepositoryFilesDeleteFilterBuilder.builder(
+                                GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
+                                        .branch("branch")
+                                        .commitMessage("commit_message")
+                                        .startBranch("start_branch")
+                                        .authorEmail("author_email")
+                                        .authorName("author_name")
+                                        .lastCommitId("last_commit_id")
+                                        .build())
+                        .commitMessage("x".repeat(1));
 
-        final Map<String, String> query = empty.toQueryParameters();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(query).isEmpty();
+        assertThat(thrown).isNull();
     }
 
     @Test
     void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
         final GitLabProjectRepositoryFilesDeleteFilter filter =
                 GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
+                        .branch("branch")
+                        .commitMessage("commit_message")
                         .startBranch("start_branch")
                         .authorEmail("author_email")
                         .authorName("author_name")
@@ -147,6 +178,8 @@ class GitLabProjectRepositoryFilesDeleteFilterTest {
 
         assertThat(query)
                 .containsExactly(
+                        Map.entry("branch", "branch"),
+                        Map.entry("commit_message", "commit_message"),
                         Map.entry("start_branch", "start_branch"),
                         Map.entry("author_email", "author_email"),
                         Map.entry("author_name", "author_name"),
@@ -154,30 +187,12 @@ class GitLabProjectRepositoryFilesDeleteFilterTest {
     }
 
     @Test
-    void toQueryParameters_shouldSkipNull_whenOnlyOneParameterIsSet() {
+    void toQueryParameters_shouldHoldOnlyTheRequiredParameters_whenBuiltWithOf() {
         final GitLabProjectRepositoryFilesDeleteFilter filter =
-                GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
-                        .startBranch("start_branch")
-                        .build();
+                GitLabProjectRepositoryFilesDeleteFilter.of("branch", "commit_message");
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("start_branch", "start_branch"));
-    }
-
-    @Test
-    void toQueryParameters_shouldBeUnmodifiable_whenRead() {
-        final GitLabProjectRepositoryFilesDeleteFilter filter =
-                GitLabProjectRepositoryFilesDeleteFilterBuilder.builder()
-                        .startBranch("start_branch")
-                        .authorEmail("author_email")
-                        .authorName("author_name")
-                        .lastCommitId("last_commit_id")
-                        .build();
-        final Map<String, String> query = filter.toQueryParameters();
-
-        final Throwable thrown = catchThrowable(() -> query.put("extra", "value"));
-
-        assertThat(thrown).isInstanceOf(UnsupportedOperationException.class);
+        assertThat(query).containsExactly(Map.entry("branch", "branch"), Map.entry("commit_message", "commit_message"));
     }
 }

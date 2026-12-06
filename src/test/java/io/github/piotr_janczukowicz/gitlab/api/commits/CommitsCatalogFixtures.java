@@ -6,7 +6,9 @@ import java.util.Map;
 
 public final class CommitsCatalogFixtures {
 
-    private CommitsCatalogFixtures() {}
+    private CommitsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabBasicRef basicRef() {
         return GitLabBasicRefBuilder.builder().type("tag").name("v1.1.0").build();
@@ -37,7 +39,7 @@ public final class CommitsCatalogFixtures {
 
     public static GitLabCommitStatus commitStatus() {
         return GitLabCommitStatusBuilder.builder()
-                .id(1L)
+                .id(3_000_000_000L)
                 .sha("18f3e63d05582537db6d183d9d557be09e1f90c8")
                 .ref("develop")
                 .status("success")
@@ -49,7 +51,7 @@ public final class CommitsCatalogFixtures {
                 .finishedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .allowFailure(true)
                 .coverage(1.5)
-                .pipelineId(1L)
+                .pipelineId(3_000_000_000L)
                 .author(CommonCatalogFixtures.userBasic())
                 .build();
     }
@@ -80,7 +82,62 @@ public final class CommitsCatalogFixtures {
                 .name("coverage")
                 .context("coverage")
                 .coverage(1.5)
-                .pipelineId(1L)
+                .pipelineId(3_000_000_000L)
+                .build();
+    }
+
+    public static GitLabProjectCommitsGetFilter projectCommitsGetFilter() {
+        return GitLabProjectCommitsGetFilterBuilder.builder().stats(true).build();
+    }
+
+    public static GitLabProjectCommitsGetSequenceFilter projectCommitsGetSequenceFilter() {
+        return GitLabProjectCommitsGetSequenceFilterBuilder.builder()
+                .firstParent(true)
+                .build();
+    }
+
+    public static GitLabProjectCommitsListDiffFilter projectCommitsListDiffFilter() {
+        return GitLabProjectCommitsListDiffFilterBuilder.builder().unidiff(true).build();
+    }
+
+    public static GitLabProjectCommitsListFilter projectCommitsListFilter() {
+        return GitLabProjectCommitsListFilterBuilder.builder()
+                .refName("ref_name")
+                .since(Instant.parse("2026-01-01T00:00:00Z"))
+                .until(Instant.parse("2026-01-01T00:00:00Z"))
+                .path("path")
+                .follow(true)
+                .author("author")
+                .all(true)
+                .withStats(true)
+                .firstParent(true)
+                .order(GitLabProjectCommitsListOrder.DEFAULT)
+                .trailers(true)
+                .pageToken("page_token")
+                .build();
+    }
+
+    public static GitLabProjectCommitsListMergeRequestsFilter projectCommitsListMergeRequestsFilter() {
+        return GitLabProjectCommitsListMergeRequestsFilterBuilder.builder()
+                .state("state")
+                .build();
+    }
+
+    public static GitLabProjectCommitsListRefsFilter projectCommitsListRefsFilter() {
+        return GitLabProjectCommitsListRefsFilterBuilder.builder()
+                .type(GitLabProjectCommitsListRefsType.BRANCH)
+                .build();
+    }
+
+    public static GitLabProjectCommitsListStatusesFilter projectCommitsListStatusesFilter() {
+        return GitLabProjectCommitsListStatusesFilterBuilder.builder()
+                .ref("ref")
+                .stage("stage")
+                .name("name")
+                .pipelineId(3_000_000_000L)
+                .all(true)
+                .orderBy(GitLabProjectCommitsListStatusesOrderBy.ID)
+                .sort(GitLabProjectCommitsListStatusesSort.ASC)
                 .build();
     }
 

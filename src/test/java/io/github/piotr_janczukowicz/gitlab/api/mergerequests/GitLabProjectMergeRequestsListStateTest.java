@@ -1,46 +1,17 @@
 package io.github.piotr_janczukowicz.gitlab.api.mergerequests;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.util.Arrays;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import io.github.piotr_janczukowicz.testsupport.enums.AbstractClosedStringEnumTest;
 
 @UnitTest
-class GitLabProjectMergeRequestsListStateTest {
+class GitLabProjectMergeRequestsListStateTest
+        extends AbstractClosedStringEnumTest<GitLabProjectMergeRequestsListState> {
 
-    @Test
-    void values_shouldMatchTheSpecEnum() {
-        final String[] wires = Arrays.stream(GitLabProjectMergeRequestsListState.values())
-                .map(GitLabProjectMergeRequestsListState::wireValue)
-                .toArray(String[]::new);
-
-        assertThat(wires).containsExactly("opened", "closed", "locked", "merged", "all");
-    }
-
-    @ParameterizedTest
-    @EnumSource(value = GitLabProjectMergeRequestsListState.class)
-    void fromWire_shouldReturnTheConstant_whenTheWireValueIsGiven(final GitLabProjectMergeRequestsListState constant) {
-        final GitLabProjectMergeRequestsListState decoded =
-                GitLabProjectMergeRequestsListState.fromWire(constant.wireValue());
-
-        assertThat(decoded).isEqualTo(constant);
-    }
-
-    @Test
-    void fromWire_shouldRefuseNull_whenTheValueIsNull() {
-        final Throwable thrown = catchThrowable(() -> GitLabProjectMergeRequestsListState.fromWire(null));
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
-    }
-
-    @Test
-    void fromWire_shouldRefuse_whenTheValueIsUnknown() {
-        final Throwable thrown = catchThrowable(() -> GitLabProjectMergeRequestsListState.fromWire("unknown-value"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    GitLabProjectMergeRequestsListStateTest() {
+        super(
+                GitLabProjectMergeRequestsListState.class,
+                GitLabProjectMergeRequestsListState::of,
+                GitLabProjectMergeRequestsListState::value,
+                "unknown-value");
     }
 }

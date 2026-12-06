@@ -8,10 +8,9 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCommitDetail;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDiff;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestBasic;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.http.MultipartFormData;
@@ -23,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of project commits. */
 public final class GitLabProjectCommitsApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_ID = "id";
@@ -58,21 +56,15 @@ public final class GitLabProjectCommitsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabMergeRequestBasic>> MERGE_REQUEST_BASIC_LIST_TYPE =
             JsonTypes.listOf(GitLabMergeRequestBasic.class);
     private static final GitLabListSpec<GitLabCommitStatus> COMMIT_STATUS_SPEC =
-            GitLabListSpec.offset(COMMIT_STATUS_LIST_TYPE);
-    private static final GitLabListSpec<GitLabCommit> COMMIT_SPEC = GitLabListSpec.offset(COMMIT_LIST_TYPE);
-    private static final GitLabListSpec<GitLabDiff> DIFF_SPEC = GitLabListSpec.offset(DIFF_LIST_TYPE);
+            GitLabListSpec.pages(COMMIT_STATUS_LIST_TYPE);
+    private static final GitLabListSpec<GitLabCommit> COMMIT_SPEC = GitLabListSpec.pages(COMMIT_LIST_TYPE);
+    private static final GitLabListSpec<GitLabDiff> DIFF_SPEC = GitLabListSpec.pages(DIFF_LIST_TYPE);
     private static final GitLabListSpec<GitLabCommitNote> COMMIT_NOTE_SPEC =
-            GitLabListSpec.offset(COMMIT_NOTE_LIST_TYPE);
-    private static final GitLabListSpec<GitLabBasicRef> BASIC_REF_SPEC = GitLabListSpec.offset(BASIC_REF_LIST_TYPE);
+            GitLabListSpec.pages(COMMIT_NOTE_LIST_TYPE);
+    private static final GitLabListSpec<GitLabBasicRef> BASIC_REF_SPEC = GitLabListSpec.pages(BASIC_REF_LIST_TYPE);
     private static final GitLabListSpec<GitLabMergeRequestBasic> MERGE_REQUEST_BASIC_SPEC =
-            GitLabListSpec.offset(MERGE_REQUEST_BASIC_LIST_TYPE);
+            GitLabListSpec.pages(MERGE_REQUEST_BASIC_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabProjectCommitsApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -148,9 +140,7 @@ public final class GitLabProjectCommitsApi extends GitLabResourceApi {
         requireNotBlank(sha, PARAM_SHA);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_STATUSES, queryParameters, request, COMMIT_STATUS_SPEC, id, sha);
+        return list(LIST_STATUSES, filter.toQueryParameters(), request, COMMIT_STATUS_SPEC, id, sha);
     }
 
     /**
@@ -235,9 +225,7 @@ public final class GitLabProjectCommitsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, COMMIT_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, COMMIT_SPEC, id);
     }
 
     /**
@@ -288,9 +276,7 @@ public final class GitLabProjectCommitsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(sha, PARAM_SHA);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(get(GET, id, sha).withQuery(queryParameters), GitLabCommitDetail.class);
+        return caller.find(get(GET, id, sha).withQuery(filter.toQueryParameters()), GitLabCommitDetail.class);
     }
 
     /**
@@ -364,9 +350,7 @@ public final class GitLabProjectCommitsApi extends GitLabResourceApi {
         requireNotBlank(sha, PARAM_SHA);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_DIFF, queryParameters, request, DIFF_SPEC, id, sha);
+        return list(LIST_DIFF, filter.toQueryParameters(), request, DIFF_SPEC, id, sha);
     }
 
     /**
@@ -400,7 +384,7 @@ public final class GitLabProjectCommitsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(sha, PARAM_SHA);
         requireNonNull(request, PARAM_REQUEST);
-        return pageList(LIST_COMMENTS, Map.of(), request, COMMIT_NOTE_SPEC, id, sha);
+        return list(LIST_COMMENTS, Map.of(), request, COMMIT_NOTE_SPEC, id, sha);
     }
 
     /**
@@ -455,9 +439,8 @@ public final class GitLabProjectCommitsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(sha, PARAM_SHA);
         requireNonNull(filter, PARAM_FILTER);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return caller.fetchOrEmpty(get(GET_SEQUENCE, id, sha).withQuery(queryParameters), GitLabCommitSequence.class);
+        return caller.find(
+                get(GET_SEQUENCE, id, sha).withQuery(filter.toQueryParameters()), GitLabCommitSequence.class);
     }
 
     /**
@@ -571,9 +554,7 @@ public final class GitLabProjectCommitsApi extends GitLabResourceApi {
         requireNotBlank(sha, PARAM_SHA);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_REFS, queryParameters, request, BASIC_REF_SPEC, id, sha);
+        return list(LIST_REFS, filter.toQueryParameters(), request, BASIC_REF_SPEC, id, sha);
     }
 
     /**
@@ -649,9 +630,7 @@ public final class GitLabProjectCommitsApi extends GitLabResourceApi {
         requireNotBlank(sha, PARAM_SHA);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_MERGE_REQUESTS, queryParameters, request, MERGE_REQUEST_BASIC_SPEC, id, sha);
+        return list(LIST_MERGE_REQUESTS, filter.toQueryParameters(), request, MERGE_REQUEST_BASIC_SPEC, id, sha);
     }
 
     /**
@@ -667,6 +646,6 @@ public final class GitLabProjectCommitsApi extends GitLabResourceApi {
     public Optional<GitLabCommitSignature> getSignature(final String id, final String sha) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(sha, PARAM_SHA);
-        return caller.fetchOrEmpty(get(GET_SIGNATURE, id, sha), GitLabCommitSignature.class);
+        return caller.find(get(GET_SIGNATURE, id, sha), GitLabCommitSignature.class);
     }
 }

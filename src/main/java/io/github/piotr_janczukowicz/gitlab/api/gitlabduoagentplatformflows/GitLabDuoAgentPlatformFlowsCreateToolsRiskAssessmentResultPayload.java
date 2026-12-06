@@ -1,37 +1,27 @@
 package io.github.piotr_janczukowicz.gitlab.api.gitlabduoagentplatformflows;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLengthIfPresent;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMatches;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMinLength;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.gitlab.api.GitLabSchemaPatterns;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.util.List;
-import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code postApiV4AiDuoWorkflowsToolsRiskAssessmentResults}.
- *
- * @param projectId the project id
- * @param mergeRequestIid the merge request iid
- * @param diffSha the diff sha
- * @param workflowId the workflow id
- * @param claims the claims
- * @param summary the summary
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4AiDuoWorkflowsToolsRiskAssessmentResults/requestBody")
 public record GitLabDuoAgentPlatformFlowsCreateToolsRiskAssessmentResultPayload(
-        @Nullable String projectId,
-        @Nullable Long mergeRequestIid,
-        @Nullable String diffSha,
-        @Nullable Long workflowId,
-        @Nullable List<GitLabDuoAgentPlatformFlowsCreateToolsRiskAssessmentResultClaim> claims,
-        @Nullable String summary) {
+        String projectId,
+        long mergeRequestIid,
+        long workflowId,
+        String diffSha,
+        List<GitLabDuoAgentPlatformFlowsCreateToolsRiskAssessmentResultArea> areas) {
+    private static final String PARAM_DIFF_SHA = "diffSha";
+
     public GitLabDuoAgentPlatformFlowsCreateToolsRiskAssessmentResultPayload {
-        if (claims != null) {
-            claims = List.copyOf(claims);
-        }
-        requireMaxLengthIfPresent(summary, 2048, "summary");
+        requireNonNull(projectId, "projectId");
+        requireNonNull(diffSha, PARAM_DIFF_SHA);
+        requireMatches(requireMinLength(diffSha, 1, PARAM_DIFF_SHA), GitLabSchemaPatterns.DIFF_SHA, PARAM_DIFF_SHA);
+        areas = ListUtils.copyOf(areas, "areas");
     }
 }

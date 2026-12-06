@@ -1,18 +1,16 @@
 package io.github.piotr_janczukowicz.gitlab.api.codesnippets;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
-import org.jspecify.annotations.Nullable;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMinLength;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
-/**
- * The git lab code snippets create file of a GitLab resource.
- *
- * @param filePath the file path
- * @param content the content
- */
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/postApiV4Snippets/requestBody/properties/files/items")
-public record GitLabCodeSnippetsCreateFile(
-        @Nullable String filePath, @Nullable String content) {}
+public record GitLabCodeSnippetsCreateFile(String filePath, String content) {
+    public GitLabCodeSnippetsCreateFile {
+        requireNonNull(filePath, "filePath");
+        requireMinLength(filePath, 1, "filePath");
+        requireNonNull(content, "content");
+        requireMinLength(content, 1, "content");
+    }
+}

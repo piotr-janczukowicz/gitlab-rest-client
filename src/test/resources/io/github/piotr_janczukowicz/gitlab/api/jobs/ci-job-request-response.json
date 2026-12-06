@@ -90,7 +90,11 @@
       "pull_policy": "pull_policy",
       "alias": "alias",
       "command": "command",
-      "variables": "variables"
+      "variables": [
+        {
+          "key": "value"
+        }
+      ]
     }
   ],
   "artifacts": [
@@ -98,7 +102,7 @@
       "name": "name",
       "untracked": true,
       "paths": [
-        "paths"
+        "path"
       ],
       "exclude": [
         "exclude"
@@ -114,12 +118,12 @@
       "key": "key",
       "untracked": true,
       "paths": [
-        "paths"
+        "path"
       ],
       "policy": "policy",
       "when": "when",
       "fallback_keys": [
-        "fallback_keys"
+        "fallback_key"
       ]
     }
   ],
@@ -132,7 +136,17 @@
     }
   ],
   "features": "features",
-  "dependencies": "dependencies",
+  "dependencies": [
+    {
+      "id": 3000000000,
+      "name": "build",
+      "token": "glcbt-64_abc",
+      "artifacts_file": {
+        "filename": "artifacts.zip",
+        "size": 3000000000
+      }
+    }
+  ],
   "run": "run",
   "suspend_options": "suspend_options",
   "secrets": "secrets",

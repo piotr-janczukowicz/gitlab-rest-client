@@ -15,25 +15,21 @@ import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabDatabaseDictionaryApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabDatabaseDictionaryApi api() {
         return new GitLabDatabaseDictionaryApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabDatabaseDictionaryApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -50,10 +46,21 @@ class GitLabDatabaseDictionaryApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).containsExactly(DatabasedictionaryCatalogFixtures.dictionaryTable());
+            softly.assertThat(result).containsExactly(DatabaseDictionaryCatalogFixtures.dictionaryTable());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/databases/main/dictionary/tables");
         });
+    }
+
+    @Test
+    void listTables_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabDatabaseDictionaryApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.listTables(GitLabDatabaseDictionaryListTablesDatabaseName.MAIN, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -66,9 +73,10 @@ class GitLabDatabaseDictionaryApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(DatabasedictionaryCatalogFixtures.dictionaryTable());
+            softly.assertThat(result).contains(DatabaseDictionaryCatalogFixtures.dictionaryTable());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/admin/databases/main/dictionary/tables/table_name");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -80,5 +88,17 @@ class GitLabDatabaseDictionaryApiTest {
                 api().getDictionaryTable(GitLabDatabaseDictionaryGetDictionaryTableDatabaseName.MAIN, "table_name");
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getDictionaryTable_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDatabaseDictionaryApi api = api();
+
+        final Throwable thrown = catchThrowable(
+                () -> api.getDictionaryTable(GitLabDatabaseDictionaryGetDictionaryTableDatabaseName.MAIN, value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("tableName");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

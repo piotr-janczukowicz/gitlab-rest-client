@@ -1,69 +1,53 @@
 package io.github.piotr_janczukowicz.gitlab.api.jobs;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabProjectJobsPlayJobVariablesAttributeTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenKeyIsNullable() {
+    void constructor_shouldRefuseNull_whenKeyIsNull() {
         final GitLabProjectJobsPlayJobVariablesAttributeBuilder builder =
                 GitLabProjectJobsPlayJobVariablesAttributeBuilder.builder(
                                 JobsCatalogFixtures.projectJobsPlayJobVariablesAttribute())
                         .key(null);
 
-        final GitLabProjectJobsPlayJobVariablesAttribute built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.key()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("key");
     }
 
     @Test
-    void constructor_shouldAcceptNull_whenValueIsNullable() {
+    void constructor_shouldRefuseNull_whenValueIsNull() {
         final GitLabProjectJobsPlayJobVariablesAttributeBuilder builder =
                 GitLabProjectJobsPlayJobVariablesAttributeBuilder.builder(
                                 JobsCatalogFixtures.projectJobsPlayJobVariablesAttribute())
                         .value(null);
 
-        final GitLabProjectJobsPlayJobVariablesAttribute built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.value()).isNull();
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
     }
 
     @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
+    void toString_shouldMaskTheValue_whenValueIsACredential() {
         final GitLabProjectJobsPlayJobVariablesAttribute value =
-                JobsCatalogFixtures.projectJobsPlayJobVariablesAttribute();
-
-        assertSoftly(softly -> {
-            softly.assertThat(value.key()).isEqualTo("foo");
-            softly.assertThat(value.value()).isEqualTo("bar");
-        });
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabProjectJobsPlayJobVariablesAttribute original =
-                JobsCatalogFixtures.projectJobsPlayJobVariablesAttribute();
-
-        final GitLabProjectJobsPlayJobVariablesAttribute rebuilt =
-                GitLabProjectJobsPlayJobVariablesAttributeBuilder.builder(original)
+                GitLabProjectJobsPlayJobVariablesAttributeBuilder.builder(
+                                JobsCatalogFixtures.projectJobsPlayJobVariablesAttribute())
+                        .value("s3cr3t-pr0be")
                         .build();
 
-        assertThat(rebuilt).isEqualTo(original);
-    }
+        final String text = value.toString();
 
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabProjectJobsPlayJobVariablesAttribute.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("key", "value");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("value=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.value()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

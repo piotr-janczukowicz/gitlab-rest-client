@@ -10,7 +10,10 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -22,6 +25,18 @@ class GitLabGroupDebianDistributionsApiIntegrationTest {
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
 
+    private static <R> R call(final IoFunction<GitLabGroupDebianDistributionsApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabGroupDebianDistributionsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client)));
+        }
+    }
+
     @Test
     void callPackagesDebianDistsReleaseGpg_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
@@ -29,28 +44,24 @@ class GitLabGroupDebianDistributionsApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release.gpg",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client))
-                    .callPackagesDebianDistsReleaseGpg("group/sub/project", "distribution");
-        }
+        run(api -> api.callPackagesDebianDistsReleaseGpg("group/sub/project", "distribution"));
 
         HTTP.verifyRequested(
+                GET, "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release.gpg");
+        HTTP.verifyAbsentBody(
                 GET, "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release.gpg");
     }
 
     @Test
-    void callPackagesDebianDistsReleaseGpg_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callPackagesDebianDistsReleaseGpg_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release.gpg",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupDebianDistributionsApi> request =
+                api -> api.callPackagesDebianDistsReleaseGpg("group/sub/project", "distribution");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupDebianDistributionsApi api =
-                    new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callPackagesDebianDistsReleaseGpg("group/sub/project", "distribution"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -64,27 +75,22 @@ class GitLabGroupDebianDistributionsApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client))
-                    .callPackagesDebianDistsRelease("group/sub/project", "distribution");
-        }
+        run(api -> api.callPackagesDebianDistsRelease("group/sub/project", "distribution"));
 
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release");
+        HTTP.verifyAbsentBody(GET, "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release");
     }
 
     @Test
-    void callPackagesDebianDistsRelease_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callPackagesDebianDistsRelease_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupDebianDistributionsApi> request =
+                api -> api.callPackagesDebianDistsRelease("group/sub/project", "distribution");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupDebianDistributionsApi api =
-                    new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callPackagesDebianDistsRelease("group/sub/project", "distribution"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/Release");
@@ -97,28 +103,24 @@ class GitLabGroupDebianDistributionsApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/InRelease",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client))
-                    .callPackagesDebianDistsInrelease("group/sub/project", "distribution");
-        }
+        run(api -> api.callPackagesDebianDistsInrelease("group/sub/project", "distribution"));
 
         HTTP.verifyRequested(
+                GET, "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/InRelease");
+        HTTP.verifyAbsentBody(
                 GET, "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/InRelease");
     }
 
     @Test
-    void callPackagesDebianDistsInrelease_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callPackagesDebianDistsInrelease_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/InRelease",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupDebianDistributionsApi> request =
+                api -> api.callPackagesDebianDistsInrelease("group/sub/project", "distribution");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupDebianDistributionsApi api =
-                    new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callPackagesDebianDistsInrelease("group/sub/project", "distribution"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -133,32 +135,29 @@ class GitLabGroupDebianDistributionsApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/debian-installer/binary-architecture/Packages",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client))
-                    .callPackagesDebianDistsDebianInstallerBinaryArchitecturePackages(
-                            "group/sub/project", "distribution", "component", "architecture");
-        }
+        run(api -> api.callPackagesDebianDistsDebianInstallerBinaryArchitecturePackages(
+                "group/sub/project", "distribution", "component", "architecture"));
 
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/debian-installer/binary-architecture/Packages");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/debian-installer/binary-architecture/Packages");
     }
 
     @Test
-    void callPackagesDebianDistsDebianInstallerBinaryArchitecturePackages_shouldAnswerNotFound_whenResponseIsNotFound()
-            throws Exception {
+    void
+            callPackagesDebianDistsDebianInstallerBinaryArchitecturePackages_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/debian-installer/binary-architecture/Packages",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupDebianDistributionsApi> request =
+                api -> api.callPackagesDebianDistsDebianInstallerBinaryArchitecturePackages(
+                        "group/sub/project", "distribution", "component", "architecture");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupDebianDistributionsApi api =
-                    new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callPackagesDebianDistsDebianInstallerBinaryArchitecturePackages(
-                    "group/sub/project", "distribution", "component", "architecture"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -175,33 +174,29 @@ class GitLabGroupDebianDistributionsApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/debian-installer/binary-architecture/by-hash/SHA256/file_sha256",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client))
-                    .callPackagesDebianDistsDebianInstallerBinaryArchitectureByHashSha256(
-                            "group/sub/project", "distribution", "component", "architecture", "file_sha256");
-        }
+        run(api -> api.callPackagesDebianDistsDebianInstallerBinaryArchitectureByHashSha256(
+                "group/sub/project", "distribution", "component", "architecture", "file_sha256"));
 
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/debian-installer/binary-architecture/by-hash/SHA256/file_sha256");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/debian-installer/binary-architecture/by-hash/SHA256/file_sha256");
     }
 
     @Test
     void
-            callPackagesDebianDistsDebianInstallerBinaryArchitectureByHashSha256_shouldAnswerNotFound_whenResponseIsNotFound()
-                    throws Exception {
+            callPackagesDebianDistsDebianInstallerBinaryArchitectureByHashSha256_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/debian-installer/binary-architecture/by-hash/SHA256/file_sha256",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupDebianDistributionsApi> request =
+                api -> api.callPackagesDebianDistsDebianInstallerBinaryArchitectureByHashSha256(
+                        "group/sub/project", "distribution", "component", "architecture", "file_sha256");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupDebianDistributionsApi api =
-                    new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callPackagesDebianDistsDebianInstallerBinaryArchitectureByHashSha256(
-                    "group/sub/project", "distribution", "component", "architecture", "file_sha256"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -216,30 +211,26 @@ class GitLabGroupDebianDistributionsApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/source/Sources",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client))
-                    .callPackagesDebianDistsSourceSources("group/sub/project", "distribution", "component");
-        }
+        run(api -> api.callPackagesDebianDistsSourceSources("group/sub/project", "distribution", "component"));
 
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/source/Sources");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/source/Sources");
     }
 
     @Test
-    void callPackagesDebianDistsSourceSources_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callPackagesDebianDistsSourceSources_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/source/Sources",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupDebianDistributionsApi> request =
+                api -> api.callPackagesDebianDistsSourceSources("group/sub/project", "distribution", "component");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupDebianDistributionsApi api =
-                    new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(
-                    () -> api.callPackagesDebianDistsSourceSources("group/sub/project", "distribution", "component"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -254,31 +245,28 @@ class GitLabGroupDebianDistributionsApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/source/by-hash/SHA256/file_sha256",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client))
-                    .callPackagesDebianDistsSourceByHashSha256(
-                            "group/sub/project", "distribution", "component", "file_sha256");
-        }
+        run(api -> api.callPackagesDebianDistsSourceByHashSha256(
+                "group/sub/project", "distribution", "component", "file_sha256"));
 
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/source/by-hash/SHA256/file_sha256");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/source/by-hash/SHA256/file_sha256");
     }
 
     @Test
-    void callPackagesDebianDistsSourceByHashSha256_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+    void callPackagesDebianDistsSourceByHashSha256_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/source/by-hash/SHA256/file_sha256",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupDebianDistributionsApi> request =
+                api -> api.callPackagesDebianDistsSourceByHashSha256(
+                        "group/sub/project", "distribution", "component", "file_sha256");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupDebianDistributionsApi api =
-                    new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callPackagesDebianDistsSourceByHashSha256(
-                    "group/sub/project", "distribution", "component", "file_sha256"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -294,32 +282,28 @@ class GitLabGroupDebianDistributionsApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/binary-architecture/Packages",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client))
-                    .callPackagesDebianDistsBinaryArchitecturePackages(
-                            "group/sub/project", "distribution", "component", "architecture");
-        }
+        run(api -> api.callPackagesDebianDistsBinaryArchitecturePackages(
+                "group/sub/project", "distribution", "component", "architecture"));
 
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/binary-architecture/Packages");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/binary-architecture/Packages");
     }
 
     @Test
-    void callPackagesDebianDistsBinaryArchitecturePackages_shouldAnswerNotFound_whenResponseIsNotFound()
-            throws Exception {
+    void callPackagesDebianDistsBinaryArchitecturePackages_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/binary-architecture/Packages",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupDebianDistributionsApi> request =
+                api -> api.callPackagesDebianDistsBinaryArchitecturePackages(
+                        "group/sub/project", "distribution", "component", "architecture");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupDebianDistributionsApi api =
-                    new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callPackagesDebianDistsBinaryArchitecturePackages(
-                    "group/sub/project", "distribution", "component", "architecture"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -335,32 +319,28 @@ class GitLabGroupDebianDistributionsApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/binary-architecture/by-hash/SHA256/file_sha256",
                 GitLabApiStubSupport.noContent());
 
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client))
-                    .callPackagesDebianDistsBinaryArchitectureByHashSha256(
-                            "group/sub/project", "distribution", "component", "architecture", "file_sha256");
-        }
+        run(api -> api.callPackagesDebianDistsBinaryArchitectureByHashSha256(
+                "group/sub/project", "distribution", "component", "architecture", "file_sha256"));
 
         HTTP.verifyRequested(
+                GET,
+                "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/binary-architecture/by-hash/SHA256/file_sha256");
+        HTTP.verifyAbsentBody(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/binary-architecture/by-hash/SHA256/file_sha256");
     }
 
     @Test
-    void callPackagesDebianDistsBinaryArchitectureByHashSha256_shouldAnswerNotFound_whenResponseIsNotFound()
-            throws Exception {
+    void callPackagesDebianDistsBinaryArchitectureByHashSha256_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/dists/distribution/component/binary-architecture/by-hash/SHA256/file_sha256",
                 GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabGroupDebianDistributionsApi> request =
+                api -> api.callPackagesDebianDistsBinaryArchitectureByHashSha256(
+                        "group/sub/project", "distribution", "component", "architecture", "file_sha256");
 
-        final Throwable thrown;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            final GitLabGroupDebianDistributionsApi api =
-                    new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client));
-            thrown = catchThrowable(() -> api.callPackagesDebianDistsBinaryArchitectureByHashSha256(
-                    "group/sub/project", "distribution", "component", "architecture", "file_sha256"));
-        }
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
@@ -372,23 +352,19 @@ class GitLabGroupDebianDistributionsApiIntegrationTest {
     void getPackagesDebianPool_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/pool/distribution/1/letter/package_name/package_version/file_name",
-                io.github.piotr_janczukowicz.test.http.StubHttpServer.status(200)
-                        .body(new byte[] {1, 2, 3}));
-
+                "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/pool/distribution/3000000000/letter/package_name/package_version/file_name",
+                StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client))
-                    .getPackagesDebianPool(
-                            "group/sub/project",
-                            "distribution",
-                            1L,
-                            "letter",
-                            "package_name",
-                            "package_version",
-                            "file_name",
-                            out);
-        }
+
+        run(api -> api.getPackagesDebianPool(
+                "group/sub/project",
+                "distribution",
+                3_000_000_000L,
+                "letter",
+                "package_name",
+                "package_version",
+                "file_name",
+                out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
     }
@@ -397,24 +373,19 @@ class GitLabGroupDebianDistributionsApiIntegrationTest {
     void getPackagesDebianPool_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory) throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/pool/distribution/1/letter/package_name/package_version/file_name",
-                io.github.piotr_janczukowicz.test.http.StubHttpServer.status(200)
-                        .body(new byte[] {1, 2, 3}));
+                "/api/v4/groups/group%2Fsub%2Fproject/-/packages/debian/pool/distribution/3000000000/letter/package_name/package_version/file_name",
+                StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
         final Path target = directory.resolve("download.bin");
 
-        final Path written;
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            written = new GitLabGroupDebianDistributionsApi(GitLabCaller.of(client))
-                    .getPackagesDebianPool(
-                            "group/sub/project",
-                            "distribution",
-                            1L,
-                            "letter",
-                            "package_name",
-                            "package_version",
-                            "file_name",
-                            target);
-        }
+        final Path written = call(api -> api.getPackagesDebianPool(
+                "group/sub/project",
+                "distribution",
+                3_000_000_000L,
+                "letter",
+                "package_name",
+                "package_version",
+                "file_name",
+                target));
 
         assertThat(written).hasBinaryContent(new byte[] {1, 2, 3});
     }

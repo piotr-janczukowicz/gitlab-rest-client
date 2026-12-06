@@ -16,25 +16,21 @@ import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @UnitTest
 class GitLabProjectIssueLinksApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabProjectIssueLinksApi api() {
         return new GitLabProjectIssueLinksApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectIssueLinksApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -46,14 +42,25 @@ class GitLabProjectIssueLinksApiTest {
                 .thenReturn(response(
                         200, "[" + FileUtils.readString(GitLabRelatedIssue.class, "related-issue.json") + "]"));
 
-        final List<GitLabRelatedIssue> result = api().list("group/sub/project", 1L);
+        final List<GitLabRelatedIssue> result = api().list("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).containsExactly(IssuelinksCatalogFixtures.relatedIssue());
+            softly.assertThat(result).containsExactly(IssueLinksCatalogFixtures.relatedIssue());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/issues/1/links");
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/links");
         });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void list_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueLinksApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.list(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -61,15 +68,18 @@ class GitLabProjectIssueLinksApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabIssueLink.class, "issue-link.json")));
 
-        final GitLabIssueLink result =
-                api().create("group/sub/project", 1L, IssuelinksCatalogFixtures.projectIssueLinksCreatePayload());
+        final GitLabIssueLink result = api().create(
+                        "group/sub/project",
+                        3_000_000_000L,
+                        IssueLinksCatalogFixtures.projectIssueLinksCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(IssuelinksCatalogFixtures.issueLink());
+            softly.assertThat(result).isEqualTo(IssueLinksCatalogFixtures.issueLink());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/issues/1/links");
+                    .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/links");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"target_project_id\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -77,10 +87,34 @@ class GitLabProjectIssueLinksApiTest {
     void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() ->
-                api().create("group/sub/project", 1L, IssuelinksCatalogFixtures.projectIssueLinksCreatePayload()));
+        final Throwable thrown = catchThrowable(() -> api().create(
+                        "group/sub/project",
+                        3_000_000_000L,
+                        IssueLinksCatalogFixtures.projectIssueLinksCreatePayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectIssueLinksApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create("group/sub/project", 3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void create_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueLinksApi api = api();
+        final GitLabProjectIssueLinksCreatePayload payload = IssueLinksCatalogFixtures.projectIssueLinksCreatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.create(value, 3_000_000_000L, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -88,13 +122,14 @@ class GitLabProjectIssueLinksApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabIssueLink.class, "issue-link.json")));
 
-        final Optional<GitLabIssueLink> result = api().get("group/sub/project", 1L, "issue_link_id");
+        final Optional<GitLabIssueLink> result = api().get("group/sub/project", 3_000_000_000L, "issue_link_id");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(IssuelinksCatalogFixtures.issueLink());
+            softly.assertThat(result).contains(IssueLinksCatalogFixtures.issueLink());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/issues/1/links/issue_link_id");
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/links/issue_link_id");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -102,9 +137,20 @@ class GitLabProjectIssueLinksApiTest {
     void get_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabIssueLink> result = api().get("group/sub/project", 1L, "issue_link_id");
+        final Optional<GitLabIssueLink> result = api().get("group/sub/project", 3_000_000_000L, "issue_link_id");
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueLinksApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(value, 3_000_000_000L, "issue_link_id"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
@@ -112,13 +158,14 @@ class GitLabProjectIssueLinksApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabIssueLink.class, "issue-link.json")));
 
-        final Optional<GitLabIssueLink> result = api().delete("group/sub/project", 1L, "issue_link_id");
+        final Optional<GitLabIssueLink> result = api().delete("group/sub/project", 3_000_000_000L, "issue_link_id");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(IssuelinksCatalogFixtures.issueLink());
+            softly.assertThat(result).contains(IssueLinksCatalogFixtures.issueLink());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/issues/1/links/issue_link_id");
+                    .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/links/issue_link_id");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
     }
 
@@ -126,7 +173,8 @@ class GitLabProjectIssueLinksApiTest {
     void delete_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().delete("group/sub/project", 1L, "issue_link_id"));
+        final Throwable thrown =
+                catchThrowable(() -> api().delete("group/sub/project", 3_000_000_000L, "issue_link_id"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
@@ -135,8 +183,19 @@ class GitLabProjectIssueLinksApiTest {
     void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabIssueLink> result = api().delete("group/sub/project", 1L, "issue_link_id");
+        final Optional<GitLabIssueLink> result = api().delete("group/sub/project", 3_000_000_000L, "issue_link_id");
 
         assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void delete_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectIssueLinksApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.delete(value, 3_000_000_000L, "issue_link_id"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

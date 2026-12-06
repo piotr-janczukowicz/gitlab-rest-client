@@ -16,25 +16,19 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabJiraConnectSubscriptionsApiTest {
 
-    private HttpTransport transport;
-
-    @BeforeEach
-    void setUpTransport() {
-        transport = HttpTransportMocks.mock();
-    }
+    private final HttpTransport transport = HttpTransportMocks.mock();
 
     private GitLabJiraConnectSubscriptionsApi api() {
         return new GitLabJiraConnectSubscriptionsApi(GitLabApiTestClients.caller(transport));
     }
 
     @Test
-    void constructor_shouldRefuseNull_whenCallerIsNull() throws Exception {
+    void constructor_shouldRefuseNull_whenCallerIsNull() {
         final Throwable thrown = catchThrowable(() -> new GitLabJiraConnectSubscriptionsApi(null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("caller");
@@ -46,7 +40,7 @@ class GitLabJiraConnectSubscriptionsApiTest {
                 .thenReturn(response(200, FileUtils.readString(GitLabBasicSuccess.class, "basic-success.json")));
 
         final GitLabBasicSuccess result = api().createSubscription(
-                        JiraconnectsubscriptionsCatalogFixtures.jiraConnectSubscriptionsCreateSubscriptionPayload());
+                        JiraConnectSubscriptionsCatalogFixtures.jiraConnectSubscriptionsCreateSubscriptionPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
@@ -54,6 +48,7 @@ class GitLabJiraConnectSubscriptionsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/integrations/jira_connect/subscriptions");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"jwt\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -62,8 +57,18 @@ class GitLabJiraConnectSubscriptionsApiTest {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createSubscription(
-                        JiraconnectsubscriptionsCatalogFixtures.jiraConnectSubscriptionsCreateSubscriptionPayload()));
+                        JiraConnectSubscriptionsCatalogFixtures.jiraConnectSubscriptionsCreateSubscriptionPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createSubscription_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabJiraConnectSubscriptionsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createSubscription(null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 }

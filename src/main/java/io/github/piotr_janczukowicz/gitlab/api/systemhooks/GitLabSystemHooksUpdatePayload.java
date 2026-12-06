@@ -1,33 +1,11 @@
 package io.github.piotr_janczukowicz.gitlab.api.systemhooks;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import io.github.piotr_janczukowicz.annotation.RecordBuilder;
-import io.github.piotr_janczukowicz.openapi.model.CatalogSchema;
+import io.github.piotr_janczukowicz.util.ListUtils;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/**
- * Request body of the operation {@code putApiV4HooksHookId}.
- *
- * @param url the url
- * @param name the name
- * @param description the description
- * @param token the token
- * @param signingToken the signing token
- * @param pushEvents the push events
- * @param tagPushEvents the tag push events
- * @param mergeRequestsEvents the merge requests events
- * @param repositoryUpdateEvents the repository update events
- * @param enableSslVerification the enable ssl verification
- * @param pushEventsBranchFilter the push events branch filter
- * @param branchFilterStrategy the branch filter strategy
- * @param customWebhookTemplate the custom webhook template
- * @param urlVariables the url variables
- * @param customHeaders the custom headers
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@RecordBuilder
-@CatalogSchema("operations/putApiV4HooksHookId/requestBody")
 public record GitLabSystemHooksUpdatePayload(
         @Nullable String url,
         @Nullable String name,
@@ -45,12 +23,8 @@ public record GitLabSystemHooksUpdatePayload(
         @Nullable List<GitLabSystemHooksUpdateUrlVariable> urlVariables,
         @Nullable List<GitLabSystemHooksUpdateCustomHeader> customHeaders) {
     public GitLabSystemHooksUpdatePayload {
-        if (urlVariables != null) {
-            urlVariables = List.copyOf(urlVariables);
-        }
-        if (customHeaders != null) {
-            customHeaders = List.copyOf(customHeaders);
-        }
+        urlVariables = ListUtils.copy(urlVariables);
+        customHeaders = ListUtils.copy(customHeaders);
     }
 
     /**
@@ -60,8 +34,8 @@ public record GitLabSystemHooksUpdatePayload(
      */
     @Override
     public String toString() {
-        return "GitLabSystemHooksUpdatePayload[" + "url=" + url + ", name=" + name + ", description=" + description
-                + ", token=<redacted>" + ", signingToken=<redacted>" + ", pushEvents=" + pushEvents + ", tagPushEvents="
+        return "GitLabSystemHooksUpdatePayload[url=" + url + ", name=" + name + ", description=" + description
+                + ", token=<redacted>, signingToken=<redacted>, pushEvents=" + pushEvents + ", tagPushEvents="
                 + tagPushEvents + ", mergeRequestsEvents=" + mergeRequestsEvents + ", repositoryUpdateEvents="
                 + repositoryUpdateEvents + ", enableSslVerification=" + enableSslVerification
                 + ", pushEventsBranchFilter=" + pushEventsBranchFilter + ", branchFilterStrategy="

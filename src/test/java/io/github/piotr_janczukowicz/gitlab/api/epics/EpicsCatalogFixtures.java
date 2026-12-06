@@ -1,11 +1,14 @@
 package io.github.piotr_janczukowicz.gitlab.api.epics;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 public final class EpicsCatalogFixtures {
 
-    private EpicsCatalogFixtures() {}
+    private EpicsCatalogFixtures() {
+        throw new UnsupportedOperationException("Utility class");
+    }
 
     public static GitLabGroupEpicsCreateAwardEmojiPayload groupEpicsCreateAwardEmojiPayload() {
         return GitLabGroupEpicsCreateAwardEmojiPayloadBuilder.builder()
@@ -20,35 +23,78 @@ public final class EpicsCatalogFixtures {
                 .color("#1068bf")
                 .confidential(true)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .startDate("2018-07-31")
-                .startDateFixed("2018-07-31")
+                .startDate(LocalDate.parse("2026-01-01"))
+                .startDateFixed(LocalDate.parse("2026-01-01"))
                 .startDateIsFixed(true)
-                .endDate("2019-08-11")
-                .dueDateFixed("2019-08-11")
+                .endDate(LocalDate.parse("2026-01-01"))
+                .dueDateFixed(LocalDate.parse("2026-01-01"))
                 .dueDateIsFixed(true)
-                .labels(List.of("labels"))
-                .parentId(1L)
+                .labels(List.of("label"))
+                .parentId(3_000_000_000L)
+                .build();
+    }
+
+    public static GitLabGroupEpicsListDashedFilter groupEpicsListDashedFilter() {
+        return GitLabGroupEpicsListDashedFilterBuilder.builder()
+                .orderBy(GitLabGroupEpicsListDashedOrderBy.CREATED_AT)
+                .sort(GitLabGroupEpicsListDashedSort.ASC)
+                .search("search")
+                .state(GitLabGroupEpicsListDashedState.OPENED)
+                .authorId(3_000_000_000L)
+                .authorUsername("author_username")
+                .labels(List.of("label"))
+                .withLabelsDetails(true)
+                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .includeAncestorGroups(true)
+                .includeDescendantGroups(true)
+                .myReactionEmoji("my_reaction_emoji")
+                .confidential(true)
+                .notLabels(List.of("not[labels]"))
+                .notAuthorId(3_000_000_000L)
+                .notAuthorUsername("not[author_username]")
+                .build();
+    }
+
+    public static GitLabGroupEpicsListFilter groupEpicsListFilter() {
+        return GitLabGroupEpicsListFilterBuilder.builder()
+                .orderBy(GitLabGroupEpicsListOrderBy.CREATED_AT)
+                .sort(GitLabGroupEpicsListSort.ASC)
+                .search("search")
+                .state(GitLabGroupEpicsListState.OPENED)
+                .authorId(3_000_000_000L)
+                .authorUsername("author_username")
+                .labels(List.of("label"))
+                .withLabelsDetails(true)
+                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .includeAncestorGroups(true)
+                .includeDescendantGroups(true)
+                .myReactionEmoji("my_reaction_emoji")
+                .confidential(true)
+                .notLabels(List.of("not[labels]"))
+                .notAuthorId(3_000_000_000L)
+                .notAuthorUsername("not[author_username]")
+                .build();
+    }
+
+    public static GitLabGroupEpicsListRelatedEpicLinksFilter groupEpicsListRelatedEpicLinksFilter() {
+        return GitLabGroupEpicsListRelatedEpicLinksFilterBuilder.builder()
+                .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
 
     public static GitLabGroupEpicsUpdatePayload groupEpicsUpdatePayload() {
         return GitLabGroupEpicsUpdatePayloadBuilder.builder()
                 .title("My Epic")
-                .color("#1068bf")
-                .description("Epic description")
-                .confidential(true)
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .startDate("2018-07-31")
-                .startDateFixed("2018-07-31")
-                .startDateIsFixed(true)
-                .endDate("2019-08-11")
-                .dueDateFixed("2019-08-11")
-                .dueDateIsFixed(true)
-                .labels(List.of("labels"))
-                .addLabels(List.of("add_labels"))
-                .removeLabels(List.of("remove_labels"))
-                .stateEvent(GitLabGroupEpicsUpdateStateEvent.REOPEN)
-                .parentId(1L)
                 .build();
     }
 }

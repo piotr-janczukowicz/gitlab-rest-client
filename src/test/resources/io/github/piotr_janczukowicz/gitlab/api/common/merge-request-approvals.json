@@ -1,7 +1,7 @@
 {
-  "id": 1,
-  "iid": 1,
-  "project_id": 1,
+  "id": 3000000000,
+  "iid": 3000000000,
+  "project_id": 3000000000,
   "title": "Impedit et ut et dolores vero provident ullam est",
   "description": "Repellendus impedit et vel velit dignissimos.",
   "state": "closed",
@@ -15,7 +15,7 @@
   "approved_by": [
     {
       "user": {
-        "id": 1,
+        "id": 3000000000,
         "username": "admin",
         "public_email": "john@example.com",
         "name": "Administrator",
@@ -36,7 +36,7 @@
   ],
   "suggested_approvers": [
     {
-      "id": 1,
+      "id": 3000000000,
       "username": "admin",
       "public_email": "john@example.com",
       "name": "Administrator",
@@ -67,7 +67,7 @@
   "user_can_approve": true,
   "approval_rules_left": [
     {
-      "id": 1,
+      "id": 3000000000,
       "name": "QA",
       "rule_type": "regular"
     }
@@ -77,7 +77,7 @@
   "multiple_approval_rules_available": true,
   "invalid_approvers_rules": [
     {
-      "id": 1,
+      "id": 3000000000,
       "name": "QA",
       "rule_type": "regular"
     }

@@ -1,63 +1,41 @@
 package io.github.piotr_janczukowicz.gitlab.api.gitlabduoagentplatformflows;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
-import java.lang.reflect.RecordComponent;
-import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
 class GitLabDuoAgentPlatformFlowsRevokeTokenPayloadTest {
 
     @Test
-    void constructor_shouldAcceptNull_whenTokenIsNullable() {
+    void constructor_shouldRefuseNull_whenTokenIsNull() {
         final GitLabDuoAgentPlatformFlowsRevokeTokenPayloadBuilder builder =
                 GitLabDuoAgentPlatformFlowsRevokeTokenPayloadBuilder.builder(
-                                GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsRevokeTokenPayload())
+                                DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsRevokeTokenPayload())
                         .token(null);
 
-        final GitLabDuoAgentPlatformFlowsRevokeTokenPayload built = builder.build();
+        final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(built.token()).isNull();
-    }
-
-    @Test
-    void constructor_shouldKeepEveryValue_whenAllAreGiven() {
-        final GitLabDuoAgentPlatformFlowsRevokeTokenPayload value =
-                GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsRevokeTokenPayload();
-
-        assertThat(value.token()).isEqualTo("token");
-    }
-
-    @Test
-    void builder_shouldBuildTheSameRecord_whenTheSameValuesAreSet() {
-        final GitLabDuoAgentPlatformFlowsRevokeTokenPayload original =
-                GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsRevokeTokenPayload();
-
-        final GitLabDuoAgentPlatformFlowsRevokeTokenPayload rebuilt =
-                GitLabDuoAgentPlatformFlowsRevokeTokenPayloadBuilder.builder(original)
-                        .build();
-
-        assertThat(rebuilt).isEqualTo(original);
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("token");
     }
 
     @Test
     void toString_shouldMaskTheValue_whenTokenIsACredential() {
         final GitLabDuoAgentPlatformFlowsRevokeTokenPayload value =
-                GitlabduoagentplatformflowsCatalogFixtures.duoAgentPlatformFlowsRevokeTokenPayload();
+                GitLabDuoAgentPlatformFlowsRevokeTokenPayloadBuilder.builder(
+                                DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsRevokeTokenPayload())
+                        .token("s3cr3t-pr0be")
+                        .build();
 
         final String text = value.toString();
 
-        assertThat(text).contains("<redacted>");
-    }
-
-    @Test
-    void components_shouldMatchTheSpecProperties() {
-        final String[] names = Arrays.stream(GitLabDuoAgentPlatformFlowsRevokeTokenPayload.class.getRecordComponents())
-                .map(RecordComponent::getName)
-                .toArray(String[]::new);
-
-        assertThat(names).containsExactly("token");
+        assertSoftly(softly -> {
+            softly.assertThat(text).contains("token=<redacted>");
+            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
+            softly.assertThat(value.token()).isEqualTo("s3cr3t-pr0be");
+        });
     }
 }

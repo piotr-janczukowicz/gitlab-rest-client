@@ -4,10 +4,9 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabBulkImport;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
-import io.github.piotr_janczukowicz.gitlab.client.GitLabQueryParameters;
+import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
-import io.github.piotr_janczukowicz.gitlab.client.pagination.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.json.JsonType;
@@ -15,10 +14,8 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-/** The GitLab operations of group and project migration by direct transfer. */
 public final class GitLabGroupAndProjectMigrationByDirectTransferApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_REQUEST = "request";
@@ -38,16 +35,10 @@ public final class GitLabGroupAndProjectMigrationByDirectTransferApi extends Git
     private static final JsonType<List<GitLabBulkImportsEntityFailure>> BULK_IMPORTS_ENTITY_FAILURE_LIST_TYPE =
             JsonTypes.listOf(GitLabBulkImportsEntityFailure.class);
     private static final GitLabListSpec<GitLabBulkImport> BULK_IMPORT_SPEC =
-            GitLabListSpec.offset(BULK_IMPORT_LIST_TYPE);
+            GitLabListSpec.pages(BULK_IMPORT_LIST_TYPE);
     private static final GitLabListSpec<GitLabBulkImportsEntity> BULK_IMPORTS_ENTITY_SPEC =
-            GitLabListSpec.offset(BULK_IMPORTS_ENTITY_LIST_TYPE);
+            GitLabListSpec.pages(BULK_IMPORTS_ENTITY_LIST_TYPE);
 
-    /**
-     * The API over {@code caller}.
-     *
-     * @param caller sends the calls of this API
-     * @throws NullPointerException if {@code caller} is {@code null}
-     */
     public GitLabGroupAndProjectMigrationByDirectTransferApi(final GitLabCaller caller) {
         super(caller);
     }
@@ -105,9 +96,7 @@ public final class GitLabGroupAndProjectMigrationByDirectTransferApi extends Git
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST, queryParameters, request, BULK_IMPORT_SPEC);
+        return list(LIST, filter.toQueryParameters(), request, BULK_IMPORT_SPEC);
     }
 
     /**
@@ -180,9 +169,7 @@ public final class GitLabGroupAndProjectMigrationByDirectTransferApi extends Git
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_ENTITIES, queryParameters, request, BULK_IMPORTS_ENTITY_SPEC);
+        return list(LIST_ENTITIES, filter.toQueryParameters(), request, BULK_IMPORTS_ENTITY_SPEC);
     }
 
     /**
@@ -194,7 +181,7 @@ public final class GitLabGroupAndProjectMigrationByDirectTransferApi extends Git
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabBulkImport> get(final long importId) throws IOException {
-        return caller.fetchOrEmpty(get(GET, importId), GitLabBulkImport.class);
+        return caller.find(get(GET, importId), GitLabBulkImport.class);
     }
 
     /**
@@ -255,9 +242,8 @@ public final class GitLabGroupAndProjectMigrationByDirectTransferApi extends Git
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        final Map<String, String> queryParameters =
-                GitLabQueryParameters.builder().all(filter.toQueryParameters()).build();
-        return pageList(LIST_ENTITIES_BY_IMPORT_ID, queryParameters, request, BULK_IMPORTS_ENTITY_SPEC, importId);
+        return list(
+                LIST_ENTITIES_BY_IMPORT_ID, filter.toQueryParameters(), request, BULK_IMPORTS_ENTITY_SPEC, importId);
     }
 
     /**
@@ -270,7 +256,7 @@ public final class GitLabGroupAndProjectMigrationByDirectTransferApi extends Git
      * @throws GitLabApiException if the response is unsuccessful
      */
     public Optional<GitLabBulkImportsEntity> getEntity(final long importId, final long entityId) throws IOException {
-        return caller.fetchOrEmpty(get(GET_ENTITY, importId, entityId), GitLabBulkImportsEntity.class);
+        return caller.find(get(GET_ENTITY, importId, entityId), GitLabBulkImportsEntity.class);
     }
 
     /**
