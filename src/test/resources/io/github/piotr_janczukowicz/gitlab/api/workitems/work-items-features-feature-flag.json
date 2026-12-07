@@ -1,0 +1,7 @@
+{
+  "id": 3000000000,
+  "name": "my_feature_flag",
+  "active": true,
+  "path": "/group/project/-/feature_flags/1/edit",
+  "reference": "[feature_flag:1]"
+}

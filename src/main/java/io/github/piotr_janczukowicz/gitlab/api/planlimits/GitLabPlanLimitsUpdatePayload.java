@@ -19,6 +19,8 @@ public record GitLabPlanLimitsUpdatePayload(
         @Nullable Integer ciPipelineSchedules,
         @Nullable Integer ciNeedsSizeLimit,
         @Nullable Integer ciJobVariablesCount,
+        @Nullable Integer ciProjectVariablesCount,
+        @Nullable Integer ciGroupVariablesCount,
         @Nullable Integer ciRegisteredGroupRunners,
         @Nullable Integer ciRegisteredProjectRunners,
         @Nullable Long conanMaxFileSize,

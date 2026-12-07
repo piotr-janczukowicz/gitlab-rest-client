@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusSupplyBuilder {
 
-    private String supplyChainAttestationsCount;
-    private String supplyChainAttestationsChecksumTotalCount;
-    private String supplyChainAttestationsChecksummedCount;
-    private String supplyChainAttestationsChecksumFailedCount;
-    private String supplyChainAttestationsSyncedCount;
-    private String supplyChainAttestationsFailedCount;
-    private String supplyChainAttestationsRegistryCount;
-    private String supplyChainAttestationsVerificationTotalCount;
-    private String supplyChainAttestationsVerifiedCount;
-    private String supplyChainAttestationsVerificationFailedCount;
-    private String supplyChainAttestationsOldestUnsyncedTime;
+    private Integer supplyChainAttestationsCount;
+    private Integer supplyChainAttestationsChecksumTotalCount;
+    private Integer supplyChainAttestationsChecksummedCount;
+    private Integer supplyChainAttestationsChecksumFailedCount;
+    private Integer supplyChainAttestationsSyncedCount;
+    private Integer supplyChainAttestationsFailedCount;
+    private Integer supplyChainAttestationsRegistryCount;
+    private Integer supplyChainAttestationsVerificationTotalCount;
+    private Integer supplyChainAttestationsVerifiedCount;
+    private Integer supplyChainAttestationsVerificationFailedCount;
+    private Integer supplyChainAttestationsOldestUnsyncedTime;
     private String supplyChainAttestationsSyncedInPercentage;
     private String supplyChainAttestationsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoNodeStatusSupplyBuilder {
                 .supplyChainAttestationsVerifiedInPercentage(from.supplyChainAttestationsVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsCount(final String supplyChainAttestationsCount) {
+    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsCount(final Integer supplyChainAttestationsCount) {
         this.supplyChainAttestationsCount = supplyChainAttestationsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsChecksumTotalCount(final String supplyChainAttestationsChecksumTotalCount) {
+    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsChecksumTotalCount(final Integer supplyChainAttestationsChecksumTotalCount) {
         this.supplyChainAttestationsChecksumTotalCount = supplyChainAttestationsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsChecksummedCount(final String supplyChainAttestationsChecksummedCount) {
+    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsChecksummedCount(final Integer supplyChainAttestationsChecksummedCount) {
         this.supplyChainAttestationsChecksummedCount = supplyChainAttestationsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsChecksumFailedCount(final String supplyChainAttestationsChecksumFailedCount) {
+    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsChecksumFailedCount(final Integer supplyChainAttestationsChecksumFailedCount) {
         this.supplyChainAttestationsChecksumFailedCount = supplyChainAttestationsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsSyncedCount(final String supplyChainAttestationsSyncedCount) {
+    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsSyncedCount(final Integer supplyChainAttestationsSyncedCount) {
         this.supplyChainAttestationsSyncedCount = supplyChainAttestationsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsFailedCount(final String supplyChainAttestationsFailedCount) {
+    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsFailedCount(final Integer supplyChainAttestationsFailedCount) {
         this.supplyChainAttestationsFailedCount = supplyChainAttestationsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsRegistryCount(final String supplyChainAttestationsRegistryCount) {
+    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsRegistryCount(final Integer supplyChainAttestationsRegistryCount) {
         this.supplyChainAttestationsRegistryCount = supplyChainAttestationsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsVerificationTotalCount(final String supplyChainAttestationsVerificationTotalCount) {
+    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsVerificationTotalCount(final Integer supplyChainAttestationsVerificationTotalCount) {
         this.supplyChainAttestationsVerificationTotalCount = supplyChainAttestationsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsVerifiedCount(final String supplyChainAttestationsVerifiedCount) {
+    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsVerifiedCount(final Integer supplyChainAttestationsVerifiedCount) {
         this.supplyChainAttestationsVerifiedCount = supplyChainAttestationsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsVerificationFailedCount(final String supplyChainAttestationsVerificationFailedCount) {
+    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsVerificationFailedCount(final Integer supplyChainAttestationsVerificationFailedCount) {
         this.supplyChainAttestationsVerificationFailedCount = supplyChainAttestationsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsOldestUnsyncedTime(final String supplyChainAttestationsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusSupplyBuilder supplyChainAttestationsOldestUnsyncedTime(final Integer supplyChainAttestationsOldestUnsyncedTime) {
         this.supplyChainAttestationsOldestUnsyncedTime = supplyChainAttestationsOldestUnsyncedTime;
         return this;
     }

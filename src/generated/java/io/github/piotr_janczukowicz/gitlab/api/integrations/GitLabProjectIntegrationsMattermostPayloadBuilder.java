@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
+import java.util.Map;
 
 @Generated
 public final class GitLabProjectIntegrationsMattermostPayloadBuilder {
@@ -41,6 +42,7 @@ public final class GitLabProjectIntegrationsMattermostPayloadBuilder {
     private Boolean confidentialWorkItemEvents;
     private Boolean vulnerabilityEvents;
     private Boolean useInheritedSettings;
+    private Map<String, Object> filter;
 
     private GitLabProjectIntegrationsMattermostPayloadBuilder() {}
 
@@ -85,7 +87,8 @@ public final class GitLabProjectIntegrationsMattermostPayloadBuilder {
                 .workItemEvents(from.workItemEvents())
                 .confidentialWorkItemEvents(from.confidentialWorkItemEvents())
                 .vulnerabilityEvents(from.vulnerabilityEvents())
-                .useInheritedSettings(from.useInheritedSettings());
+                .useInheritedSettings(from.useInheritedSettings())
+                .filter(from.filter());
     }
 
     public GitLabProjectIntegrationsMattermostPayloadBuilder webhook(final String webhook) {
@@ -268,7 +271,12 @@ public final class GitLabProjectIntegrationsMattermostPayloadBuilder {
         return this;
     }
 
+    public GitLabProjectIntegrationsMattermostPayloadBuilder filter(final Map<String, Object> filter) {
+        this.filter = filter;
+        return this;
+    }
+
     public GitLabProjectIntegrationsMattermostPayload build() {
-        return new GitLabProjectIntegrationsMattermostPayload(webhook, username, channel, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, labelsToBeNotified, labelsToBeNotifiedBehavior, pushChannel, issueChannel, incidentChannel, alertChannel, confidentialIssueChannel, mergeRequestChannel, noteChannel, confidentialNoteChannel, tagPushChannel, deploymentChannel, pipelineChannel, wikiPageChannel, vulnerabilityChannel, pushEvents, issuesEvents, confidentialIssuesEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, deploymentEvents, incidentEvents, workItemEvents, confidentialWorkItemEvents, vulnerabilityEvents, useInheritedSettings);
+        return new GitLabProjectIntegrationsMattermostPayload(webhook, username, channel, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, labelsToBeNotified, labelsToBeNotifiedBehavior, pushChannel, issueChannel, incidentChannel, alertChannel, confidentialIssueChannel, mergeRequestChannel, noteChannel, confidentialNoteChannel, tagPushChannel, deploymentChannel, pipelineChannel, wikiPageChannel, vulnerabilityChannel, pushEvents, issuesEvents, confidentialIssuesEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, deploymentEvents, incidentEvents, workItemEvents, confidentialWorkItemEvents, vulnerabilityEvents, useInheritedSettings, filter);
     }
 }

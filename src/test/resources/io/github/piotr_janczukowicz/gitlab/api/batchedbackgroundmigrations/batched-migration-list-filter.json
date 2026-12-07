@@ -1,4 +1,4 @@
 {
-  "database": "main",
+  "database": "ci",
   "job_class_name": "job_class_name"
 }

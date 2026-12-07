@@ -5,4 +5,4 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabApiVsCodeSettingsEntitiesVsCodeSettingReference(
-        @Nullable String url, @Nullable String created) {}
+        @Nullable String url, @Nullable Integer created) {}

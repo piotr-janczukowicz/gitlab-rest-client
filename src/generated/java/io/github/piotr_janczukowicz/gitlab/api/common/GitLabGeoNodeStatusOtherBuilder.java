@@ -7,37 +7,37 @@ import java.util.List;
 @Generated
 public final class GitLabGeoNodeStatusOtherBuilder {
 
-    private String geoNodeId;
-    private String projectsCount;
-    private String gitFetchEventCountWeekly;
-    private String gitPushEventCountWeekly;
-    private String proxyRemoteRequestsEventCountWeekly;
-    private String proxyLocalRequestsEventCountWeekly;
+    private Long geoNodeId;
+    private Integer projectsCount;
+    private Integer gitFetchEventCountWeekly;
+    private Integer gitPushEventCountWeekly;
+    private Integer proxyRemoteRequestsEventCountWeekly;
+    private Integer proxyLocalRequestsEventCountWeekly;
     private String repositoriesCheckedInPercentage;
-    private String repositoriesCount;
-    private String repositoriesCheckedCount;
-    private String repositoriesCheckedFailedCount;
+    private Integer repositoriesCount;
+    private Integer repositoriesCheckedCount;
+    private Integer repositoriesCheckedFailedCount;
     private String replicationSlotsUsedInPercentage;
-    private String replicationSlotsCount;
-    private String replicationSlotsUsedCount;
-    private String replicationSlotsMaxRetainedWalBytes;
-    private String healthy;
+    private Integer replicationSlotsCount;
+    private Integer replicationSlotsUsedCount;
+    private Long replicationSlotsMaxRetainedWalBytes;
+    private Boolean healthy;
     private String health;
     private String healthStatus;
-    private String missingOauthApplication;
-    private String dbReplicationLagSeconds;
-    private String lastEventId;
-    private String lastEventTimestamp;
-    private String lastSuccessfulStatusCheckTimestamp;
-    private String cursorLastEventId;
-    private String cursorLastEventTimestamp;
+    private Boolean missingOauthApplication;
+    private Integer dbReplicationLagSeconds;
+    private Long lastEventId;
+    private Integer lastEventTimestamp;
+    private Integer lastSuccessfulStatusCheckTimestamp;
+    private Long cursorLastEventId;
+    private Integer cursorLastEventTimestamp;
     private String version;
     private String revision;
     private String selectiveSyncType;
     private List<GitLabNamespaceBasic> namespaces;
     private Instant updatedAt;
     private List<GitLabStorageShardEntity> storageShards;
-    private String storageShardsMatch;
+    private Boolean storageShardsMatch;
     private GitLabGeoNodeStatusLinks links;
 
     private GitLabGeoNodeStatusOtherBuilder() {}
@@ -82,32 +82,32 @@ public final class GitLabGeoNodeStatusOtherBuilder {
                 .links(from.links());
     }
 
-    public GitLabGeoNodeStatusOtherBuilder geoNodeId(final String geoNodeId) {
+    public GitLabGeoNodeStatusOtherBuilder geoNodeId(final Long geoNodeId) {
         this.geoNodeId = geoNodeId;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder projectsCount(final String projectsCount) {
+    public GitLabGeoNodeStatusOtherBuilder projectsCount(final Integer projectsCount) {
         this.projectsCount = projectsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder gitFetchEventCountWeekly(final String gitFetchEventCountWeekly) {
+    public GitLabGeoNodeStatusOtherBuilder gitFetchEventCountWeekly(final Integer gitFetchEventCountWeekly) {
         this.gitFetchEventCountWeekly = gitFetchEventCountWeekly;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder gitPushEventCountWeekly(final String gitPushEventCountWeekly) {
+    public GitLabGeoNodeStatusOtherBuilder gitPushEventCountWeekly(final Integer gitPushEventCountWeekly) {
         this.gitPushEventCountWeekly = gitPushEventCountWeekly;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder proxyRemoteRequestsEventCountWeekly(final String proxyRemoteRequestsEventCountWeekly) {
+    public GitLabGeoNodeStatusOtherBuilder proxyRemoteRequestsEventCountWeekly(final Integer proxyRemoteRequestsEventCountWeekly) {
         this.proxyRemoteRequestsEventCountWeekly = proxyRemoteRequestsEventCountWeekly;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder proxyLocalRequestsEventCountWeekly(final String proxyLocalRequestsEventCountWeekly) {
+    public GitLabGeoNodeStatusOtherBuilder proxyLocalRequestsEventCountWeekly(final Integer proxyLocalRequestsEventCountWeekly) {
         this.proxyLocalRequestsEventCountWeekly = proxyLocalRequestsEventCountWeekly;
         return this;
     }
@@ -117,17 +117,17 @@ public final class GitLabGeoNodeStatusOtherBuilder {
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder repositoriesCount(final String repositoriesCount) {
+    public GitLabGeoNodeStatusOtherBuilder repositoriesCount(final Integer repositoriesCount) {
         this.repositoriesCount = repositoriesCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder repositoriesCheckedCount(final String repositoriesCheckedCount) {
+    public GitLabGeoNodeStatusOtherBuilder repositoriesCheckedCount(final Integer repositoriesCheckedCount) {
         this.repositoriesCheckedCount = repositoriesCheckedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder repositoriesCheckedFailedCount(final String repositoriesCheckedFailedCount) {
+    public GitLabGeoNodeStatusOtherBuilder repositoriesCheckedFailedCount(final Integer repositoriesCheckedFailedCount) {
         this.repositoriesCheckedFailedCount = repositoriesCheckedFailedCount;
         return this;
     }
@@ -137,22 +137,22 @@ public final class GitLabGeoNodeStatusOtherBuilder {
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder replicationSlotsCount(final String replicationSlotsCount) {
+    public GitLabGeoNodeStatusOtherBuilder replicationSlotsCount(final Integer replicationSlotsCount) {
         this.replicationSlotsCount = replicationSlotsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder replicationSlotsUsedCount(final String replicationSlotsUsedCount) {
+    public GitLabGeoNodeStatusOtherBuilder replicationSlotsUsedCount(final Integer replicationSlotsUsedCount) {
         this.replicationSlotsUsedCount = replicationSlotsUsedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder replicationSlotsMaxRetainedWalBytes(final String replicationSlotsMaxRetainedWalBytes) {
+    public GitLabGeoNodeStatusOtherBuilder replicationSlotsMaxRetainedWalBytes(final Long replicationSlotsMaxRetainedWalBytes) {
         this.replicationSlotsMaxRetainedWalBytes = replicationSlotsMaxRetainedWalBytes;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder healthy(final String healthy) {
+    public GitLabGeoNodeStatusOtherBuilder healthy(final Boolean healthy) {
         this.healthy = healthy;
         return this;
     }
@@ -167,37 +167,37 @@ public final class GitLabGeoNodeStatusOtherBuilder {
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder missingOauthApplication(final String missingOauthApplication) {
+    public GitLabGeoNodeStatusOtherBuilder missingOauthApplication(final Boolean missingOauthApplication) {
         this.missingOauthApplication = missingOauthApplication;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder dbReplicationLagSeconds(final String dbReplicationLagSeconds) {
+    public GitLabGeoNodeStatusOtherBuilder dbReplicationLagSeconds(final Integer dbReplicationLagSeconds) {
         this.dbReplicationLagSeconds = dbReplicationLagSeconds;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder lastEventId(final String lastEventId) {
+    public GitLabGeoNodeStatusOtherBuilder lastEventId(final Long lastEventId) {
         this.lastEventId = lastEventId;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder lastEventTimestamp(final String lastEventTimestamp) {
+    public GitLabGeoNodeStatusOtherBuilder lastEventTimestamp(final Integer lastEventTimestamp) {
         this.lastEventTimestamp = lastEventTimestamp;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder lastSuccessfulStatusCheckTimestamp(final String lastSuccessfulStatusCheckTimestamp) {
+    public GitLabGeoNodeStatusOtherBuilder lastSuccessfulStatusCheckTimestamp(final Integer lastSuccessfulStatusCheckTimestamp) {
         this.lastSuccessfulStatusCheckTimestamp = lastSuccessfulStatusCheckTimestamp;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder cursorLastEventId(final String cursorLastEventId) {
+    public GitLabGeoNodeStatusOtherBuilder cursorLastEventId(final Long cursorLastEventId) {
         this.cursorLastEventId = cursorLastEventId;
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder cursorLastEventTimestamp(final String cursorLastEventTimestamp) {
+    public GitLabGeoNodeStatusOtherBuilder cursorLastEventTimestamp(final Integer cursorLastEventTimestamp) {
         this.cursorLastEventTimestamp = cursorLastEventTimestamp;
         return this;
     }
@@ -232,7 +232,7 @@ public final class GitLabGeoNodeStatusOtherBuilder {
         return this;
     }
 
-    public GitLabGeoNodeStatusOtherBuilder storageShardsMatch(final String storageShardsMatch) {
+    public GitLabGeoNodeStatusOtherBuilder storageShardsMatch(final Boolean storageShardsMatch) {
         this.storageShardsMatch = storageShardsMatch;
         return this;
     }

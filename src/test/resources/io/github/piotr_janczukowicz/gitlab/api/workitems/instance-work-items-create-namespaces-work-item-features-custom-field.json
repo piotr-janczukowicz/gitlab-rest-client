@@ -1,0 +1,9 @@
+{
+  "custom_field_id": 3000000000,
+  "text_value": "text_value",
+  "number_value": 1.5,
+  "date_value": "2026-01-01",
+  "selected_option_ids": [
+    3000000000
+  ]
+}

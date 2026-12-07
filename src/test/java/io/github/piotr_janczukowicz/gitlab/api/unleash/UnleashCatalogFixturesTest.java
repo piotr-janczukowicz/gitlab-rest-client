@@ -9,26 +9,18 @@ import org.junit.jupiter.api.Test;
 class UnleashCatalogFixturesTest {
 
     @Test
-    void builder_shouldEqualTheFixture_whenUnleashCallClientFeaturesFilterIsCopied() {
-        final GitLabUnleashCallClientFeaturesFilter fixture = UnleashCatalogFixtures.unleashCallClientFeaturesFilter();
-
-        assertThat(GitLabUnleashCallClientFeaturesFilterBuilder.builder(fixture).build())
-                .isEqualTo(fixture);
-    }
-
-    @Test
-    void builder_shouldEqualTheFixture_whenUnleashCallFeaturesFilterIsCopied() {
-        final GitLabUnleashCallFeaturesFilter fixture = UnleashCatalogFixtures.unleashCallFeaturesFilter();
-
-        assertThat(GitLabUnleashCallFeaturesFilterBuilder.builder(fixture).build())
-                .isEqualTo(fixture);
-    }
-
-    @Test
     void builder_shouldEqualTheFixture_whenUnleashCallFilterIsCopied() {
         final GitLabUnleashCallFilter fixture = UnleashCatalogFixtures.unleashCallFilter();
 
         assertThat(GitLabUnleashCallFilterBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenUnleashClientFeatureFlagsIsCopied() {
+        final GitLabUnleashClientFeatureFlags fixture = UnleashCatalogFixtures.unleashClientFeatureFlags();
+
+        assertThat(GitLabUnleashClientFeatureFlagsBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
     }
 
     @Test
@@ -38,6 +30,29 @@ class UnleashCatalogFixturesTest {
 
         assertThat(GitLabUnleashCreateClientMetricPayloadBuilder.builder(fixture)
                         .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenUnleashFeatureIsCopied() {
+        final GitLabUnleashFeature fixture = UnleashCatalogFixtures.unleashFeature();
+
+        assertThat(GitLabUnleashFeatureBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenUnleashGetClientFeaturesFilterIsCopied() {
+        final GitLabUnleashGetClientFeaturesFilter fixture = UnleashCatalogFixtures.unleashGetClientFeaturesFilter();
+
+        assertThat(GitLabUnleashGetClientFeaturesFilterBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenUnleashGetFeaturesFilterIsCopied() {
+        final GitLabUnleashGetFeaturesFilter fixture = UnleashCatalogFixtures.unleashGetFeaturesFilter();
+
+        assertThat(GitLabUnleashGetFeaturesFilterBuilder.builder(fixture).build())
                 .isEqualTo(fixture);
     }
 

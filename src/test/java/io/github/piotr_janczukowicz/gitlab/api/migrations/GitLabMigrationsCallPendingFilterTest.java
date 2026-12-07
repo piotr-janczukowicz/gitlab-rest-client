@@ -12,12 +12,12 @@ class GitLabMigrationsCallPendingFilterTest {
     @Test
     void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
         final GitLabMigrationsCallPendingFilter filter = GitLabMigrationsCallPendingFilterBuilder.builder()
-                .database(GitLabMigrationsCallPendingDatabase.MAIN)
+                .database(GitLabMigrationsCallPendingDatabase.CI)
                 .build();
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("database", "main"));
+        assertThat(query).containsExactly(Map.entry("database", "ci"));
     }
 
     @Test

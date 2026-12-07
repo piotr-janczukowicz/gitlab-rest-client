@@ -14,19 +14,26 @@ import io.github.piotr_janczukowicz.json.JsonType;
 import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.net.URI;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
 public final class GitLabProjectReleasesApi extends GitLabResourceApi {
+    private static final String PARAM_DIRECTASSETPATH = "directAssetPath";
     private static final String PARAM_ID = "id";
+    private static final String PARAM_OUT = "out";
+    private static final String PARAM_SUFFIXPATH = "suffixPath";
     private static final String PARAM_TAGNAME = "tagName";
+    private static final String PARAM_TARGET = "target";
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/releases");
     private static final PathTemplate GET = PathTemplate.of("/projects/{id}/releases/{tag_name}");
-    private static final PathTemplate CALL_DOWNLOAD =
+    private static final PathTemplate GET_DOWNLOAD =
             PathTemplate.of("/projects/{id}/releases/{tag_name}/downloads/{direct_asset_path}");
-    private static final PathTemplate CALL_PERMALINK_LATEST =
+    private static final PathTemplate GET_PERMALINK_LATEST =
             PathTemplate.of("/projects/{id}/releases/permalink/latest");
-    private static final PathTemplate CALL_PERMALINK_LATEST_BY_SUFFIX_PATH =
+    private static final PathTemplate GET_PERMALINK_LATEST_BY_SUFFIX_PATH =
             PathTemplate.of("/projects/{id}/releases/permalink/latest/{suffix_path}");
     private static final PathTemplate EVIDENCE = PathTemplate.of("/projects/{id}/releases/{tag_name}/evidence");
     private static final JsonType<List<GitLabRelease>> RELEASE_LIST_TYPE = JsonTypes.listOf(GitLabRelease.class);
@@ -205,48 +212,169 @@ public final class GitLabProjectReleasesApi extends GitLabResourceApi {
     }
 
     /**
-     * Call download ({@code GET /projects/{id}/releases/{tag_name}/downloads/{direct_asset_path}}).
+     * Get download ({@code GET /projects/{id}/releases/{tag_name}/downloads/{direct_asset_path}}).
      *
      * @param id the id
      * @param tagName the tag name
      * @param directAssetPath the direct asset path
+     * @return the location GitLab redirects to
      * @throws IllegalArgumentException if {@code id}, {@code tagName} or {@code directAssetPath} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callDownload(final String id, final String tagName, final String directAssetPath) throws IOException {
+    public URI getDownload(final String id, final String tagName, final String directAssetPath) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(tagName, PARAM_TAGNAME);
-        requireNotBlank(directAssetPath, "directAssetPath");
-        caller.send(get(CALL_DOWNLOAD, id, tagName, directAssetPath));
+        requireNotBlank(directAssetPath, PARAM_DIRECTASSETPATH);
+        return caller.location(get(GET_DOWNLOAD, id, tagName, directAssetPath));
     }
 
     /**
-     * Call permalink latest ({@code GET /projects/{id}/releases/permalink/latest}).
+     * Get download ({@code GET /projects/{id}/releases/{tag_name}/downloads/{direct_asset_path}}).
      *
      * @param id the id
+     * @param tagName the tag name
+     * @param directAssetPath the direct asset path
+     * @param out the stream to write the content to
+     * @return the number of bytes written
+     * @throws IllegalArgumentException if {@code id}, {@code tagName} or {@code directAssetPath} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public long getDownload(final String id, final String tagName, final String directAssetPath, final OutputStream out)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(tagName, PARAM_TAGNAME);
+        requireNotBlank(directAssetPath, PARAM_DIRECTASSETPATH);
+        requireNonNull(out, PARAM_OUT);
+        return caller.download(get(GET_DOWNLOAD, id, tagName, directAssetPath), out);
+    }
+
+    /**
+     * Get download ({@code GET /projects/{id}/releases/{tag_name}/downloads/{direct_asset_path}}).
+     *
+     * @param id the id
+     * @param tagName the tag name
+     * @param directAssetPath the direct asset path
+     * @param target the file to write the content to
+     * @return the file that was written
+     * @throws IllegalArgumentException if {@code id}, {@code tagName} or {@code directAssetPath} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public Path getDownload(final String id, final String tagName, final String directAssetPath, final Path target)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(tagName, PARAM_TAGNAME);
+        requireNotBlank(directAssetPath, PARAM_DIRECTASSETPATH);
+        requireNonNull(target, PARAM_TARGET);
+        return caller.download(get(GET_DOWNLOAD, id, tagName, directAssetPath), target);
+    }
+
+    /**
+     * Get permalink latest ({@code GET /projects/{id}/releases/permalink/latest}).
+     *
+     * @param id the id
+     * @return the location GitLab redirects to
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callPermalinkLatest(final String id) throws IOException {
+    public URI getPermalinkLatest(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        caller.send(get(CALL_PERMALINK_LATEST, id));
+        return caller.location(get(GET_PERMALINK_LATEST, id));
     }
 
     /**
-     * Call permalink latest by suffix path ({@code GET /projects/{id}/releases/permalink/latest/{suffix_path}}).
+     * Get permalink latest ({@code GET /projects/{id}/releases/permalink/latest}).
+     *
+     * @param id the id
+     * @param out the stream to write the content to
+     * @return the number of bytes written
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public long getPermalinkLatest(final String id, final OutputStream out) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNonNull(out, PARAM_OUT);
+        return caller.download(get(GET_PERMALINK_LATEST, id), out);
+    }
+
+    /**
+     * Get permalink latest ({@code GET /projects/{id}/releases/permalink/latest}).
+     *
+     * @param id the id
+     * @param target the file to write the content to
+     * @return the file that was written
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public Path getPermalinkLatest(final String id, final Path target) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNonNull(target, PARAM_TARGET);
+        return caller.download(get(GET_PERMALINK_LATEST, id), target);
+    }
+
+    /**
+     * Get permalink latest by suffix path ({@code GET /projects/{id}/releases/permalink/latest/{suffix_path}}).
      *
      * @param id the id
      * @param suffixPath the suffix path
+     * @return the location GitLab redirects to
      * @throws IllegalArgumentException if {@code id} or {@code suffixPath} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callPermalinkLatestBySuffixPath(final String id, final String suffixPath) throws IOException {
+    public URI getPermalinkLatestBySuffixPath(final String id, final String suffixPath) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        requireNotBlank(suffixPath, "suffixPath");
-        caller.send(get(CALL_PERMALINK_LATEST_BY_SUFFIX_PATH, id, suffixPath));
+        requireNotBlank(suffixPath, PARAM_SUFFIXPATH);
+        return caller.location(get(GET_PERMALINK_LATEST_BY_SUFFIX_PATH, id, suffixPath));
+    }
+
+    /**
+     * Get permalink latest by suffix path ({@code GET /projects/{id}/releases/permalink/latest/{suffix_path}}).
+     *
+     * @param id the id
+     * @param suffixPath the suffix path
+     * @param out the stream to write the content to
+     * @return the number of bytes written
+     * @throws IllegalArgumentException if {@code id} or {@code suffixPath} is blank
+     * @throws NullPointerException if {@code out} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public long getPermalinkLatestBySuffixPath(final String id, final String suffixPath, final OutputStream out)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(suffixPath, PARAM_SUFFIXPATH);
+        requireNonNull(out, PARAM_OUT);
+        return caller.download(get(GET_PERMALINK_LATEST_BY_SUFFIX_PATH, id, suffixPath), out);
+    }
+
+    /**
+     * Get permalink latest by suffix path ({@code GET /projects/{id}/releases/permalink/latest/{suffix_path}}).
+     *
+     * @param id the id
+     * @param suffixPath the suffix path
+     * @param target the file to write the content to
+     * @return the file that was written
+     * @throws IllegalArgumentException if {@code id} or {@code suffixPath} is blank
+     * @throws NullPointerException if {@code target} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public Path getPermalinkLatestBySuffixPath(final String id, final String suffixPath, final Path target)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(suffixPath, PARAM_SUFFIXPATH);
+        requireNonNull(target, PARAM_TARGET);
+        return caller.download(get(GET_PERMALINK_LATEST_BY_SUFFIX_PATH, id, suffixPath), target);
     }
 
     /**

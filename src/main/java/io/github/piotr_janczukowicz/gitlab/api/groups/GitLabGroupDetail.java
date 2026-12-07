@@ -25,7 +25,7 @@ public record GitLabGroupDetail(
         @Nullable Boolean requireTwoFactorAuthentication,
         @Nullable Integer twoFactorGracePeriod,
         @Nullable String projectCreationLevel,
-        @Nullable String autoDevopsEnabled,
+        @Nullable Boolean autoDevopsEnabled,
         @Nullable String subgroupCreationLevel,
         @Nullable Boolean emailsDisabled,
         @Nullable Boolean emailsEnabled,
@@ -57,7 +57,7 @@ public record GitLabGroupDetail(
         @Nullable LocalDate markedForDeletionOn,
         @Nullable GitLabNamespaceRootStorageStatistics rootStorageStatistics,
         @Nullable String ldapCn,
-        @Nullable String ldapAccess,
+        @Nullable Integer ldapAccess,
         @Nullable List<GitLabLdapGroupLink> ldapGroupLinks,
         @Nullable List<GitLabSamlGroupLink> samlGroupLinks,
         @Nullable Long fileTemplateProjectId,
@@ -68,12 +68,12 @@ public record GitLabGroupDetail(
         @Nullable Boolean lockDuoFeaturesEnabled,
         @Nullable Boolean duoCodeSuggestionsEnabled,
         @Nullable Boolean lockDuoCodeSuggestionsEnabled,
-        @Nullable String autoDuoCodeReviewEnabled,
+        @Nullable Boolean autoDuoCodeReviewEnabled,
         @Nullable Boolean duoCodeReviewLevelAllowed,
         @Nullable String duoCodeReviewDefaultLevel,
-        @Nullable String duoCodeReviewDecisionsEnabled,
-        @Nullable String webBasedCommitSigningEnabled,
-        @Nullable String allowPersonalSnippets,
+        @Nullable Boolean duoCodeReviewDecisionsEnabled,
+        @Nullable Boolean webBasedCommitSigningEnabled,
+        @Nullable Boolean allowPersonalSnippets,
 
         @Nullable List<Map<String, Object>> duoNamespaceAccessRules,
         @Nullable Boolean builtInProjectTemplatesEnabled,
@@ -103,11 +103,11 @@ public record GitLabGroupDetail(
         @Nullable Boolean onlyAllowMergeIfPipelineSucceeds,
         @Nullable Boolean allowMergeOnSkippedPipeline,
         @Nullable Boolean onlyAllowMergeIfAllDiscussionsAreResolved,
-        @Nullable String uniqueProjectDownloadLimit,
-        @Nullable String uniqueProjectDownloadLimitIntervalInSeconds,
+        @Nullable Integer uniqueProjectDownloadLimit,
+        @Nullable Integer uniqueProjectDownloadLimitIntervalInSeconds,
         @Nullable List<String> uniqueProjectDownloadLimitAllowlist,
         @Nullable List<Integer> uniqueProjectDownloadLimitAlertlist,
-        @Nullable String autoBanUserOnExcessiveProjectsDownload) {
+        @Nullable Boolean autoBanUserOnExcessiveProjectsDownload) {
     /**
      * Describes this record without its secret.
      *

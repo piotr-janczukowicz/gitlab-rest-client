@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusPagesBuilder {
 
-    private String pagesDeploymentsCount;
-    private String pagesDeploymentsChecksumTotalCount;
-    private String pagesDeploymentsChecksummedCount;
-    private String pagesDeploymentsChecksumFailedCount;
-    private String pagesDeploymentsSyncedCount;
-    private String pagesDeploymentsFailedCount;
-    private String pagesDeploymentsRegistryCount;
-    private String pagesDeploymentsVerificationTotalCount;
-    private String pagesDeploymentsVerifiedCount;
-    private String pagesDeploymentsVerificationFailedCount;
-    private String pagesDeploymentsOldestUnsyncedTime;
+    private Integer pagesDeploymentsCount;
+    private Integer pagesDeploymentsChecksumTotalCount;
+    private Integer pagesDeploymentsChecksummedCount;
+    private Integer pagesDeploymentsChecksumFailedCount;
+    private Integer pagesDeploymentsSyncedCount;
+    private Integer pagesDeploymentsFailedCount;
+    private Integer pagesDeploymentsRegistryCount;
+    private Integer pagesDeploymentsVerificationTotalCount;
+    private Integer pagesDeploymentsVerifiedCount;
+    private Integer pagesDeploymentsVerificationFailedCount;
+    private Integer pagesDeploymentsOldestUnsyncedTime;
     private String pagesDeploymentsSyncedInPercentage;
     private String pagesDeploymentsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoNodeStatusPagesBuilder {
                 .pagesDeploymentsVerifiedInPercentage(from.pagesDeploymentsVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsCount(final String pagesDeploymentsCount) {
+    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsCount(final Integer pagesDeploymentsCount) {
         this.pagesDeploymentsCount = pagesDeploymentsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsChecksumTotalCount(final String pagesDeploymentsChecksumTotalCount) {
+    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsChecksumTotalCount(final Integer pagesDeploymentsChecksumTotalCount) {
         this.pagesDeploymentsChecksumTotalCount = pagesDeploymentsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsChecksummedCount(final String pagesDeploymentsChecksummedCount) {
+    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsChecksummedCount(final Integer pagesDeploymentsChecksummedCount) {
         this.pagesDeploymentsChecksummedCount = pagesDeploymentsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsChecksumFailedCount(final String pagesDeploymentsChecksumFailedCount) {
+    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsChecksumFailedCount(final Integer pagesDeploymentsChecksumFailedCount) {
         this.pagesDeploymentsChecksumFailedCount = pagesDeploymentsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsSyncedCount(final String pagesDeploymentsSyncedCount) {
+    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsSyncedCount(final Integer pagesDeploymentsSyncedCount) {
         this.pagesDeploymentsSyncedCount = pagesDeploymentsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsFailedCount(final String pagesDeploymentsFailedCount) {
+    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsFailedCount(final Integer pagesDeploymentsFailedCount) {
         this.pagesDeploymentsFailedCount = pagesDeploymentsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsRegistryCount(final String pagesDeploymentsRegistryCount) {
+    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsRegistryCount(final Integer pagesDeploymentsRegistryCount) {
         this.pagesDeploymentsRegistryCount = pagesDeploymentsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsVerificationTotalCount(final String pagesDeploymentsVerificationTotalCount) {
+    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsVerificationTotalCount(final Integer pagesDeploymentsVerificationTotalCount) {
         this.pagesDeploymentsVerificationTotalCount = pagesDeploymentsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsVerifiedCount(final String pagesDeploymentsVerifiedCount) {
+    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsVerifiedCount(final Integer pagesDeploymentsVerifiedCount) {
         this.pagesDeploymentsVerifiedCount = pagesDeploymentsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsVerificationFailedCount(final String pagesDeploymentsVerificationFailedCount) {
+    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsVerificationFailedCount(final Integer pagesDeploymentsVerificationFailedCount) {
         this.pagesDeploymentsVerificationFailedCount = pagesDeploymentsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsOldestUnsyncedTime(final String pagesDeploymentsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusPagesBuilder pagesDeploymentsOldestUnsyncedTime(final Integer pagesDeploymentsOldestUnsyncedTime) {
         this.pagesDeploymentsOldestUnsyncedTime = pagesDeploymentsOldestUnsyncedTime;
         return this;
     }

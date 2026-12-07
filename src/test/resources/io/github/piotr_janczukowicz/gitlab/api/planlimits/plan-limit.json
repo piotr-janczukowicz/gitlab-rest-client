@@ -10,6 +10,8 @@
   "ci_pipeline_schedules": 1,
   "ci_needs_size_limit": 1,
   "ci_job_variables_count": 1,
+  "ci_project_variables_count": 1,
+  "ci_group_variables_count": 1,
   "ci_registered_group_runners": 1,
   "ci_registered_project_runners": 1,
   "conan_max_file_size": 3000000000,

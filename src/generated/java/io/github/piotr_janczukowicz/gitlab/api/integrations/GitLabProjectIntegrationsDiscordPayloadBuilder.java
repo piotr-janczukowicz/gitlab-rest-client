@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
+import java.util.Map;
 
 @Generated
 public final class GitLabProjectIntegrationsDiscordPayloadBuilder {
@@ -35,6 +36,7 @@ public final class GitLabProjectIntegrationsDiscordPayloadBuilder {
     private Boolean wikiPageEvents;
     private Boolean deploymentEvents;
     private Boolean useInheritedSettings;
+    private Map<String, Object> filter;
 
     private GitLabProjectIntegrationsDiscordPayloadBuilder() {}
 
@@ -73,7 +75,8 @@ public final class GitLabProjectIntegrationsDiscordPayloadBuilder {
                 .pipelineEvents(from.pipelineEvents())
                 .wikiPageEvents(from.wikiPageEvents())
                 .deploymentEvents(from.deploymentEvents())
-                .useInheritedSettings(from.useInheritedSettings());
+                .useInheritedSettings(from.useInheritedSettings())
+                .filter(from.filter());
     }
 
     public GitLabProjectIntegrationsDiscordPayloadBuilder webhook(final String webhook) {
@@ -226,7 +229,12 @@ public final class GitLabProjectIntegrationsDiscordPayloadBuilder {
         return this;
     }
 
+    public GitLabProjectIntegrationsDiscordPayloadBuilder filter(final Map<String, Object> filter) {
+        this.filter = filter;
+        return this;
+    }
+
     public GitLabProjectIntegrationsDiscordPayload build() {
-        return new GitLabProjectIntegrationsDiscordPayload(webhook, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, pushChannel, issueChannel, incidentChannel, alertChannel, confidentialIssueChannel, mergeRequestChannel, noteChannel, confidentialNoteChannel, tagPushChannel, deploymentChannel, pipelineChannel, wikiPageChannel, vulnerabilityChannel, pushEvents, issuesEvents, confidentialIssuesEvents, workItemEvents, confidentialWorkItemEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, deploymentEvents, useInheritedSettings);
+        return new GitLabProjectIntegrationsDiscordPayload(webhook, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, pushChannel, issueChannel, incidentChannel, alertChannel, confidentialIssueChannel, mergeRequestChannel, noteChannel, confidentialNoteChannel, tagPushChannel, deploymentChannel, pipelineChannel, wikiPageChannel, vulnerabilityChannel, pushEvents, issuesEvents, confidentialIssuesEvents, workItemEvents, confidentialWorkItemEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, deploymentEvents, useInheritedSettings, filter);
     }
 }

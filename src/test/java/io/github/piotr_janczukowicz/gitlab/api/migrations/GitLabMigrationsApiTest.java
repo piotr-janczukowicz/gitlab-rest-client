@@ -60,7 +60,7 @@ class GitLabMigrationsApiTest {
         api().callPending(MigrationsCatalogFixtures.migrationsCallPendingFilter());
 
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertThat(request.uri()).hasParameter("database", "main");
+        assertThat(request.uri()).hasParameter("database", "ci");
     }
 
     @Test

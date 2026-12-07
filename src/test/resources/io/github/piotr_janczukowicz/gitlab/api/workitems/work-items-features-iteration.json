@@ -1,0 +1,16 @@
+{
+  "iteration": {
+    "id": 3000000000,
+    "iid": 3000000000,
+    "sequence": 1,
+    "group_id": 3000000000,
+    "title": "Iteration I",
+    "description": "Iteration description",
+    "state": 1,
+    "created_at": "2026-01-01T00:00:00Z",
+    "updated_at": "2026-01-01T00:00:00Z",
+    "start_date": "2026-01-01",
+    "due_date": "2026-01-01",
+    "web_url": "https://gitlab.example.com/groups/gitlab-org/-/iterations/1"
+  }
+}

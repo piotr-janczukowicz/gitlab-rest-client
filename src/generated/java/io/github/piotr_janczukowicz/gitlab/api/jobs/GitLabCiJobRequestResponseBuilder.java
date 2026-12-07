@@ -2,18 +2,20 @@ package io.github.piotr_janczukowicz.gitlab.api.jobs;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
 import java.util.List;
+import java.util.Map;
 
 @Generated
 public final class GitLabCiJobRequestResponseBuilder {
 
-    private String id;
+    private Long id;
     private String token;
-    private String allowGitFetch;
+    private String jobScopedRunnerToken;
+    private Boolean allowGitFetch;
     private GitLabCiJobRequestJobInfo jobInfo;
     private GitLabCiJobRequestGitInfo gitInfo;
     private GitLabCiJobRequestRunnerInfo runnerInfo;
-    private String inputs;
-    private String variables;
+    private List<Map<String, Object>> inputs;
+    private List<Map<String, Object>> variables;
     private List<GitLabCiJobRequestStep> steps;
     private List<GitLabCiJobRequestHook> hooks;
     private GitLabCiJobRequestImage image;
@@ -38,6 +40,7 @@ public final class GitLabCiJobRequestResponseBuilder {
         return new GitLabCiJobRequestResponseBuilder()
                 .id(from.id())
                 .token(from.token())
+                .jobScopedRunnerToken(from.jobScopedRunnerToken())
                 .allowGitFetch(from.allowGitFetch())
                 .jobInfo(from.jobInfo())
                 .gitInfo(from.gitInfo())
@@ -59,7 +62,7 @@ public final class GitLabCiJobRequestResponseBuilder {
                 .policyOptions(from.policyOptions());
     }
 
-    public GitLabCiJobRequestResponseBuilder id(final String id) {
+    public GitLabCiJobRequestResponseBuilder id(final Long id) {
         this.id = id;
         return this;
     }
@@ -69,7 +72,12 @@ public final class GitLabCiJobRequestResponseBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestResponseBuilder allowGitFetch(final String allowGitFetch) {
+    public GitLabCiJobRequestResponseBuilder jobScopedRunnerToken(final String jobScopedRunnerToken) {
+        this.jobScopedRunnerToken = jobScopedRunnerToken;
+        return this;
+    }
+
+    public GitLabCiJobRequestResponseBuilder allowGitFetch(final Boolean allowGitFetch) {
         this.allowGitFetch = allowGitFetch;
         return this;
     }
@@ -89,12 +97,12 @@ public final class GitLabCiJobRequestResponseBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestResponseBuilder inputs(final String inputs) {
+    public GitLabCiJobRequestResponseBuilder inputs(final List<Map<String, Object>> inputs) {
         this.inputs = inputs;
         return this;
     }
 
-    public GitLabCiJobRequestResponseBuilder variables(final String variables) {
+    public GitLabCiJobRequestResponseBuilder variables(final List<Map<String, Object>> variables) {
         this.variables = variables;
         return this;
     }
@@ -165,6 +173,6 @@ public final class GitLabCiJobRequestResponseBuilder {
     }
 
     public GitLabCiJobRequestResponse build() {
-        return new GitLabCiJobRequestResponse(id, token, allowGitFetch, jobInfo, gitInfo, runnerInfo, inputs, variables, steps, hooks, image, services, artifacts, cache, credentials, features, dependencies, run, suspendOptions, secrets, policyOptions);
+        return new GitLabCiJobRequestResponse(id, token, jobScopedRunnerToken, allowGitFetch, jobInfo, gitInfo, runnerInfo, inputs, variables, steps, hooks, image, services, artifacts, cache, credentials, features, dependencies, run, suspendOptions, secrets, policyOptions);
     }
 }

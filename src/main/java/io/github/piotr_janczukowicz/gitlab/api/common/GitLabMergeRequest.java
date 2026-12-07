@@ -74,4 +74,5 @@ public record GitLabMergeRequest(
         @Nullable Boolean rebaseInProgress,
         @Nullable Integer divergedCommitsCount,
         @Nullable Boolean firstContribution,
+        @Nullable Integer lockVersion,
         @Nullable GitLabMergeRequestUser user) {}

@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusMergeBuilder {
 
-    private String mergeRequestDiffsCount;
-    private String mergeRequestDiffsChecksumTotalCount;
-    private String mergeRequestDiffsChecksummedCount;
-    private String mergeRequestDiffsChecksumFailedCount;
-    private String mergeRequestDiffsSyncedCount;
-    private String mergeRequestDiffsFailedCount;
-    private String mergeRequestDiffsRegistryCount;
-    private String mergeRequestDiffsVerificationTotalCount;
-    private String mergeRequestDiffsVerifiedCount;
-    private String mergeRequestDiffsVerificationFailedCount;
-    private String mergeRequestDiffsOldestUnsyncedTime;
+    private Integer mergeRequestDiffsCount;
+    private Integer mergeRequestDiffsChecksumTotalCount;
+    private Integer mergeRequestDiffsChecksummedCount;
+    private Integer mergeRequestDiffsChecksumFailedCount;
+    private Integer mergeRequestDiffsSyncedCount;
+    private Integer mergeRequestDiffsFailedCount;
+    private Integer mergeRequestDiffsRegistryCount;
+    private Integer mergeRequestDiffsVerificationTotalCount;
+    private Integer mergeRequestDiffsVerifiedCount;
+    private Integer mergeRequestDiffsVerificationFailedCount;
+    private Integer mergeRequestDiffsOldestUnsyncedTime;
     private String mergeRequestDiffsSyncedInPercentage;
     private String mergeRequestDiffsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoNodeStatusMergeBuilder {
                 .mergeRequestDiffsVerifiedInPercentage(from.mergeRequestDiffsVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsCount(final String mergeRequestDiffsCount) {
+    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsCount(final Integer mergeRequestDiffsCount) {
         this.mergeRequestDiffsCount = mergeRequestDiffsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsChecksumTotalCount(final String mergeRequestDiffsChecksumTotalCount) {
+    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsChecksumTotalCount(final Integer mergeRequestDiffsChecksumTotalCount) {
         this.mergeRequestDiffsChecksumTotalCount = mergeRequestDiffsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsChecksummedCount(final String mergeRequestDiffsChecksummedCount) {
+    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsChecksummedCount(final Integer mergeRequestDiffsChecksummedCount) {
         this.mergeRequestDiffsChecksummedCount = mergeRequestDiffsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsChecksumFailedCount(final String mergeRequestDiffsChecksumFailedCount) {
+    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsChecksumFailedCount(final Integer mergeRequestDiffsChecksumFailedCount) {
         this.mergeRequestDiffsChecksumFailedCount = mergeRequestDiffsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsSyncedCount(final String mergeRequestDiffsSyncedCount) {
+    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsSyncedCount(final Integer mergeRequestDiffsSyncedCount) {
         this.mergeRequestDiffsSyncedCount = mergeRequestDiffsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsFailedCount(final String mergeRequestDiffsFailedCount) {
+    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsFailedCount(final Integer mergeRequestDiffsFailedCount) {
         this.mergeRequestDiffsFailedCount = mergeRequestDiffsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsRegistryCount(final String mergeRequestDiffsRegistryCount) {
+    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsRegistryCount(final Integer mergeRequestDiffsRegistryCount) {
         this.mergeRequestDiffsRegistryCount = mergeRequestDiffsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsVerificationTotalCount(final String mergeRequestDiffsVerificationTotalCount) {
+    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsVerificationTotalCount(final Integer mergeRequestDiffsVerificationTotalCount) {
         this.mergeRequestDiffsVerificationTotalCount = mergeRequestDiffsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsVerifiedCount(final String mergeRequestDiffsVerifiedCount) {
+    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsVerifiedCount(final Integer mergeRequestDiffsVerifiedCount) {
         this.mergeRequestDiffsVerifiedCount = mergeRequestDiffsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsVerificationFailedCount(final String mergeRequestDiffsVerificationFailedCount) {
+    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsVerificationFailedCount(final Integer mergeRequestDiffsVerificationFailedCount) {
         this.mergeRequestDiffsVerificationFailedCount = mergeRequestDiffsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsOldestUnsyncedTime(final String mergeRequestDiffsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusMergeBuilder mergeRequestDiffsOldestUnsyncedTime(final Integer mergeRequestDiffsOldestUnsyncedTime) {
         this.mergeRequestDiffsOldestUnsyncedTime = mergeRequestDiffsOldestUnsyncedTime;
         return this;
     }

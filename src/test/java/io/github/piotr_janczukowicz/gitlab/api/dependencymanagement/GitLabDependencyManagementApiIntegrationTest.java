@@ -2,11 +2,11 @@ package io.github.piotr_janczukowicz.gitlab.api.dependencymanagement;
 
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
-import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
@@ -17,6 +17,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.io.TempDir;
@@ -40,48 +41,52 @@ class GitLabDependencyManagementApiIntegrationTest {
     }
 
     @Test
-    void call_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(GET, "/api/v4/dependency_list_exports/export_id", GitLabApiStubSupport.noContent());
+    void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                GET,
+                "/api/v4/dependency_list_exports/export_id",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabDependencyListExport.class, "dependency-list-export.json")));
 
-        run(api -> api.call("export_id"));
+        final Optional<GitLabDependencyListExport> result = call(api -> api.get("export_id"));
 
+        assertThat(result).contains(CommonCatalogFixtures.dependencyListExport());
         HTTP.verifyRequested(GET, "/api/v4/dependency_list_exports/export_id");
         HTTP.verifyAbsentBody(GET, "/api/v4/dependency_list_exports/export_id");
     }
 
     @Test
-    void call_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(GET, "/api/v4/dependency_list_exports/export_id", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabDependencyManagementApi> request = api -> api.call("export_id");
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Optional<GitLabDependencyListExport> result = call(api -> api.get("export_id"));
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/dependency_list_exports/export_id");
     }
 
     @Test
-    void get_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
+    void getDownload_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
                 "/api/v4/dependency_list_exports/export_id/download",
                 StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        run(api -> api.get("export_id", out));
+        run(api -> api.getDownload("export_id", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
     }
 
     @Test
-    void get_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory) throws Exception {
+    void getDownload_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory) throws Exception {
         HTTP.stub(
                 GET,
                 "/api/v4/dependency_list_exports/export_id/download",
                 StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
         final Path target = directory.resolve("download.bin");
 
-        final Path written = call(api -> api.get("export_id", target));
+        final Path written = call(api -> api.getDownload("export_id", target));
 
         assertThat(written).hasBinaryContent(new byte[] {1, 2, 3});
     }

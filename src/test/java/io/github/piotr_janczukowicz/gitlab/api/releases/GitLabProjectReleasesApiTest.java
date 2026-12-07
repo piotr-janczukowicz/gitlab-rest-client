@@ -16,12 +16,17 @@ import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
+import io.github.piotr_janczukowicz.http.HttpStreamResponse;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.ByteArrayOutputStream;
+import java.net.URI;
+import java.nio.file.Path;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -399,105 +404,133 @@ class GitLabProjectReleasesApiTest {
     }
 
     @Test
-    void callDownload_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void getDownload_shouldReturnTheLocation_whenResponseIsARedirect() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(302, null, "Location", "https://gitlab.example.test/files/1"));
 
-        api().callDownload("group/sub/project", "tag_name", "direct_asset_path");
+        final URI location = api().getDownload("group/sub/project", "tag_name", "direct_asset_path");
 
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertThat(location).hasToString("https://gitlab.example.test/files/1");
+    }
+
+    @Test
+    void getDownload_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
+        when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        final long written = api().getDownload("group/sub/project", "tag_name", "direct_asset_path", out);
+
         assertSoftly(softly -> {
-            softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo(
-                            "GET /api/v4/projects/group%2Fsub%2Fproject/releases/tag_name/downloads/direct_asset_path");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(written).isEqualTo(3L);
+            softly.assertThat(out).hasToString("abc");
         });
     }
 
     @Test
-    void callDownload_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
-        when(transport.execute(any())).thenReturn(response(404, null));
+    void getDownload_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory) throws Exception {
+        when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
+        final Path target = directory.resolve("download.bin");
 
-        final Throwable thrown =
-                catchThrowable(() -> api().callDownload("group/sub/project", "tag_name", "direct_asset_path"));
+        final Path written = api().getDownload("group/sub/project", "tag_name", "direct_asset_path", target);
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(written).hasContent("abc");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", " "})
-    void callDownload_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+    void getDownload_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
         final GitLabProjectReleasesApi api = api();
 
-        final Throwable thrown = catchThrowable(() -> api.callDownload(value, "tag_name", "direct_asset_path"));
+        final Throwable thrown = catchThrowable(() -> api.getDownload(value, "tag_name", "direct_asset_path"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
         GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
-    void callPermalinkLatest_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void getPermalinkLatest_shouldReturnTheLocation_whenResponseIsARedirect() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(302, null, "Location", "https://gitlab.example.test/files/1"));
 
-        api().callPermalinkLatest("group/sub/project");
+        final URI location = api().getPermalinkLatest("group/sub/project");
 
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertThat(location).hasToString("https://gitlab.example.test/files/1");
+    }
+
+    @Test
+    void getPermalinkLatest_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
+        when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        final long written = api().getPermalinkLatest("group/sub/project", out);
+
         assertSoftly(softly -> {
-            softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(written).isEqualTo(3L);
+            softly.assertThat(out).hasToString("abc");
         });
     }
 
     @Test
-    void callPermalinkLatest_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
-        when(transport.execute(any())).thenReturn(response(404, null));
+    void getPermalinkLatest_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory) throws Exception {
+        when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
+        final Path target = directory.resolve("download.bin");
 
-        final Throwable thrown = catchThrowable(() -> api().callPermalinkLatest("group/sub/project"));
+        final Path written = api().getPermalinkLatest("group/sub/project", target);
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(written).hasContent("abc");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", " "})
-    void callPermalinkLatest_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+    void getPermalinkLatest_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
         final GitLabProjectReleasesApi api = api();
 
-        final Throwable thrown = catchThrowable(() -> api.callPermalinkLatest(value));
+        final Throwable thrown = catchThrowable(() -> api.getPermalinkLatest(value));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
         GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
-    void callPermalinkLatestBySuffixPath_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void getPermalinkLatestBySuffixPath_shouldReturnTheLocation_whenResponseIsARedirect() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(302, null, "Location", "https://gitlab.example.test/files/1"));
 
-        api().callPermalinkLatestBySuffixPath("group/sub/project", "suffix_path");
+        final URI location = api().getPermalinkLatestBySuffixPath("group/sub/project", "suffix_path");
 
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertThat(location).hasToString("https://gitlab.example.test/files/1");
+    }
+
+    @Test
+    void getPermalinkLatestBySuffixPath_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
+        when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        final long written = api().getPermalinkLatestBySuffixPath("group/sub/project", "suffix_path", out);
+
         assertSoftly(softly -> {
-            softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest/suffix_path");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(written).isEqualTo(3L);
+            softly.assertThat(out).hasToString("abc");
         });
     }
 
     @Test
-    void callPermalinkLatestBySuffixPath_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
-        when(transport.execute(any())).thenReturn(response(404, null));
+    void getPermalinkLatestBySuffixPath_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory)
+            throws Exception {
+        when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
+        final Path target = directory.resolve("download.bin");
 
-        final Throwable thrown =
-                catchThrowable(() -> api().callPermalinkLatestBySuffixPath("group/sub/project", "suffix_path"));
+        final Path written = api().getPermalinkLatestBySuffixPath("group/sub/project", "suffix_path", target);
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(written).hasContent("abc");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", " "})
-    void callPermalinkLatestBySuffixPath_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+    void getPermalinkLatestBySuffixPath_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
         final GitLabProjectReleasesApi api = api();
 
-        final Throwable thrown = catchThrowable(() -> api.callPermalinkLatestBySuffixPath(value, "suffix_path"));
+        final Throwable thrown = catchThrowable(() -> api.getPermalinkLatestBySuffixPath(value, "suffix_path"));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
         GitLabApiTestClients.verifyNoRequest(transport);

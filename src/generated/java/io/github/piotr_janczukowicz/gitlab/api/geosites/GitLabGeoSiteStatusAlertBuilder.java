@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoSiteStatusAlertBuilder {
 
-    private String alertManagementMetricImageUploadsCount;
-    private String alertManagementMetricImageUploadsChecksumTotalCount;
-    private String alertManagementMetricImageUploadsChecksummedCount;
-    private String alertManagementMetricImageUploadsChecksumFailedCount;
-    private String alertManagementMetricImageUploadsSyncedCount;
-    private String alertManagementMetricImageUploadsFailedCount;
-    private String alertManagementMetricImageUploadsRegistryCount;
-    private String alertManagementMetricImageUploadsVerificationTotalCount;
-    private String alertManagementMetricImageUploadsVerifiedCount;
-    private String alertManagementMetricImageUploadsVerificationFailedCount;
-    private String alertManagementMetricImageUploadsOldestUnsyncedTime;
+    private Integer alertManagementMetricImageUploadsCount;
+    private Integer alertManagementMetricImageUploadsChecksumTotalCount;
+    private Integer alertManagementMetricImageUploadsChecksummedCount;
+    private Integer alertManagementMetricImageUploadsChecksumFailedCount;
+    private Integer alertManagementMetricImageUploadsSyncedCount;
+    private Integer alertManagementMetricImageUploadsFailedCount;
+    private Integer alertManagementMetricImageUploadsRegistryCount;
+    private Integer alertManagementMetricImageUploadsVerificationTotalCount;
+    private Integer alertManagementMetricImageUploadsVerifiedCount;
+    private Integer alertManagementMetricImageUploadsVerificationFailedCount;
+    private Integer alertManagementMetricImageUploadsOldestUnsyncedTime;
     private String alertManagementMetricImageUploadsSyncedInPercentage;
     private String alertManagementMetricImageUploadsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoSiteStatusAlertBuilder {
                 .alertManagementMetricImageUploadsVerifiedInPercentage(from.alertManagementMetricImageUploadsVerifiedInPercentage());
     }
 
-    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsCount(final String alertManagementMetricImageUploadsCount) {
+    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsCount(final Integer alertManagementMetricImageUploadsCount) {
         this.alertManagementMetricImageUploadsCount = alertManagementMetricImageUploadsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsChecksumTotalCount(final String alertManagementMetricImageUploadsChecksumTotalCount) {
+    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsChecksumTotalCount(final Integer alertManagementMetricImageUploadsChecksumTotalCount) {
         this.alertManagementMetricImageUploadsChecksumTotalCount = alertManagementMetricImageUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsChecksummedCount(final String alertManagementMetricImageUploadsChecksummedCount) {
+    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsChecksummedCount(final Integer alertManagementMetricImageUploadsChecksummedCount) {
         this.alertManagementMetricImageUploadsChecksummedCount = alertManagementMetricImageUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsChecksumFailedCount(final String alertManagementMetricImageUploadsChecksumFailedCount) {
+    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsChecksumFailedCount(final Integer alertManagementMetricImageUploadsChecksumFailedCount) {
         this.alertManagementMetricImageUploadsChecksumFailedCount = alertManagementMetricImageUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsSyncedCount(final String alertManagementMetricImageUploadsSyncedCount) {
+    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsSyncedCount(final Integer alertManagementMetricImageUploadsSyncedCount) {
         this.alertManagementMetricImageUploadsSyncedCount = alertManagementMetricImageUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsFailedCount(final String alertManagementMetricImageUploadsFailedCount) {
+    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsFailedCount(final Integer alertManagementMetricImageUploadsFailedCount) {
         this.alertManagementMetricImageUploadsFailedCount = alertManagementMetricImageUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsRegistryCount(final String alertManagementMetricImageUploadsRegistryCount) {
+    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsRegistryCount(final Integer alertManagementMetricImageUploadsRegistryCount) {
         this.alertManagementMetricImageUploadsRegistryCount = alertManagementMetricImageUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsVerificationTotalCount(final String alertManagementMetricImageUploadsVerificationTotalCount) {
+    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsVerificationTotalCount(final Integer alertManagementMetricImageUploadsVerificationTotalCount) {
         this.alertManagementMetricImageUploadsVerificationTotalCount = alertManagementMetricImageUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsVerifiedCount(final String alertManagementMetricImageUploadsVerifiedCount) {
+    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsVerifiedCount(final Integer alertManagementMetricImageUploadsVerifiedCount) {
         this.alertManagementMetricImageUploadsVerifiedCount = alertManagementMetricImageUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsVerificationFailedCount(final String alertManagementMetricImageUploadsVerificationFailedCount) {
+    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsVerificationFailedCount(final Integer alertManagementMetricImageUploadsVerificationFailedCount) {
         this.alertManagementMetricImageUploadsVerificationFailedCount = alertManagementMetricImageUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsOldestUnsyncedTime(final String alertManagementMetricImageUploadsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusAlertBuilder alertManagementMetricImageUploadsOldestUnsyncedTime(final Integer alertManagementMetricImageUploadsOldestUnsyncedTime) {
         this.alertManagementMetricImageUploadsOldestUnsyncedTime = alertManagementMetricImageUploadsOldestUnsyncedTime;
         return this;
     }

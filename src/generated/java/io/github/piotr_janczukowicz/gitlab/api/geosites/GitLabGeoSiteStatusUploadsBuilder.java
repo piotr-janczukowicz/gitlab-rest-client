@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoSiteStatusUploadsBuilder {
 
-    private String uploadsCount;
-    private String uploadsChecksumTotalCount;
-    private String uploadsChecksummedCount;
-    private String uploadsChecksumFailedCount;
-    private String uploadsSyncedCount;
-    private String uploadsFailedCount;
-    private String uploadsRegistryCount;
-    private String uploadsVerificationTotalCount;
-    private String uploadsVerifiedCount;
-    private String uploadsVerificationFailedCount;
-    private String uploadsOldestUnsyncedTime;
+    private Integer uploadsCount;
+    private Integer uploadsChecksumTotalCount;
+    private Integer uploadsChecksummedCount;
+    private Integer uploadsChecksumFailedCount;
+    private Integer uploadsSyncedCount;
+    private Integer uploadsFailedCount;
+    private Integer uploadsRegistryCount;
+    private Integer uploadsVerificationTotalCount;
+    private Integer uploadsVerifiedCount;
+    private Integer uploadsVerificationFailedCount;
+    private Integer uploadsOldestUnsyncedTime;
     private String uploadsSyncedInPercentage;
     private String uploadsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoSiteStatusUploadsBuilder {
                 .uploadsVerifiedInPercentage(from.uploadsVerifiedInPercentage());
     }
 
-    public GitLabGeoSiteStatusUploadsBuilder uploadsCount(final String uploadsCount) {
+    public GitLabGeoSiteStatusUploadsBuilder uploadsCount(final Integer uploadsCount) {
         this.uploadsCount = uploadsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUploadsBuilder uploadsChecksumTotalCount(final String uploadsChecksumTotalCount) {
+    public GitLabGeoSiteStatusUploadsBuilder uploadsChecksumTotalCount(final Integer uploadsChecksumTotalCount) {
         this.uploadsChecksumTotalCount = uploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUploadsBuilder uploadsChecksummedCount(final String uploadsChecksummedCount) {
+    public GitLabGeoSiteStatusUploadsBuilder uploadsChecksummedCount(final Integer uploadsChecksummedCount) {
         this.uploadsChecksummedCount = uploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUploadsBuilder uploadsChecksumFailedCount(final String uploadsChecksumFailedCount) {
+    public GitLabGeoSiteStatusUploadsBuilder uploadsChecksumFailedCount(final Integer uploadsChecksumFailedCount) {
         this.uploadsChecksumFailedCount = uploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUploadsBuilder uploadsSyncedCount(final String uploadsSyncedCount) {
+    public GitLabGeoSiteStatusUploadsBuilder uploadsSyncedCount(final Integer uploadsSyncedCount) {
         this.uploadsSyncedCount = uploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUploadsBuilder uploadsFailedCount(final String uploadsFailedCount) {
+    public GitLabGeoSiteStatusUploadsBuilder uploadsFailedCount(final Integer uploadsFailedCount) {
         this.uploadsFailedCount = uploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUploadsBuilder uploadsRegistryCount(final String uploadsRegistryCount) {
+    public GitLabGeoSiteStatusUploadsBuilder uploadsRegistryCount(final Integer uploadsRegistryCount) {
         this.uploadsRegistryCount = uploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUploadsBuilder uploadsVerificationTotalCount(final String uploadsVerificationTotalCount) {
+    public GitLabGeoSiteStatusUploadsBuilder uploadsVerificationTotalCount(final Integer uploadsVerificationTotalCount) {
         this.uploadsVerificationTotalCount = uploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUploadsBuilder uploadsVerifiedCount(final String uploadsVerifiedCount) {
+    public GitLabGeoSiteStatusUploadsBuilder uploadsVerifiedCount(final Integer uploadsVerifiedCount) {
         this.uploadsVerifiedCount = uploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUploadsBuilder uploadsVerificationFailedCount(final String uploadsVerificationFailedCount) {
+    public GitLabGeoSiteStatusUploadsBuilder uploadsVerificationFailedCount(final Integer uploadsVerificationFailedCount) {
         this.uploadsVerificationFailedCount = uploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUploadsBuilder uploadsOldestUnsyncedTime(final String uploadsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusUploadsBuilder uploadsOldestUnsyncedTime(final Integer uploadsOldestUnsyncedTime) {
         this.uploadsOldestUnsyncedTime = uploadsOldestUnsyncedTime;
         return this;
     }

@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.groupintegrations;
 
 import java.util.List;
+import java.util.Map;
 
 public final class GroupIntegrationsCatalogFixtures {
 
@@ -190,6 +191,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .wikiPageEvents(true)
                 .deploymentEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -290,6 +292,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .vulnerabilityEvents(true)
                 .alertEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -321,6 +324,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -427,6 +431,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .confidentialWorkItemEvents(true)
                 .vulnerabilityEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -468,6 +473,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .confidentialWorkItemEvents(true)
                 .vulnerabilityEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -497,6 +503,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -576,6 +583,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -640,6 +648,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .vulnerabilityEvents(true)
                 .alertEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -675,6 +684,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .notifyOnlyBrokenPipelines(true)
                 .notifyOnlyWhenPipelineStatusChanges(true)
                 .branchesToBeNotified("branches_to_be_notified")
+                .disableLinkPreviews(true)
                 .pushEvents(true)
                 .issuesEvents(true)
                 .confidentialIssuesEvents(true)
@@ -689,6 +699,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .confidentialWorkItemEvents(true)
                 .vulnerabilityEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -710,6 +721,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -731,6 +743,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 

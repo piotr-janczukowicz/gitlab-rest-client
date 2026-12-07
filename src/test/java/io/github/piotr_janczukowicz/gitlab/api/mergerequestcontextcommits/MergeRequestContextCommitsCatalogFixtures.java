@@ -68,7 +68,7 @@ public final class MergeRequestContextCommitsCatalogFixtures {
                 .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
                 .webUrl("https://gitlab.example.com/root")
                 .statusTooltipHtml("status_tooltip_html")
-                .showStatus("show_status")
+                .showStatus(true)
                 .availability("availability")
                 .path("/root")
                 .build();

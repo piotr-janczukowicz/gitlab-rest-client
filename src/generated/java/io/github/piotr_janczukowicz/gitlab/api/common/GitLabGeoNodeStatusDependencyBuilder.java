@@ -5,50 +5,50 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusDependencyBuilder {
 
-    private String dependencyListExportPartUploadsCount;
-    private String dependencyListExportPartUploadsChecksumTotalCount;
-    private String dependencyListExportPartUploadsChecksummedCount;
-    private String dependencyListExportPartUploadsChecksumFailedCount;
-    private String dependencyListExportPartUploadsSyncedCount;
-    private String dependencyListExportPartUploadsFailedCount;
-    private String dependencyListExportPartUploadsRegistryCount;
-    private String dependencyListExportPartUploadsVerificationTotalCount;
-    private String dependencyListExportPartUploadsVerifiedCount;
-    private String dependencyListExportPartUploadsVerificationFailedCount;
-    private String dependencyListExportPartUploadsOldestUnsyncedTime;
-    private String dependencyListExportUploadsCount;
-    private String dependencyListExportUploadsChecksumTotalCount;
-    private String dependencyListExportUploadsChecksummedCount;
-    private String dependencyListExportUploadsChecksumFailedCount;
-    private String dependencyListExportUploadsSyncedCount;
-    private String dependencyListExportUploadsFailedCount;
-    private String dependencyListExportUploadsRegistryCount;
-    private String dependencyListExportUploadsVerificationTotalCount;
-    private String dependencyListExportUploadsVerifiedCount;
-    private String dependencyListExportUploadsVerificationFailedCount;
-    private String dependencyListExportUploadsOldestUnsyncedTime;
-    private String dependencyProxyBlobsCount;
-    private String dependencyProxyBlobsChecksumTotalCount;
-    private String dependencyProxyBlobsChecksummedCount;
-    private String dependencyProxyBlobsChecksumFailedCount;
-    private String dependencyProxyBlobsSyncedCount;
-    private String dependencyProxyBlobsFailedCount;
-    private String dependencyProxyBlobsRegistryCount;
-    private String dependencyProxyBlobsVerificationTotalCount;
-    private String dependencyProxyBlobsVerifiedCount;
-    private String dependencyProxyBlobsVerificationFailedCount;
-    private String dependencyProxyBlobsOldestUnsyncedTime;
-    private String dependencyProxyManifestsCount;
-    private String dependencyProxyManifestsChecksumTotalCount;
-    private String dependencyProxyManifestsChecksummedCount;
-    private String dependencyProxyManifestsChecksumFailedCount;
-    private String dependencyProxyManifestsSyncedCount;
-    private String dependencyProxyManifestsFailedCount;
-    private String dependencyProxyManifestsRegistryCount;
-    private String dependencyProxyManifestsVerificationTotalCount;
-    private String dependencyProxyManifestsVerifiedCount;
-    private String dependencyProxyManifestsVerificationFailedCount;
-    private String dependencyProxyManifestsOldestUnsyncedTime;
+    private Integer dependencyListExportPartUploadsCount;
+    private Integer dependencyListExportPartUploadsChecksumTotalCount;
+    private Integer dependencyListExportPartUploadsChecksummedCount;
+    private Integer dependencyListExportPartUploadsChecksumFailedCount;
+    private Integer dependencyListExportPartUploadsSyncedCount;
+    private Integer dependencyListExportPartUploadsFailedCount;
+    private Integer dependencyListExportPartUploadsRegistryCount;
+    private Integer dependencyListExportPartUploadsVerificationTotalCount;
+    private Integer dependencyListExportPartUploadsVerifiedCount;
+    private Integer dependencyListExportPartUploadsVerificationFailedCount;
+    private Integer dependencyListExportPartUploadsOldestUnsyncedTime;
+    private Integer dependencyListExportUploadsCount;
+    private Integer dependencyListExportUploadsChecksumTotalCount;
+    private Integer dependencyListExportUploadsChecksummedCount;
+    private Integer dependencyListExportUploadsChecksumFailedCount;
+    private Integer dependencyListExportUploadsSyncedCount;
+    private Integer dependencyListExportUploadsFailedCount;
+    private Integer dependencyListExportUploadsRegistryCount;
+    private Integer dependencyListExportUploadsVerificationTotalCount;
+    private Integer dependencyListExportUploadsVerifiedCount;
+    private Integer dependencyListExportUploadsVerificationFailedCount;
+    private Integer dependencyListExportUploadsOldestUnsyncedTime;
+    private Integer dependencyProxyBlobsCount;
+    private Integer dependencyProxyBlobsChecksumTotalCount;
+    private Integer dependencyProxyBlobsChecksummedCount;
+    private Integer dependencyProxyBlobsChecksumFailedCount;
+    private Integer dependencyProxyBlobsSyncedCount;
+    private Integer dependencyProxyBlobsFailedCount;
+    private Integer dependencyProxyBlobsRegistryCount;
+    private Integer dependencyProxyBlobsVerificationTotalCount;
+    private Integer dependencyProxyBlobsVerifiedCount;
+    private Integer dependencyProxyBlobsVerificationFailedCount;
+    private Integer dependencyProxyBlobsOldestUnsyncedTime;
+    private Integer dependencyProxyManifestsCount;
+    private Integer dependencyProxyManifestsChecksumTotalCount;
+    private Integer dependencyProxyManifestsChecksummedCount;
+    private Integer dependencyProxyManifestsChecksumFailedCount;
+    private Integer dependencyProxyManifestsSyncedCount;
+    private Integer dependencyProxyManifestsFailedCount;
+    private Integer dependencyProxyManifestsRegistryCount;
+    private Integer dependencyProxyManifestsVerificationTotalCount;
+    private Integer dependencyProxyManifestsVerifiedCount;
+    private Integer dependencyProxyManifestsVerificationFailedCount;
+    private Integer dependencyProxyManifestsOldestUnsyncedTime;
     private String dependencyListExportPartUploadsSyncedInPercentage;
     private String dependencyListExportPartUploadsVerifiedInPercentage;
     private String dependencyListExportUploadsSyncedInPercentage;
@@ -120,222 +120,222 @@ public final class GitLabGeoNodeStatusDependencyBuilder {
                 .dependencyProxyManifestsVerifiedInPercentage(from.dependencyProxyManifestsVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsCount(final String dependencyListExportPartUploadsCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsCount(final Integer dependencyListExportPartUploadsCount) {
         this.dependencyListExportPartUploadsCount = dependencyListExportPartUploadsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsChecksumTotalCount(final String dependencyListExportPartUploadsChecksumTotalCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsChecksumTotalCount(final Integer dependencyListExportPartUploadsChecksumTotalCount) {
         this.dependencyListExportPartUploadsChecksumTotalCount = dependencyListExportPartUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsChecksummedCount(final String dependencyListExportPartUploadsChecksummedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsChecksummedCount(final Integer dependencyListExportPartUploadsChecksummedCount) {
         this.dependencyListExportPartUploadsChecksummedCount = dependencyListExportPartUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsChecksumFailedCount(final String dependencyListExportPartUploadsChecksumFailedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsChecksumFailedCount(final Integer dependencyListExportPartUploadsChecksumFailedCount) {
         this.dependencyListExportPartUploadsChecksumFailedCount = dependencyListExportPartUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsSyncedCount(final String dependencyListExportPartUploadsSyncedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsSyncedCount(final Integer dependencyListExportPartUploadsSyncedCount) {
         this.dependencyListExportPartUploadsSyncedCount = dependencyListExportPartUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsFailedCount(final String dependencyListExportPartUploadsFailedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsFailedCount(final Integer dependencyListExportPartUploadsFailedCount) {
         this.dependencyListExportPartUploadsFailedCount = dependencyListExportPartUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsRegistryCount(final String dependencyListExportPartUploadsRegistryCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsRegistryCount(final Integer dependencyListExportPartUploadsRegistryCount) {
         this.dependencyListExportPartUploadsRegistryCount = dependencyListExportPartUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsVerificationTotalCount(final String dependencyListExportPartUploadsVerificationTotalCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsVerificationTotalCount(final Integer dependencyListExportPartUploadsVerificationTotalCount) {
         this.dependencyListExportPartUploadsVerificationTotalCount = dependencyListExportPartUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsVerifiedCount(final String dependencyListExportPartUploadsVerifiedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsVerifiedCount(final Integer dependencyListExportPartUploadsVerifiedCount) {
         this.dependencyListExportPartUploadsVerifiedCount = dependencyListExportPartUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsVerificationFailedCount(final String dependencyListExportPartUploadsVerificationFailedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsVerificationFailedCount(final Integer dependencyListExportPartUploadsVerificationFailedCount) {
         this.dependencyListExportPartUploadsVerificationFailedCount = dependencyListExportPartUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsOldestUnsyncedTime(final String dependencyListExportPartUploadsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportPartUploadsOldestUnsyncedTime(final Integer dependencyListExportPartUploadsOldestUnsyncedTime) {
         this.dependencyListExportPartUploadsOldestUnsyncedTime = dependencyListExportPartUploadsOldestUnsyncedTime;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsCount(final String dependencyListExportUploadsCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsCount(final Integer dependencyListExportUploadsCount) {
         this.dependencyListExportUploadsCount = dependencyListExportUploadsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsChecksumTotalCount(final String dependencyListExportUploadsChecksumTotalCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsChecksumTotalCount(final Integer dependencyListExportUploadsChecksumTotalCount) {
         this.dependencyListExportUploadsChecksumTotalCount = dependencyListExportUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsChecksummedCount(final String dependencyListExportUploadsChecksummedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsChecksummedCount(final Integer dependencyListExportUploadsChecksummedCount) {
         this.dependencyListExportUploadsChecksummedCount = dependencyListExportUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsChecksumFailedCount(final String dependencyListExportUploadsChecksumFailedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsChecksumFailedCount(final Integer dependencyListExportUploadsChecksumFailedCount) {
         this.dependencyListExportUploadsChecksumFailedCount = dependencyListExportUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsSyncedCount(final String dependencyListExportUploadsSyncedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsSyncedCount(final Integer dependencyListExportUploadsSyncedCount) {
         this.dependencyListExportUploadsSyncedCount = dependencyListExportUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsFailedCount(final String dependencyListExportUploadsFailedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsFailedCount(final Integer dependencyListExportUploadsFailedCount) {
         this.dependencyListExportUploadsFailedCount = dependencyListExportUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsRegistryCount(final String dependencyListExportUploadsRegistryCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsRegistryCount(final Integer dependencyListExportUploadsRegistryCount) {
         this.dependencyListExportUploadsRegistryCount = dependencyListExportUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsVerificationTotalCount(final String dependencyListExportUploadsVerificationTotalCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsVerificationTotalCount(final Integer dependencyListExportUploadsVerificationTotalCount) {
         this.dependencyListExportUploadsVerificationTotalCount = dependencyListExportUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsVerifiedCount(final String dependencyListExportUploadsVerifiedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsVerifiedCount(final Integer dependencyListExportUploadsVerifiedCount) {
         this.dependencyListExportUploadsVerifiedCount = dependencyListExportUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsVerificationFailedCount(final String dependencyListExportUploadsVerificationFailedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsVerificationFailedCount(final Integer dependencyListExportUploadsVerificationFailedCount) {
         this.dependencyListExportUploadsVerificationFailedCount = dependencyListExportUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsOldestUnsyncedTime(final String dependencyListExportUploadsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyListExportUploadsOldestUnsyncedTime(final Integer dependencyListExportUploadsOldestUnsyncedTime) {
         this.dependencyListExportUploadsOldestUnsyncedTime = dependencyListExportUploadsOldestUnsyncedTime;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsCount(final String dependencyProxyBlobsCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsCount(final Integer dependencyProxyBlobsCount) {
         this.dependencyProxyBlobsCount = dependencyProxyBlobsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsChecksumTotalCount(final String dependencyProxyBlobsChecksumTotalCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsChecksumTotalCount(final Integer dependencyProxyBlobsChecksumTotalCount) {
         this.dependencyProxyBlobsChecksumTotalCount = dependencyProxyBlobsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsChecksummedCount(final String dependencyProxyBlobsChecksummedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsChecksummedCount(final Integer dependencyProxyBlobsChecksummedCount) {
         this.dependencyProxyBlobsChecksummedCount = dependencyProxyBlobsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsChecksumFailedCount(final String dependencyProxyBlobsChecksumFailedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsChecksumFailedCount(final Integer dependencyProxyBlobsChecksumFailedCount) {
         this.dependencyProxyBlobsChecksumFailedCount = dependencyProxyBlobsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsSyncedCount(final String dependencyProxyBlobsSyncedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsSyncedCount(final Integer dependencyProxyBlobsSyncedCount) {
         this.dependencyProxyBlobsSyncedCount = dependencyProxyBlobsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsFailedCount(final String dependencyProxyBlobsFailedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsFailedCount(final Integer dependencyProxyBlobsFailedCount) {
         this.dependencyProxyBlobsFailedCount = dependencyProxyBlobsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsRegistryCount(final String dependencyProxyBlobsRegistryCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsRegistryCount(final Integer dependencyProxyBlobsRegistryCount) {
         this.dependencyProxyBlobsRegistryCount = dependencyProxyBlobsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsVerificationTotalCount(final String dependencyProxyBlobsVerificationTotalCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsVerificationTotalCount(final Integer dependencyProxyBlobsVerificationTotalCount) {
         this.dependencyProxyBlobsVerificationTotalCount = dependencyProxyBlobsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsVerifiedCount(final String dependencyProxyBlobsVerifiedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsVerifiedCount(final Integer dependencyProxyBlobsVerifiedCount) {
         this.dependencyProxyBlobsVerifiedCount = dependencyProxyBlobsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsVerificationFailedCount(final String dependencyProxyBlobsVerificationFailedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsVerificationFailedCount(final Integer dependencyProxyBlobsVerificationFailedCount) {
         this.dependencyProxyBlobsVerificationFailedCount = dependencyProxyBlobsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsOldestUnsyncedTime(final String dependencyProxyBlobsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyBlobsOldestUnsyncedTime(final Integer dependencyProxyBlobsOldestUnsyncedTime) {
         this.dependencyProxyBlobsOldestUnsyncedTime = dependencyProxyBlobsOldestUnsyncedTime;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsCount(final String dependencyProxyManifestsCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsCount(final Integer dependencyProxyManifestsCount) {
         this.dependencyProxyManifestsCount = dependencyProxyManifestsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsChecksumTotalCount(final String dependencyProxyManifestsChecksumTotalCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsChecksumTotalCount(final Integer dependencyProxyManifestsChecksumTotalCount) {
         this.dependencyProxyManifestsChecksumTotalCount = dependencyProxyManifestsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsChecksummedCount(final String dependencyProxyManifestsChecksummedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsChecksummedCount(final Integer dependencyProxyManifestsChecksummedCount) {
         this.dependencyProxyManifestsChecksummedCount = dependencyProxyManifestsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsChecksumFailedCount(final String dependencyProxyManifestsChecksumFailedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsChecksumFailedCount(final Integer dependencyProxyManifestsChecksumFailedCount) {
         this.dependencyProxyManifestsChecksumFailedCount = dependencyProxyManifestsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsSyncedCount(final String dependencyProxyManifestsSyncedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsSyncedCount(final Integer dependencyProxyManifestsSyncedCount) {
         this.dependencyProxyManifestsSyncedCount = dependencyProxyManifestsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsFailedCount(final String dependencyProxyManifestsFailedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsFailedCount(final Integer dependencyProxyManifestsFailedCount) {
         this.dependencyProxyManifestsFailedCount = dependencyProxyManifestsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsRegistryCount(final String dependencyProxyManifestsRegistryCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsRegistryCount(final Integer dependencyProxyManifestsRegistryCount) {
         this.dependencyProxyManifestsRegistryCount = dependencyProxyManifestsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsVerificationTotalCount(final String dependencyProxyManifestsVerificationTotalCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsVerificationTotalCount(final Integer dependencyProxyManifestsVerificationTotalCount) {
         this.dependencyProxyManifestsVerificationTotalCount = dependencyProxyManifestsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsVerifiedCount(final String dependencyProxyManifestsVerifiedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsVerifiedCount(final Integer dependencyProxyManifestsVerifiedCount) {
         this.dependencyProxyManifestsVerifiedCount = dependencyProxyManifestsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsVerificationFailedCount(final String dependencyProxyManifestsVerificationFailedCount) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsVerificationFailedCount(final Integer dependencyProxyManifestsVerificationFailedCount) {
         this.dependencyProxyManifestsVerificationFailedCount = dependencyProxyManifestsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsOldestUnsyncedTime(final String dependencyProxyManifestsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusDependencyBuilder dependencyProxyManifestsOldestUnsyncedTime(final Integer dependencyProxyManifestsOldestUnsyncedTime) {
         this.dependencyProxyManifestsOldestUnsyncedTime = dependencyProxyManifestsOldestUnsyncedTime;
         return this;
     }

@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAuditEvent;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipeline;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequest;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProject;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectImportStatus;
@@ -669,14 +670,17 @@ class GitLabProjectApiTest {
     }
 
     @Test
-    void createDependencyListExport_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void createDependencyListExport_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200, FileUtils.readString(GitLabDependencyListExport.class, "dependency-list-export.json")));
 
-        api().createDependencyListExport(
+        final GitLabDependencyListExport result = api().createDependencyListExport(
                         "group/sub/project", ProjectsCatalogFixtures.projectCreateDependencyListExportPayload());
-
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.dependencyListExport());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/dependency_list_exports");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"send_email\":");
@@ -737,13 +741,16 @@ class GitLabProjectApiTest {
     }
 
     @Test
-    void createDependencyListExportWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void createDependencyListExportWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200, FileUtils.readString(GitLabDependencyListExport.class, "dependency-list-export.json")));
 
-        api().createDependencyListExport("group/sub/project");
-
+        final GitLabDependencyListExport result = api().createDependencyListExport("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.dependencyListExport());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/dependency_list_exports");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -2009,13 +2016,20 @@ class GitLabProjectApiTest {
     }
 
     @Test
-    void callMlMlflowApiMlflowArtifactsArtifacts_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void getMlMlflowApiMlflowArtifactsArtifacts_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(
+                                GitLabMlMlflowArtifactsArtifactsList.class,
+                                "ml-mlflow-artifacts-artifacts-list.json")));
 
-        api().callMlMlflowApiMlflowArtifactsArtifacts("group/sub/project");
-
+        final GitLabMlMlflowArtifactsArtifactsList result =
+                api().getMlMlflowApiMlflowArtifactsArtifacts("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowArtifactsArtifactsList());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow-artifacts/artifacts");
@@ -2024,33 +2038,38 @@ class GitLabProjectApiTest {
     }
 
     @Test
-    void callMlMlflowApiMlflowArtifactsArtifacts_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void getMlMlflowApiMlflowArtifactsArtifacts_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown =
-                catchThrowable(() -> api().callMlMlflowApiMlflowArtifactsArtifacts("group/sub/project"));
+                catchThrowable(() -> api().getMlMlflowApiMlflowArtifactsArtifacts("group/sub/project"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
     }
 
     @Test
-    void callMlMlflowApiMlflowArtifactsArtifacts_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void getMlMlflowApiMlflowArtifactsArtifacts_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(
+                                GitLabMlMlflowArtifactsArtifactsList.class,
+                                "ml-mlflow-artifacts-artifacts-list.json")));
 
-        api().callMlMlflowApiMlflowArtifactsArtifacts(
+        api().getMlMlflowApiMlflowArtifactsArtifacts(
                         "group/sub/project",
-                        ProjectsCatalogFixtures.projectCallMlMlflowApiMlflowArtifactsArtifactsFilter());
-
+                        ProjectsCatalogFixtures.projectGetMlMlflowApiMlflowArtifactsArtifactsFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertThat(request.uri()).hasParameter("path", "path");
     }
 
     @Test
-    void callMlMlflowApiMlflowArtifactsArtifacts_shouldRefuseNull_whenFilterIsNull() throws Exception {
+    void getMlMlflowApiMlflowArtifactsArtifacts_shouldRefuseNull_whenFilterIsNull() throws Exception {
         final GitLabProjectApi api = api();
 
         final Throwable thrown =
-                catchThrowable(() -> api.callMlMlflowApiMlflowArtifactsArtifacts("group/sub/project", null));
+                catchThrowable(() -> api.getMlMlflowApiMlflowArtifactsArtifacts("group/sub/project", null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
         GitLabApiTestClients.verifyNoRequest(transport);
@@ -2058,11 +2077,11 @@ class GitLabProjectApiTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", " "})
-    void callMlMlflowApiMlflowArtifactsArtifacts_shouldRefuse_whenAPathVariableIsBlank(final String value)
+    void getMlMlflowApiMlflowArtifactsArtifacts_shouldRefuse_whenAPathVariableIsBlank(final String value)
             throws Exception {
         final GitLabProjectApi api = api();
 
-        final Throwable thrown = catchThrowable(() -> api.callMlMlflowApiMlflowArtifactsArtifacts(value));
+        final Throwable thrown = catchThrowable(() -> api.getMlMlflowApiMlflowArtifactsArtifacts(value));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
         GitLabApiTestClients.verifyNoRequest(transport);

@@ -8,7 +8,7 @@ public final class DatabaseMigrationsCatalogFixtures {
 
     public static GitLabDatabaseMigrationsCreatePayload databaseMigrationsCreatePayload() {
         return GitLabDatabaseMigrationsCreatePayloadBuilder.builder()
-                .database(GitLabDatabaseMigrationsCreateDatabase.MAIN)
+                .database(GitLabDatabaseMigrationsCreateDatabase.CI)
                 .build();
     }
 }

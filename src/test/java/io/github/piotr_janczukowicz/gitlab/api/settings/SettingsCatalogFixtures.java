@@ -35,6 +35,7 @@ public final class SettingsCatalogFixtures {
                 .other(applicationSettingOther())
                 .otherMore(applicationSettingOtherMore())
                 .otherFurther(applicationSettingOtherFurther())
+                .otherAdditional(applicationSettingOtherAdditional())
                 .build();
     }
 
@@ -294,6 +295,11 @@ public final class SettingsCatalogFixtures {
                 .lockDuoExternalAgentsEnabled(true)
                 .lockDuoCodeSuggestionsEnabled(true)
                 .lockBuiltInProjectTemplatesEnabled(true)
+                .lockAiGovernanceEnabled(true)
+                .lockAiAuditEventsStorageEnabled(true)
+                .lockAiGovernanceDapDashboardEnabled(true)
+                .lockAiGovernanceExternalAgentsDashboardEnabled(true)
+                .lockAiGovernanceMcpAuditingEnabled(true)
                 .build();
     }
 
@@ -497,6 +503,20 @@ public final class SettingsCatalogFixtures {
                 .pagesUniqueDomainDefaultEnabled("pages_unique_domain_default_enabled")
                 .pagesExtraDeploymentsDefaultExpirySeconds("pages_extra_deployments_default_expiry_seconds")
                 .pagesDomainCreateLimit("pages_domain_create_limit")
+                .build();
+    }
+
+    public static GitLabApplicationSettingOtherAdditional applicationSettingOtherAdditional() {
+        return GitLabApplicationSettingOtherAdditionalBuilder.builder()
+                .repositoryReadRequestLimit(1)
+                .repositoryReadRequestLimitUnauthenticated(1)
+                .repositoryReadRequestLimitUnauthenticatedPerNamespace(1)
+                .participantWalkSecondsLimit("participant_walk_seconds_limit")
+                .aiGovernanceEnabled(true)
+                .aiAuditEventsStorageEnabled(true)
+                .aiGovernanceDapDashboardEnabled(true)
+                .aiGovernanceExternalAgentsDashboardEnabled(true)
+                .aiGovernanceMcpAuditingEnabled(true)
                 .build();
     }
 
@@ -1268,6 +1288,11 @@ public final class SettingsCatalogFixtures {
                 .lockResourceAccessTokenNotifyInherited("lock_resource_access_token_notify_inherited")
                 .lockMembershipsToLdap("lock_memberships_to_ldap")
                 .lockModelPromptCacheEnabled("lock_model_prompt_cache_enabled")
+                .lockAiGovernanceEnabled(true)
+                .lockAiAuditEventsStorageEnabled(true)
+                .lockAiGovernanceDapDashboardEnabled(true)
+                .lockAiGovernanceExternalAgentsDashboardEnabled(true)
+                .lockAiGovernanceMcpAuditingEnabled(true)
                 .build();
     }
 
@@ -1490,6 +1515,15 @@ public final class SettingsCatalogFixtures {
                 .elasticMigrationWorkerEnabled("elastic_migration_worker_enabled")
                 .displayGitlabCreditsUserData("display_gitlab_credits_user_data")
                 .vacProjectIdsRaw("vac_project_ids_raw")
+                .participantWalkSecondsLimit(1)
+                .repositoryReadRequestLimit(1)
+                .repositoryReadRequestLimitUnauthenticated(1)
+                .repositoryReadRequestLimitUnauthenticatedPerNamespace(1)
+                .aiGovernanceEnabled(true)
+                .aiAuditEventsStorageEnabled(true)
+                .aiGovernanceDapDashboardEnabled(true)
+                .aiGovernanceExternalAgentsDashboardEnabled(true)
+                .aiGovernanceMcpAuditingEnabled(true)
                 .build();
     }
 

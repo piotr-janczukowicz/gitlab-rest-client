@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.groupintegrations;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
+import java.util.Map;
 
 @Generated
 public final class GitLabGroupIntegrationsPumblePayloadBuilder {
@@ -21,6 +22,7 @@ public final class GitLabGroupIntegrationsPumblePayloadBuilder {
     private Boolean pipelineEvents;
     private Boolean wikiPageEvents;
     private Boolean useInheritedSettings;
+    private Map<String, Object> filter;
 
     private GitLabGroupIntegrationsPumblePayloadBuilder() {}
 
@@ -45,7 +47,8 @@ public final class GitLabGroupIntegrationsPumblePayloadBuilder {
                 .tagPushEvents(from.tagPushEvents())
                 .pipelineEvents(from.pipelineEvents())
                 .wikiPageEvents(from.wikiPageEvents())
-                .useInheritedSettings(from.useInheritedSettings());
+                .useInheritedSettings(from.useInheritedSettings())
+                .filter(from.filter());
     }
 
     public GitLabGroupIntegrationsPumblePayloadBuilder webhook(final String webhook) {
@@ -128,7 +131,12 @@ public final class GitLabGroupIntegrationsPumblePayloadBuilder {
         return this;
     }
 
+    public GitLabGroupIntegrationsPumblePayloadBuilder filter(final Map<String, Object> filter) {
+        this.filter = filter;
+        return this;
+    }
+
     public GitLabGroupIntegrationsPumblePayload build() {
-        return new GitLabGroupIntegrationsPumblePayload(webhook, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, pushEvents, issuesEvents, confidentialIssuesEvents, workItemEvents, confidentialWorkItemEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, useInheritedSettings);
+        return new GitLabGroupIntegrationsPumblePayload(webhook, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, pushEvents, issuesEvents, confidentialIssuesEvents, workItemEvents, confidentialWorkItemEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, useInheritedSettings, filter);
     }
 }

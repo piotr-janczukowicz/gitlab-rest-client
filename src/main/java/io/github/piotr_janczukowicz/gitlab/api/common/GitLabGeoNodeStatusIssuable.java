@@ -5,16 +5,16 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabGeoNodeStatusIssuable(
-        @Nullable String issuableMetricImageUploadsCount,
-        @Nullable String issuableMetricImageUploadsChecksumTotalCount,
-        @Nullable String issuableMetricImageUploadsChecksummedCount,
-        @Nullable String issuableMetricImageUploadsChecksumFailedCount,
-        @Nullable String issuableMetricImageUploadsSyncedCount,
-        @Nullable String issuableMetricImageUploadsFailedCount,
-        @Nullable String issuableMetricImageUploadsRegistryCount,
-        @Nullable String issuableMetricImageUploadsVerificationTotalCount,
-        @Nullable String issuableMetricImageUploadsVerifiedCount,
-        @Nullable String issuableMetricImageUploadsVerificationFailedCount,
-        @Nullable String issuableMetricImageUploadsOldestUnsyncedTime,
+        @Nullable Integer issuableMetricImageUploadsCount,
+        @Nullable Integer issuableMetricImageUploadsChecksumTotalCount,
+        @Nullable Integer issuableMetricImageUploadsChecksummedCount,
+        @Nullable Integer issuableMetricImageUploadsChecksumFailedCount,
+        @Nullable Integer issuableMetricImageUploadsSyncedCount,
+        @Nullable Integer issuableMetricImageUploadsFailedCount,
+        @Nullable Integer issuableMetricImageUploadsRegistryCount,
+        @Nullable Integer issuableMetricImageUploadsVerificationTotalCount,
+        @Nullable Integer issuableMetricImageUploadsVerifiedCount,
+        @Nullable Integer issuableMetricImageUploadsVerificationFailedCount,
+        @Nullable Integer issuableMetricImageUploadsOldestUnsyncedTime,
         @Nullable String issuableMetricImageUploadsSyncedInPercentage,
         @Nullable String issuableMetricImageUploadsVerifiedInPercentage) {}

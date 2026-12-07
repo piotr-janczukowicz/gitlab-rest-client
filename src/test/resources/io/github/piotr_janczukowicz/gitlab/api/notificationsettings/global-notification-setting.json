@@ -1,5 +1,7 @@
 {
   "level": "global",
-  "events": "events",
+  "events": {
+    "key": "value"
+  },
   "notification_email": "user@example.com"
 }

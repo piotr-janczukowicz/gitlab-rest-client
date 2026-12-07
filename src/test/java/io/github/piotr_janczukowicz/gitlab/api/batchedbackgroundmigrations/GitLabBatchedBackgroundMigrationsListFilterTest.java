@@ -13,25 +13,25 @@ class GitLabBatchedBackgroundMigrationsListFilterTest {
     void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
         final GitLabBatchedBackgroundMigrationsListFilter filter =
                 GitLabBatchedBackgroundMigrationsListFilterBuilder.builder()
-                        .database(GitLabBatchedBackgroundMigrationsListDatabase.MAIN)
+                        .database(GitLabBatchedBackgroundMigrationsListDatabase.CI)
                         .jobClassName("job_class_name")
                         .build();
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("database", "main"), Map.entry("job_class_name", "job_class_name"));
+        assertThat(query).containsExactly(Map.entry("database", "ci"), Map.entry("job_class_name", "job_class_name"));
     }
 
     @Test
     void toQueryParameters_shouldSkipNull_whenOnlyOneParameterIsSet() {
         final GitLabBatchedBackgroundMigrationsListFilter filter =
                 GitLabBatchedBackgroundMigrationsListFilterBuilder.builder()
-                        .database(GitLabBatchedBackgroundMigrationsListDatabase.MAIN)
+                        .database(GitLabBatchedBackgroundMigrationsListDatabase.CI)
                         .build();
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("database", "main"));
+        assertThat(query).containsExactly(Map.entry("database", "ci"));
     }
 
     @Test

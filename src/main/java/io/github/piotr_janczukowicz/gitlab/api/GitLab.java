@@ -18,6 +18,7 @@ import io.github.piotr_janczukowicz.gitlab.api.avatar.GitLabAvatarApi;
 import io.github.piotr_janczukowicz.gitlab.api.batchedbackgroundmigrations.GitLabBatchedBackgroundMigrationsApi;
 import io.github.piotr_janczukowicz.gitlab.api.branches.GitLabProjectBranchesApi;
 import io.github.piotr_janczukowicz.gitlab.api.broadcastmessages.GitLabBroadcastMessagesApi;
+import io.github.piotr_janczukowicz.gitlab.api.cicatalog.GitLabCiCatalogApi;
 import io.github.piotr_janczukowicz.gitlab.api.clusterdiscoverycertificatebaseddeprecated.GitLabClusterDiscoveryCertificateBasedDeprecatedApi;
 import io.github.piotr_janczukowicz.gitlab.api.codereviewanalytics.GitLabCodeReviewAnalyticsApi;
 import io.github.piotr_janczukowicz.gitlab.api.codesearch.GitLabCodeSearchApi;
@@ -232,6 +233,7 @@ import io.github.piotr_janczukowicz.gitlab.api.vscode.GitLabVsCodeApi;
 import io.github.piotr_janczukowicz.gitlab.api.vulnerabilities.GitLabVulnerabilitiesApi;
 import io.github.piotr_janczukowicz.gitlab.api.vulnerabilityfindings.GitLabProjectVulnerabilityFindingsApi;
 import io.github.piotr_janczukowicz.gitlab.api.webcommits.GitLabWebCommitsApi;
+import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.util.LazyValue;
@@ -254,6 +256,7 @@ public final class GitLab {
     private final LazyValue<GitLabBatchedBackgroundMigrationsApi> batchedBackgroundMigrations;
     private final LazyValue<GitLabProjectBranchesApi> branches;
     private final LazyValue<GitLabBroadcastMessagesApi> broadcastMessages;
+    private final LazyValue<GitLabCiCatalogApi> ciCatalog;
     private final LazyValue<GitLabClusterDiscoveryCertificateBasedDeprecatedApi>
             clusterDiscoveryCertificateBasedDeprecated;
     private final LazyValue<GitLabCodeReviewAnalyticsApi> codeReviewAnalytics;
@@ -469,6 +472,7 @@ public final class GitLab {
     private final LazyValue<GitLabVulnerabilitiesApi> vulnerabilities;
     private final LazyValue<GitLabProjectVulnerabilityFindingsApi> vulnerabilityFindings;
     private final LazyValue<GitLabWebCommitsApi> webCommits;
+    private final LazyValue<GitLabWorkItemsApi> workItems;
 
     @SuppressWarnings("PMD.NcssCount")
     public GitLab(final GitLabCaller caller) {
@@ -489,6 +493,7 @@ public final class GitLab {
         this.batchedBackgroundMigrations = new LazyValue<>(() -> new GitLabBatchedBackgroundMigrationsApi(caller));
         this.branches = new LazyValue<>(() -> new GitLabProjectBranchesApi(caller));
         this.broadcastMessages = new LazyValue<>(() -> new GitLabBroadcastMessagesApi(caller));
+        this.ciCatalog = new LazyValue<>(() -> new GitLabCiCatalogApi(caller));
         this.clusterDiscoveryCertificateBasedDeprecated =
                 new LazyValue<>(() -> new GitLabClusterDiscoveryCertificateBasedDeprecatedApi(caller));
         this.codeReviewAnalytics = new LazyValue<>(() -> new GitLabCodeReviewAnalyticsApi(caller));
@@ -709,6 +714,7 @@ public final class GitLab {
         this.vulnerabilities = new LazyValue<>(() -> new GitLabVulnerabilitiesApi(caller));
         this.vulnerabilityFindings = new LazyValue<>(() -> new GitLabProjectVulnerabilityFindingsApi(caller));
         this.webCommits = new LazyValue<>(() -> new GitLabWebCommitsApi(caller));
+        this.workItems = new LazyValue<>(() -> new GitLabWorkItemsApi(caller));
     }
 
     public static GitLab of(final GitLabClient client) {
@@ -777,6 +783,10 @@ public final class GitLab {
 
     public GitLabBroadcastMessagesApi broadcastMessages() {
         return broadcastMessages.get();
+    }
+
+    public GitLabCiCatalogApi ciCatalog() {
+        return ciCatalog.get();
     }
 
     public GitLabClusterDiscoveryCertificateBasedDeprecatedApi clusterDiscoveryCertificateBasedDeprecated() {
@@ -1633,5 +1643,9 @@ public final class GitLab {
 
     public GitLabWebCommitsApi webCommits() {
         return webCommits.get();
+    }
+
+    public GitLabWorkItemsApi workItems() {
+        return workItems.get();
     }
 }

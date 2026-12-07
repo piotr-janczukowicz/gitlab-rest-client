@@ -15,19 +15,12 @@ import java.io.IOException;
 import java.util.Optional;
 
 public final class GitLabGeoApi extends GitLabResourceApi {
-    private static final String PARAM_PAYLOAD = "payload";
     private static final PathTemplate CALL_PROXY = PathTemplate.of("/geo/proxy");
     private static final PathTemplate CALL = PathTemplate.of("/geo/retrieve/{replicable_name}/{replicable_id}");
     private static final PathTemplate GET_PIPELINE_REFS =
             PathTemplate.of("/geo/repositories/{gl_repository}/pipeline_refs");
     private static final PathTemplate CREATE_STATUS = PathTemplate.of("/geo/status");
     private static final PathTemplate CREATE_FAILURES = PathTemplate.of("/geo/failures");
-    private static final PathTemplate INFO_REFS_UPLOAD_PACK =
-            PathTemplate.of("/geo/proxy_git_ssh/info_refs_upload_pack");
-    private static final PathTemplate UPLOAD_PACK = PathTemplate.of("/geo/proxy_git_ssh/upload_pack");
-    private static final PathTemplate INFO_REFS_RECEIVE_PACK =
-            PathTemplate.of("/geo/proxy_git_ssh/info_refs_receive_pack");
-    private static final PathTemplate RECEIVE_PACK = PathTemplate.of("/geo/proxy_git_ssh/receive_pack");
     private static final PathTemplate GRAPHQL = PathTemplate.of("/geo/node_proxy/{id}/graphql");
 
     public GitLabGeoApi(final GitLabCaller caller) {
@@ -82,7 +75,7 @@ public final class GitLabGeoApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public GitLabGeoNodeStatus createStatus(final GitLabGeoCreateStatusPayload payload) throws IOException {
-        requireNonNull(payload, PARAM_PAYLOAD);
+        requireNonNull(payload, "payload");
         return caller.fetch(caller.json(post(CREATE_STATUS), payload), GitLabGeoNodeStatus.class);
     }
 
@@ -106,60 +99,8 @@ public final class GitLabGeoApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public void createFailures(final GitLabGeoCreateFailuresPayload payload) throws IOException {
-        requireNonNull(payload, PARAM_PAYLOAD);
+        requireNonNull(payload, "payload");
         caller.send(caller.json(post(CREATE_FAILURES), payload));
-    }
-
-    /**
-     * Info refs upload pack ({@code POST /geo/proxy_git_ssh/info_refs_upload_pack}).
-     *
-     * @param payload the request body
-     * @throws NullPointerException if {@code payload} is {@code null}
-     * @throws IOException if the transport fails
-     * @throws GitLabApiException if the response is unsuccessful
-     */
-    public void infoRefsUploadPack(final GitLabGeoInfoRefsUploadPackPayload payload) throws IOException {
-        requireNonNull(payload, PARAM_PAYLOAD);
-        caller.send(caller.json(post(INFO_REFS_UPLOAD_PACK), payload));
-    }
-
-    /**
-     * Upload pack ({@code POST /geo/proxy_git_ssh/upload_pack}).
-     *
-     * @param payload the request body
-     * @throws NullPointerException if {@code payload} is {@code null}
-     * @throws IOException if the transport fails
-     * @throws GitLabApiException if the response is unsuccessful
-     */
-    public void uploadPack(final GitLabGeoUploadPackPayload payload) throws IOException {
-        requireNonNull(payload, PARAM_PAYLOAD);
-        caller.send(caller.json(post(UPLOAD_PACK), payload));
-    }
-
-    /**
-     * Info refs receive pack ({@code POST /geo/proxy_git_ssh/info_refs_receive_pack}).
-     *
-     * @param payload the request body
-     * @throws NullPointerException if {@code payload} is {@code null}
-     * @throws IOException if the transport fails
-     * @throws GitLabApiException if the response is unsuccessful
-     */
-    public void infoRefsReceivePack(final GitLabGeoInfoRefsReceivePackPayload payload) throws IOException {
-        requireNonNull(payload, PARAM_PAYLOAD);
-        caller.send(caller.json(post(INFO_REFS_RECEIVE_PACK), payload));
-    }
-
-    /**
-     * Receive pack ({@code POST /geo/proxy_git_ssh/receive_pack}).
-     *
-     * @param payload the request body
-     * @throws NullPointerException if {@code payload} is {@code null}
-     * @throws IOException if the transport fails
-     * @throws GitLabApiException if the response is unsuccessful
-     */
-    public void receivePack(final GitLabGeoReceivePackPayload payload) throws IOException {
-        requireNonNull(payload, PARAM_PAYLOAD);
-        caller.send(caller.json(post(RECEIVE_PACK), payload));
     }
 
     /**

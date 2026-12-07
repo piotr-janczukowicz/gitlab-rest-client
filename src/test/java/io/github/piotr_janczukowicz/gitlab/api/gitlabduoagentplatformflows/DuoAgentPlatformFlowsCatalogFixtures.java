@@ -113,6 +113,14 @@ public final class DuoAgentPlatformFlowsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabDuoAgentPlatformFlowsCallWorkflowsCatalogItemsFilter
+            duoAgentPlatformFlowsCallWorkflowsCatalogItemsFilter() {
+        return GitLabDuoAgentPlatformFlowsCallWorkflowsCatalogItemsFilterBuilder.builder()
+                .requestedSchema(GitLabDuoAgentPlatformFlowsCallWorkflowsCatalogItemsRequestedSchema.N_1)
+                .workspaceAgents(true)
+                .build();
+    }
+
     public static GitLabDuoAgentPlatformFlowsCallWsFilter duoAgentPlatformFlowsCallWsFilter() {
         return GitLabDuoAgentPlatformFlowsCallWsFilterBuilder.builder()
                 .workflowId("workflow_id")
@@ -136,7 +144,7 @@ public final class DuoAgentPlatformFlowsCatalogFixtures {
                 .aiCatalogItemConsumerId(3_000_000_000L)
                 .startWorkflow(true)
                 .goal("Fix pipeline for merge request 1 in project 1")
-                .workflowDefinition("software_developer")
+                .workflowDefinition("developer/v1")
                 .allowAgentToRequestUser(true)
                 .image("registry.gitlab.com/gitlab-org/duo-workflow/custom-image:latest")
                 .sourceBranch("main")
@@ -195,7 +203,7 @@ public final class DuoAgentPlatformFlowsCatalogFixtures {
                 .goal("Fix pipeline for merge request 1 in project 1")
                 .agentPrivileges(List.of(1))
                 .preApprovedAgentPrivileges(List.of(3_000_000_000L))
-                .workflowDefinition("software_developer")
+                .workflowDefinition("developer/v1")
                 .allowAgentToRequestUser(true)
                 .image("registry.gitlab.com/gitlab-org/duo-workflow/custom-image:latest")
                 .sourceBranch("main")
@@ -237,7 +245,7 @@ public final class DuoAgentPlatformFlowsCatalogFixtures {
 
     public static GitLabDuoAgentPlatformFlowsDirectAccessPayload duoAgentPlatformFlowsDirectAccessPayload() {
         return GitLabDuoAgentPlatformFlowsDirectAccessPayloadBuilder.builder()
-                .workflowDefinition("software_developer")
+                .workflowDefinition("developer/v1")
                 .rootNamespaceId("1")
                 .projectId("1")
                 .build();
@@ -295,6 +303,13 @@ public final class DuoAgentPlatformFlowsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabDuoAgentPlatformFlowsListWorkflowsEventsFilter
+            duoAgentPlatformFlowsListWorkflowsEventsFilter() {
+        return GitLabDuoAgentPlatformFlowsListWorkflowsEventsFilterBuilder.builder()
+                .eventType(GitLabDuoAgentPlatformFlowsListWorkflowsEventType.MAILBOX_MESSAGE)
+                .build();
+    }
+
     public static GitLabDuoAgentPlatformFlowsResumeWorkflowPayload duoAgentPlatformFlowsResumeWorkflowPayload() {
         return GitLabDuoAgentPlatformFlowsResumeWorkflowPayloadBuilder.builder()
                 .humanApproval(true)
@@ -344,6 +359,7 @@ public final class DuoAgentPlatformFlowsCatalogFixtures {
                 .flowMetadataJson("flow_metadata_json")
                 .currentThread(1)
                 .channelKeys(List.of("channel_key"))
+                .consumedMessageIds(List.of("consumed_message_id"))
                 .channelBlobs(List.of(duoWorkflowCheckpointCreateChannelBlob()))
                 .build();
     }

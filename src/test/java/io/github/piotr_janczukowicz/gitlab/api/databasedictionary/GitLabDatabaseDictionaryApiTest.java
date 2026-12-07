@@ -41,14 +41,13 @@ class GitLabDatabaseDictionaryApiTest {
                 .thenReturn(response(
                         200, "[" + FileUtils.readString(GitLabDictionaryTable.class, "dictionary-table.json") + "]"));
 
-        final List<GitLabDictionaryTable> result =
-                api().listTables(GitLabDatabaseDictionaryListTablesDatabaseName.MAIN);
+        final List<GitLabDictionaryTable> result = api().listTables(GitLabDatabaseDictionaryListTablesDatabaseName.CI);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).containsExactly(DatabaseDictionaryCatalogFixtures.dictionaryTable());
             softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/databases/main/dictionary/tables");
+                    .isEqualTo("GET /api/v4/databases/ci/dictionary/tables");
         });
     }
 
@@ -57,7 +56,7 @@ class GitLabDatabaseDictionaryApiTest {
         final GitLabDatabaseDictionaryApi api = api();
 
         final Throwable thrown =
-                catchThrowable(() -> api.listTables(GitLabDatabaseDictionaryListTablesDatabaseName.MAIN, null));
+                catchThrowable(() -> api.listTables(GitLabDatabaseDictionaryListTablesDatabaseName.CI, null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
         GitLabApiTestClients.verifyNoRequest(transport);

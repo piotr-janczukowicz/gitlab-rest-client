@@ -9,10 +9,10 @@ import org.junit.jupiter.api.Test;
 class SystemHooksCatalogFixturesTest {
 
     @Test
-    void builder_shouldEqualTheFixture_whenHookIsCopied() {
-        final GitLabHook fixture = SystemHooksCatalogFixtures.hook();
+    void builder_shouldEqualTheFixture_whenSystemHookIsCopied() {
+        final GitLabSystemHook fixture = SystemHooksCatalogFixtures.systemHook();
 
-        assertThat(GitLabHookBuilder.builder(fixture).build()).isEqualTo(fixture);
+        assertThat(GitLabSystemHookBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 
     @Test

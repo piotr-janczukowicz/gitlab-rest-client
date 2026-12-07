@@ -15,6 +15,9 @@
   "channel_keys": [
     "channel_key"
   ],
+  "consumed_message_ids": [
+    "consumed_message_id"
+  ],
   "channel_blobs": [
     {
       "channel": "channel",

@@ -193,67 +193,9 @@ public final class GeoCatalogFixtures {
                 .build();
     }
 
-    public static GitLabGeoInfoRefsReceivePackData geoInfoRefsReceivePackData() {
-        return GitLabGeoInfoRefsReceivePackDataBuilder.builder()
-                .glId("gl_id")
-                .primaryRepo("primary_repo")
-                .build();
-    }
-
-    public static GitLabGeoInfoRefsReceivePackPayload geoInfoRefsReceivePackPayload() {
-        return GitLabGeoInfoRefsReceivePackPayloadBuilder.builder()
-                .secretToken("secret_token")
-                .data(geoInfoRefsReceivePackData())
-                .build();
-    }
-
-    public static GitLabGeoInfoRefsUploadPackData geoInfoRefsUploadPackData() {
-        return GitLabGeoInfoRefsUploadPackDataBuilder.builder()
-                .glId("gl_id")
-                .primaryRepo("primary_repo")
-                .build();
-    }
-
-    public static GitLabGeoInfoRefsUploadPackPayload geoInfoRefsUploadPackPayload() {
-        return GitLabGeoInfoRefsUploadPackPayloadBuilder.builder()
-                .secretToken("secret_token")
-                .data(geoInfoRefsUploadPackData())
-                .build();
-    }
-
     public static GitLabGeoPipelineRefs geoPipelineRefs() {
         return GitLabGeoPipelineRefsBuilder.builder()
                 .pipelineRefs(List.of("refs/pipelines/1"))
-                .build();
-    }
-
-    public static GitLabGeoReceivePackData geoReceivePackData() {
-        return GitLabGeoReceivePackDataBuilder.builder()
-                .glId("gl_id")
-                .primaryRepo("primary_repo")
-                .build();
-    }
-
-    public static GitLabGeoReceivePackPayload geoReceivePackPayload() {
-        return GitLabGeoReceivePackPayloadBuilder.builder()
-                .secretToken("secret_token")
-                .data(geoReceivePackData())
-                .output("output")
-                .build();
-    }
-
-    public static GitLabGeoUploadPackData geoUploadPackData() {
-        return GitLabGeoUploadPackDataBuilder.builder()
-                .glId("gl_id")
-                .primaryRepo("primary_repo")
-                .build();
-    }
-
-    public static GitLabGeoUploadPackPayload geoUploadPackPayload() {
-        return GitLabGeoUploadPackPayloadBuilder.builder()
-                .secretToken("secret_token")
-                .data(geoUploadPackData())
-                .output("output")
                 .build();
     }
 }

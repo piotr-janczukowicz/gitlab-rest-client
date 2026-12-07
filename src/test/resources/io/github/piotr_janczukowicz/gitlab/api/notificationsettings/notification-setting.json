@@ -1,4 +1,6 @@
 {
   "level": "global",
-  "events": "events"
+  "events": {
+    "key": "value"
+  }
 }

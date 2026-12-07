@@ -24,8 +24,10 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
     private static final PathTemplate UPDATE_CUSTOM_HEADER = PathTemplate.of("/hooks/{hook_id}/custom_headers/{key}");
     private static final PathTemplate LIST = PathTemplate.of("/hooks");
     private static final PathTemplate GET = PathTemplate.of("/hooks/{hook_id}");
-    private static final JsonType<List<GitLabHook>> HOOK_LIST_TYPE = JsonTypes.listOf(GitLabHook.class);
-    private static final GitLabListSpec<GitLabHook> HOOK_SPEC = GitLabListSpec.pages(HOOK_LIST_TYPE);
+    private static final JsonType<List<GitLabSystemHook>> SYSTEM_HOOK_LIST_TYPE =
+            JsonTypes.listOf(GitLabSystemHook.class);
+    private static final GitLabListSpec<GitLabSystemHook> SYSTEM_HOOK_SPEC =
+            GitLabListSpec.pages(SYSTEM_HOOK_LIST_TYPE);
 
     public GitLabSystemHooksApi(final GitLabCaller caller) {
         super(caller);
@@ -104,7 +106,7 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabHook> list() throws IOException {
+    public GitLabPage<GitLabSystemHook> list() throws IOException {
         return list(GitLabPageRequest.byPage());
     }
 
@@ -117,9 +119,9 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabHook> list(final GitLabPageRequest request) throws IOException {
+    public GitLabPage<GitLabSystemHook> list(final GitLabPageRequest request) throws IOException {
         requireNonNull(request, "request");
-        return list(LIST, Map.of(), request, HOOK_SPEC);
+        return list(LIST, Map.of(), request, SYSTEM_HOOK_SPEC);
     }
 
     /**
@@ -131,9 +133,9 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabHook create(final GitLabSystemHooksCreatePayload payload) throws IOException {
+    public GitLabSystemHook create(final GitLabSystemHooksCreatePayload payload) throws IOException {
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(post(LIST), payload), GitLabHook.class);
+        return caller.fetch(caller.json(post(LIST), payload), GitLabSystemHook.class);
     }
 
     /**
@@ -144,8 +146,8 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabHook> get(final long hookId) throws IOException {
-        return caller.find(get(GET, hookId), GitLabHook.class);
+    public Optional<GitLabSystemHook> get(final long hookId) throws IOException {
+        return caller.find(get(GET, hookId), GitLabSystemHook.class);
     }
 
     /**
@@ -169,9 +171,9 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabHook update(final long hookId, final GitLabSystemHooksUpdatePayload payload) throws IOException {
+    public GitLabSystemHook update(final long hookId, final GitLabSystemHooksUpdatePayload payload) throws IOException {
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(GET, hookId), payload), GitLabHook.class);
+        return caller.fetch(caller.json(put(GET, hookId), payload), GitLabSystemHook.class);
     }
 
     /**
@@ -182,8 +184,8 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabHook update(final long hookId) throws IOException {
-        return caller.fetch(put(GET, hookId), GitLabHook.class);
+    public GitLabSystemHook update(final long hookId) throws IOException {
+        return caller.fetch(put(GET, hookId), GitLabSystemHook.class);
     }
 
     /**
@@ -194,7 +196,7 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabHook> delete(final long hookId) throws IOException {
-        return caller.fetchOptional(delete(GET, hookId), GitLabHook.class);
+    public Optional<GitLabSystemHook> delete(final long hookId) throws IOException {
+        return caller.fetchOptional(delete(GET, hookId), GitLabSystemHook.class);
     }
 }

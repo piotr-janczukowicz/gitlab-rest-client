@@ -5,16 +5,16 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabGeoSiteStatusBulk(
-        @Nullable String bulkImportExportUploadUploadsCount,
-        @Nullable String bulkImportExportUploadUploadsChecksumTotalCount,
-        @Nullable String bulkImportExportUploadUploadsChecksummedCount,
-        @Nullable String bulkImportExportUploadUploadsChecksumFailedCount,
-        @Nullable String bulkImportExportUploadUploadsSyncedCount,
-        @Nullable String bulkImportExportUploadUploadsFailedCount,
-        @Nullable String bulkImportExportUploadUploadsRegistryCount,
-        @Nullable String bulkImportExportUploadUploadsVerificationTotalCount,
-        @Nullable String bulkImportExportUploadUploadsVerifiedCount,
-        @Nullable String bulkImportExportUploadUploadsVerificationFailedCount,
-        @Nullable String bulkImportExportUploadUploadsOldestUnsyncedTime,
+        @Nullable Integer bulkImportExportUploadUploadsCount,
+        @Nullable Integer bulkImportExportUploadUploadsChecksumTotalCount,
+        @Nullable Integer bulkImportExportUploadUploadsChecksummedCount,
+        @Nullable Integer bulkImportExportUploadUploadsChecksumFailedCount,
+        @Nullable Integer bulkImportExportUploadUploadsSyncedCount,
+        @Nullable Integer bulkImportExportUploadUploadsFailedCount,
+        @Nullable Integer bulkImportExportUploadUploadsRegistryCount,
+        @Nullable Integer bulkImportExportUploadUploadsVerificationTotalCount,
+        @Nullable Integer bulkImportExportUploadUploadsVerifiedCount,
+        @Nullable Integer bulkImportExportUploadUploadsVerificationFailedCount,
+        @Nullable Integer bulkImportExportUploadUploadsOldestUnsyncedTime,
         @Nullable String bulkImportExportUploadUploadsSyncedInPercentage,
         @Nullable String bulkImportExportUploadUploadsVerifiedInPercentage) {}

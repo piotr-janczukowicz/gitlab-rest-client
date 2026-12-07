@@ -1,0 +1,102 @@
+{
+  "title": "title",
+  "confidential": true,
+  "state_event": "close",
+  "lock_version": 1,
+  "features": {
+    "description": {
+      "description": "description"
+    },
+    "assignees": {
+      "assignee_ids": [
+        3000000000
+      ]
+    },
+    "labels": {
+      "add_label_ids": [
+        3000000000
+      ],
+      "remove_label_ids": [
+        3000000000
+      ]
+    },
+    "milestone": {
+      "milestone_id": 3000000000
+    },
+    "hierarchy": {
+      "parent_id": 3000000000
+    },
+    "start_and_due_date": {
+      "start_date": "2026-01-01",
+      "due_date": "2026-01-01"
+    },
+    "crm_contacts": {
+      "contact_ids": [
+        3000000000
+      ],
+      "operation_mode": "REPLACE"
+    },
+    "notes": {
+      "discussion_locked": true
+    },
+    "notifications": {
+      "subscribed": true
+    },
+    "current_user_todos": {
+      "action": "mark_as_done",
+      "todo_id": 3000000000
+    },
+    "award_emoji": {
+      "action": "add",
+      "name": "name"
+    },
+    "time_tracking": {
+      "time_estimate": "time_estimate",
+      "timelog": {
+        "time_spent": "time_spent",
+        "spent_at": "2026-01-01T00:00:00Z",
+        "summary": "summary"
+      }
+    },
+    "color": {
+      "color": "color"
+    },
+    "health_status": {
+      "health_status": "on_track"
+    },
+    "iteration": {
+      "iteration_id": 3000000000
+    },
+    "weight": {
+      "weight": 1
+    },
+    "progress": {
+      "current_value": 1,
+      "start_value": 1,
+      "end_value": 1
+    },
+    "verification_status": {
+      "verification_status": "passed"
+    },
+    "status": {
+      "status_id": 3000000000
+    },
+    "agent_plan": {
+      "content": "content",
+      "readiness_score": 1,
+      "readiness_score_feedback": "readiness_score_feedback"
+    },
+    "custom_fields": [
+      {
+        "custom_field_id": 3000000000,
+        "text_value": "text_value",
+        "number_value": 1.5,
+        "date_value": "2026-01-01",
+        "selected_option_ids": [
+          3000000000
+        ]
+      }
+    ]
+  },
+  "fields": "fields"
+}

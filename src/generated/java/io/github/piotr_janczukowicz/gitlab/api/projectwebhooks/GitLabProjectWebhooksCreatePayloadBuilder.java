@@ -27,6 +27,8 @@ public final class GitLabProjectWebhooksCreatePayloadBuilder {
     private Boolean resourceAccessTokenEvents;
     private Boolean resourceDeployTokenEvents;
     private Boolean enableSslVerification;
+    private Boolean logSuccessfulDeliveries;
+    private Boolean logFailedDeliveries;
     private String token;
     private String signingToken;
     private String pushEventsBranchFilter;
@@ -66,6 +68,8 @@ public final class GitLabProjectWebhooksCreatePayloadBuilder {
                 .resourceAccessTokenEvents(from.resourceAccessTokenEvents())
                 .resourceDeployTokenEvents(from.resourceDeployTokenEvents())
                 .enableSslVerification(from.enableSslVerification())
+                .logSuccessfulDeliveries(from.logSuccessfulDeliveries())
+                .logFailedDeliveries(from.logFailedDeliveries())
                 .token(from.token())
                 .signingToken(from.signingToken())
                 .pushEventsBranchFilter(from.pushEventsBranchFilter())
@@ -182,6 +186,16 @@ public final class GitLabProjectWebhooksCreatePayloadBuilder {
         return this;
     }
 
+    public GitLabProjectWebhooksCreatePayloadBuilder logSuccessfulDeliveries(final Boolean logSuccessfulDeliveries) {
+        this.logSuccessfulDeliveries = logSuccessfulDeliveries;
+        return this;
+    }
+
+    public GitLabProjectWebhooksCreatePayloadBuilder logFailedDeliveries(final Boolean logFailedDeliveries) {
+        this.logFailedDeliveries = logFailedDeliveries;
+        return this;
+    }
+
     public GitLabProjectWebhooksCreatePayloadBuilder token(final String token) {
         this.token = token;
         return this;
@@ -228,6 +242,6 @@ public final class GitLabProjectWebhooksCreatePayloadBuilder {
     }
 
     public GitLabProjectWebhooksCreatePayload build() {
-        return new GitLabProjectWebhooksCreatePayload(url, name, description, pushEvents, issuesEvents, confidentialIssuesEvents, mergeRequestsEvents, tagPushEvents, noteEvents, confidentialNoteEvents, jobEvents, pipelineEvents, wikiPageEvents, deploymentEvents, featureFlagEvents, releasesEvents, milestoneEvents, emojiEvents, resourceAccessTokenEvents, resourceDeployTokenEvents, enableSslVerification, token, signingToken, pushEventsBranchFilter, customWebhookTemplate, branchFilterStrategy, vulnerabilityEvents, duoFlowCallbackEnabled, urlVariables, customHeaders);
+        return new GitLabProjectWebhooksCreatePayload(url, name, description, pushEvents, issuesEvents, confidentialIssuesEvents, mergeRequestsEvents, tagPushEvents, noteEvents, confidentialNoteEvents, jobEvents, pipelineEvents, wikiPageEvents, deploymentEvents, featureFlagEvents, releasesEvents, milestoneEvents, emojiEvents, resourceAccessTokenEvents, resourceDeployTokenEvents, enableSslVerification, logSuccessfulDeliveries, logFailedDeliveries, token, signingToken, pushEventsBranchFilter, customWebhookTemplate, branchFilterStrategy, vulnerabilityEvents, duoFlowCallbackEnabled, urlVariables, customHeaders);
     }
 }

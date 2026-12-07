@@ -45,6 +45,8 @@ public final class GitLabProjectHookBuilder {
     private Boolean resourceDeployTokenEvents;
     private Boolean vulnerabilityEvents;
     private Boolean duoFlowCallbackEnabled;
+    private Boolean logSuccessfulDeliveries;
+    private Boolean logFailedDeliveries;
 
     private GitLabProjectHookBuilder() {}
 
@@ -90,7 +92,9 @@ public final class GitLabProjectHookBuilder {
                 .resourceAccessTokenEvents(from.resourceAccessTokenEvents())
                 .resourceDeployTokenEvents(from.resourceDeployTokenEvents())
                 .vulnerabilityEvents(from.vulnerabilityEvents())
-                .duoFlowCallbackEnabled(from.duoFlowCallbackEnabled());
+                .duoFlowCallbackEnabled(from.duoFlowCallbackEnabled())
+                .logSuccessfulDeliveries(from.logSuccessfulDeliveries())
+                .logFailedDeliveries(from.logFailedDeliveries());
     }
 
     public GitLabProjectHookBuilder id(final Long id) {
@@ -278,7 +282,17 @@ public final class GitLabProjectHookBuilder {
         return this;
     }
 
+    public GitLabProjectHookBuilder logSuccessfulDeliveries(final Boolean logSuccessfulDeliveries) {
+        this.logSuccessfulDeliveries = logSuccessfulDeliveries;
+        return this;
+    }
+
+    public GitLabProjectHookBuilder logFailedDeliveries(final Boolean logFailedDeliveries) {
+        this.logFailedDeliveries = logFailedDeliveries;
+        return this;
+    }
+
     public GitLabProjectHook build() {
-        return new GitLabProjectHook(id, url, name, description, createdAt, pushEvents, tagPushEvents, mergeRequestsEvents, repositoryUpdateEvents, enableSslVerification, organizationId, alertStatus, disabledUntil, urlVariables, pushEventsBranchFilter, branchFilterStrategy, customWebhookTemplate, customHeaders, tokenPresent, signingTokenPresent, projectId, issuesEvents, confidentialIssuesEvents, noteEvents, confidentialNoteEvents, pipelineEvents, wikiPageEvents, deploymentEvents, featureFlagEvents, jobEvents, releasesEvents, milestoneEvents, emojiEvents, resourceAccessTokenEvents, resourceDeployTokenEvents, vulnerabilityEvents, duoFlowCallbackEnabled);
+        return new GitLabProjectHook(id, url, name, description, createdAt, pushEvents, tagPushEvents, mergeRequestsEvents, repositoryUpdateEvents, enableSslVerification, organizationId, alertStatus, disabledUntil, urlVariables, pushEventsBranchFilter, branchFilterStrategy, customWebhookTemplate, customHeaders, tokenPresent, signingTokenPresent, projectId, issuesEvents, confidentialIssuesEvents, noteEvents, confidentialNoteEvents, pipelineEvents, wikiPageEvents, deploymentEvents, featureFlagEvents, jobEvents, releasesEvents, milestoneEvents, emojiEvents, resourceAccessTokenEvents, resourceDeployTokenEvents, vulnerabilityEvents, duoFlowCallbackEnabled, logSuccessfulDeliveries, logFailedDeliveries);
     }
 }

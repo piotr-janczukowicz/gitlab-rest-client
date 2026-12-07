@@ -6,6 +6,8 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDiscussion;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
@@ -49,8 +51,7 @@ class GitLabGroupDiscussionsApiIntegrationTest {
         final List<GitLabDiscussion> items =
                 call(api -> api.list("group/sub/project", 3_000_000_000L).all());
 
-        assertThat(items)
-                .containsExactly(DiscussionsCatalogFixtures.discussion(), DiscussionsCatalogFixtures.discussion());
+        assertThat(items).containsExactly(CommonCatalogFixtures.discussion(), CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions", 2);
     }
 
@@ -64,7 +65,7 @@ class GitLabGroupDiscussionsApiIntegrationTest {
         final GitLabDiscussion result = call(api -> api.create(
                 "group/sub/project", 3_000_000_000L, DiscussionsCatalogFixtures.groupDiscussionsCreatePayload()));
 
-        assertThat(result).isEqualTo(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions");
         HTTP.verifyBody(
                 POST,
@@ -102,7 +103,7 @@ class GitLabGroupDiscussionsApiIntegrationTest {
         final Optional<GitLabDiscussion> result =
                 call(api -> api.get("group/sub/project", 3_000_000_000L, "discussion_id"));
 
-        assertThat(result).contains(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).contains(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions/discussion_id");
         HTTP.verifyAbsentBody(GET, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions/discussion_id");
     }
@@ -134,7 +135,7 @@ class GitLabGroupDiscussionsApiIntegrationTest {
                 "discussion_id",
                 DiscussionsCatalogFixtures.groupDiscussionsUpdatePayload()));
 
-        assertThat(result).isEqualTo(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(PUT, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions/discussion_id");
         HTTP.verifyBody(
                 PUT,

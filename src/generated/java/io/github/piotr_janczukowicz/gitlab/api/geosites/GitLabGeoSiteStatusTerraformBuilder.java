@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoSiteStatusTerraformBuilder {
 
-    private String terraformStateVersionsCount;
-    private String terraformStateVersionsChecksumTotalCount;
-    private String terraformStateVersionsChecksummedCount;
-    private String terraformStateVersionsChecksumFailedCount;
-    private String terraformStateVersionsSyncedCount;
-    private String terraformStateVersionsFailedCount;
-    private String terraformStateVersionsRegistryCount;
-    private String terraformStateVersionsVerificationTotalCount;
-    private String terraformStateVersionsVerifiedCount;
-    private String terraformStateVersionsVerificationFailedCount;
-    private String terraformStateVersionsOldestUnsyncedTime;
+    private Integer terraformStateVersionsCount;
+    private Integer terraformStateVersionsChecksumTotalCount;
+    private Integer terraformStateVersionsChecksummedCount;
+    private Integer terraformStateVersionsChecksumFailedCount;
+    private Integer terraformStateVersionsSyncedCount;
+    private Integer terraformStateVersionsFailedCount;
+    private Integer terraformStateVersionsRegistryCount;
+    private Integer terraformStateVersionsVerificationTotalCount;
+    private Integer terraformStateVersionsVerifiedCount;
+    private Integer terraformStateVersionsVerificationFailedCount;
+    private Integer terraformStateVersionsOldestUnsyncedTime;
     private String terraformStateVersionsSyncedInPercentage;
     private String terraformStateVersionsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoSiteStatusTerraformBuilder {
                 .terraformStateVersionsVerifiedInPercentage(from.terraformStateVersionsVerifiedInPercentage());
     }
 
-    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsCount(final String terraformStateVersionsCount) {
+    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsCount(final Integer terraformStateVersionsCount) {
         this.terraformStateVersionsCount = terraformStateVersionsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsChecksumTotalCount(final String terraformStateVersionsChecksumTotalCount) {
+    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsChecksumTotalCount(final Integer terraformStateVersionsChecksumTotalCount) {
         this.terraformStateVersionsChecksumTotalCount = terraformStateVersionsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsChecksummedCount(final String terraformStateVersionsChecksummedCount) {
+    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsChecksummedCount(final Integer terraformStateVersionsChecksummedCount) {
         this.terraformStateVersionsChecksummedCount = terraformStateVersionsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsChecksumFailedCount(final String terraformStateVersionsChecksumFailedCount) {
+    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsChecksumFailedCount(final Integer terraformStateVersionsChecksumFailedCount) {
         this.terraformStateVersionsChecksumFailedCount = terraformStateVersionsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsSyncedCount(final String terraformStateVersionsSyncedCount) {
+    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsSyncedCount(final Integer terraformStateVersionsSyncedCount) {
         this.terraformStateVersionsSyncedCount = terraformStateVersionsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsFailedCount(final String terraformStateVersionsFailedCount) {
+    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsFailedCount(final Integer terraformStateVersionsFailedCount) {
         this.terraformStateVersionsFailedCount = terraformStateVersionsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsRegistryCount(final String terraformStateVersionsRegistryCount) {
+    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsRegistryCount(final Integer terraformStateVersionsRegistryCount) {
         this.terraformStateVersionsRegistryCount = terraformStateVersionsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsVerificationTotalCount(final String terraformStateVersionsVerificationTotalCount) {
+    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsVerificationTotalCount(final Integer terraformStateVersionsVerificationTotalCount) {
         this.terraformStateVersionsVerificationTotalCount = terraformStateVersionsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsVerifiedCount(final String terraformStateVersionsVerifiedCount) {
+    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsVerifiedCount(final Integer terraformStateVersionsVerifiedCount) {
         this.terraformStateVersionsVerifiedCount = terraformStateVersionsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsVerificationFailedCount(final String terraformStateVersionsVerificationFailedCount) {
+    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsVerificationFailedCount(final Integer terraformStateVersionsVerificationFailedCount) {
         this.terraformStateVersionsVerificationFailedCount = terraformStateVersionsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsOldestUnsyncedTime(final String terraformStateVersionsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusTerraformBuilder terraformStateVersionsOldestUnsyncedTime(final Integer terraformStateVersionsOldestUnsyncedTime) {
         this.terraformStateVersionsOldestUnsyncedTime = terraformStateVersionsOldestUnsyncedTime;
         return this;
     }

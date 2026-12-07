@@ -110,7 +110,7 @@ public record GitLabGroupSearchListItem(
         @Nullable Boolean subscribed,
         @Nullable Long movedToId,
         @Nullable String serviceDeskReplyTo,
-        @Nullable String epicIid,
+        @Deprecated @Nullable Long epicIid,
         @Nullable GitLabEpicBaseEntity epic,
         @Nullable GitLabIteration iteration,
         @Nullable String healthStatus,

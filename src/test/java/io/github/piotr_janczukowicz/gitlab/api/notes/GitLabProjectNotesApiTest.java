@@ -167,16 +167,20 @@ class GitLabProjectNotesApiTest {
 
     @Test
     void createIssuesNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabNote.class, "note.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(
+                                GitLabIssueNoteWithCommandSummary.class, "issue-note-with-command-summary.json")));
 
-        final GitLabNote result = api().createIssuesNotes(
+        final GitLabIssueNoteWithCommandSummary result = api().createIssuesNotes(
                         "group/sub/project",
                         3_000_000_000L,
                         NotesCatalogFixtures.projectNotesCreateIssuesNotesPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.note());
+            softly.assertThat(result).isEqualTo(NotesCatalogFixtures.issueNoteWithCommandSummary());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"body\":");

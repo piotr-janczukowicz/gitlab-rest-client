@@ -139,7 +139,7 @@
   "imported": true,
   "imported_from": "github",
   "service_desk_reply_to": "user@example.com",
-  "epic_iid": "epic_iid",
+  "epic_iid": 3000000000,
   "epic": {
     "id": 3000000000,
     "iid": 3000000000,

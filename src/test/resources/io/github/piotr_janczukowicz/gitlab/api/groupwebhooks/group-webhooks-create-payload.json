@@ -24,6 +24,8 @@
   "member_events": true,
   "vulnerability_events": true,
   "enable_ssl_verification": true,
+  "log_successful_deliveries": true,
+  "log_failed_deliveries": true,
   "token": "token",
   "signing_token": "signing_token",
   "custom_webhook_template": "custom_webhook_template",

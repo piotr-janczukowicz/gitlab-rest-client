@@ -1,0 +1,70 @@
+{
+  "start_date": "2026-01-01",
+  "due_date": "2026-01-01",
+  "roll_up": true,
+  "is_fixed": true,
+  "start_date_sourcing_work_item": {
+    "id": 3000000000,
+    "global_id": "gid://gitlab/WorkItem/1",
+    "iid": 3000000000,
+    "title": "Plan first milestone",
+    "title_html": "<p>Plan first milestone</p>",
+    "state": "opened",
+    "confidential": true,
+    "work_item_type": {
+      "id": 3000000000,
+      "name": "Issue",
+      "icon_name": "work-item-issue"
+    },
+    "reference": "gitlab-org/example#42",
+    "web_url": "https://gitlab.example.com/groups/example/-/work_items/42",
+    "web_path": "/groups/example/-/work_items/42"
+  },
+  "start_date_sourcing_milestone": {
+    "id": 3000000000,
+    "iid": 3000000000,
+    "project_id": 3000000000,
+    "group_id": 3000000000,
+    "title": "title",
+    "description": "description",
+    "state": "active",
+    "created_at": "2026-01-01T00:00:00Z",
+    "updated_at": "2026-01-01T00:00:00Z",
+    "due_date": "2026-01-01",
+    "start_date": "2026-01-01",
+    "expired": true,
+    "web_url": "web_url"
+  },
+  "due_date_sourcing_work_item": {
+    "id": 3000000000,
+    "global_id": "gid://gitlab/WorkItem/1",
+    "iid": 3000000000,
+    "title": "Plan first milestone",
+    "title_html": "<p>Plan first milestone</p>",
+    "state": "opened",
+    "confidential": true,
+    "work_item_type": {
+      "id": 3000000000,
+      "name": "Issue",
+      "icon_name": "work-item-issue"
+    },
+    "reference": "gitlab-org/example#42",
+    "web_url": "https://gitlab.example.com/groups/example/-/work_items/42",
+    "web_path": "/groups/example/-/work_items/42"
+  },
+  "due_date_sourcing_milestone": {
+    "id": 3000000000,
+    "iid": 3000000000,
+    "project_id": 3000000000,
+    "group_id": 3000000000,
+    "title": "title",
+    "description": "description",
+    "state": "active",
+    "created_at": "2026-01-01T00:00:00Z",
+    "updated_at": "2026-01-01T00:00:00Z",
+    "due_date": "2026-01-01",
+    "start_date": "2026-01-01",
+    "expired": true,
+    "web_url": "web_url"
+  }
+}

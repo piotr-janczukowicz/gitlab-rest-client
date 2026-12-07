@@ -30,6 +30,19 @@ public final class RepositoryFilesCatalogFixtures {
                 .build();
     }
 
+    public static GitLabProjectRepositoryFilesCreatePayload projectRepositoryFilesCreatePayload() {
+        return GitLabProjectRepositoryFilesCreatePayloadBuilder.builder()
+                .branch("branch")
+                .commitMessage("commit_message")
+                .content("content")
+                .authorEmail("author_email")
+                .authorName("author_name")
+                .encoding(GitLabProjectRepositoryFilesCreateEncoding.TEXT)
+                .executeFilemode(true)
+                .startBranch("start_branch")
+                .build();
+    }
+
     public static GitLabProjectRepositoryFilesCreateResponse projectRepositoryFilesCreateResponse() {
         return GitLabProjectRepositoryFilesCreateResponseBuilder.builder()
                 .filePath("file_path")
@@ -92,6 +105,20 @@ public final class RepositoryFilesCatalogFixtures {
                 .ref("ref")
                 .rangeStart(1)
                 .rangeEnd(1)
+                .build();
+    }
+
+    public static GitLabProjectRepositoryFilesUpdatePayload projectRepositoryFilesUpdatePayload() {
+        return GitLabProjectRepositoryFilesUpdatePayloadBuilder.builder()
+                .branch("branch")
+                .commitMessage("commit_message")
+                .content("content")
+                .authorEmail("author_email")
+                .authorName("author_name")
+                .encoding(GitLabProjectRepositoryFilesUpdateEncoding.TEXT)
+                .executeFilemode(true)
+                .startBranch("start_branch")
+                .lastCommitId("last_commit_id")
                 .build();
     }
 

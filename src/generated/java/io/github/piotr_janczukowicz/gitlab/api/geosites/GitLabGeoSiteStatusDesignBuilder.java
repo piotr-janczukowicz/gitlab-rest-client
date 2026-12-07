@@ -5,28 +5,28 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoSiteStatusDesignBuilder {
 
-    private String designManagementActionUploadsCount;
-    private String designManagementActionUploadsChecksumTotalCount;
-    private String designManagementActionUploadsChecksummedCount;
-    private String designManagementActionUploadsChecksumFailedCount;
-    private String designManagementActionUploadsSyncedCount;
-    private String designManagementActionUploadsFailedCount;
-    private String designManagementActionUploadsRegistryCount;
-    private String designManagementActionUploadsVerificationTotalCount;
-    private String designManagementActionUploadsVerifiedCount;
-    private String designManagementActionUploadsVerificationFailedCount;
-    private String designManagementActionUploadsOldestUnsyncedTime;
-    private String designManagementRepositoriesCount;
-    private String designManagementRepositoriesChecksumTotalCount;
-    private String designManagementRepositoriesChecksummedCount;
-    private String designManagementRepositoriesChecksumFailedCount;
-    private String designManagementRepositoriesSyncedCount;
-    private String designManagementRepositoriesFailedCount;
-    private String designManagementRepositoriesRegistryCount;
-    private String designManagementRepositoriesVerificationTotalCount;
-    private String designManagementRepositoriesVerifiedCount;
-    private String designManagementRepositoriesVerificationFailedCount;
-    private String designManagementRepositoriesOldestUnsyncedTime;
+    private Integer designManagementActionUploadsCount;
+    private Integer designManagementActionUploadsChecksumTotalCount;
+    private Integer designManagementActionUploadsChecksummedCount;
+    private Integer designManagementActionUploadsChecksumFailedCount;
+    private Integer designManagementActionUploadsSyncedCount;
+    private Integer designManagementActionUploadsFailedCount;
+    private Integer designManagementActionUploadsRegistryCount;
+    private Integer designManagementActionUploadsVerificationTotalCount;
+    private Integer designManagementActionUploadsVerifiedCount;
+    private Integer designManagementActionUploadsVerificationFailedCount;
+    private Integer designManagementActionUploadsOldestUnsyncedTime;
+    private Integer designManagementRepositoriesCount;
+    private Integer designManagementRepositoriesChecksumTotalCount;
+    private Integer designManagementRepositoriesChecksummedCount;
+    private Integer designManagementRepositoriesChecksumFailedCount;
+    private Integer designManagementRepositoriesSyncedCount;
+    private Integer designManagementRepositoriesFailedCount;
+    private Integer designManagementRepositoriesRegistryCount;
+    private Integer designManagementRepositoriesVerificationTotalCount;
+    private Integer designManagementRepositoriesVerifiedCount;
+    private Integer designManagementRepositoriesVerificationFailedCount;
+    private Integer designManagementRepositoriesOldestUnsyncedTime;
     private String designManagementActionUploadsSyncedInPercentage;
     private String designManagementActionUploadsVerifiedInPercentage;
     private String designManagementRepositoriesSyncedInPercentage;
@@ -68,112 +68,112 @@ public final class GitLabGeoSiteStatusDesignBuilder {
                 .designManagementRepositoriesVerifiedInPercentage(from.designManagementRepositoriesVerifiedInPercentage());
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsCount(final String designManagementActionUploadsCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsCount(final Integer designManagementActionUploadsCount) {
         this.designManagementActionUploadsCount = designManagementActionUploadsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsChecksumTotalCount(final String designManagementActionUploadsChecksumTotalCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsChecksumTotalCount(final Integer designManagementActionUploadsChecksumTotalCount) {
         this.designManagementActionUploadsChecksumTotalCount = designManagementActionUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsChecksummedCount(final String designManagementActionUploadsChecksummedCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsChecksummedCount(final Integer designManagementActionUploadsChecksummedCount) {
         this.designManagementActionUploadsChecksummedCount = designManagementActionUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsChecksumFailedCount(final String designManagementActionUploadsChecksumFailedCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsChecksumFailedCount(final Integer designManagementActionUploadsChecksumFailedCount) {
         this.designManagementActionUploadsChecksumFailedCount = designManagementActionUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsSyncedCount(final String designManagementActionUploadsSyncedCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsSyncedCount(final Integer designManagementActionUploadsSyncedCount) {
         this.designManagementActionUploadsSyncedCount = designManagementActionUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsFailedCount(final String designManagementActionUploadsFailedCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsFailedCount(final Integer designManagementActionUploadsFailedCount) {
         this.designManagementActionUploadsFailedCount = designManagementActionUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsRegistryCount(final String designManagementActionUploadsRegistryCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsRegistryCount(final Integer designManagementActionUploadsRegistryCount) {
         this.designManagementActionUploadsRegistryCount = designManagementActionUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsVerificationTotalCount(final String designManagementActionUploadsVerificationTotalCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsVerificationTotalCount(final Integer designManagementActionUploadsVerificationTotalCount) {
         this.designManagementActionUploadsVerificationTotalCount = designManagementActionUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsVerifiedCount(final String designManagementActionUploadsVerifiedCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsVerifiedCount(final Integer designManagementActionUploadsVerifiedCount) {
         this.designManagementActionUploadsVerifiedCount = designManagementActionUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsVerificationFailedCount(final String designManagementActionUploadsVerificationFailedCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsVerificationFailedCount(final Integer designManagementActionUploadsVerificationFailedCount) {
         this.designManagementActionUploadsVerificationFailedCount = designManagementActionUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsOldestUnsyncedTime(final String designManagementActionUploadsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementActionUploadsOldestUnsyncedTime(final Integer designManagementActionUploadsOldestUnsyncedTime) {
         this.designManagementActionUploadsOldestUnsyncedTime = designManagementActionUploadsOldestUnsyncedTime;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesCount(final String designManagementRepositoriesCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesCount(final Integer designManagementRepositoriesCount) {
         this.designManagementRepositoriesCount = designManagementRepositoriesCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesChecksumTotalCount(final String designManagementRepositoriesChecksumTotalCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesChecksumTotalCount(final Integer designManagementRepositoriesChecksumTotalCount) {
         this.designManagementRepositoriesChecksumTotalCount = designManagementRepositoriesChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesChecksummedCount(final String designManagementRepositoriesChecksummedCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesChecksummedCount(final Integer designManagementRepositoriesChecksummedCount) {
         this.designManagementRepositoriesChecksummedCount = designManagementRepositoriesChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesChecksumFailedCount(final String designManagementRepositoriesChecksumFailedCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesChecksumFailedCount(final Integer designManagementRepositoriesChecksumFailedCount) {
         this.designManagementRepositoriesChecksumFailedCount = designManagementRepositoriesChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesSyncedCount(final String designManagementRepositoriesSyncedCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesSyncedCount(final Integer designManagementRepositoriesSyncedCount) {
         this.designManagementRepositoriesSyncedCount = designManagementRepositoriesSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesFailedCount(final String designManagementRepositoriesFailedCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesFailedCount(final Integer designManagementRepositoriesFailedCount) {
         this.designManagementRepositoriesFailedCount = designManagementRepositoriesFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesRegistryCount(final String designManagementRepositoriesRegistryCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesRegistryCount(final Integer designManagementRepositoriesRegistryCount) {
         this.designManagementRepositoriesRegistryCount = designManagementRepositoriesRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesVerificationTotalCount(final String designManagementRepositoriesVerificationTotalCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesVerificationTotalCount(final Integer designManagementRepositoriesVerificationTotalCount) {
         this.designManagementRepositoriesVerificationTotalCount = designManagementRepositoriesVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesVerifiedCount(final String designManagementRepositoriesVerifiedCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesVerifiedCount(final Integer designManagementRepositoriesVerifiedCount) {
         this.designManagementRepositoriesVerifiedCount = designManagementRepositoriesVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesVerificationFailedCount(final String designManagementRepositoriesVerificationFailedCount) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesVerificationFailedCount(final Integer designManagementRepositoriesVerificationFailedCount) {
         this.designManagementRepositoriesVerificationFailedCount = designManagementRepositoriesVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesOldestUnsyncedTime(final String designManagementRepositoriesOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusDesignBuilder designManagementRepositoriesOldestUnsyncedTime(final Integer designManagementRepositoriesOldestUnsyncedTime) {
         this.designManagementRepositoriesOldestUnsyncedTime = designManagementRepositoriesOldestUnsyncedTime;
         return this;
     }

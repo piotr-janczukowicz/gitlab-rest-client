@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoSiteStatusSnippetBuilder {
 
-    private String snippetRepositoriesCount;
-    private String snippetRepositoriesChecksumTotalCount;
-    private String snippetRepositoriesChecksummedCount;
-    private String snippetRepositoriesChecksumFailedCount;
-    private String snippetRepositoriesSyncedCount;
-    private String snippetRepositoriesFailedCount;
-    private String snippetRepositoriesRegistryCount;
-    private String snippetRepositoriesVerificationTotalCount;
-    private String snippetRepositoriesVerifiedCount;
-    private String snippetRepositoriesVerificationFailedCount;
-    private String snippetRepositoriesOldestUnsyncedTime;
+    private Integer snippetRepositoriesCount;
+    private Integer snippetRepositoriesChecksumTotalCount;
+    private Integer snippetRepositoriesChecksummedCount;
+    private Integer snippetRepositoriesChecksumFailedCount;
+    private Integer snippetRepositoriesSyncedCount;
+    private Integer snippetRepositoriesFailedCount;
+    private Integer snippetRepositoriesRegistryCount;
+    private Integer snippetRepositoriesVerificationTotalCount;
+    private Integer snippetRepositoriesVerifiedCount;
+    private Integer snippetRepositoriesVerificationFailedCount;
+    private Integer snippetRepositoriesOldestUnsyncedTime;
     private String snippetRepositoriesSyncedInPercentage;
     private String snippetRepositoriesVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoSiteStatusSnippetBuilder {
                 .snippetRepositoriesVerifiedInPercentage(from.snippetRepositoriesVerifiedInPercentage());
     }
 
-    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesCount(final String snippetRepositoriesCount) {
+    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesCount(final Integer snippetRepositoriesCount) {
         this.snippetRepositoriesCount = snippetRepositoriesCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesChecksumTotalCount(final String snippetRepositoriesChecksumTotalCount) {
+    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesChecksumTotalCount(final Integer snippetRepositoriesChecksumTotalCount) {
         this.snippetRepositoriesChecksumTotalCount = snippetRepositoriesChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesChecksummedCount(final String snippetRepositoriesChecksummedCount) {
+    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesChecksummedCount(final Integer snippetRepositoriesChecksummedCount) {
         this.snippetRepositoriesChecksummedCount = snippetRepositoriesChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesChecksumFailedCount(final String snippetRepositoriesChecksumFailedCount) {
+    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesChecksumFailedCount(final Integer snippetRepositoriesChecksumFailedCount) {
         this.snippetRepositoriesChecksumFailedCount = snippetRepositoriesChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesSyncedCount(final String snippetRepositoriesSyncedCount) {
+    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesSyncedCount(final Integer snippetRepositoriesSyncedCount) {
         this.snippetRepositoriesSyncedCount = snippetRepositoriesSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesFailedCount(final String snippetRepositoriesFailedCount) {
+    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesFailedCount(final Integer snippetRepositoriesFailedCount) {
         this.snippetRepositoriesFailedCount = snippetRepositoriesFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesRegistryCount(final String snippetRepositoriesRegistryCount) {
+    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesRegistryCount(final Integer snippetRepositoriesRegistryCount) {
         this.snippetRepositoriesRegistryCount = snippetRepositoriesRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesVerificationTotalCount(final String snippetRepositoriesVerificationTotalCount) {
+    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesVerificationTotalCount(final Integer snippetRepositoriesVerificationTotalCount) {
         this.snippetRepositoriesVerificationTotalCount = snippetRepositoriesVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesVerifiedCount(final String snippetRepositoriesVerifiedCount) {
+    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesVerifiedCount(final Integer snippetRepositoriesVerifiedCount) {
         this.snippetRepositoriesVerifiedCount = snippetRepositoriesVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesVerificationFailedCount(final String snippetRepositoriesVerificationFailedCount) {
+    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesVerificationFailedCount(final Integer snippetRepositoriesVerificationFailedCount) {
         this.snippetRepositoriesVerificationFailedCount = snippetRepositoriesVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesOldestUnsyncedTime(final String snippetRepositoriesOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusSnippetBuilder snippetRepositoriesOldestUnsyncedTime(final Integer snippetRepositoriesOldestUnsyncedTime) {
         this.snippetRepositoriesOldestUnsyncedTime = snippetRepositoriesOldestUnsyncedTime;
         return this;
     }

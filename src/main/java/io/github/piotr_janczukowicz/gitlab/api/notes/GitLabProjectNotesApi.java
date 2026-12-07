@@ -144,12 +144,13 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabNote createIssuesNotes(
+    public GitLabIssueNoteWithCommandSummary createIssuesNotes(
             final String id, final long noteableId, final GitLabProjectNotesCreateIssuesNotesPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(post(LIST_ISSUES_NOTES, id, noteableId), payload), GitLabNote.class);
+        return caller.fetch(
+                caller.json(post(LIST_ISSUES_NOTES, id, noteableId), payload), GitLabIssueNoteWithCommandSummary.class);
     }
 
     /**

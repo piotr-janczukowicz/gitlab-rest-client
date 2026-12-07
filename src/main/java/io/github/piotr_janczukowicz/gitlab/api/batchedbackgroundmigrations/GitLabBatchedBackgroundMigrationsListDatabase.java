@@ -5,12 +5,13 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
 public enum GitLabBatchedBackgroundMigrationsListDatabase {
-    MAIN("main"),
     CI("ci"),
-    SEC("sec"),
-    MR_DIFF("mr_diff"),
     EMBEDDING("embedding"),
-    GEO("geo");
+    GEO("geo"),
+    MAIN("main"),
+    MR_DIFF("mr_diff"),
+    PM("pm"),
+    SEC("sec");
 
     private static final EnumUtils.ValueIndex<GitLabBatchedBackgroundMigrationsListDatabase> VALUE_INDEX =
             EnumUtils.index(

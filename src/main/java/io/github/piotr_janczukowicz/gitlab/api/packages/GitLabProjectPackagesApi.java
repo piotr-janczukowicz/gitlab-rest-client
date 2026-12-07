@@ -33,6 +33,8 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
     private static final String PARAM_PATH = "path";
     private static final String PARAM_REQUEST = "request";
     private static final String PARAM_TARGET = "target";
+    private static final PathTemplate CALL_SWIFT =
+            PathTemplate.of("/projects/{id}/packages/swift/{package_scope}/{package_name}");
     private static final PathTemplate CALL_RPM_REPODATA =
             PathTemplate.of("/projects/{id}/packages/rpm/repodata/{file_name}");
     private static final PathTemplate CALL_RPM =
@@ -91,6 +93,23 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
 
     public GitLabProjectPackagesApi(final GitLabCaller caller) {
         super(caller);
+    }
+
+    /**
+     * Call swift ({@code GET /projects/{id}/packages/swift/{package_scope}/{package_name}}).
+     *
+     * @param id the id
+     * @param packageScope the package scope
+     * @param packageName the package name
+     * @throws IllegalArgumentException if {@code id}, {@code packageScope} or {@code packageName} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void callSwift(final String id, final String packageScope, final String packageName) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(packageScope, "packageScope");
+        requireNotBlank(packageName, PARAM_PACKAGENAME);
+        caller.send(get(CALL_SWIFT, id, packageScope, packageName));
     }
 
     /**

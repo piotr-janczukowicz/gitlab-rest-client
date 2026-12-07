@@ -16,6 +16,13 @@ class OfflineTransfersCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenImportOfflineImportIsCopied() {
+        final GitLabImportOfflineImport fixture = OfflineTransfersCatalogFixtures.importOfflineImport();
+
+        assertThat(GitLabImportOfflineImportBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenOfflineTransfersCreateExportsAwsS3ConfigurationIsCopied() {
         final GitLabOfflineTransfersCreateExportsAwsS3Configuration fixture =
                 OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsAwsS3Configuration();
@@ -165,10 +172,22 @@ class OfflineTransfersCatalogFixturesTest {
     }
 
     @Test
-    void builder_shouldEqualTheFixture_whenOfflineTransfersListFilterIsCopied() {
-        final GitLabOfflineTransfersListFilter fixture = OfflineTransfersCatalogFixtures.offlineTransfersListFilter();
+    void builder_shouldEqualTheFixture_whenOfflineTransfersListExportsFilterIsCopied() {
+        final GitLabOfflineTransfersListExportsFilter fixture =
+                OfflineTransfersCatalogFixtures.offlineTransfersListExportsFilter();
 
-        assertThat(GitLabOfflineTransfersListFilterBuilder.builder(fixture).build())
+        assertThat(GitLabOfflineTransfersListExportsFilterBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenOfflineTransfersListImportsFilterIsCopied() {
+        final GitLabOfflineTransfersListImportsFilter fixture =
+                OfflineTransfersCatalogFixtures.offlineTransfersListImportsFilter();
+
+        assertThat(GitLabOfflineTransfersListImportsFilterBuilder.builder(fixture)
+                        .build())
                 .isEqualTo(fixture);
     }
 }

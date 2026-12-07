@@ -1,6 +1,8 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.github.piotr_janczukowicz.util.MapUtils;
+import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -39,4 +41,10 @@ public record GitLabProjectIntegrationsGitlabSlackApplicationPayload(
         @Nullable Boolean confidentialWorkItemEvents,
         @Nullable Boolean vulnerabilityEvents,
         @Nullable Boolean alertEvents,
-        @Nullable Boolean useInheritedSettings) {}
+        @Nullable Boolean useInheritedSettings,
+
+        @Nullable Map<String, Object> filter) {
+    public GitLabProjectIntegrationsGitlabSlackApplicationPayload {
+        filter = MapUtils.deepCopy(filter);
+    }
+}

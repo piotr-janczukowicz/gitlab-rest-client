@@ -1,0 +1,9 @@
+{
+  "server_fqdn": "gitlab.com",
+  "full_path": "components/sast",
+  "name": "SAST",
+  "description": "Static analysis",
+  "semver": "1.2.0",
+  "released_at": "2026-01-01T00:00:00Z",
+  "readme": "# SAST"
+}

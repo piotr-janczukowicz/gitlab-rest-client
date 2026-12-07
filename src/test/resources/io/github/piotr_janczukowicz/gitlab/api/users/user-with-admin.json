@@ -27,9 +27,9 @@
   "organization": "organization",
   "bot": true,
   "work_information": "work_information",
-  "followers": "followers",
-  "following": "following",
-  "is_followed": "is_followed",
+  "followers": 1,
+  "following": 1,
+  "is_followed": true,
   "local_time": "local_time",
   "last_sign_in_at": "2026-01-01T00:00:00Z",
   "confirmed_at": "2026-01-01T00:00:00Z",
@@ -62,9 +62,9 @@
       "active": true
     }
   ],
-  "is_admin": "is_admin",
+  "is_admin": true,
   "note": "note",
-  "namespace_id": "namespace_id",
+  "namespace_id": 3000000000,
   "provisioned_by_project_id": 3000000000,
   "created_by": {
     "id": 3000000000,
@@ -86,6 +86,6 @@
   "using_license_seat": true,
   "is_auditor": true,
   "provisioned_by_group_id": 3000000000,
-  "enterprise_group_id": "enterprise_group_id",
+  "enterprise_group_id": 3000000000,
   "enterprise_group_associated_at": "enterprise_group_associated_at"
 }

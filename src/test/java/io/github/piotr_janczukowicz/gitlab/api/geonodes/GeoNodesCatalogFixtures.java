@@ -26,6 +26,7 @@ public final class GeoNodesCatalogFixtures {
                 .selectiveSyncNamespaceIds(List.of(3_000_000_000L))
                 .selectiveSyncOrganizationIds(List.of(3_000_000_000L))
                 .minimumReverificationInterval(1)
+                .blobDownloadTimeout(1)
                 .checksumMismatchReportThreshold(1)
                 .checksumMismatchSelfHealCooldownMinutes(1)
                 .syncObjectStorage(true)

@@ -35,9 +35,9 @@ public final class GitLabUserWithAdminBuilder {
     private String organization;
     private Boolean bot;
     private String workInformation;
-    private String followers;
-    private String following;
-    private String isFollowed;
+    private Integer followers;
+    private Integer following;
+    private Boolean isFollowed;
     private String localTime;
     private Instant lastSignInAt;
     private Instant confirmedAt;
@@ -58,15 +58,15 @@ public final class GitLabUserWithAdminBuilder {
     private Integer sharedRunnersMinutesLimit;
     private Integer extraSharedRunnersMinutesLimit;
     private List<GitLabScimIdentity> scimIdentities;
-    private String isAdmin;
+    private Boolean isAdmin;
     private String note;
-    private String namespaceId;
+    private Long namespaceId;
     private Long provisionedByProjectId;
     private GitLabUserBasic createdBy;
     private Boolean usingLicenseSeat;
     private Boolean isAuditor;
     private Long provisionedByGroupId;
-    private String enterpriseGroupId;
+    private Long enterpriseGroupId;
     private String enterpriseGroupAssociatedAt;
 
     private GitLabUserWithAdminBuilder() {}
@@ -250,17 +250,17 @@ public final class GitLabUserWithAdminBuilder {
         return this;
     }
 
-    public GitLabUserWithAdminBuilder followers(final String followers) {
+    public GitLabUserWithAdminBuilder followers(final Integer followers) {
         this.followers = followers;
         return this;
     }
 
-    public GitLabUserWithAdminBuilder following(final String following) {
+    public GitLabUserWithAdminBuilder following(final Integer following) {
         this.following = following;
         return this;
     }
 
-    public GitLabUserWithAdminBuilder isFollowed(final String isFollowed) {
+    public GitLabUserWithAdminBuilder isFollowed(final Boolean isFollowed) {
         this.isFollowed = isFollowed;
         return this;
     }
@@ -365,7 +365,7 @@ public final class GitLabUserWithAdminBuilder {
         return this;
     }
 
-    public GitLabUserWithAdminBuilder isAdmin(final String isAdmin) {
+    public GitLabUserWithAdminBuilder isAdmin(final Boolean isAdmin) {
         this.isAdmin = isAdmin;
         return this;
     }
@@ -375,7 +375,7 @@ public final class GitLabUserWithAdminBuilder {
         return this;
     }
 
-    public GitLabUserWithAdminBuilder namespaceId(final String namespaceId) {
+    public GitLabUserWithAdminBuilder namespaceId(final Long namespaceId) {
         this.namespaceId = namespaceId;
         return this;
     }
@@ -405,7 +405,7 @@ public final class GitLabUserWithAdminBuilder {
         return this;
     }
 
-    public GitLabUserWithAdminBuilder enterpriseGroupId(final String enterpriseGroupId) {
+    public GitLabUserWithAdminBuilder enterpriseGroupId(final Long enterpriseGroupId) {
         this.enterpriseGroupId = enterpriseGroupId;
         return this;
     }

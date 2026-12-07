@@ -1,0 +1,12 @@
+{
+  "allows_scoped_labels": true,
+  "labels": [
+    {
+      "id": 3000000000,
+      "title": "bug",
+      "description": "Bug reports",
+      "color": "#FF0000",
+      "text_color": "#FFFFFF"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.groupintegrations;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
+import java.util.Map;
 
 @Generated
 public final class GitLabGroupIntegrationsMatrixPayloadBuilder {
@@ -25,6 +26,7 @@ public final class GitLabGroupIntegrationsMatrixPayloadBuilder {
     private Boolean confidentialWorkItemEvents;
     private Boolean vulnerabilityEvents;
     private Boolean useInheritedSettings;
+    private Map<String, Object> filter;
 
     private GitLabGroupIntegrationsMatrixPayloadBuilder() {}
 
@@ -53,7 +55,8 @@ public final class GitLabGroupIntegrationsMatrixPayloadBuilder {
                 .workItemEvents(from.workItemEvents())
                 .confidentialWorkItemEvents(from.confidentialWorkItemEvents())
                 .vulnerabilityEvents(from.vulnerabilityEvents())
-                .useInheritedSettings(from.useInheritedSettings());
+                .useInheritedSettings(from.useInheritedSettings())
+                .filter(from.filter());
     }
 
     public GitLabGroupIntegrationsMatrixPayloadBuilder hostname(final String hostname) {
@@ -156,7 +159,12 @@ public final class GitLabGroupIntegrationsMatrixPayloadBuilder {
         return this;
     }
 
+    public GitLabGroupIntegrationsMatrixPayloadBuilder filter(final Map<String, Object> filter) {
+        this.filter = filter;
+        return this;
+    }
+
     public GitLabGroupIntegrationsMatrixPayload build() {
-        return new GitLabGroupIntegrationsMatrixPayload(hostname, token, room, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, pushEvents, issuesEvents, confidentialIssuesEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, incidentEvents, workItemEvents, confidentialWorkItemEvents, vulnerabilityEvents, useInheritedSettings);
+        return new GitLabGroupIntegrationsMatrixPayload(hostname, token, room, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, pushEvents, issuesEvents, confidentialIssuesEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, incidentEvents, workItemEvents, confidentialWorkItemEvents, vulnerabilityEvents, useInheritedSettings, filter);
     }
 }

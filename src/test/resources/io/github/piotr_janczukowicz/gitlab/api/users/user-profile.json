@@ -27,9 +27,9 @@
   "organization": "organization",
   "bot": true,
   "work_information": "work_information",
-  "followers": "followers",
-  "following": "following",
-  "is_followed": "is_followed",
+  "followers": 1,
+  "following": 1,
+  "is_followed": true,
   "local_time": "local_time",
   "bio_html": "My <em>bio</em>."
 }

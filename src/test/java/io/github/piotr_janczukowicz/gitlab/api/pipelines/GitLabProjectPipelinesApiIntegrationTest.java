@@ -234,18 +234,25 @@ class GitLabProjectPipelinesApiIntegrationTest {
     }
 
     @Test
-    void listVariables_shouldReturnTheItems_whenResponseIsOk() throws Exception {
+    void listVariables_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/variables",
                 GitLabApiStubSupport.okJson(
+                                "[" + FileUtils.readString(GitLabCiVariable.class, "ci-variable.json") + "]")
+                        .header(
+                                "Link",
+                                "<" + base
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/variables?page=2>; rel=\"next\""),
+                GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabCiVariable.class, "ci-variable.json") + "]"));
 
-        final List<GitLabCiVariable> result = call(api -> api.listVariables("group/sub/project", 3_000_000_000L));
+        final List<GitLabCiVariable> items = call(
+                api -> api.listVariables("group/sub/project", 3_000_000_000L).all());
 
-        assertThat(result).containsExactly(CommonCatalogFixtures.ciVariable());
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/variables");
-        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/variables");
+        assertThat(items).containsExactly(CommonCatalogFixtures.ciVariable(), CommonCatalogFixtures.ciVariable());
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/variables", 2);
     }
 
     @Test

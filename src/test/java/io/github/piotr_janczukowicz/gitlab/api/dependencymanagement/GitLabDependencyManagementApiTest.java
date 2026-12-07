@@ -7,8 +7,9 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
-import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
@@ -21,6 +22,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -43,66 +45,11 @@ class GitLabDependencyManagementApiTest {
     }
 
     @Test
-    void call_shouldRefuse_whenTheTierIsTooLow() {
-        final GitLabDependencyManagementApi lowTier =
-                new GitLabDependencyManagementApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
-
-        final Throwable thrown = catchThrowable(() -> lowTier.call("export_id"));
-
-        assertThat(thrown).isInstanceOf(GitLabTierException.class);
-    }
-
-    @Test
-    void call_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
-        final GitLabDependencyManagementApi lowTier =
-                new GitLabDependencyManagementApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
-
-        final Throwable thrown = catchThrowable(() -> lowTier.call("export_id"));
-
-        GitLabApiTestClients.verifyNoRequest(transport);
-        assertThat(thrown).isNotNull();
-    }
-
-    @Test
-    void call_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        api().call("export_id");
-
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertSoftly(softly -> {
-            softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/dependency_list_exports/export_id");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
-        });
-    }
-
-    @Test
-    void call_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
-        when(transport.execute(any())).thenReturn(response(404, null));
-
-        final Throwable thrown = catchThrowable(() -> api().call("export_id"));
-
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", " "})
-    void call_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
-        final GitLabDependencyManagementApi api = api();
-
-        final Throwable thrown = catchThrowable(() -> api.call(value));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("exportId");
-        GitLabApiTestClients.verifyNoRequest(transport);
-    }
-
-    @Test
     void get_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabDependencyManagementApi lowTier =
                 new GitLabDependencyManagementApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.get("export_id", OutputStream.nullOutputStream()));
+        final Throwable thrown = catchThrowable(() -> lowTier.get("export_id"));
 
         assertThat(thrown).isInstanceOf(GitLabTierException.class);
     }
@@ -112,18 +59,78 @@ class GitLabDependencyManagementApiTest {
         final GitLabDependencyManagementApi lowTier =
                 new GitLabDependencyManagementApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
-        final Throwable thrown = catchThrowable(() -> lowTier.get("export_id", OutputStream.nullOutputStream()));
+        final Throwable thrown = catchThrowable(() -> lowTier.get("export_id"));
 
         GitLabApiTestClients.verifyNoRequest(transport);
         assertThat(thrown).isNotNull();
     }
 
     @Test
-    void get_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
+    void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200, FileUtils.readString(GitLabDependencyListExport.class, "dependency-list-export.json")));
+
+        final Optional<GitLabDependencyListExport> result = api().get("export_id");
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).contains(CommonCatalogFixtures.dependencyListExport());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/dependency_list_exports/export_id");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void get_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Optional<GitLabDependencyListExport> result = api().get("export_id");
+
+        assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabDependencyManagementApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.get(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("exportId");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void getDownload_shouldRefuse_whenTheTierIsTooLow() {
+        final GitLabDependencyManagementApi lowTier =
+                new GitLabDependencyManagementApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown =
+                catchThrowable(() -> lowTier.getDownload("export_id", OutputStream.nullOutputStream()));
+
+        assertThat(thrown).isInstanceOf(GitLabTierException.class);
+    }
+
+    @Test
+    void getDownload_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
+        final GitLabDependencyManagementApi lowTier =
+                new GitLabDependencyManagementApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown =
+                catchThrowable(() -> lowTier.getDownload("export_id", OutputStream.nullOutputStream()));
+
+        GitLabApiTestClients.verifyNoRequest(transport);
+        assertThat(thrown).isNotNull();
+    }
+
+    @Test
+    void getDownload_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
         when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        final long written = api().get("export_id", out);
+        final long written = api().getDownload("export_id", out);
 
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
@@ -132,22 +139,22 @@ class GitLabDependencyManagementApiTest {
     }
 
     @Test
-    void get_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory) throws Exception {
+    void getDownload_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory) throws Exception {
         when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
         final Path target = directory.resolve("download.bin");
 
-        final Path written = api().get("export_id", target);
+        final Path written = api().getDownload("export_id", target);
 
         assertThat(written).hasContent("abc");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", " "})
-    void get_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+    void getDownload_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
         final GitLabDependencyManagementApi api = api();
         final OutputStream out = OutputStream.nullOutputStream();
 
-        final Throwable thrown = catchThrowable(() -> api.get(value, out));
+        final Throwable thrown = catchThrowable(() -> api.getDownload(value, out));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("exportId");
         GitLabApiTestClients.verifyNoRequest(transport);

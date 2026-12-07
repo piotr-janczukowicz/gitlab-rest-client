@@ -16,7 +16,16 @@ public record GitLabSettingsUpdateOtherAdditional(
         @Nullable String fetchObservabilityAlertsFromCloud,
         @Nullable String elasticMigrationWorkerEnabled,
         @Nullable String displayGitlabCreditsUserData,
-        @Nullable String vacProjectIdsRaw) {
+        @Nullable String vacProjectIdsRaw,
+        @Nullable Integer participantWalkSecondsLimit,
+        @Nullable Integer repositoryReadRequestLimit,
+        @Nullable Integer repositoryReadRequestLimitUnauthenticated,
+        @Nullable Integer repositoryReadRequestLimitUnauthenticatedPerNamespace,
+        @Nullable Boolean aiGovernanceEnabled,
+        @Nullable Boolean aiAuditEventsStorageEnabled,
+        @Nullable Boolean aiGovernanceDapDashboardEnabled,
+        @Nullable Boolean aiGovernanceExternalAgentsDashboardEnabled,
+        @Nullable Boolean aiGovernanceMcpAuditingEnabled) {
     /**
      * Describes this record without its secret.
      *
@@ -32,6 +41,14 @@ public record GitLabSettingsUpdateOtherAdditional(
                 + epicMoveListLimit + ", policyStoreExperimentEnabled=" + policyStoreExperimentEnabled
                 + ", fetchObservabilityAlertsFromCloud=" + fetchObservabilityAlertsFromCloud
                 + ", elasticMigrationWorkerEnabled=" + elasticMigrationWorkerEnabled + ", displayGitlabCreditsUserData="
-                + displayGitlabCreditsUserData + ", vacProjectIdsRaw=" + vacProjectIdsRaw + "]";
+                + displayGitlabCreditsUserData + ", vacProjectIdsRaw=" + vacProjectIdsRaw
+                + ", participantWalkSecondsLimit=" + participantWalkSecondsLimit + ", repositoryReadRequestLimit="
+                + repositoryReadRequestLimit + ", repositoryReadRequestLimitUnauthenticated="
+                + repositoryReadRequestLimitUnauthenticated + ", repositoryReadRequestLimitUnauthenticatedPerNamespace="
+                + repositoryReadRequestLimitUnauthenticatedPerNamespace + ", aiGovernanceEnabled=" + aiGovernanceEnabled
+                + ", aiAuditEventsStorageEnabled=" + aiAuditEventsStorageEnabled + ", aiGovernanceDapDashboardEnabled="
+                + aiGovernanceDapDashboardEnabled + ", aiGovernanceExternalAgentsDashboardEnabled="
+                + aiGovernanceExternalAgentsDashboardEnabled + ", aiGovernanceMcpAuditingEnabled="
+                + aiGovernanceMcpAuditingEnabled + "]";
     }
 }

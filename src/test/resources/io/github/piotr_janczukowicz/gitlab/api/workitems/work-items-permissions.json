@@ -1,0 +1,15 @@
+{
+  "read_work_item": true,
+  "update_work_item": true,
+  "delete_work_item": true,
+  "admin_work_item": true,
+  "admin_parent_link": true,
+  "set_work_item_metadata": true,
+  "create_note": true,
+  "admin_work_item_link": true,
+  "mark_note_as_internal": true,
+  "report_spam": true,
+  "move_work_item": true,
+  "clone_work_item": true,
+  "summarize_comments": true
+}

@@ -49,6 +49,8 @@ public final class ProjectWebhooksCatalogFixtures {
                 .resourceDeployTokenEvents(true)
                 .vulnerabilityEvents(true)
                 .duoFlowCallbackEnabled(true)
+                .logSuccessfulDeliveries(true)
+                .logFailedDeliveries(true)
                 .build();
     }
 
@@ -82,6 +84,8 @@ public final class ProjectWebhooksCatalogFixtures {
                 .resourceAccessTokenEvents(true)
                 .resourceDeployTokenEvents(true)
                 .enableSslVerification(true)
+                .logSuccessfulDeliveries(true)
+                .logFailedDeliveries(true)
                 .token("token")
                 .signingToken("signing_token")
                 .pushEventsBranchFilter("push_events_branch_filter")
@@ -143,6 +147,8 @@ public final class ProjectWebhooksCatalogFixtures {
                 .resourceAccessTokenEvents(true)
                 .resourceDeployTokenEvents(true)
                 .enableSslVerification(true)
+                .logSuccessfulDeliveries(true)
+                .logFailedDeliveries(true)
                 .token("token")
                 .signingToken("signing_token")
                 .pushEventsBranchFilter("push_events_branch_filter")

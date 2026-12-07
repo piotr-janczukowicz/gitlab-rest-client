@@ -13,6 +13,8 @@ import io.github.piotr_janczukowicz.http.HttpRequest;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
+import io.github.piotr_janczukowicz.util.FileUtils;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -88,13 +90,18 @@ class GitLabUnleashApiTest {
     }
 
     @Test
-    void callFeatures_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void getFeatures_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(
+                                GitLabUnleashClientFeatureFlags.class, "unleash-client-feature-flags.json")));
 
-        api().callFeatures("project_id");
-
+        final Optional<GitLabUnleashClientFeatureFlags> result = api().getFeatures("project_id");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).contains(UnleashCatalogFixtures.unleashClientFeatureFlags());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/feature_flags/unleash/project_id/features");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -102,29 +109,33 @@ class GitLabUnleashApiTest {
     }
 
     @Test
-    void callFeatures_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void getFeatures_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().callFeatures("project_id"));
+        final Optional<GitLabUnleashClientFeatureFlags> result = api().getFeatures("project_id");
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(result).isEmpty();
     }
 
     @Test
-    void callFeatures_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void getFeatures_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(
+                                GitLabUnleashClientFeatureFlags.class, "unleash-client-feature-flags.json")));
 
-        api().callFeatures("project_id", UnleashCatalogFixtures.unleashCallFeaturesFilter());
-
+        api().getFeatures("project_id", UnleashCatalogFixtures.unleashGetFeaturesFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertThat(request.uri()).hasParameter("instance_id", "instance_id");
     }
 
     @Test
-    void callFeatures_shouldRefuseNull_whenFilterIsNull() throws Exception {
+    void getFeatures_shouldRefuseNull_whenFilterIsNull() throws Exception {
         final GitLabUnleashApi api = api();
 
-        final Throwable thrown = catchThrowable(() -> api.callFeatures("project_id", null));
+        final Throwable thrown = catchThrowable(() -> api.getFeatures("project_id", null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
         GitLabApiTestClients.verifyNoRequest(transport);
@@ -132,23 +143,28 @@ class GitLabUnleashApiTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", " "})
-    void callFeatures_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+    void getFeatures_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
         final GitLabUnleashApi api = api();
 
-        final Throwable thrown = catchThrowable(() -> api.callFeatures(value));
+        final Throwable thrown = catchThrowable(() -> api.getFeatures(value));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("projectId");
         GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test
-    void callClientFeatures_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void getClientFeatures_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(
+                                GitLabUnleashClientFeatureFlags.class, "unleash-client-feature-flags.json")));
 
-        api().callClientFeatures("project_id");
-
+        final Optional<GitLabUnleashClientFeatureFlags> result = api().getClientFeatures("project_id");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).contains(UnleashCatalogFixtures.unleashClientFeatureFlags());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/feature_flags/unleash/project_id/client/features");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -156,29 +172,33 @@ class GitLabUnleashApiTest {
     }
 
     @Test
-    void callClientFeatures_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void getClientFeatures_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().callClientFeatures("project_id"));
+        final Optional<GitLabUnleashClientFeatureFlags> result = api().getClientFeatures("project_id");
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(result).isEmpty();
     }
 
     @Test
-    void callClientFeatures_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void getClientFeatures_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(
+                                GitLabUnleashClientFeatureFlags.class, "unleash-client-feature-flags.json")));
 
-        api().callClientFeatures("project_id", UnleashCatalogFixtures.unleashCallClientFeaturesFilter());
-
+        api().getClientFeatures("project_id", UnleashCatalogFixtures.unleashGetClientFeaturesFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertThat(request.uri()).hasParameter("instance_id", "instance_id");
     }
 
     @Test
-    void callClientFeatures_shouldRefuseNull_whenFilterIsNull() throws Exception {
+    void getClientFeatures_shouldRefuseNull_whenFilterIsNull() throws Exception {
         final GitLabUnleashApi api = api();
 
-        final Throwable thrown = catchThrowable(() -> api.callClientFeatures("project_id", null));
+        final Throwable thrown = catchThrowable(() -> api.getClientFeatures("project_id", null));
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
         GitLabApiTestClients.verifyNoRequest(transport);
@@ -186,10 +206,10 @@ class GitLabUnleashApiTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", " "})
-    void callClientFeatures_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+    void getClientFeatures_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
         final GitLabUnleashApi api = api();
 
-        final Throwable thrown = catchThrowable(() -> api.callClientFeatures(value));
+        final Throwable thrown = catchThrowable(() -> api.getClientFeatures(value));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("projectId");
         GitLabApiTestClients.verifyNoRequest(transport);

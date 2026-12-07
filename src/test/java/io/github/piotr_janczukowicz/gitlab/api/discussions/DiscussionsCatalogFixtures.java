@@ -1,23 +1,11 @@
 package io.github.piotr_janczukowicz.gitlab.api.discussions;
 
-import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import java.time.Instant;
-import java.util.List;
 
 public final class DiscussionsCatalogFixtures {
 
     private DiscussionsCatalogFixtures() {
         throw new UnsupportedOperationException("Utility class");
-    }
-
-    public static GitLabDiscussion discussion() {
-        return GitLabDiscussionBuilder.builder()
-                .id("6a9c1750b37d513a43987b574953fceb50b03ce7")
-                .individualNote(true)
-                .resolvable(true)
-                .resolved(true)
-                .notes(List.of(CommonCatalogFixtures.note()))
-                .build();
     }
 
     public static GitLabGroupDiscussionsCreatePayload groupDiscussionsCreatePayload() {

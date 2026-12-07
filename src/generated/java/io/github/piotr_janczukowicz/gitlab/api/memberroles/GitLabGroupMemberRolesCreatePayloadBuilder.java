@@ -18,6 +18,9 @@ public final class GitLabGroupMemberRolesCreatePayloadBuilder {
     private Boolean removeProject;
     private Boolean deleteSecurityScanProfiles;
     private Boolean removeGroup;
+    private Boolean dismissVulnerability;
+    private Boolean updateVulnerabilitySeverity;
+    private Boolean updateVulnerabilityStatus;
     private Boolean manageSecurityPolicyLink;
     private Boolean adminAiCatalogItem;
     private Boolean adminComplianceFramework;
@@ -78,6 +81,9 @@ public final class GitLabGroupMemberRolesCreatePayloadBuilder {
                 .removeProject(from.removeProject())
                 .deleteSecurityScanProfiles(from.deleteSecurityScanProfiles())
                 .removeGroup(from.removeGroup())
+                .dismissVulnerability(from.dismissVulnerability())
+                .updateVulnerabilitySeverity(from.updateVulnerabilitySeverity())
+                .updateVulnerabilityStatus(from.updateVulnerabilityStatus())
                 .manageSecurityPolicyLink(from.manageSecurityPolicyLink())
                 .adminAiCatalogItem(from.adminAiCatalogItem())
                 .adminComplianceFramework(from.adminComplianceFramework())
@@ -180,6 +186,21 @@ public final class GitLabGroupMemberRolesCreatePayloadBuilder {
 
     public GitLabGroupMemberRolesCreatePayloadBuilder removeGroup(final Boolean removeGroup) {
         this.removeGroup = removeGroup;
+        return this;
+    }
+
+    public GitLabGroupMemberRolesCreatePayloadBuilder dismissVulnerability(final Boolean dismissVulnerability) {
+        this.dismissVulnerability = dismissVulnerability;
+        return this;
+    }
+
+    public GitLabGroupMemberRolesCreatePayloadBuilder updateVulnerabilitySeverity(final Boolean updateVulnerabilitySeverity) {
+        this.updateVulnerabilitySeverity = updateVulnerabilitySeverity;
+        return this;
+    }
+
+    public GitLabGroupMemberRolesCreatePayloadBuilder updateVulnerabilityStatus(final Boolean updateVulnerabilityStatus) {
+        this.updateVulnerabilityStatus = updateVulnerabilityStatus;
         return this;
     }
 
@@ -374,6 +395,6 @@ public final class GitLabGroupMemberRolesCreatePayloadBuilder {
     }
 
     public GitLabGroupMemberRolesCreatePayload build() {
-        return new GitLabGroupMemberRolesCreatePayload(baseAccessLevel, name, description, applySecurityScanProfiles, adminMergeRequest, archiveProject, archiveSubgroup, adminAiCatalogItemConsumer, createSecurityScanProfiles, destroyPackage, removeProject, deleteSecurityScanProfiles, removeGroup, manageSecurityPolicyLink, adminAiCatalogItem, adminComplianceFramework, adminCicdVariables, manageDeployTokens, manageGroupAccessTokens, adminGroupMember, adminIntegrations, manageMergeRequestSettings, manageProjectAccessTokens, adminProtectedBranch, adminProtectedEnvironments, adminPushRules, adminRunners, adminSecurityAttributes, adminTerraformState, adminVulnerability, adminWebHook, pullContainerImage, pushContainerImage, readAgentArtifacts, readComplianceDashboard, readSecurityScanProfiles, readVirtualRegistry, updateSecAiWorkflowSettings, updateSecurityScanProfiles, readAdminCicd, readCrmContact, readDependency, readAdminGroups, readAdminProjects, readCode, readRunners, readSecurityAttribute, readAdminSubscription, readAdminMonitoring, readAdminUsers, readVulnerability);
+        return new GitLabGroupMemberRolesCreatePayload(baseAccessLevel, name, description, applySecurityScanProfiles, adminMergeRequest, archiveProject, archiveSubgroup, adminAiCatalogItemConsumer, createSecurityScanProfiles, destroyPackage, removeProject, deleteSecurityScanProfiles, removeGroup, dismissVulnerability, updateVulnerabilitySeverity, updateVulnerabilityStatus, manageSecurityPolicyLink, adminAiCatalogItem, adminComplianceFramework, adminCicdVariables, manageDeployTokens, manageGroupAccessTokens, adminGroupMember, adminIntegrations, manageMergeRequestSettings, manageProjectAccessTokens, adminProtectedBranch, adminProtectedEnvironments, adminPushRules, adminRunners, adminSecurityAttributes, adminTerraformState, adminVulnerability, adminWebHook, pullContainerImage, pushContainerImage, readAgentArtifacts, readComplianceDashboard, readSecurityScanProfiles, readVirtualRegistry, updateSecAiWorkflowSettings, updateSecurityScanProfiles, readAdminCicd, readCrmContact, readDependency, readAdminGroups, readAdminProjects, readCode, readRunners, readSecurityAttribute, readAdminSubscription, readAdminMonitoring, readAdminUsers, readVulnerability);
     }
 }

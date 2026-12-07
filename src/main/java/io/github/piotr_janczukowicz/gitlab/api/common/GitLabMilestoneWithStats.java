@@ -10,11 +10,10 @@ public record GitLabMilestoneWithStats(
         @Nullable Long id,
         @Nullable Long iid,
         @Nullable Long projectId,
-        @Nullable String groupId,
+        @Nullable Long groupId,
         @Nullable String title,
         @Nullable String description,
         @Nullable GitLabMilestoneState state,
-
         @Nullable Instant createdAt,
         @Nullable Instant updatedAt,
         @Nullable LocalDate dueDate,

@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.gitlab.api.mergerequests;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireBetween;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLength;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMinLength;
 
@@ -15,6 +16,7 @@ public record GitLabProjectMergeRequestsUpdatePayload(
         @Nullable String targetBranch,
         @Nullable GitLabProjectMergeRequestsUpdateStateEvent stateEvent,
         @Nullable Boolean discussionLocked,
+        @Nullable Integer lockVersion,
         @Nullable Long assigneeId,
         @Nullable List<Long> assigneeIds,
         @Nullable List<Long> reviewerIds,
@@ -33,6 +35,7 @@ public record GitLabProjectMergeRequestsUpdatePayload(
     public GitLabProjectMergeRequestsUpdatePayload {
         requireMinLength(title, 1, "title");
         requireMinLength(targetBranch, 1, "targetBranch");
+        requireBetween(lockVersion, 0, 2_147_483_647, "lockVersion");
         assigneeIds = ListUtils.copy(assigneeIds);
         reviewerIds = ListUtils.copy(reviewerIds);
         labels = ListUtils.copy(labels);

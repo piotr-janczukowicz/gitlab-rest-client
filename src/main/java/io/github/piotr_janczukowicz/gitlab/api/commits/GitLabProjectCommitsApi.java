@@ -13,7 +13,6 @@ import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
-import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.json.JsonType;
 import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
@@ -232,17 +231,18 @@ public final class GitLabProjectCommitsApi extends GitLabResourceApi {
      * Create commits ({@code POST /projects/{id}/repository/commits}).
      *
      * @param id the id
-     * @param form the form to send
+     * @param payload the request body
      * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
-     * @throws NullPointerException if {@code form} is {@code null}
+     * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabCommitDetail createCommits(final String id, final MultipartFormData form) throws IOException {
+    public GitLabCommitDetail createCommits(final String id, final GitLabProjectCommitsCreateCommitsPayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
-        requireNonNull(form, "form");
-        return caller.fetch(caller.multipart(post(LIST, id), form), GitLabCommitDetail.class);
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(post(LIST, id), payload), GitLabCommitDetail.class);
     }
 
     /**

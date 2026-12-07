@@ -51,7 +51,7 @@ public record GitLabWorkItem(
         @Nullable Boolean imported,
         @Nullable String importedFrom,
         @Nullable String serviceDeskReplyTo,
-        @Nullable String epicIid,
+        @Deprecated @Nullable Long epicIid,
         @Nullable GitLabEpicBaseEntity epic,
         @Nullable GitLabIteration iteration,
         @Nullable String healthStatus)

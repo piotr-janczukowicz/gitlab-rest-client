@@ -6,17 +6,17 @@ import java.time.Instant;
 @Generated
 public final class GitLabClusterBuilder {
 
-    private String id;
+    private Long id;
     private String name;
     private Instant createdAt;
     private String domain;
-    private String enabled;
-    private String managed;
+    private Boolean enabled;
+    private Boolean managed;
     private String providerType;
     private String platformType;
     private String environmentScope;
     private String clusterType;
-    private String namespacePerEnvironment;
+    private Boolean namespacePerEnvironment;
     private GitLabUserBasic user;
     private GitLabPlatformKubernetes platformKubernetes;
     private GitLabProviderGcp providerGcp;
@@ -47,7 +47,7 @@ public final class GitLabClusterBuilder {
                 .managementProject(from.managementProject());
     }
 
-    public GitLabClusterBuilder id(final String id) {
+    public GitLabClusterBuilder id(final Long id) {
         this.id = id;
         return this;
     }
@@ -67,12 +67,12 @@ public final class GitLabClusterBuilder {
         return this;
     }
 
-    public GitLabClusterBuilder enabled(final String enabled) {
+    public GitLabClusterBuilder enabled(final Boolean enabled) {
         this.enabled = enabled;
         return this;
     }
 
-    public GitLabClusterBuilder managed(final String managed) {
+    public GitLabClusterBuilder managed(final Boolean managed) {
         this.managed = managed;
         return this;
     }
@@ -97,7 +97,7 @@ public final class GitLabClusterBuilder {
         return this;
     }
 
-    public GitLabClusterBuilder namespacePerEnvironment(final String namespacePerEnvironment) {
+    public GitLabClusterBuilder namespacePerEnvironment(final Boolean namespacePerEnvironment) {
         this.namespacePerEnvironment = namespacePerEnvironment;
         return this;
     }

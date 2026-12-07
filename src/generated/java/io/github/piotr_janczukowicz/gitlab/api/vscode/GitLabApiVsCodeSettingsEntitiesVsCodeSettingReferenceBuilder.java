@@ -6,7 +6,7 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 public final class GitLabApiVsCodeSettingsEntitiesVsCodeSettingReferenceBuilder {
 
     private String url;
-    private String created;
+    private Integer created;
 
     private GitLabApiVsCodeSettingsEntitiesVsCodeSettingReferenceBuilder() {}
 
@@ -25,7 +25,7 @@ public final class GitLabApiVsCodeSettingsEntitiesVsCodeSettingReferenceBuilder 
         return this;
     }
 
-    public GitLabApiVsCodeSettingsEntitiesVsCodeSettingReferenceBuilder created(final String created) {
+    public GitLabApiVsCodeSettingsEntitiesVsCodeSettingReferenceBuilder created(final Integer created) {
         this.created = created;
         return this;
     }

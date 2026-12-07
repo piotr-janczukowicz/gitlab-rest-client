@@ -62,6 +62,26 @@ class CommitsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenProjectCommitsCreateCommitsActionIsCopied() {
+        final GitLabProjectCommitsCreateCommitsAction fixture =
+                CommitsCatalogFixtures.projectCommitsCreateCommitsAction();
+
+        assertThat(GitLabProjectCommitsCreateCommitsActionBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenProjectCommitsCreateCommitsPayloadIsCopied() {
+        final GitLabProjectCommitsCreateCommitsPayload fixture =
+                CommitsCatalogFixtures.projectCommitsCreateCommitsPayload();
+
+        assertThat(GitLabProjectCommitsCreateCommitsPayloadBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenProjectCommitsCreatePayloadIsCopied() {
         final GitLabProjectCommitsCreatePayload fixture = CommitsCatalogFixtures.projectCommitsCreatePayload();
 

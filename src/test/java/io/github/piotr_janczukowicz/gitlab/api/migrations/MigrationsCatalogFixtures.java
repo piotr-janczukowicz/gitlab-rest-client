@@ -8,7 +8,7 @@ public final class MigrationsCatalogFixtures {
 
     public static GitLabMigrationsCallPendingFilter migrationsCallPendingFilter() {
         return GitLabMigrationsCallPendingFilterBuilder.builder()
-                .database(GitLabMigrationsCallPendingDatabase.MAIN)
+                .database(GitLabMigrationsCallPendingDatabase.CI)
                 .build();
     }
 }

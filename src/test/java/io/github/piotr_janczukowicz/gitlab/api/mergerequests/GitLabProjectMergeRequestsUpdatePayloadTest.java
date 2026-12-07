@@ -133,6 +133,42 @@ class GitLabProjectMergeRequestsUpdatePayloadTest {
     }
 
     @Test
+    void constructor_shouldRefuse_whenLockVersionIsBelowTheMinimum() {
+        final GitLabProjectMergeRequestsUpdatePayloadBuilder builder =
+                GitLabProjectMergeRequestsUpdatePayloadBuilder.builder(
+                                MergeRequestsCatalogFixtures.projectMergeRequestsUpdatePayload())
+                        .lockVersion(-1);
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenLockVersionIsTheMinimum() {
+        final GitLabProjectMergeRequestsUpdatePayloadBuilder builder =
+                GitLabProjectMergeRequestsUpdatePayloadBuilder.builder(
+                                MergeRequestsCatalogFixtures.projectMergeRequestsUpdatePayload())
+                        .lockVersion(0);
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldAccept_whenLockVersionIsTheMaximum() {
+        final GitLabProjectMergeRequestsUpdatePayloadBuilder builder =
+                GitLabProjectMergeRequestsUpdatePayloadBuilder.builder(
+                                MergeRequestsCatalogFixtures.projectMergeRequestsUpdatePayload())
+                        .lockVersion(2_147_483_647);
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
     void constructor_shouldCopyAssigneeIds_whenSourceChanges() {
         final List<Long> source = new ArrayList<>(List.of(1L));
         final GitLabProjectMergeRequestsUpdatePayload value = GitLabProjectMergeRequestsUpdatePayloadBuilder.builder(

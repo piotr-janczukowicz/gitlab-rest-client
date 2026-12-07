@@ -6,18 +6,18 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabCluster(
-        @Nullable String id,
+        @Nullable Long id,
         @Nullable String name,
 
         @Nullable Instant createdAt,
         @Nullable String domain,
-        @Nullable String enabled,
-        @Nullable String managed,
+        @Nullable Boolean enabled,
+        @Nullable Boolean managed,
         @Nullable String providerType,
         @Nullable String platformType,
         @Nullable String environmentScope,
         @Nullable String clusterType,
-        @Nullable String namespacePerEnvironment,
+        @Nullable Boolean namespacePerEnvironment,
         @Nullable GitLabUserBasic user,
         @Nullable GitLabPlatformKubernetes platformKubernetes,
         @Nullable GitLabProviderGcp providerGcp,

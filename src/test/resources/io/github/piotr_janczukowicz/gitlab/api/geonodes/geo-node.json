@@ -21,6 +21,7 @@
     3000000000
   ],
   "minimum_reverification_interval": 1,
+  "blob_download_timeout": 1,
   "checksum_mismatch_report_threshold": 1,
   "checksum_mismatch_self_heal_cooldown_minutes": 1,
   "sync_object_storage": true,

@@ -8,5 +8,5 @@ import org.jspecify.annotations.Nullable;
 public record GitLabApiVsCodeSettingsEntitiesVsCodeSetting(
         @Nullable String content,
         @Nullable String machines,
-        @Nullable String version,
+        @Nullable Integer version,
         @JsonProperty("machineId") @Nullable String machineId) {}

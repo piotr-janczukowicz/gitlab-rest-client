@@ -48,6 +48,20 @@ class IssuesCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenIssueDetailsIsCopied() {
+        final GitLabIssueDetails fixture = IssuesCatalogFixtures.issueDetails();
+
+        assertThat(GitLabIssueDetailsBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenIssueDetailsLinksIsCopied() {
+        final GitLabIssueDetailsLinks fixture = IssuesCatalogFixtures.issueDetailsLinks();
+
+        assertThat(GitLabIssueDetailsLinksBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenIssueLinksIsCopied() {
         final GitLabIssueLinks fixture = IssuesCatalogFixtures.issueLinks();
 

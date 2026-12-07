@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoSiteStatusAbuseBuilder {
 
-    private String abuseReportUploadsCount;
-    private String abuseReportUploadsChecksumTotalCount;
-    private String abuseReportUploadsChecksummedCount;
-    private String abuseReportUploadsChecksumFailedCount;
-    private String abuseReportUploadsSyncedCount;
-    private String abuseReportUploadsFailedCount;
-    private String abuseReportUploadsRegistryCount;
-    private String abuseReportUploadsVerificationTotalCount;
-    private String abuseReportUploadsVerifiedCount;
-    private String abuseReportUploadsVerificationFailedCount;
-    private String abuseReportUploadsOldestUnsyncedTime;
+    private Integer abuseReportUploadsCount;
+    private Integer abuseReportUploadsChecksumTotalCount;
+    private Integer abuseReportUploadsChecksummedCount;
+    private Integer abuseReportUploadsChecksumFailedCount;
+    private Integer abuseReportUploadsSyncedCount;
+    private Integer abuseReportUploadsFailedCount;
+    private Integer abuseReportUploadsRegistryCount;
+    private Integer abuseReportUploadsVerificationTotalCount;
+    private Integer abuseReportUploadsVerifiedCount;
+    private Integer abuseReportUploadsVerificationFailedCount;
+    private Integer abuseReportUploadsOldestUnsyncedTime;
     private String abuseReportUploadsSyncedInPercentage;
     private String abuseReportUploadsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoSiteStatusAbuseBuilder {
                 .abuseReportUploadsVerifiedInPercentage(from.abuseReportUploadsVerifiedInPercentage());
     }
 
-    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsCount(final String abuseReportUploadsCount) {
+    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsCount(final Integer abuseReportUploadsCount) {
         this.abuseReportUploadsCount = abuseReportUploadsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsChecksumTotalCount(final String abuseReportUploadsChecksumTotalCount) {
+    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsChecksumTotalCount(final Integer abuseReportUploadsChecksumTotalCount) {
         this.abuseReportUploadsChecksumTotalCount = abuseReportUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsChecksummedCount(final String abuseReportUploadsChecksummedCount) {
+    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsChecksummedCount(final Integer abuseReportUploadsChecksummedCount) {
         this.abuseReportUploadsChecksummedCount = abuseReportUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsChecksumFailedCount(final String abuseReportUploadsChecksumFailedCount) {
+    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsChecksumFailedCount(final Integer abuseReportUploadsChecksumFailedCount) {
         this.abuseReportUploadsChecksumFailedCount = abuseReportUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsSyncedCount(final String abuseReportUploadsSyncedCount) {
+    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsSyncedCount(final Integer abuseReportUploadsSyncedCount) {
         this.abuseReportUploadsSyncedCount = abuseReportUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsFailedCount(final String abuseReportUploadsFailedCount) {
+    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsFailedCount(final Integer abuseReportUploadsFailedCount) {
         this.abuseReportUploadsFailedCount = abuseReportUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsRegistryCount(final String abuseReportUploadsRegistryCount) {
+    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsRegistryCount(final Integer abuseReportUploadsRegistryCount) {
         this.abuseReportUploadsRegistryCount = abuseReportUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsVerificationTotalCount(final String abuseReportUploadsVerificationTotalCount) {
+    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsVerificationTotalCount(final Integer abuseReportUploadsVerificationTotalCount) {
         this.abuseReportUploadsVerificationTotalCount = abuseReportUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsVerifiedCount(final String abuseReportUploadsVerifiedCount) {
+    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsVerifiedCount(final Integer abuseReportUploadsVerifiedCount) {
         this.abuseReportUploadsVerifiedCount = abuseReportUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsVerificationFailedCount(final String abuseReportUploadsVerificationFailedCount) {
+    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsVerificationFailedCount(final Integer abuseReportUploadsVerificationFailedCount) {
         this.abuseReportUploadsVerificationFailedCount = abuseReportUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsOldestUnsyncedTime(final String abuseReportUploadsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusAbuseBuilder abuseReportUploadsOldestUnsyncedTime(final Integer abuseReportUploadsOldestUnsyncedTime) {
         this.abuseReportUploadsOldestUnsyncedTime = abuseReportUploadsOldestUnsyncedTime;
         return this;
     }

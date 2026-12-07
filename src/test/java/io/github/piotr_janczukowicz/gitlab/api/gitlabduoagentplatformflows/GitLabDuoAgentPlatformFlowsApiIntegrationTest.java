@@ -410,6 +410,8 @@ class GitLabDuoAgentPlatformFlowsApiIntegrationTest {
         run(api -> api.callWorkflowsCatalogItems(3_000_000_000L));
 
         HTTP.verifyRequested(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/catalog_items");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/catalog_items", "requested_schema");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/catalog_items", "workspace_agents");
         HTTP.verifyAbsentBody(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/catalog_items");
     }
 
@@ -595,6 +597,7 @@ class GitLabDuoAgentPlatformFlowsApiIntegrationTest {
 
         assertThat(result).containsExactly(DuoAgentPlatformFlowsCatalogFixtures.aiDuoWorkflowsEvent());
         HTTP.verifyRequested(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/events");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/events", "event_type");
         HTTP.verifyAbsentBody(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/events");
     }
 

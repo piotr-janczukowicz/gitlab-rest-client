@@ -4,8 +4,10 @@
   "sha": "sha",
   "before_sha": "before_sha",
   "ref_type": "ref_type",
-  "refspecs": "refspecs",
+  "refspecs": [
+    "refspec"
+  ],
   "depth": "depth",
   "repo_object_format": "repo_object_format",
-  "protected": "protected"
+  "protected": true
 }

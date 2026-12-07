@@ -323,12 +323,12 @@ class GitLabProjectIssuesApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/issues",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssueDetails.class, "issue-details.json")));
 
-        final GitLabIssue result =
+        final GitLabIssueDetails result =
                 call(api -> api.create("group/sub/project", IssuesCatalogFixtures.projectIssuesCreatePayload()));
 
-        assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
+        assertThat(result).isEqualTo(IssuesCatalogFixtures.issueDetails());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues");
         HTTP.verifyBody(
                 POST,
@@ -354,11 +354,11 @@ class GitLabProjectIssuesApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssueDetails.class, "issue-details.json")));
 
-        final Optional<GitLabIssue> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
+        final Optional<GitLabIssueDetails> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).contains(IssuesCatalogFixtures.issue());
+        assertThat(result).contains(IssuesCatalogFixtures.issueDetails());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
         HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
     }
@@ -367,7 +367,7 @@ class GitLabProjectIssuesApiIntegrationTest {
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000", GitLabApiStubSupport.notFound());
 
-        final Optional<GitLabIssue> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
+        final Optional<GitLabIssueDetails> result = call(api -> api.get("group/sub/project", 3_000_000_000L));
 
         assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
@@ -378,12 +378,12 @@ class GitLabProjectIssuesApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssueDetails.class, "issue-details.json")));
 
-        final GitLabIssue result = call(api ->
+        final GitLabIssueDetails result = call(api ->
                 api.update("group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesUpdatePayload()));
 
-        assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
+        assertThat(result).isEqualTo(IssuesCatalogFixtures.issueDetails());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
         HTTP.verifyBody(
                 PUT,
@@ -410,11 +410,11 @@ class GitLabProjectIssuesApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssue.class, "issue.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIssueDetails.class, "issue-details.json")));
 
-        final GitLabIssue result = call(api -> api.update("group/sub/project", 3_000_000_000L));
+        final GitLabIssueDetails result = call(api -> api.update("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
+        assertThat(result).isEqualTo(IssuesCatalogFixtures.issueDetails());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
         HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
     }

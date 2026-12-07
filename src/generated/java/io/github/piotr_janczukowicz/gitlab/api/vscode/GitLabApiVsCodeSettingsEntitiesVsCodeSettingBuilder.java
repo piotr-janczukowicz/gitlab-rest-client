@@ -7,7 +7,7 @@ public final class GitLabApiVsCodeSettingsEntitiesVsCodeSettingBuilder {
 
     private String content;
     private String machines;
-    private String version;
+    private Integer version;
     private String machineId;
 
     private GitLabApiVsCodeSettingsEntitiesVsCodeSettingBuilder() {}
@@ -34,7 +34,7 @@ public final class GitLabApiVsCodeSettingsEntitiesVsCodeSettingBuilder {
         return this;
     }
 
-    public GitLabApiVsCodeSettingsEntitiesVsCodeSettingBuilder version(final String version) {
+    public GitLabApiVsCodeSettingsEntitiesVsCodeSettingBuilder version(final Integer version) {
         this.version = version;
         return this;
     }

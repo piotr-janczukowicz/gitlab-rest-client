@@ -142,13 +142,16 @@ class GitLabSystemHooksApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/hooks",
-                GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabHook.class, "hook.json") + "]")
+                GitLabApiStubSupport.okJson(
+                                "[" + FileUtils.readString(GitLabSystemHook.class, "system-hook.json") + "]")
                         .header("Link", "<" + base + "/api/v4/hooks?page=2>; rel=\"next\""),
-                GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabHook.class, "hook.json") + "]"));
+                GitLabApiStubSupport.okJson(
+                        "[" + FileUtils.readString(GitLabSystemHook.class, "system-hook.json") + "]"));
 
-        final List<GitLabHook> items = call(api -> api.list().all());
+        final List<GitLabSystemHook> items = call(api -> api.list().all());
 
-        assertThat(items).containsExactly(SystemHooksCatalogFixtures.hook(), SystemHooksCatalogFixtures.hook());
+        assertThat(items)
+                .containsExactly(SystemHooksCatalogFixtures.systemHook(), SystemHooksCatalogFixtures.systemHook());
         HTTP.verifyRequested(GET, "/api/v4/hooks", 2);
     }
 
@@ -157,11 +160,11 @@ class GitLabSystemHooksApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/hooks",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabHook.class, "hook.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabSystemHook.class, "system-hook.json")));
 
-        final GitLabHook result = call(api -> api.create(SystemHooksCatalogFixtures.systemHooksCreatePayload()));
+        final GitLabSystemHook result = call(api -> api.create(SystemHooksCatalogFixtures.systemHooksCreatePayload()));
 
-        assertThat(result).isEqualTo(SystemHooksCatalogFixtures.hook());
+        assertThat(result).isEqualTo(SystemHooksCatalogFixtures.systemHook());
         HTTP.verifyRequested(POST, "/api/v4/hooks");
         HTTP.verifyBody(
                 POST,
@@ -187,11 +190,11 @@ class GitLabSystemHooksApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/hooks/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabHook.class, "hook.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabSystemHook.class, "system-hook.json")));
 
-        final Optional<GitLabHook> result = call(api -> api.get(3_000_000_000L));
+        final Optional<GitLabSystemHook> result = call(api -> api.get(3_000_000_000L));
 
-        assertThat(result).contains(SystemHooksCatalogFixtures.hook());
+        assertThat(result).contains(SystemHooksCatalogFixtures.systemHook());
         HTTP.verifyRequested(GET, "/api/v4/hooks/3000000000");
         HTTP.verifyAbsentBody(GET, "/api/v4/hooks/3000000000");
     }
@@ -200,7 +203,7 @@ class GitLabSystemHooksApiIntegrationTest {
     void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(GET, "/api/v4/hooks/3000000000", GitLabApiStubSupport.notFound());
 
-        final Optional<GitLabHook> result = call(api -> api.get(3_000_000_000L));
+        final Optional<GitLabSystemHook> result = call(api -> api.get(3_000_000_000L));
 
         assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/hooks/3000000000");
@@ -232,12 +235,12 @@ class GitLabSystemHooksApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/hooks/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabHook.class, "hook.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabSystemHook.class, "system-hook.json")));
 
-        final GitLabHook result =
+        final GitLabSystemHook result =
                 call(api -> api.update(3_000_000_000L, SystemHooksCatalogFixtures.systemHooksUpdatePayload()));
 
-        assertThat(result).isEqualTo(SystemHooksCatalogFixtures.hook());
+        assertThat(result).isEqualTo(SystemHooksCatalogFixtures.systemHook());
         HTTP.verifyRequested(PUT, "/api/v4/hooks/3000000000");
         HTTP.verifyBody(
                 PUT,
@@ -263,11 +266,11 @@ class GitLabSystemHooksApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/hooks/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabHook.class, "hook.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabSystemHook.class, "system-hook.json")));
 
-        final GitLabHook result = call(api -> api.update(3_000_000_000L));
+        final GitLabSystemHook result = call(api -> api.update(3_000_000_000L));
 
-        assertThat(result).isEqualTo(SystemHooksCatalogFixtures.hook());
+        assertThat(result).isEqualTo(SystemHooksCatalogFixtures.systemHook());
         HTTP.verifyRequested(PUT, "/api/v4/hooks/3000000000");
         HTTP.verifyAbsentBody(PUT, "/api/v4/hooks/3000000000");
     }
@@ -288,11 +291,11 @@ class GitLabSystemHooksApiIntegrationTest {
         HTTP.stub(
                 DELETE,
                 "/api/v4/hooks/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabHook.class, "hook.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabSystemHook.class, "system-hook.json")));
 
-        final Optional<GitLabHook> result = call(api -> api.delete(3_000_000_000L));
+        final Optional<GitLabSystemHook> result = call(api -> api.delete(3_000_000_000L));
 
-        assertThat(result).contains(SystemHooksCatalogFixtures.hook());
+        assertThat(result).contains(SystemHooksCatalogFixtures.systemHook());
         HTTP.verifyRequested(DELETE, "/api/v4/hooks/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/hooks/3000000000");
     }
@@ -312,7 +315,7 @@ class GitLabSystemHooksApiIntegrationTest {
     void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         HTTP.stub(DELETE, "/api/v4/hooks/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabHook> result = call(api -> api.delete(3_000_000_000L));
+        final Optional<GitLabSystemHook> result = call(api -> api.delete(3_000_000_000L));
 
         assertThat(result).isEmpty();
         HTTP.verifyRequested(DELETE, "/api/v4/hooks/3000000000");

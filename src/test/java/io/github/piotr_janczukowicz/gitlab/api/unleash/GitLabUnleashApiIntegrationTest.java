@@ -12,7 +12,10 @@ import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import io.github.piotr_janczukowicz.testsupport.IoConsumer;
+import io.github.piotr_janczukowicz.testsupport.IoFunction;
+import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -21,6 +24,12 @@ class GitLabUnleashApiIntegrationTest {
 
     @RegisterExtension
     static final StubHttpServer HTTP = new StubHttpServer();
+
+    private static <R> R call(final IoFunction<GitLabUnleashApi, R> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            return request.apply(new GitLabUnleashApi(GitLabCaller.of(client)));
+        }
+    }
 
     private static void run(final IoConsumer<GitLabUnleashApi> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
@@ -52,11 +61,16 @@ class GitLabUnleashApiIntegrationTest {
     }
 
     @Test
-    void callFeatures_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(GET, "/api/v4/feature_flags/unleash/project_id/features", GitLabApiStubSupport.noContent());
+    void getFeatures_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                GET,
+                "/api/v4/feature_flags/unleash/project_id/features",
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabUnleashClientFeatureFlags.class, "unleash-client-feature-flags.json")));
 
-        run(api -> api.callFeatures("project_id"));
+        final Optional<GitLabUnleashClientFeatureFlags> result = call(api -> api.getFeatures("project_id"));
 
+        assertThat(result).contains(UnleashCatalogFixtures.unleashClientFeatureFlags());
         HTTP.verifyRequested(GET, "/api/v4/feature_flags/unleash/project_id/features");
         HTTP.verifyNoQueryParam(GET, "/api/v4/feature_flags/unleash/project_id/features", "instance_id");
         HTTP.verifyNoQueryParam(GET, "/api/v4/feature_flags/unleash/project_id/features", "app_name");
@@ -64,22 +78,26 @@ class GitLabUnleashApiIntegrationTest {
     }
 
     @Test
-    void callFeatures_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void getFeatures_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(GET, "/api/v4/feature_flags/unleash/project_id/features", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabUnleashApi> request = api -> api.callFeatures("project_id");
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Optional<GitLabUnleashClientFeatureFlags> result = call(api -> api.getFeatures("project_id"));
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/feature_flags/unleash/project_id/features");
     }
 
     @Test
-    void callClientFeatures_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(GET, "/api/v4/feature_flags/unleash/project_id/client/features", GitLabApiStubSupport.noContent());
+    void getClientFeatures_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                GET,
+                "/api/v4/feature_flags/unleash/project_id/client/features",
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabUnleashClientFeatureFlags.class, "unleash-client-feature-flags.json")));
 
-        run(api -> api.callClientFeatures("project_id"));
+        final Optional<GitLabUnleashClientFeatureFlags> result = call(api -> api.getClientFeatures("project_id"));
 
+        assertThat(result).contains(UnleashCatalogFixtures.unleashClientFeatureFlags());
         HTTP.verifyRequested(GET, "/api/v4/feature_flags/unleash/project_id/client/features");
         HTTP.verifyNoQueryParam(GET, "/api/v4/feature_flags/unleash/project_id/client/features", "instance_id");
         HTTP.verifyNoQueryParam(GET, "/api/v4/feature_flags/unleash/project_id/client/features", "app_name");
@@ -87,13 +105,12 @@ class GitLabUnleashApiIntegrationTest {
     }
 
     @Test
-    void callClientFeatures_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void getClientFeatures_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(GET, "/api/v4/feature_flags/unleash/project_id/client/features", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabUnleashApi> request = api -> api.callClientFeatures("project_id");
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Optional<GitLabUnleashClientFeatureFlags> result = call(api -> api.getClientFeatures("project_id"));
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/feature_flags/unleash/project_id/client/features");
     }
 

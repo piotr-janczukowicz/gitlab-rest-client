@@ -107,7 +107,7 @@ class GitLabBatchedBackgroundMigrationsApiTest {
                         3_000_000_000L, BatchedBackgroundMigrationsCatalogFixtures.batchedMigrationGetFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
-        assertThat(request.uri()).hasParameter("database", "main");
+        assertThat(request.uri()).hasParameter("database", "ci");
     }
 
     @Test
@@ -302,7 +302,7 @@ class GitLabBatchedBackgroundMigrationsApiTest {
         api().get(3_000_000_000L, BatchedBackgroundMigrationsCatalogFixtures.batchedBackgroundMigrationsGetFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
-        assertThat(request.uri()).hasParameter("database", "main");
+        assertThat(request.uri()).hasParameter("database", "ci");
     }
 
     @Test

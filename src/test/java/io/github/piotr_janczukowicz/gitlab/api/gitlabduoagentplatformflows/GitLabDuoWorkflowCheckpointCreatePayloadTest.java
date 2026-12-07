@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
@@ -138,6 +139,43 @@ class GitLabDuoWorkflowCheckpointCreatePayloadTest {
         source.clear();
 
         assertThat(value.channelKeys()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenConsumedMessageIdsHasTooManyItems() {
+        final GitLabDuoWorkflowCheckpointCreatePayloadBuilder builder =
+                GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
+                                DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+                        .consumedMessageIds(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveConsumedMessageIdsNull_whenConsumedMessageIdsIsNull() {
+        final GitLabDuoWorkflowCheckpointCreatePayload value = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
+                        DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+                .consumedMessageIds(null)
+                .build();
+
+        assertThat(value.consumedMessageIds()).isNull();
+    }
+
+    @Test
+    void constructor_shouldCopyConsumedMessageIds_whenSourceChanges() {
+        final List<String> source = new ArrayList<>(List.of("item-0"));
+        final GitLabDuoWorkflowCheckpointCreatePayload value = GitLabDuoWorkflowCheckpointCreatePayloadBuilder.builder(
+                        DuoAgentPlatformFlowsCatalogFixtures.duoWorkflowCheckpointCreatePayload())
+                .consumedMessageIds(source)
+                .build();
+
+        source.clear();
+
+        assertThat(value.consumedMessageIds()).isEqualTo(List.of("item-0"));
     }
 
     @Test

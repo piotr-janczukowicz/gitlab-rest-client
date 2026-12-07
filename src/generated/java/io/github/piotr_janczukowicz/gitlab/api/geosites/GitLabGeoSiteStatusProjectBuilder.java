@@ -5,61 +5,61 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoSiteStatusProjectBuilder {
 
-    private String projectImportExportRelationExportUploadUploadsCount;
-    private String projectImportExportRelationExportUploadUploadsChecksumTotalCount;
-    private String projectImportExportRelationExportUploadUploadsChecksummedCount;
-    private String projectImportExportRelationExportUploadUploadsChecksumFailedCount;
-    private String projectImportExportRelationExportUploadUploadsSyncedCount;
-    private String projectImportExportRelationExportUploadUploadsFailedCount;
-    private String projectImportExportRelationExportUploadUploadsRegistryCount;
-    private String projectImportExportRelationExportUploadUploadsVerificationTotalCount;
-    private String projectImportExportRelationExportUploadUploadsVerifiedCount;
-    private String projectImportExportRelationExportUploadUploadsVerificationFailedCount;
-    private String projectImportExportRelationExportUploadUploadsOldestUnsyncedTime;
-    private String projectRepositoriesCount;
-    private String projectRepositoriesChecksumTotalCount;
-    private String projectRepositoriesChecksummedCount;
-    private String projectRepositoriesChecksumFailedCount;
-    private String projectRepositoriesSyncedCount;
-    private String projectRepositoriesFailedCount;
-    private String projectRepositoriesRegistryCount;
-    private String projectRepositoriesVerificationTotalCount;
-    private String projectRepositoriesVerifiedCount;
-    private String projectRepositoriesVerificationFailedCount;
-    private String projectRepositoriesOldestUnsyncedTime;
-    private String projectTopicUploadsCount;
-    private String projectTopicUploadsChecksumTotalCount;
-    private String projectTopicUploadsChecksummedCount;
-    private String projectTopicUploadsChecksumFailedCount;
-    private String projectTopicUploadsSyncedCount;
-    private String projectTopicUploadsFailedCount;
-    private String projectTopicUploadsRegistryCount;
-    private String projectTopicUploadsVerificationTotalCount;
-    private String projectTopicUploadsVerifiedCount;
-    private String projectTopicUploadsVerificationFailedCount;
-    private String projectTopicUploadsOldestUnsyncedTime;
-    private String projectUploadsCount;
-    private String projectUploadsChecksumTotalCount;
-    private String projectUploadsChecksummedCount;
-    private String projectUploadsChecksumFailedCount;
-    private String projectUploadsSyncedCount;
-    private String projectUploadsFailedCount;
-    private String projectUploadsRegistryCount;
-    private String projectUploadsVerificationTotalCount;
-    private String projectUploadsVerifiedCount;
-    private String projectUploadsVerificationFailedCount;
-    private String projectUploadsOldestUnsyncedTime;
-    private String projectWikiRepositoriesCount;
-    private String projectWikiRepositoriesChecksumTotalCount;
-    private String projectWikiRepositoriesChecksummedCount;
-    private String projectWikiRepositoriesChecksumFailedCount;
-    private String projectWikiRepositoriesSyncedCount;
-    private String projectWikiRepositoriesFailedCount;
-    private String projectWikiRepositoriesRegistryCount;
-    private String projectWikiRepositoriesVerificationTotalCount;
-    private String projectWikiRepositoriesVerifiedCount;
-    private String projectWikiRepositoriesVerificationFailedCount;
-    private String projectWikiRepositoriesOldestUnsyncedTime;
+    private Integer projectImportExportRelationExportUploadUploadsCount;
+    private Integer projectImportExportRelationExportUploadUploadsChecksumTotalCount;
+    private Integer projectImportExportRelationExportUploadUploadsChecksummedCount;
+    private Integer projectImportExportRelationExportUploadUploadsChecksumFailedCount;
+    private Integer projectImportExportRelationExportUploadUploadsSyncedCount;
+    private Integer projectImportExportRelationExportUploadUploadsFailedCount;
+    private Integer projectImportExportRelationExportUploadUploadsRegistryCount;
+    private Integer projectImportExportRelationExportUploadUploadsVerificationTotalCount;
+    private Integer projectImportExportRelationExportUploadUploadsVerifiedCount;
+    private Integer projectImportExportRelationExportUploadUploadsVerificationFailedCount;
+    private Integer projectImportExportRelationExportUploadUploadsOldestUnsyncedTime;
+    private Integer projectRepositoriesCount;
+    private Integer projectRepositoriesChecksumTotalCount;
+    private Integer projectRepositoriesChecksummedCount;
+    private Integer projectRepositoriesChecksumFailedCount;
+    private Integer projectRepositoriesSyncedCount;
+    private Integer projectRepositoriesFailedCount;
+    private Integer projectRepositoriesRegistryCount;
+    private Integer projectRepositoriesVerificationTotalCount;
+    private Integer projectRepositoriesVerifiedCount;
+    private Integer projectRepositoriesVerificationFailedCount;
+    private Integer projectRepositoriesOldestUnsyncedTime;
+    private Integer projectTopicUploadsCount;
+    private Integer projectTopicUploadsChecksumTotalCount;
+    private Integer projectTopicUploadsChecksummedCount;
+    private Integer projectTopicUploadsChecksumFailedCount;
+    private Integer projectTopicUploadsSyncedCount;
+    private Integer projectTopicUploadsFailedCount;
+    private Integer projectTopicUploadsRegistryCount;
+    private Integer projectTopicUploadsVerificationTotalCount;
+    private Integer projectTopicUploadsVerifiedCount;
+    private Integer projectTopicUploadsVerificationFailedCount;
+    private Integer projectTopicUploadsOldestUnsyncedTime;
+    private Integer projectUploadsCount;
+    private Integer projectUploadsChecksumTotalCount;
+    private Integer projectUploadsChecksummedCount;
+    private Integer projectUploadsChecksumFailedCount;
+    private Integer projectUploadsSyncedCount;
+    private Integer projectUploadsFailedCount;
+    private Integer projectUploadsRegistryCount;
+    private Integer projectUploadsVerificationTotalCount;
+    private Integer projectUploadsVerifiedCount;
+    private Integer projectUploadsVerificationFailedCount;
+    private Integer projectUploadsOldestUnsyncedTime;
+    private Integer projectWikiRepositoriesCount;
+    private Integer projectWikiRepositoriesChecksumTotalCount;
+    private Integer projectWikiRepositoriesChecksummedCount;
+    private Integer projectWikiRepositoriesChecksumFailedCount;
+    private Integer projectWikiRepositoriesSyncedCount;
+    private Integer projectWikiRepositoriesFailedCount;
+    private Integer projectWikiRepositoriesRegistryCount;
+    private Integer projectWikiRepositoriesVerificationTotalCount;
+    private Integer projectWikiRepositoriesVerifiedCount;
+    private Integer projectWikiRepositoriesVerificationFailedCount;
+    private Integer projectWikiRepositoriesOldestUnsyncedTime;
     private String projectImportExportRelationExportUploadUploadsSyncedInPercentage;
     private String projectImportExportRelationExportUploadUploadsVerifiedInPercentage;
     private String projectRepositoriesSyncedInPercentage;
@@ -146,277 +146,277 @@ public final class GitLabGeoSiteStatusProjectBuilder {
                 .projectWikiRepositoriesVerifiedInPercentage(from.projectWikiRepositoriesVerifiedInPercentage());
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsCount(final String projectImportExportRelationExportUploadUploadsCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsCount(final Integer projectImportExportRelationExportUploadUploadsCount) {
         this.projectImportExportRelationExportUploadUploadsCount = projectImportExportRelationExportUploadUploadsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsChecksumTotalCount(final String projectImportExportRelationExportUploadUploadsChecksumTotalCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsChecksumTotalCount(final Integer projectImportExportRelationExportUploadUploadsChecksumTotalCount) {
         this.projectImportExportRelationExportUploadUploadsChecksumTotalCount = projectImportExportRelationExportUploadUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsChecksummedCount(final String projectImportExportRelationExportUploadUploadsChecksummedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsChecksummedCount(final Integer projectImportExportRelationExportUploadUploadsChecksummedCount) {
         this.projectImportExportRelationExportUploadUploadsChecksummedCount = projectImportExportRelationExportUploadUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsChecksumFailedCount(final String projectImportExportRelationExportUploadUploadsChecksumFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsChecksumFailedCount(final Integer projectImportExportRelationExportUploadUploadsChecksumFailedCount) {
         this.projectImportExportRelationExportUploadUploadsChecksumFailedCount = projectImportExportRelationExportUploadUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsSyncedCount(final String projectImportExportRelationExportUploadUploadsSyncedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsSyncedCount(final Integer projectImportExportRelationExportUploadUploadsSyncedCount) {
         this.projectImportExportRelationExportUploadUploadsSyncedCount = projectImportExportRelationExportUploadUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsFailedCount(final String projectImportExportRelationExportUploadUploadsFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsFailedCount(final Integer projectImportExportRelationExportUploadUploadsFailedCount) {
         this.projectImportExportRelationExportUploadUploadsFailedCount = projectImportExportRelationExportUploadUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsRegistryCount(final String projectImportExportRelationExportUploadUploadsRegistryCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsRegistryCount(final Integer projectImportExportRelationExportUploadUploadsRegistryCount) {
         this.projectImportExportRelationExportUploadUploadsRegistryCount = projectImportExportRelationExportUploadUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsVerificationTotalCount(final String projectImportExportRelationExportUploadUploadsVerificationTotalCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsVerificationTotalCount(final Integer projectImportExportRelationExportUploadUploadsVerificationTotalCount) {
         this.projectImportExportRelationExportUploadUploadsVerificationTotalCount = projectImportExportRelationExportUploadUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsVerifiedCount(final String projectImportExportRelationExportUploadUploadsVerifiedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsVerifiedCount(final Integer projectImportExportRelationExportUploadUploadsVerifiedCount) {
         this.projectImportExportRelationExportUploadUploadsVerifiedCount = projectImportExportRelationExportUploadUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsVerificationFailedCount(final String projectImportExportRelationExportUploadUploadsVerificationFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsVerificationFailedCount(final Integer projectImportExportRelationExportUploadUploadsVerificationFailedCount) {
         this.projectImportExportRelationExportUploadUploadsVerificationFailedCount = projectImportExportRelationExportUploadUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsOldestUnsyncedTime(final String projectImportExportRelationExportUploadUploadsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusProjectBuilder projectImportExportRelationExportUploadUploadsOldestUnsyncedTime(final Integer projectImportExportRelationExportUploadUploadsOldestUnsyncedTime) {
         this.projectImportExportRelationExportUploadUploadsOldestUnsyncedTime = projectImportExportRelationExportUploadUploadsOldestUnsyncedTime;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesCount(final String projectRepositoriesCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesCount(final Integer projectRepositoriesCount) {
         this.projectRepositoriesCount = projectRepositoriesCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesChecksumTotalCount(final String projectRepositoriesChecksumTotalCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesChecksumTotalCount(final Integer projectRepositoriesChecksumTotalCount) {
         this.projectRepositoriesChecksumTotalCount = projectRepositoriesChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesChecksummedCount(final String projectRepositoriesChecksummedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesChecksummedCount(final Integer projectRepositoriesChecksummedCount) {
         this.projectRepositoriesChecksummedCount = projectRepositoriesChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesChecksumFailedCount(final String projectRepositoriesChecksumFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesChecksumFailedCount(final Integer projectRepositoriesChecksumFailedCount) {
         this.projectRepositoriesChecksumFailedCount = projectRepositoriesChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesSyncedCount(final String projectRepositoriesSyncedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesSyncedCount(final Integer projectRepositoriesSyncedCount) {
         this.projectRepositoriesSyncedCount = projectRepositoriesSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesFailedCount(final String projectRepositoriesFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesFailedCount(final Integer projectRepositoriesFailedCount) {
         this.projectRepositoriesFailedCount = projectRepositoriesFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesRegistryCount(final String projectRepositoriesRegistryCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesRegistryCount(final Integer projectRepositoriesRegistryCount) {
         this.projectRepositoriesRegistryCount = projectRepositoriesRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesVerificationTotalCount(final String projectRepositoriesVerificationTotalCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesVerificationTotalCount(final Integer projectRepositoriesVerificationTotalCount) {
         this.projectRepositoriesVerificationTotalCount = projectRepositoriesVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesVerifiedCount(final String projectRepositoriesVerifiedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesVerifiedCount(final Integer projectRepositoriesVerifiedCount) {
         this.projectRepositoriesVerifiedCount = projectRepositoriesVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesVerificationFailedCount(final String projectRepositoriesVerificationFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesVerificationFailedCount(final Integer projectRepositoriesVerificationFailedCount) {
         this.projectRepositoriesVerificationFailedCount = projectRepositoriesVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesOldestUnsyncedTime(final String projectRepositoriesOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusProjectBuilder projectRepositoriesOldestUnsyncedTime(final Integer projectRepositoriesOldestUnsyncedTime) {
         this.projectRepositoriesOldestUnsyncedTime = projectRepositoriesOldestUnsyncedTime;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsCount(final String projectTopicUploadsCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsCount(final Integer projectTopicUploadsCount) {
         this.projectTopicUploadsCount = projectTopicUploadsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsChecksumTotalCount(final String projectTopicUploadsChecksumTotalCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsChecksumTotalCount(final Integer projectTopicUploadsChecksumTotalCount) {
         this.projectTopicUploadsChecksumTotalCount = projectTopicUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsChecksummedCount(final String projectTopicUploadsChecksummedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsChecksummedCount(final Integer projectTopicUploadsChecksummedCount) {
         this.projectTopicUploadsChecksummedCount = projectTopicUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsChecksumFailedCount(final String projectTopicUploadsChecksumFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsChecksumFailedCount(final Integer projectTopicUploadsChecksumFailedCount) {
         this.projectTopicUploadsChecksumFailedCount = projectTopicUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsSyncedCount(final String projectTopicUploadsSyncedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsSyncedCount(final Integer projectTopicUploadsSyncedCount) {
         this.projectTopicUploadsSyncedCount = projectTopicUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsFailedCount(final String projectTopicUploadsFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsFailedCount(final Integer projectTopicUploadsFailedCount) {
         this.projectTopicUploadsFailedCount = projectTopicUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsRegistryCount(final String projectTopicUploadsRegistryCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsRegistryCount(final Integer projectTopicUploadsRegistryCount) {
         this.projectTopicUploadsRegistryCount = projectTopicUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsVerificationTotalCount(final String projectTopicUploadsVerificationTotalCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsVerificationTotalCount(final Integer projectTopicUploadsVerificationTotalCount) {
         this.projectTopicUploadsVerificationTotalCount = projectTopicUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsVerifiedCount(final String projectTopicUploadsVerifiedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsVerifiedCount(final Integer projectTopicUploadsVerifiedCount) {
         this.projectTopicUploadsVerifiedCount = projectTopicUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsVerificationFailedCount(final String projectTopicUploadsVerificationFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsVerificationFailedCount(final Integer projectTopicUploadsVerificationFailedCount) {
         this.projectTopicUploadsVerificationFailedCount = projectTopicUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsOldestUnsyncedTime(final String projectTopicUploadsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusProjectBuilder projectTopicUploadsOldestUnsyncedTime(final Integer projectTopicUploadsOldestUnsyncedTime) {
         this.projectTopicUploadsOldestUnsyncedTime = projectTopicUploadsOldestUnsyncedTime;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectUploadsCount(final String projectUploadsCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectUploadsCount(final Integer projectUploadsCount) {
         this.projectUploadsCount = projectUploadsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectUploadsChecksumTotalCount(final String projectUploadsChecksumTotalCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectUploadsChecksumTotalCount(final Integer projectUploadsChecksumTotalCount) {
         this.projectUploadsChecksumTotalCount = projectUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectUploadsChecksummedCount(final String projectUploadsChecksummedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectUploadsChecksummedCount(final Integer projectUploadsChecksummedCount) {
         this.projectUploadsChecksummedCount = projectUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectUploadsChecksumFailedCount(final String projectUploadsChecksumFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectUploadsChecksumFailedCount(final Integer projectUploadsChecksumFailedCount) {
         this.projectUploadsChecksumFailedCount = projectUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectUploadsSyncedCount(final String projectUploadsSyncedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectUploadsSyncedCount(final Integer projectUploadsSyncedCount) {
         this.projectUploadsSyncedCount = projectUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectUploadsFailedCount(final String projectUploadsFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectUploadsFailedCount(final Integer projectUploadsFailedCount) {
         this.projectUploadsFailedCount = projectUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectUploadsRegistryCount(final String projectUploadsRegistryCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectUploadsRegistryCount(final Integer projectUploadsRegistryCount) {
         this.projectUploadsRegistryCount = projectUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectUploadsVerificationTotalCount(final String projectUploadsVerificationTotalCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectUploadsVerificationTotalCount(final Integer projectUploadsVerificationTotalCount) {
         this.projectUploadsVerificationTotalCount = projectUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectUploadsVerifiedCount(final String projectUploadsVerifiedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectUploadsVerifiedCount(final Integer projectUploadsVerifiedCount) {
         this.projectUploadsVerifiedCount = projectUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectUploadsVerificationFailedCount(final String projectUploadsVerificationFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectUploadsVerificationFailedCount(final Integer projectUploadsVerificationFailedCount) {
         this.projectUploadsVerificationFailedCount = projectUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectUploadsOldestUnsyncedTime(final String projectUploadsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusProjectBuilder projectUploadsOldestUnsyncedTime(final Integer projectUploadsOldestUnsyncedTime) {
         this.projectUploadsOldestUnsyncedTime = projectUploadsOldestUnsyncedTime;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesCount(final String projectWikiRepositoriesCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesCount(final Integer projectWikiRepositoriesCount) {
         this.projectWikiRepositoriesCount = projectWikiRepositoriesCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesChecksumTotalCount(final String projectWikiRepositoriesChecksumTotalCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesChecksumTotalCount(final Integer projectWikiRepositoriesChecksumTotalCount) {
         this.projectWikiRepositoriesChecksumTotalCount = projectWikiRepositoriesChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesChecksummedCount(final String projectWikiRepositoriesChecksummedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesChecksummedCount(final Integer projectWikiRepositoriesChecksummedCount) {
         this.projectWikiRepositoriesChecksummedCount = projectWikiRepositoriesChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesChecksumFailedCount(final String projectWikiRepositoriesChecksumFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesChecksumFailedCount(final Integer projectWikiRepositoriesChecksumFailedCount) {
         this.projectWikiRepositoriesChecksumFailedCount = projectWikiRepositoriesChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesSyncedCount(final String projectWikiRepositoriesSyncedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesSyncedCount(final Integer projectWikiRepositoriesSyncedCount) {
         this.projectWikiRepositoriesSyncedCount = projectWikiRepositoriesSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesFailedCount(final String projectWikiRepositoriesFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesFailedCount(final Integer projectWikiRepositoriesFailedCount) {
         this.projectWikiRepositoriesFailedCount = projectWikiRepositoriesFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesRegistryCount(final String projectWikiRepositoriesRegistryCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesRegistryCount(final Integer projectWikiRepositoriesRegistryCount) {
         this.projectWikiRepositoriesRegistryCount = projectWikiRepositoriesRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesVerificationTotalCount(final String projectWikiRepositoriesVerificationTotalCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesVerificationTotalCount(final Integer projectWikiRepositoriesVerificationTotalCount) {
         this.projectWikiRepositoriesVerificationTotalCount = projectWikiRepositoriesVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesVerifiedCount(final String projectWikiRepositoriesVerifiedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesVerifiedCount(final Integer projectWikiRepositoriesVerifiedCount) {
         this.projectWikiRepositoriesVerifiedCount = projectWikiRepositoriesVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesVerificationFailedCount(final String projectWikiRepositoriesVerificationFailedCount) {
+    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesVerificationFailedCount(final Integer projectWikiRepositoriesVerificationFailedCount) {
         this.projectWikiRepositoriesVerificationFailedCount = projectWikiRepositoriesVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesOldestUnsyncedTime(final String projectWikiRepositoriesOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusProjectBuilder projectWikiRepositoriesOldestUnsyncedTime(final Integer projectWikiRepositoriesOldestUnsyncedTime) {
         this.projectWikiRepositoriesOldestUnsyncedTime = projectWikiRepositoriesOldestUnsyncedTime;
         return this;
     }

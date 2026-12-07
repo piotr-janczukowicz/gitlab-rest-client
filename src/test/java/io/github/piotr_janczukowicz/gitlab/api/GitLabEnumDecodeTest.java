@@ -51,6 +51,8 @@ import io.github.piotr_janczukowicz.gitlab.api.groups.GitLabGroupDetailBranchPro
 import io.github.piotr_janczukowicz.gitlab.api.issuelinks.GitLabIssueLinkType;
 import io.github.piotr_janczukowicz.gitlab.api.issuelinks.GitLabRelatedIssueSeverity;
 import io.github.piotr_janczukowicz.gitlab.api.issuelinks.GitLabRelatedIssueType;
+import io.github.piotr_janczukowicz.gitlab.api.issues.GitLabIssueDetailsSeverity;
+import io.github.piotr_janczukowicz.gitlab.api.issues.GitLabIssueDetailsType;
 import io.github.piotr_janczukowicz.gitlab.api.issues.GitLabIssueSeverity;
 import io.github.piotr_janczukowicz.gitlab.api.issues.GitLabIssueType;
 import io.github.piotr_janczukowicz.gitlab.api.jobsartifacts.GitLabCiJobArtifactEntryType;
@@ -59,6 +61,7 @@ import io.github.piotr_janczukowicz.gitlab.api.mobilepushsubscriptions.GitLabMob
 import io.github.piotr_janczukowicz.gitlab.api.notificationsettings.GitLabGlobalNotificationSettingLevel;
 import io.github.piotr_janczukowicz.gitlab.api.notificationsettings.GitLabNotificationSettingLevel;
 import io.github.piotr_janczukowicz.gitlab.api.offlinetransfers.GitLabImportOfflineExportStatus;
+import io.github.piotr_janczukowicz.gitlab.api.offlinetransfers.GitLabImportOfflineImportStatus;
 import io.github.piotr_janczukowicz.gitlab.api.projectimportexport.GitLabProjectExportStatusExportStatus;
 import io.github.piotr_janczukowicz.gitlab.api.remotemirrors.GitLabRemoteMirrorAuthMethod;
 import io.github.piotr_janczukowicz.gitlab.api.remotemirrors.GitLabRemoteMirrorUpdateStatus;
@@ -68,6 +71,14 @@ import io.github.piotr_janczukowicz.gitlab.api.settings.GitLabApplicationSetting
 import io.github.piotr_janczukowicz.gitlab.api.tags.GitLabTagSignatureType;
 import io.github.piotr_janczukowicz.gitlab.api.users.GitLabUserPreferencesEmojiSkinTone;
 import io.github.piotr_janczukowicz.gitlab.api.vulnerabilities.GitLabVulnerabilityRelatedIssueType;
+import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesColorTextColor;
+import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesCustomFieldsCustomFieldType;
+import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesDesignsDesignCollectionCopyState;
+import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesHealthStatusHealthStatus;
+import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesStatusStatusObjectCategory;
+import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesStatusStatusObjectIconName;
+import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesVerificationStatusVerificationStatus;
+import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsLinkedWorkItemLinkType;
 import io.github.piotr_janczukowicz.gitlab.test.BaseMappingTest;
 import java.nio.charset.StandardCharsets;
 import java.util.stream.Stream;
@@ -325,6 +336,16 @@ class GitLabEnumDecodeTest extends BaseMappingTest {
                         "\"__unknown__\"",
                         GitLabRelatedIssueType.UNRECOGNIZED),
                 Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.issues.GitLabIssueDetailsSeverity",
+                        GitLabIssueDetailsSeverity.class,
+                        "\"__unknown__\"",
+                        GitLabIssueDetailsSeverity.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.issues.GitLabIssueDetailsType",
+                        GitLabIssueDetailsType.class,
+                        "\"__unknown__\"",
+                        GitLabIssueDetailsType.UNRECOGNIZED),
+                Arguments.of(
                         "io.github.piotr_janczukowicz.gitlab.api.issues.GitLabIssueSeverity",
                         GitLabIssueSeverity.class,
                         "\"__unknown__\"",
@@ -364,6 +385,11 @@ class GitLabEnumDecodeTest extends BaseMappingTest {
                         GitLabImportOfflineExportStatus.class,
                         "\"__unknown__\"",
                         GitLabImportOfflineExportStatus.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.offlinetransfers.GitLabImportOfflineImportStatus",
+                        GitLabImportOfflineImportStatus.class,
+                        "\"__unknown__\"",
+                        GitLabImportOfflineImportStatus.UNRECOGNIZED),
                 Arguments.of(
                         "io.github.piotr_janczukowicz.gitlab.api.projectimportexport.GitLabProjectExportStatusExportStatus",
                         GitLabProjectExportStatusExportStatus.class,
@@ -408,7 +434,47 @@ class GitLabEnumDecodeTest extends BaseMappingTest {
                         "io.github.piotr_janczukowicz.gitlab.api.vulnerabilities.GitLabVulnerabilityRelatedIssueType",
                         GitLabVulnerabilityRelatedIssueType.class,
                         "\"__unknown__\"",
-                        GitLabVulnerabilityRelatedIssueType.UNRECOGNIZED));
+                        GitLabVulnerabilityRelatedIssueType.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesColorTextColor",
+                        GitLabWorkItemsFeaturesColorTextColor.class,
+                        "\"__unknown__\"",
+                        GitLabWorkItemsFeaturesColorTextColor.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesCustomFieldsCustomFieldType",
+                        GitLabWorkItemsFeaturesCustomFieldsCustomFieldType.class,
+                        "\"__unknown__\"",
+                        GitLabWorkItemsFeaturesCustomFieldsCustomFieldType.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesDesignsDesignCollectionCopyState",
+                        GitLabWorkItemsFeaturesDesignsDesignCollectionCopyState.class,
+                        "\"__unknown__\"",
+                        GitLabWorkItemsFeaturesDesignsDesignCollectionCopyState.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesHealthStatusHealthStatus",
+                        GitLabWorkItemsFeaturesHealthStatusHealthStatus.class,
+                        "\"__unknown__\"",
+                        GitLabWorkItemsFeaturesHealthStatusHealthStatus.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesStatusStatusObjectCategory",
+                        GitLabWorkItemsFeaturesStatusStatusObjectCategory.class,
+                        "\"__unknown__\"",
+                        GitLabWorkItemsFeaturesStatusStatusObjectCategory.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesStatusStatusObjectIconName",
+                        GitLabWorkItemsFeaturesStatusStatusObjectIconName.class,
+                        "\"__unknown__\"",
+                        GitLabWorkItemsFeaturesStatusStatusObjectIconName.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesVerificationStatusVerificationStatus",
+                        GitLabWorkItemsFeaturesVerificationStatusVerificationStatus.class,
+                        "\"__unknown__\"",
+                        GitLabWorkItemsFeaturesVerificationStatusVerificationStatus.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsLinkedWorkItemLinkType",
+                        GitLabWorkItemsLinkedWorkItemLinkType.class,
+                        "\"__unknown__\"",
+                        GitLabWorkItemsLinkedWorkItemLinkType.UNRECOGNIZED));
     }
 
     @MethodSource("openEnums")

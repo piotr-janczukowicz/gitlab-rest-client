@@ -60,6 +60,17 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
     }
 
     /**
+     * Update ({@code PUT /jobs/{id}}).
+     *
+     * @param id the id
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void update(final long id) throws IOException {
+        caller.send(put(UPDATE, id));
+    }
+
+    /**
      * Get runtime environment key ({@code GET /jobs/{id}/runtime_environment_key}).
      *
      * @param id the id

@@ -7,6 +7,8 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDiscussion;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
@@ -48,7 +50,7 @@ class GitLabGroupDiscussionsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(DiscussionsCatalogFixtures.discussion());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.discussion());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -66,7 +68,7 @@ class GitLabGroupDiscussionsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(DiscussionsCatalogFixtures.discussion());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.discussion());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -120,7 +122,7 @@ class GitLabGroupDiscussionsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(DiscussionsCatalogFixtures.discussion());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.discussion());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"body\":");
@@ -171,7 +173,7 @@ class GitLabGroupDiscussionsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(DiscussionsCatalogFixtures.discussion());
+            softly.assertThat(result).contains(CommonCatalogFixtures.discussion());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions/discussion_id");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -211,7 +213,7 @@ class GitLabGroupDiscussionsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(DiscussionsCatalogFixtures.discussion());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.discussion());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions/discussion_id");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"resolved\":");

@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusPackageBuilder {
 
-    private String packageFilesCount;
-    private String packageFilesChecksumTotalCount;
-    private String packageFilesChecksummedCount;
-    private String packageFilesChecksumFailedCount;
-    private String packageFilesSyncedCount;
-    private String packageFilesFailedCount;
-    private String packageFilesRegistryCount;
-    private String packageFilesVerificationTotalCount;
-    private String packageFilesVerifiedCount;
-    private String packageFilesVerificationFailedCount;
-    private String packageFilesOldestUnsyncedTime;
+    private Integer packageFilesCount;
+    private Integer packageFilesChecksumTotalCount;
+    private Integer packageFilesChecksummedCount;
+    private Integer packageFilesChecksumFailedCount;
+    private Integer packageFilesSyncedCount;
+    private Integer packageFilesFailedCount;
+    private Integer packageFilesRegistryCount;
+    private Integer packageFilesVerificationTotalCount;
+    private Integer packageFilesVerifiedCount;
+    private Integer packageFilesVerificationFailedCount;
+    private Integer packageFilesOldestUnsyncedTime;
     private String packageFilesSyncedInPercentage;
     private String packageFilesVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoNodeStatusPackageBuilder {
                 .packageFilesVerifiedInPercentage(from.packageFilesVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusPackageBuilder packageFilesCount(final String packageFilesCount) {
+    public GitLabGeoNodeStatusPackageBuilder packageFilesCount(final Integer packageFilesCount) {
         this.packageFilesCount = packageFilesCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackageBuilder packageFilesChecksumTotalCount(final String packageFilesChecksumTotalCount) {
+    public GitLabGeoNodeStatusPackageBuilder packageFilesChecksumTotalCount(final Integer packageFilesChecksumTotalCount) {
         this.packageFilesChecksumTotalCount = packageFilesChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackageBuilder packageFilesChecksummedCount(final String packageFilesChecksummedCount) {
+    public GitLabGeoNodeStatusPackageBuilder packageFilesChecksummedCount(final Integer packageFilesChecksummedCount) {
         this.packageFilesChecksummedCount = packageFilesChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackageBuilder packageFilesChecksumFailedCount(final String packageFilesChecksumFailedCount) {
+    public GitLabGeoNodeStatusPackageBuilder packageFilesChecksumFailedCount(final Integer packageFilesChecksumFailedCount) {
         this.packageFilesChecksumFailedCount = packageFilesChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackageBuilder packageFilesSyncedCount(final String packageFilesSyncedCount) {
+    public GitLabGeoNodeStatusPackageBuilder packageFilesSyncedCount(final Integer packageFilesSyncedCount) {
         this.packageFilesSyncedCount = packageFilesSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackageBuilder packageFilesFailedCount(final String packageFilesFailedCount) {
+    public GitLabGeoNodeStatusPackageBuilder packageFilesFailedCount(final Integer packageFilesFailedCount) {
         this.packageFilesFailedCount = packageFilesFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackageBuilder packageFilesRegistryCount(final String packageFilesRegistryCount) {
+    public GitLabGeoNodeStatusPackageBuilder packageFilesRegistryCount(final Integer packageFilesRegistryCount) {
         this.packageFilesRegistryCount = packageFilesRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackageBuilder packageFilesVerificationTotalCount(final String packageFilesVerificationTotalCount) {
+    public GitLabGeoNodeStatusPackageBuilder packageFilesVerificationTotalCount(final Integer packageFilesVerificationTotalCount) {
         this.packageFilesVerificationTotalCount = packageFilesVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackageBuilder packageFilesVerifiedCount(final String packageFilesVerifiedCount) {
+    public GitLabGeoNodeStatusPackageBuilder packageFilesVerifiedCount(final Integer packageFilesVerifiedCount) {
         this.packageFilesVerifiedCount = packageFilesVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackageBuilder packageFilesVerificationFailedCount(final String packageFilesVerificationFailedCount) {
+    public GitLabGeoNodeStatusPackageBuilder packageFilesVerificationFailedCount(final Integer packageFilesVerificationFailedCount) {
         this.packageFilesVerificationFailedCount = packageFilesVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackageBuilder packageFilesOldestUnsyncedTime(final String packageFilesOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusPackageBuilder packageFilesOldestUnsyncedTime(final Integer packageFilesOldestUnsyncedTime) {
         this.packageFilesOldestUnsyncedTime = packageFilesOldestUnsyncedTime;
         return this;
     }

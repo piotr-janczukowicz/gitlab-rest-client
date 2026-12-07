@@ -14,6 +14,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiResetTokenResult;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerWithUuid;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCluster;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabContainerRegistryRepository;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroup;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroupRepositoryStorageMove;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIdentityDetail;
@@ -67,13 +68,17 @@ class GitLabGroupApiIntegrationTest {
     }
 
     @Test
-    void createDependencyListExport_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+    void createDependencyListExport_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
-                POST, "/api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports", GitLabApiStubSupport.noContent());
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabDependencyListExport.class, "dependency-list-export.json")));
 
-        run(api -> api.createDependencyListExport(
+        final GitLabDependencyListExport result = call(api -> api.createDependencyListExport(
                 "group/sub/project", GroupsCatalogFixtures.groupCreateDependencyListExportPayload()));
 
+        assertThat(result).isEqualTo(CommonCatalogFixtures.dependencyListExport());
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports");
         HTTP.verifyBody(
                 POST,
@@ -90,22 +95,26 @@ class GitLabGroupApiIntegrationTest {
     void createDependencyListExport_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST, "/api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabGroupApi> request = api -> api.createDependencyListExport(
+        final IoFunction<GitLabGroupApi, Object> request = api -> api.createDependencyListExport(
                 "group/sub/project", GroupsCatalogFixtures.groupCreateDependencyListExportPayload());
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports");
     }
 
     @Test
-    void createDependencyListExportWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+    void createDependencyListExportWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
-                POST, "/api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports", GitLabApiStubSupport.noContent());
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabDependencyListExport.class, "dependency-list-export.json")));
 
-        run(api -> api.createDependencyListExport("group/sub/project"));
+        final GitLabDependencyListExport result = call(api -> api.createDependencyListExport("group/sub/project"));
 
+        assertThat(result).isEqualTo(CommonCatalogFixtures.dependencyListExport());
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports");
         HTTP.verifyAbsentBody(POST, "/api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports");
     }
@@ -114,9 +123,9 @@ class GitLabGroupApiIntegrationTest {
     void createDependencyListExportWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 POST, "/api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabGroupApi> request = api -> api.createDependencyListExport("group/sub/project");
+        final IoFunction<GitLabGroupApi, Object> request = api -> api.createDependencyListExport("group/sub/project");
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports");
@@ -1915,11 +1924,15 @@ class GitLabGroupApiIntegrationTest {
     }
 
     @Test
-    void restore_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(POST, "/api/v4/groups/group%2Fsub%2Fproject/restore", GitLabApiStubSupport.noContent());
+    void restore_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/restore",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
 
-        run(api -> api.restore("group/sub/project"));
+        final GitLabGroupDetail result = call(api -> api.restore("group/sub/project"));
 
+        assertThat(result).isEqualTo(GroupsCatalogFixtures.groupDetail());
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/restore");
         HTTP.verifyAbsentBody(POST, "/api/v4/groups/group%2Fsub%2Fproject/restore");
     }
@@ -1927,9 +1940,9 @@ class GitLabGroupApiIntegrationTest {
     @Test
     void restore_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/groups/group%2Fsub%2Fproject/restore", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabGroupApi> request = api -> api.restore("group/sub/project");
+        final IoFunction<GitLabGroupApi, Object> request = api -> api.restore("group/sub/project");
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/restore");
@@ -2099,11 +2112,16 @@ class GitLabGroupApiIntegrationTest {
     }
 
     @Test
-    void transfer_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(POST, "/api/v4/groups/group%2Fsub%2Fproject/transfer", GitLabApiStubSupport.noContent());
+    void transfer_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/transfer",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
 
-        run(api -> api.transfer("group/sub/project", GroupsCatalogFixtures.groupTransferPayload()));
+        final GitLabGroupDetail result =
+                call(api -> api.transfer("group/sub/project", GroupsCatalogFixtures.groupTransferPayload()));
 
+        assertThat(result).isEqualTo(GroupsCatalogFixtures.groupDetail());
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/transfer");
         HTTP.verifyBody(
                 POST,
@@ -2115,21 +2133,25 @@ class GitLabGroupApiIntegrationTest {
     @Test
     void transfer_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/groups/group%2Fsub%2Fproject/transfer", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabGroupApi> request =
+        final IoFunction<GitLabGroupApi, Object> request =
                 api -> api.transfer("group/sub/project", GroupsCatalogFixtures.groupTransferPayload());
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/transfer");
     }
 
     @Test
-    void transferWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(POST, "/api/v4/groups/group%2Fsub%2Fproject/transfer", GitLabApiStubSupport.noContent());
+    void transferWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/groups/group%2Fsub%2Fproject/transfer",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
 
-        run(api -> api.transfer("group/sub/project"));
+        final GitLabGroupDetail result = call(api -> api.transfer("group/sub/project"));
 
+        assertThat(result).isEqualTo(GroupsCatalogFixtures.groupDetail());
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/transfer");
         HTTP.verifyAbsentBody(POST, "/api/v4/groups/group%2Fsub%2Fproject/transfer");
     }
@@ -2137,9 +2159,9 @@ class GitLabGroupApiIntegrationTest {
     @Test
     void transferWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/groups/group%2Fsub%2Fproject/transfer", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabGroupApi> request = api -> api.transfer("group/sub/project");
+        final IoFunction<GitLabGroupApi, Object> request = api -> api.transfer("group/sub/project");
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/transfer");

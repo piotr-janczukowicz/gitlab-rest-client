@@ -25,7 +25,7 @@ public final class GitLabGroupDetailBuilder {
     private Boolean requireTwoFactorAuthentication;
     private Integer twoFactorGracePeriod;
     private String projectCreationLevel;
-    private String autoDevopsEnabled;
+    private Boolean autoDevopsEnabled;
     private String subgroupCreationLevel;
     private Boolean emailsDisabled;
     private Boolean emailsEnabled;
@@ -55,7 +55,7 @@ public final class GitLabGroupDetailBuilder {
     private LocalDate markedForDeletionOn;
     private GitLabNamespaceRootStorageStatistics rootStorageStatistics;
     private String ldapCn;
-    private String ldapAccess;
+    private Integer ldapAccess;
     private List<GitLabLdapGroupLink> ldapGroupLinks;
     private List<GitLabSamlGroupLink> samlGroupLinks;
     private Long fileTemplateProjectId;
@@ -66,12 +66,12 @@ public final class GitLabGroupDetailBuilder {
     private Boolean lockDuoFeaturesEnabled;
     private Boolean duoCodeSuggestionsEnabled;
     private Boolean lockDuoCodeSuggestionsEnabled;
-    private String autoDuoCodeReviewEnabled;
+    private Boolean autoDuoCodeReviewEnabled;
     private Boolean duoCodeReviewLevelAllowed;
     private String duoCodeReviewDefaultLevel;
-    private String duoCodeReviewDecisionsEnabled;
-    private String webBasedCommitSigningEnabled;
-    private String allowPersonalSnippets;
+    private Boolean duoCodeReviewDecisionsEnabled;
+    private Boolean webBasedCommitSigningEnabled;
+    private Boolean allowPersonalSnippets;
     private List<Map<String, Object>> duoNamespaceAccessRules;
     private Boolean builtInProjectTemplatesEnabled;
     private Boolean lockBuiltInProjectTemplatesEnabled;
@@ -99,11 +99,11 @@ public final class GitLabGroupDetailBuilder {
     private Boolean onlyAllowMergeIfPipelineSucceeds;
     private Boolean allowMergeOnSkippedPipeline;
     private Boolean onlyAllowMergeIfAllDiscussionsAreResolved;
-    private String uniqueProjectDownloadLimit;
-    private String uniqueProjectDownloadLimitIntervalInSeconds;
+    private Integer uniqueProjectDownloadLimit;
+    private Integer uniqueProjectDownloadLimitIntervalInSeconds;
     private List<String> uniqueProjectDownloadLimitAllowlist;
     private List<Integer> uniqueProjectDownloadLimitAlertlist;
-    private String autoBanUserOnExcessiveProjectsDownload;
+    private Boolean autoBanUserOnExcessiveProjectsDownload;
 
     private GitLabGroupDetailBuilder() {}
 
@@ -254,7 +254,7 @@ public final class GitLabGroupDetailBuilder {
         return this;
     }
 
-    public GitLabGroupDetailBuilder autoDevopsEnabled(final String autoDevopsEnabled) {
+    public GitLabGroupDetailBuilder autoDevopsEnabled(final Boolean autoDevopsEnabled) {
         this.autoDevopsEnabled = autoDevopsEnabled;
         return this;
     }
@@ -404,7 +404,7 @@ public final class GitLabGroupDetailBuilder {
         return this;
     }
 
-    public GitLabGroupDetailBuilder ldapAccess(final String ldapAccess) {
+    public GitLabGroupDetailBuilder ldapAccess(final Integer ldapAccess) {
         this.ldapAccess = ldapAccess;
         return this;
     }
@@ -459,7 +459,7 @@ public final class GitLabGroupDetailBuilder {
         return this;
     }
 
-    public GitLabGroupDetailBuilder autoDuoCodeReviewEnabled(final String autoDuoCodeReviewEnabled) {
+    public GitLabGroupDetailBuilder autoDuoCodeReviewEnabled(final Boolean autoDuoCodeReviewEnabled) {
         this.autoDuoCodeReviewEnabled = autoDuoCodeReviewEnabled;
         return this;
     }
@@ -474,17 +474,17 @@ public final class GitLabGroupDetailBuilder {
         return this;
     }
 
-    public GitLabGroupDetailBuilder duoCodeReviewDecisionsEnabled(final String duoCodeReviewDecisionsEnabled) {
+    public GitLabGroupDetailBuilder duoCodeReviewDecisionsEnabled(final Boolean duoCodeReviewDecisionsEnabled) {
         this.duoCodeReviewDecisionsEnabled = duoCodeReviewDecisionsEnabled;
         return this;
     }
 
-    public GitLabGroupDetailBuilder webBasedCommitSigningEnabled(final String webBasedCommitSigningEnabled) {
+    public GitLabGroupDetailBuilder webBasedCommitSigningEnabled(final Boolean webBasedCommitSigningEnabled) {
         this.webBasedCommitSigningEnabled = webBasedCommitSigningEnabled;
         return this;
     }
 
-    public GitLabGroupDetailBuilder allowPersonalSnippets(final String allowPersonalSnippets) {
+    public GitLabGroupDetailBuilder allowPersonalSnippets(final Boolean allowPersonalSnippets) {
         this.allowPersonalSnippets = allowPersonalSnippets;
         return this;
     }
@@ -624,12 +624,12 @@ public final class GitLabGroupDetailBuilder {
         return this;
     }
 
-    public GitLabGroupDetailBuilder uniqueProjectDownloadLimit(final String uniqueProjectDownloadLimit) {
+    public GitLabGroupDetailBuilder uniqueProjectDownloadLimit(final Integer uniqueProjectDownloadLimit) {
         this.uniqueProjectDownloadLimit = uniqueProjectDownloadLimit;
         return this;
     }
 
-    public GitLabGroupDetailBuilder uniqueProjectDownloadLimitIntervalInSeconds(final String uniqueProjectDownloadLimitIntervalInSeconds) {
+    public GitLabGroupDetailBuilder uniqueProjectDownloadLimitIntervalInSeconds(final Integer uniqueProjectDownloadLimitIntervalInSeconds) {
         this.uniqueProjectDownloadLimitIntervalInSeconds = uniqueProjectDownloadLimitIntervalInSeconds;
         return this;
     }
@@ -644,7 +644,7 @@ public final class GitLabGroupDetailBuilder {
         return this;
     }
 
-    public GitLabGroupDetailBuilder autoBanUserOnExcessiveProjectsDownload(final String autoBanUserOnExcessiveProjectsDownload) {
+    public GitLabGroupDetailBuilder autoBanUserOnExcessiveProjectsDownload(final Boolean autoBanUserOnExcessiveProjectsDownload) {
         this.autoBanUserOnExcessiveProjectsDownload = autoBanUserOnExcessiveProjectsDownload;
         return this;
     }

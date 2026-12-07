@@ -9,7 +9,7 @@
   "require_two_factor_authentication": true,
   "two_factor_grace_period": 1,
   "project_creation_level": "project_creation_level",
-  "auto_devops_enabled": "auto_devops_enabled",
+  "auto_devops_enabled": true,
   "subgroup_creation_level": "subgroup_creation_level",
   "emails_disabled": true,
   "emails_enabled": true,
@@ -55,15 +55,15 @@
     }
   ],
   "statistics": {
-    "storage_size": "storage_size",
-    "repository_size": "repository_size",
-    "wiki_size": "wiki_size",
-    "lfs_objects_size": "lfs_objects_size",
-    "job_artifacts_size": "job_artifacts_size",
-    "pipeline_artifacts_size": "pipeline_artifacts_size",
-    "packages_size": "packages_size",
-    "snippets_size": "snippets_size",
-    "uploads_size": "uploads_size"
+    "storage_size": 3000000000,
+    "repository_size": 3000000000,
+    "wiki_size": 3000000000,
+    "lfs_objects_size": 3000000000,
+    "job_artifacts_size": 3000000000,
+    "pipeline_artifacts_size": 3000000000,
+    "packages_size": 3000000000,
+    "snippets_size": 3000000000,
+    "uploads_size": 3000000000
   },
   "marked_for_deletion_on": "2026-01-01",
   "root_storage_statistics": {
@@ -81,7 +81,7 @@
     "wiki_size": 3000000000
   },
   "ldap_cn": "ldap_cn",
-  "ldap_access": "ldap_access",
+  "ldap_access": 1,
   "ldap_group_links": [
     {
       "cn": "ldap-group-1",
@@ -107,12 +107,12 @@
   "lock_duo_features_enabled": true,
   "duo_code_suggestions_enabled": true,
   "lock_duo_code_suggestions_enabled": true,
-  "auto_duo_code_review_enabled": "auto_duo_code_review_enabled",
+  "auto_duo_code_review_enabled": true,
   "duo_code_review_level_allowed": true,
   "duo_code_review_default_level": "lite",
-  "duo_code_review_decisions_enabled": "duo_code_review_decisions_enabled",
-  "web_based_commit_signing_enabled": "web_based_commit_signing_enabled",
-  "allow_personal_snippets": "allow_personal_snippets",
+  "duo_code_review_decisions_enabled": true,
+  "web_based_commit_signing_enabled": true,
+  "allow_personal_snippets": true,
   "duo_namespace_access_rules": [
     {
       "key": "value"
@@ -754,13 +754,13 @@
   "only_allow_merge_if_pipeline_succeeds": true,
   "allow_merge_on_skipped_pipeline": true,
   "only_allow_merge_if_all_discussions_are_resolved": true,
-  "unique_project_download_limit": "unique_project_download_limit",
-  "unique_project_download_limit_interval_in_seconds": "unique_project_download_limit_interval_in_seconds",
+  "unique_project_download_limit": 1,
+  "unique_project_download_limit_interval_in_seconds": 1,
   "unique_project_download_limit_allowlist": [
     "unique_project_download_limit_allowlist"
   ],
   "unique_project_download_limit_alertlist": [
     1
   ],
-  "auto_ban_user_on_excessive_projects_download": "auto_ban_user_on_excessive_projects_download"
+  "auto_ban_user_on_excessive_projects_download": true
 }

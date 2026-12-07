@@ -5,7 +5,7 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabMembership(
-        @Nullable String sourceId,
+        @Nullable Long sourceId,
         @Nullable String sourceName,
         @Nullable String sourceType,
         @Nullable String accessLevel) {}

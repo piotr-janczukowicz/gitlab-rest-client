@@ -49,6 +49,41 @@ class GitLabProjectPackagesApiTest {
     }
 
     @Test
+    void callSwift_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().callSwift("group/sub/project", "package_scope", "package_name");
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/swift/package_scope/package_name");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void callSwift_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown =
+                catchThrowable(() -> api().callSwift("group/sub/project", "package_scope", "package_name"));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void callSwift_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectPackagesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callSwift(value, "package_scope", "package_name"));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void callRpmRepodata_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 

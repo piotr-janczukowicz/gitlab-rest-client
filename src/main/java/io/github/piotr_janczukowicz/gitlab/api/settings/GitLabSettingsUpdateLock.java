@@ -17,7 +17,12 @@ public record GitLabSettingsUpdateLock(
         @Nullable String lockMembershipsToSaml,
         @Nullable String lockResourceAccessTokenNotifyInherited,
         @Nullable String lockMembershipsToLdap,
-        @Nullable String lockModelPromptCacheEnabled) {
+        @Nullable String lockModelPromptCacheEnabled,
+        @Nullable Boolean lockAiGovernanceEnabled,
+        @Nullable Boolean lockAiAuditEventsStorageEnabled,
+        @Nullable Boolean lockAiGovernanceDapDashboardEnabled,
+        @Nullable Boolean lockAiGovernanceExternalAgentsDashboardEnabled,
+        @Nullable Boolean lockAiGovernanceMcpAuditingEnabled) {
     /**
      * Describes this record without its secret.
      *
@@ -34,6 +39,10 @@ public record GitLabSettingsUpdateLock(
                 + ", lockBuiltInProjectTemplatesEnabled=" + lockBuiltInProjectTemplatesEnabled
                 + ", lockMembershipsToSaml=" + lockMembershipsToSaml
                 + ", lockResourceAccessTokenNotifyInherited=<redacted>, lockMembershipsToLdap=" + lockMembershipsToLdap
-                + ", lockModelPromptCacheEnabled=" + lockModelPromptCacheEnabled + "]";
+                + ", lockModelPromptCacheEnabled=" + lockModelPromptCacheEnabled + ", lockAiGovernanceEnabled="
+                + lockAiGovernanceEnabled + ", lockAiAuditEventsStorageEnabled=" + lockAiAuditEventsStorageEnabled
+                + ", lockAiGovernanceDapDashboardEnabled=" + lockAiGovernanceDapDashboardEnabled
+                + ", lockAiGovernanceExternalAgentsDashboardEnabled=" + lockAiGovernanceExternalAgentsDashboardEnabled
+                + ", lockAiGovernanceMcpAuditingEnabled=" + lockAiGovernanceMcpAuditingEnabled + "]";
     }
 }

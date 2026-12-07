@@ -16,6 +16,11 @@ public final class GitLabApplicationSettingLockBuilder {
     private Boolean lockDuoExternalAgentsEnabled;
     private Boolean lockDuoCodeSuggestionsEnabled;
     private Boolean lockBuiltInProjectTemplatesEnabled;
+    private Boolean lockAiGovernanceEnabled;
+    private Boolean lockAiAuditEventsStorageEnabled;
+    private Boolean lockAiGovernanceDapDashboardEnabled;
+    private Boolean lockAiGovernanceExternalAgentsDashboardEnabled;
+    private Boolean lockAiGovernanceMcpAuditingEnabled;
 
     private GitLabApplicationSettingLockBuilder() {}
 
@@ -35,7 +40,12 @@ public final class GitLabApplicationSettingLockBuilder {
                 .lockDuoCustomFlowsEnabled(from.lockDuoCustomFlowsEnabled())
                 .lockDuoExternalAgentsEnabled(from.lockDuoExternalAgentsEnabled())
                 .lockDuoCodeSuggestionsEnabled(from.lockDuoCodeSuggestionsEnabled())
-                .lockBuiltInProjectTemplatesEnabled(from.lockBuiltInProjectTemplatesEnabled());
+                .lockBuiltInProjectTemplatesEnabled(from.lockBuiltInProjectTemplatesEnabled())
+                .lockAiGovernanceEnabled(from.lockAiGovernanceEnabled())
+                .lockAiAuditEventsStorageEnabled(from.lockAiAuditEventsStorageEnabled())
+                .lockAiGovernanceDapDashboardEnabled(from.lockAiGovernanceDapDashboardEnabled())
+                .lockAiGovernanceExternalAgentsDashboardEnabled(from.lockAiGovernanceExternalAgentsDashboardEnabled())
+                .lockAiGovernanceMcpAuditingEnabled(from.lockAiGovernanceMcpAuditingEnabled());
     }
 
     public GitLabApplicationSettingLockBuilder lockRequireShaForMerge(final String lockRequireShaForMerge) {
@@ -93,7 +103,32 @@ public final class GitLabApplicationSettingLockBuilder {
         return this;
     }
 
+    public GitLabApplicationSettingLockBuilder lockAiGovernanceEnabled(final Boolean lockAiGovernanceEnabled) {
+        this.lockAiGovernanceEnabled = lockAiGovernanceEnabled;
+        return this;
+    }
+
+    public GitLabApplicationSettingLockBuilder lockAiAuditEventsStorageEnabled(final Boolean lockAiAuditEventsStorageEnabled) {
+        this.lockAiAuditEventsStorageEnabled = lockAiAuditEventsStorageEnabled;
+        return this;
+    }
+
+    public GitLabApplicationSettingLockBuilder lockAiGovernanceDapDashboardEnabled(final Boolean lockAiGovernanceDapDashboardEnabled) {
+        this.lockAiGovernanceDapDashboardEnabled = lockAiGovernanceDapDashboardEnabled;
+        return this;
+    }
+
+    public GitLabApplicationSettingLockBuilder lockAiGovernanceExternalAgentsDashboardEnabled(final Boolean lockAiGovernanceExternalAgentsDashboardEnabled) {
+        this.lockAiGovernanceExternalAgentsDashboardEnabled = lockAiGovernanceExternalAgentsDashboardEnabled;
+        return this;
+    }
+
+    public GitLabApplicationSettingLockBuilder lockAiGovernanceMcpAuditingEnabled(final Boolean lockAiGovernanceMcpAuditingEnabled) {
+        this.lockAiGovernanceMcpAuditingEnabled = lockAiGovernanceMcpAuditingEnabled;
+        return this;
+    }
+
     public GitLabApplicationSettingLock build() {
-        return new GitLabApplicationSettingLock(lockRequireShaForMerge, lockResourceAccessTokenNotifyInherited, lockMembershipsToLdap, lockMembershipsToSaml, lockModelPromptCacheEnabled, lockDuoFeaturesEnabled, lockDuoCustomAgentsEnabled, lockDuoCustomFlowsEnabled, lockDuoExternalAgentsEnabled, lockDuoCodeSuggestionsEnabled, lockBuiltInProjectTemplatesEnabled);
+        return new GitLabApplicationSettingLock(lockRequireShaForMerge, lockResourceAccessTokenNotifyInherited, lockMembershipsToLdap, lockMembershipsToSaml, lockModelPromptCacheEnabled, lockDuoFeaturesEnabled, lockDuoCustomAgentsEnabled, lockDuoCustomFlowsEnabled, lockDuoExternalAgentsEnabled, lockDuoCodeSuggestionsEnabled, lockBuiltInProjectTemplatesEnabled, lockAiGovernanceEnabled, lockAiAuditEventsStorageEnabled, lockAiGovernanceDapDashboardEnabled, lockAiGovernanceExternalAgentsDashboardEnabled, lockAiGovernanceMcpAuditingEnabled);
     }
 }

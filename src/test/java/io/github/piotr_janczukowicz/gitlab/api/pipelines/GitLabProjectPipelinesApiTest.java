@@ -22,7 +22,6 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -705,19 +704,63 @@ class GitLabProjectPipelinesApiTest {
     }
 
     @Test
-    void listVariables_shouldReturnTheItems_whenResponseIsOk() throws Exception {
+    void listVariables_shouldReturnTheFirstPage_whenCalledWithTheDefaults() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(
                         response(200, "[" + FileUtils.readString(GitLabCiVariable.class, "ci-variable.json") + "]"));
 
-        final List<GitLabCiVariable> result = api().listVariables("group/sub/project", 3_000_000_000L);
+        final GitLabPage<GitLabCiVariable> page = api().listVariables("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).containsExactly(CommonCatalogFixtures.ciVariable());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciVariable());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/variables");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
         });
+    }
+
+    @Test
+    void listVariables_shouldReturnTheFirstPage_whenAPageRequestIsGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(
+                        response(200, "[" + FileUtils.readString(GitLabCiVariable.class, "ci-variable.json") + "]"));
+
+        final GitLabPage<GitLabCiVariable> page =
+                api().listVariables("group/sub/project", 3_000_000_000L, GitLabPageNumberRequest.of(2));
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciVariable());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/variables");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+            softly.assertThat(request.uri()).hasParameter("page", "2");
+        });
+    }
+
+    @Test
+    void listVariables_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabProjectPipelinesApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listVariables("group/sub/project", 3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listVariables_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabProjectPipelinesApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listVariables("group/sub/project", 3_000_000_000L, request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @ParameterizedTest

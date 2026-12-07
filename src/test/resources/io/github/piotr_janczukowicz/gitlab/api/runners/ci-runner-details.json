@@ -30,7 +30,7 @@
   "job_execution_status": "active",
   "uuid": "01966aa0-f383-7a6b-b694-cd4f2f96cca1",
   "tag_list": [
-    "tag_list"
+    "docker"
   ],
   "run_untagged": true,
   "locked": true,

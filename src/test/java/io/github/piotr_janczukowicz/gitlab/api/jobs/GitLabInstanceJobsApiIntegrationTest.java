@@ -121,6 +121,27 @@ class GitLabInstanceJobsApiIntegrationTest {
     }
 
     @Test
+    void updateWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(PUT, "/api/v4/jobs/3000000000", GitLabApiStubSupport.noContent());
+
+        run(api -> api.update(3_000_000_000L));
+
+        HTTP.verifyRequested(PUT, "/api/v4/jobs/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/jobs/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/jobs/3000000000", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabInstanceJobsApi> request = api -> api.update(3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/jobs/3000000000");
+    }
+
+    @Test
     void getRuntimeEnvironmentKey_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,

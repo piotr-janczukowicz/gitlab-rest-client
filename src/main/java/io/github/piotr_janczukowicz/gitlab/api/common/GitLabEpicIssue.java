@@ -49,7 +49,7 @@ public record GitLabEpicIssue(
         @Nullable Boolean imported,
         @Nullable String importedFrom,
         @Nullable String serviceDeskReplyTo,
-        @Nullable Long epicIid,
+        @Deprecated @Nullable Long epicIid,
         @Nullable GitLabEpicBaseEntity epic,
         @Nullable GitLabIteration iteration,
         @Nullable String healthStatus,

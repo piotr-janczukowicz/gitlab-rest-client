@@ -9,6 +9,8 @@
   "merge_requests_events": true,
   "repository_update_events": true,
   "enable_ssl_verification": true,
+  "log_successful_deliveries": true,
+  "log_failed_deliveries": true,
   "push_events_branch_filter": "push_events_branch_filter",
   "branch_filter_strategy": "wildcard",
   "custom_webhook_template": "custom_webhook_template",

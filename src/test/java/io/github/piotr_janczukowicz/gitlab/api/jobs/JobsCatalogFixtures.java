@@ -107,10 +107,10 @@ public final class JobsCatalogFixtures {
                 .sha("sha")
                 .beforeSha("before_sha")
                 .refType("ref_type")
-                .refspecs("refspecs")
+                .refspecs(List.of("refspec"))
                 .depth("depth")
                 .repoObjectFormat("repo_object_format")
-                .protectedValue("protected")
+                .isProtected(true)
                 .build();
     }
 
@@ -124,34 +124,34 @@ public final class JobsCatalogFixtures {
     public static GitLabCiJobRequestImage ciJobRequestImage() {
         return GitLabCiJobRequestImageBuilder.builder()
                 .name("name")
-                .entrypoint("entrypoint")
+                .entrypoint(List.of("entrypoint"))
                 .ports(List.of(ciJobRequestPort()))
                 .executorOpts("executor_opts")
-                .pullPolicy("pull_policy")
+                .pullPolicy(List.of("pull_policy"))
                 .build();
     }
 
     public static GitLabCiJobRequestJobInfo ciJobRequestJobInfo() {
         return GitLabCiJobRequestJobInfoBuilder.builder()
-                .id("id")
+                .id(3_000_000_000L)
                 .name("name")
                 .stage("stage")
                 .tagList(List.of("docker"))
-                .pipelineId("pipeline_id")
-                .projectId("project_id")
+                .pipelineId(3_000_000_000L)
+                .projectId(3_000_000_000L)
                 .projectName("project_name")
                 .projectFullPath("project_full_path")
-                .namespaceId("namespace_id")
-                .rootNamespaceId("root_namespace_id")
-                .organizationId("organization_id")
+                .namespaceId(3_000_000_000L)
+                .rootNamespaceId(3_000_000_000L)
+                .organizationId(3_000_000_000L)
                 .instanceId("instance_id")
                 .instanceUuid("instance_uuid")
-                .userId("user_id")
-                .scopedUserId("scoped_user_id")
-                .timeInQueueSeconds("time_in_queue_seconds")
+                .userId(3_000_000_000L)
+                .scopedUserId(3_000_000_000L)
+                .timeInQueueSeconds(1)
                 .projectJobsRunningOnInstanceRunnersCount("project_jobs_running_on_instance_runners_count")
-                .queueSize("queue_size")
-                .queueDepth("queue_depth")
+                .queueSize(3_000_000_000L)
+                .queueDepth(1)
                 .build();
     }
 
@@ -165,14 +165,15 @@ public final class JobsCatalogFixtures {
 
     public static GitLabCiJobRequestResponse ciJobRequestResponse() {
         return GitLabCiJobRequestResponseBuilder.builder()
-                .id("id")
+                .id(3_000_000_000L)
                 .token("token")
-                .allowGitFetch("allow_git_fetch")
+                .jobScopedRunnerToken("job_scoped_runner_token")
+                .allowGitFetch(true)
                 .jobInfo(ciJobRequestJobInfo())
                 .gitInfo(ciJobRequestGitInfo())
                 .runnerInfo(ciJobRequestRunnerInfo())
-                .inputs("inputs")
-                .variables("variables")
+                .inputs(List.of(Map.of("key", "value")))
+                .variables(List.of(Map.of("key", "value")))
                 .steps(List.of(ciJobRequestStep()))
                 .hooks(List.of(ciJobRequestHook()))
                 .image(ciJobRequestImage())
@@ -200,12 +201,12 @@ public final class JobsCatalogFixtures {
     public static GitLabCiJobRequestService ciJobRequestService() {
         return GitLabCiJobRequestServiceBuilder.builder()
                 .name("name")
-                .entrypoint("entrypoint")
+                .entrypoint(List.of("entrypoint"))
                 .ports(List.of(ciJobRequestPort()))
                 .executorOpts("executor_opts")
-                .pullPolicy("pull_policy")
+                .pullPolicy(List.of("pull_policy"))
                 .alias("alias")
-                .command("command")
+                .command(List.of("command"))
                 .variables(List.of(Map.of("key", "value")))
                 .build();
     }

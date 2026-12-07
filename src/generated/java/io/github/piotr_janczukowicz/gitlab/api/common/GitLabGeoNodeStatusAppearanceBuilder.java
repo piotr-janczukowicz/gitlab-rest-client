@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusAppearanceBuilder {
 
-    private String appearanceUploadsCount;
-    private String appearanceUploadsChecksumTotalCount;
-    private String appearanceUploadsChecksummedCount;
-    private String appearanceUploadsChecksumFailedCount;
-    private String appearanceUploadsSyncedCount;
-    private String appearanceUploadsFailedCount;
-    private String appearanceUploadsRegistryCount;
-    private String appearanceUploadsVerificationTotalCount;
-    private String appearanceUploadsVerifiedCount;
-    private String appearanceUploadsVerificationFailedCount;
-    private String appearanceUploadsOldestUnsyncedTime;
+    private Integer appearanceUploadsCount;
+    private Integer appearanceUploadsChecksumTotalCount;
+    private Integer appearanceUploadsChecksummedCount;
+    private Integer appearanceUploadsChecksumFailedCount;
+    private Integer appearanceUploadsSyncedCount;
+    private Integer appearanceUploadsFailedCount;
+    private Integer appearanceUploadsRegistryCount;
+    private Integer appearanceUploadsVerificationTotalCount;
+    private Integer appearanceUploadsVerifiedCount;
+    private Integer appearanceUploadsVerificationFailedCount;
+    private Integer appearanceUploadsOldestUnsyncedTime;
     private String appearanceUploadsSyncedInPercentage;
     private String appearanceUploadsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoNodeStatusAppearanceBuilder {
                 .appearanceUploadsVerifiedInPercentage(from.appearanceUploadsVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsCount(final String appearanceUploadsCount) {
+    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsCount(final Integer appearanceUploadsCount) {
         this.appearanceUploadsCount = appearanceUploadsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsChecksumTotalCount(final String appearanceUploadsChecksumTotalCount) {
+    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsChecksumTotalCount(final Integer appearanceUploadsChecksumTotalCount) {
         this.appearanceUploadsChecksumTotalCount = appearanceUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsChecksummedCount(final String appearanceUploadsChecksummedCount) {
+    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsChecksummedCount(final Integer appearanceUploadsChecksummedCount) {
         this.appearanceUploadsChecksummedCount = appearanceUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsChecksumFailedCount(final String appearanceUploadsChecksumFailedCount) {
+    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsChecksumFailedCount(final Integer appearanceUploadsChecksumFailedCount) {
         this.appearanceUploadsChecksumFailedCount = appearanceUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsSyncedCount(final String appearanceUploadsSyncedCount) {
+    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsSyncedCount(final Integer appearanceUploadsSyncedCount) {
         this.appearanceUploadsSyncedCount = appearanceUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsFailedCount(final String appearanceUploadsFailedCount) {
+    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsFailedCount(final Integer appearanceUploadsFailedCount) {
         this.appearanceUploadsFailedCount = appearanceUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsRegistryCount(final String appearanceUploadsRegistryCount) {
+    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsRegistryCount(final Integer appearanceUploadsRegistryCount) {
         this.appearanceUploadsRegistryCount = appearanceUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsVerificationTotalCount(final String appearanceUploadsVerificationTotalCount) {
+    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsVerificationTotalCount(final Integer appearanceUploadsVerificationTotalCount) {
         this.appearanceUploadsVerificationTotalCount = appearanceUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsVerifiedCount(final String appearanceUploadsVerifiedCount) {
+    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsVerifiedCount(final Integer appearanceUploadsVerifiedCount) {
         this.appearanceUploadsVerifiedCount = appearanceUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsVerificationFailedCount(final String appearanceUploadsVerificationFailedCount) {
+    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsVerificationFailedCount(final Integer appearanceUploadsVerificationFailedCount) {
         this.appearanceUploadsVerificationFailedCount = appearanceUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsOldestUnsyncedTime(final String appearanceUploadsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusAppearanceBuilder appearanceUploadsOldestUnsyncedTime(final Integer appearanceUploadsOldestUnsyncedTime) {
         this.appearanceUploadsOldestUnsyncedTime = appearanceUploadsOldestUnsyncedTime;
         return this;
     }

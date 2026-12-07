@@ -5,6 +5,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAuditEvent;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipeline;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequest;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProject;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectImportStatus;
@@ -69,9 +70,9 @@ public final class GitLabProjectApi extends GitLabResourceApi {
     private static final PathTemplate LIST_APPROVAL_RULES = PathTemplate.of("/projects/{id}/approval_rules");
     private static final PathTemplate GET_APPROVAL_RULE =
             PathTemplate.of("/projects/{id}/approval_rules/{approval_rule_id}");
-    private static final PathTemplate CALL_ML_MLFLOW_API_MLFLOW_ARTIFACTS_ARTI =
+    private static final PathTemplate GET_ML_MLFLOW_API_MLFLOW_ARTIFACTS_ARTIF =
             PathTemplate.of("/projects/{id}/ml/mlflow/api/2.0/mlflow-artifacts/artifacts");
-    private static final PathTemplate CALL_ML_MLFLOW_API_MLFLOW_ARTIFACTS_AR_2 =
+    private static final PathTemplate CALL_ML_MLFLOW_API_MLFLOW_ARTIFACTS_ARTI =
             PathTemplate.of("/projects/{id}/ml/mlflow/api/2.0/mlflow-artifacts/artifacts/{model_version}/{file_path}");
     private static final PathTemplate CREATE_ML_MLFLOW_API_MLFLOW_REGISTERED_M =
             PathTemplate.of("/projects/{id}/ml/mlflow/api/2.0/mlflow/registered-models/create");
@@ -423,6 +424,7 @@ public final class GitLabProjectApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param payload the request body
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
@@ -430,28 +432,30 @@ public final class GitLabProjectApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public void createDependencyListExport(
+    public GitLabDependencyListExport createDependencyListExport(
             final String id, final GitLabProjectCreateDependencyListExportPayload payload) throws IOException {
         requireTier(GitLabTier.ULTIMATE, "postApiV4ProjectsIdDependencyListExports");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        caller.send(caller.json(post(CREATE_DEPENDENCY_LIST_EXPORT, id), payload));
+        return caller.fetch(
+                caller.json(post(CREATE_DEPENDENCY_LIST_EXPORT, id), payload), GitLabDependencyListExport.class);
     }
 
     /**
      * Create dependency list export ({@code POST /projects/{id}/dependency_list_exports}).
      *
      * @param id the id
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public void createDependencyListExport(final String id) throws IOException {
+    public GitLabDependencyListExport createDependencyListExport(final String id) throws IOException {
         requireTier(GitLabTier.ULTIMATE, "postApiV4ProjectsIdDependencyListExports");
         requireNotBlank(id, PARAM_ID);
-        caller.send(post(CREATE_DEPENDENCY_LIST_EXPORT, id));
+        return caller.fetch(post(CREATE_DEPENDENCY_LIST_EXPORT, id), GitLabDependencyListExport.class);
     }
 
     /**
@@ -932,35 +936,41 @@ public final class GitLabProjectApi extends GitLabResourceApi {
     }
 
     /**
-     * Call ml mlflow api mlflow artifacts artifacts ({@code GET
+     * Get ml mlflow api mlflow artifacts artifacts ({@code GET
      * /projects/{id}/ml/mlflow/api/2.0/mlflow-artifacts/artifacts}).
      *
      * @param id the id
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callMlMlflowApiMlflowArtifactsArtifacts(final String id) throws IOException {
-        callMlMlflowApiMlflowArtifactsArtifacts(id, GitLabProjectCallMlMlflowApiMlflowArtifactsArtifactsFilter.empty());
+    public GitLabMlMlflowArtifactsArtifactsList getMlMlflowApiMlflowArtifactsArtifacts(final String id)
+            throws IOException {
+        return getMlMlflowApiMlflowArtifactsArtifacts(
+                id, GitLabProjectGetMlMlflowApiMlflowArtifactsArtifactsFilter.empty());
     }
 
     /**
-     * Call ml mlflow api mlflow artifacts artifacts ({@code GET
+     * Get ml mlflow api mlflow artifacts artifacts ({@code GET
      * /projects/{id}/ml/mlflow/api/2.0/mlflow-artifacts/artifacts}).
      *
      * @param id the id
      * @param filter the optional query parameters
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callMlMlflowApiMlflowArtifactsArtifacts(
-            final String id, final GitLabProjectCallMlMlflowApiMlflowArtifactsArtifactsFilter filter)
+    public GitLabMlMlflowArtifactsArtifactsList getMlMlflowApiMlflowArtifactsArtifacts(
+            final String id, final GitLabProjectGetMlMlflowApiMlflowArtifactsArtifactsFilter filter)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
-        caller.send(get(CALL_ML_MLFLOW_API_MLFLOW_ARTIFACTS_ARTI, id).withQuery(filter.toQueryParameters()));
+        return caller.fetch(
+                get(GET_ML_MLFLOW_API_MLFLOW_ARTIFACTS_ARTIF, id).withQuery(filter.toQueryParameters()),
+                GitLabMlMlflowArtifactsArtifactsList.class);
     }
 
     /**
@@ -979,7 +989,7 @@ public final class GitLabProjectApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(modelVersion, "modelVersion");
         requireNotBlank(filePath, "filePath");
-        caller.send(get(CALL_ML_MLFLOW_API_MLFLOW_ARTIFACTS_AR_2, id, modelVersion, filePath));
+        caller.send(get(CALL_ML_MLFLOW_API_MLFLOW_ARTIFACTS_ARTI, id, modelVersion, filePath));
     }
 
     /**

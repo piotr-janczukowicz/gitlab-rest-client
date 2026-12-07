@@ -5,16 +5,16 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabGeoNodeStatusAppearance(
-        @Nullable String appearanceUploadsCount,
-        @Nullable String appearanceUploadsChecksumTotalCount,
-        @Nullable String appearanceUploadsChecksummedCount,
-        @Nullable String appearanceUploadsChecksumFailedCount,
-        @Nullable String appearanceUploadsSyncedCount,
-        @Nullable String appearanceUploadsFailedCount,
-        @Nullable String appearanceUploadsRegistryCount,
-        @Nullable String appearanceUploadsVerificationTotalCount,
-        @Nullable String appearanceUploadsVerifiedCount,
-        @Nullable String appearanceUploadsVerificationFailedCount,
-        @Nullable String appearanceUploadsOldestUnsyncedTime,
+        @Nullable Integer appearanceUploadsCount,
+        @Nullable Integer appearanceUploadsChecksumTotalCount,
+        @Nullable Integer appearanceUploadsChecksummedCount,
+        @Nullable Integer appearanceUploadsChecksumFailedCount,
+        @Nullable Integer appearanceUploadsSyncedCount,
+        @Nullable Integer appearanceUploadsFailedCount,
+        @Nullable Integer appearanceUploadsRegistryCount,
+        @Nullable Integer appearanceUploadsVerificationTotalCount,
+        @Nullable Integer appearanceUploadsVerifiedCount,
+        @Nullable Integer appearanceUploadsVerificationFailedCount,
+        @Nullable Integer appearanceUploadsOldestUnsyncedTime,
         @Nullable String appearanceUploadsSyncedInPercentage,
         @Nullable String appearanceUploadsVerifiedInPercentage) {}

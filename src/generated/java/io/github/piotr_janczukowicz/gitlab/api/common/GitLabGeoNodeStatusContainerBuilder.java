@@ -5,18 +5,18 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusContainerBuilder {
 
-    private String containerRepositoriesReplicationEnabled;
-    private String containerRepositoriesCount;
-    private String containerRepositoriesChecksumTotalCount;
-    private String containerRepositoriesChecksummedCount;
-    private String containerRepositoriesChecksumFailedCount;
-    private String containerRepositoriesSyncedCount;
-    private String containerRepositoriesFailedCount;
-    private String containerRepositoriesRegistryCount;
-    private String containerRepositoriesVerificationTotalCount;
-    private String containerRepositoriesVerifiedCount;
-    private String containerRepositoriesVerificationFailedCount;
-    private String containerRepositoriesOldestUnsyncedTime;
+    private Boolean containerRepositoriesReplicationEnabled;
+    private Integer containerRepositoriesCount;
+    private Integer containerRepositoriesChecksumTotalCount;
+    private Integer containerRepositoriesChecksummedCount;
+    private Integer containerRepositoriesChecksumFailedCount;
+    private Integer containerRepositoriesSyncedCount;
+    private Integer containerRepositoriesFailedCount;
+    private Integer containerRepositoriesRegistryCount;
+    private Integer containerRepositoriesVerificationTotalCount;
+    private Integer containerRepositoriesVerifiedCount;
+    private Integer containerRepositoriesVerificationFailedCount;
+    private Integer containerRepositoriesOldestUnsyncedTime;
     private String containerRepositoriesSyncedInPercentage;
     private String containerRepositoriesVerifiedInPercentage;
 
@@ -44,62 +44,62 @@ public final class GitLabGeoNodeStatusContainerBuilder {
                 .containerRepositoriesVerifiedInPercentage(from.containerRepositoriesVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesReplicationEnabled(final String containerRepositoriesReplicationEnabled) {
+    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesReplicationEnabled(final Boolean containerRepositoriesReplicationEnabled) {
         this.containerRepositoriesReplicationEnabled = containerRepositoriesReplicationEnabled;
         return this;
     }
 
-    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesCount(final String containerRepositoriesCount) {
+    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesCount(final Integer containerRepositoriesCount) {
         this.containerRepositoriesCount = containerRepositoriesCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesChecksumTotalCount(final String containerRepositoriesChecksumTotalCount) {
+    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesChecksumTotalCount(final Integer containerRepositoriesChecksumTotalCount) {
         this.containerRepositoriesChecksumTotalCount = containerRepositoriesChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesChecksummedCount(final String containerRepositoriesChecksummedCount) {
+    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesChecksummedCount(final Integer containerRepositoriesChecksummedCount) {
         this.containerRepositoriesChecksummedCount = containerRepositoriesChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesChecksumFailedCount(final String containerRepositoriesChecksumFailedCount) {
+    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesChecksumFailedCount(final Integer containerRepositoriesChecksumFailedCount) {
         this.containerRepositoriesChecksumFailedCount = containerRepositoriesChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesSyncedCount(final String containerRepositoriesSyncedCount) {
+    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesSyncedCount(final Integer containerRepositoriesSyncedCount) {
         this.containerRepositoriesSyncedCount = containerRepositoriesSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesFailedCount(final String containerRepositoriesFailedCount) {
+    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesFailedCount(final Integer containerRepositoriesFailedCount) {
         this.containerRepositoriesFailedCount = containerRepositoriesFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesRegistryCount(final String containerRepositoriesRegistryCount) {
+    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesRegistryCount(final Integer containerRepositoriesRegistryCount) {
         this.containerRepositoriesRegistryCount = containerRepositoriesRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesVerificationTotalCount(final String containerRepositoriesVerificationTotalCount) {
+    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesVerificationTotalCount(final Integer containerRepositoriesVerificationTotalCount) {
         this.containerRepositoriesVerificationTotalCount = containerRepositoriesVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesVerifiedCount(final String containerRepositoriesVerifiedCount) {
+    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesVerifiedCount(final Integer containerRepositoriesVerifiedCount) {
         this.containerRepositoriesVerifiedCount = containerRepositoriesVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesVerificationFailedCount(final String containerRepositoriesVerificationFailedCount) {
+    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesVerificationFailedCount(final Integer containerRepositoriesVerificationFailedCount) {
         this.containerRepositoriesVerificationFailedCount = containerRepositoriesVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesOldestUnsyncedTime(final String containerRepositoriesOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusContainerBuilder containerRepositoriesOldestUnsyncedTime(final Integer containerRepositoriesOldestUnsyncedTime) {
         this.containerRepositoriesOldestUnsyncedTime = containerRepositoriesOldestUnsyncedTime;
         return this;
     }

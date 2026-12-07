@@ -19,4 +19,26 @@ class GitLabGroupIssueBoardsCreatePayloadTest {
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("name");
     }
+
+    @Test
+    void constructor_shouldRefuse_whenNameIsTooLong() {
+        final GitLabGroupIssueBoardsCreatePayloadBuilder builder = GitLabGroupIssueBoardsCreatePayloadBuilder.builder(
+                        GroupIssueBoardsCatalogFixtures.groupIssueBoardsCreatePayload())
+                .name("x".repeat(256));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenNameHasTheMaximumLength() {
+        final GitLabGroupIssueBoardsCreatePayloadBuilder builder = GitLabGroupIssueBoardsCreatePayloadBuilder.builder(
+                        GroupIssueBoardsCatalogFixtures.groupIssueBoardsCreatePayload())
+                .name("x".repeat(255));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
 }

@@ -5,28 +5,28 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusGroupBuilder {
 
-    private String groupUploadsCount;
-    private String groupUploadsChecksumTotalCount;
-    private String groupUploadsChecksummedCount;
-    private String groupUploadsChecksumFailedCount;
-    private String groupUploadsSyncedCount;
-    private String groupUploadsFailedCount;
-    private String groupUploadsRegistryCount;
-    private String groupUploadsVerificationTotalCount;
-    private String groupUploadsVerifiedCount;
-    private String groupUploadsVerificationFailedCount;
-    private String groupUploadsOldestUnsyncedTime;
-    private String groupWikiRepositoriesCount;
-    private String groupWikiRepositoriesChecksumTotalCount;
-    private String groupWikiRepositoriesChecksummedCount;
-    private String groupWikiRepositoriesChecksumFailedCount;
-    private String groupWikiRepositoriesSyncedCount;
-    private String groupWikiRepositoriesFailedCount;
-    private String groupWikiRepositoriesRegistryCount;
-    private String groupWikiRepositoriesVerificationTotalCount;
-    private String groupWikiRepositoriesVerifiedCount;
-    private String groupWikiRepositoriesVerificationFailedCount;
-    private String groupWikiRepositoriesOldestUnsyncedTime;
+    private Integer groupUploadsCount;
+    private Integer groupUploadsChecksumTotalCount;
+    private Integer groupUploadsChecksummedCount;
+    private Integer groupUploadsChecksumFailedCount;
+    private Integer groupUploadsSyncedCount;
+    private Integer groupUploadsFailedCount;
+    private Integer groupUploadsRegistryCount;
+    private Integer groupUploadsVerificationTotalCount;
+    private Integer groupUploadsVerifiedCount;
+    private Integer groupUploadsVerificationFailedCount;
+    private Integer groupUploadsOldestUnsyncedTime;
+    private Integer groupWikiRepositoriesCount;
+    private Integer groupWikiRepositoriesChecksumTotalCount;
+    private Integer groupWikiRepositoriesChecksummedCount;
+    private Integer groupWikiRepositoriesChecksumFailedCount;
+    private Integer groupWikiRepositoriesSyncedCount;
+    private Integer groupWikiRepositoriesFailedCount;
+    private Integer groupWikiRepositoriesRegistryCount;
+    private Integer groupWikiRepositoriesVerificationTotalCount;
+    private Integer groupWikiRepositoriesVerifiedCount;
+    private Integer groupWikiRepositoriesVerificationFailedCount;
+    private Integer groupWikiRepositoriesOldestUnsyncedTime;
     private String groupUploadsSyncedInPercentage;
     private String groupUploadsVerifiedInPercentage;
     private String groupWikiRepositoriesSyncedInPercentage;
@@ -68,112 +68,112 @@ public final class GitLabGeoNodeStatusGroupBuilder {
                 .groupWikiRepositoriesVerifiedInPercentage(from.groupWikiRepositoriesVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupUploadsCount(final String groupUploadsCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupUploadsCount(final Integer groupUploadsCount) {
         this.groupUploadsCount = groupUploadsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupUploadsChecksumTotalCount(final String groupUploadsChecksumTotalCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupUploadsChecksumTotalCount(final Integer groupUploadsChecksumTotalCount) {
         this.groupUploadsChecksumTotalCount = groupUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupUploadsChecksummedCount(final String groupUploadsChecksummedCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupUploadsChecksummedCount(final Integer groupUploadsChecksummedCount) {
         this.groupUploadsChecksummedCount = groupUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupUploadsChecksumFailedCount(final String groupUploadsChecksumFailedCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupUploadsChecksumFailedCount(final Integer groupUploadsChecksumFailedCount) {
         this.groupUploadsChecksumFailedCount = groupUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupUploadsSyncedCount(final String groupUploadsSyncedCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupUploadsSyncedCount(final Integer groupUploadsSyncedCount) {
         this.groupUploadsSyncedCount = groupUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupUploadsFailedCount(final String groupUploadsFailedCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupUploadsFailedCount(final Integer groupUploadsFailedCount) {
         this.groupUploadsFailedCount = groupUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupUploadsRegistryCount(final String groupUploadsRegistryCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupUploadsRegistryCount(final Integer groupUploadsRegistryCount) {
         this.groupUploadsRegistryCount = groupUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupUploadsVerificationTotalCount(final String groupUploadsVerificationTotalCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupUploadsVerificationTotalCount(final Integer groupUploadsVerificationTotalCount) {
         this.groupUploadsVerificationTotalCount = groupUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupUploadsVerifiedCount(final String groupUploadsVerifiedCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupUploadsVerifiedCount(final Integer groupUploadsVerifiedCount) {
         this.groupUploadsVerifiedCount = groupUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupUploadsVerificationFailedCount(final String groupUploadsVerificationFailedCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupUploadsVerificationFailedCount(final Integer groupUploadsVerificationFailedCount) {
         this.groupUploadsVerificationFailedCount = groupUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupUploadsOldestUnsyncedTime(final String groupUploadsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusGroupBuilder groupUploadsOldestUnsyncedTime(final Integer groupUploadsOldestUnsyncedTime) {
         this.groupUploadsOldestUnsyncedTime = groupUploadsOldestUnsyncedTime;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesCount(final String groupWikiRepositoriesCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesCount(final Integer groupWikiRepositoriesCount) {
         this.groupWikiRepositoriesCount = groupWikiRepositoriesCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesChecksumTotalCount(final String groupWikiRepositoriesChecksumTotalCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesChecksumTotalCount(final Integer groupWikiRepositoriesChecksumTotalCount) {
         this.groupWikiRepositoriesChecksumTotalCount = groupWikiRepositoriesChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesChecksummedCount(final String groupWikiRepositoriesChecksummedCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesChecksummedCount(final Integer groupWikiRepositoriesChecksummedCount) {
         this.groupWikiRepositoriesChecksummedCount = groupWikiRepositoriesChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesChecksumFailedCount(final String groupWikiRepositoriesChecksumFailedCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesChecksumFailedCount(final Integer groupWikiRepositoriesChecksumFailedCount) {
         this.groupWikiRepositoriesChecksumFailedCount = groupWikiRepositoriesChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesSyncedCount(final String groupWikiRepositoriesSyncedCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesSyncedCount(final Integer groupWikiRepositoriesSyncedCount) {
         this.groupWikiRepositoriesSyncedCount = groupWikiRepositoriesSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesFailedCount(final String groupWikiRepositoriesFailedCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesFailedCount(final Integer groupWikiRepositoriesFailedCount) {
         this.groupWikiRepositoriesFailedCount = groupWikiRepositoriesFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesRegistryCount(final String groupWikiRepositoriesRegistryCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesRegistryCount(final Integer groupWikiRepositoriesRegistryCount) {
         this.groupWikiRepositoriesRegistryCount = groupWikiRepositoriesRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesVerificationTotalCount(final String groupWikiRepositoriesVerificationTotalCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesVerificationTotalCount(final Integer groupWikiRepositoriesVerificationTotalCount) {
         this.groupWikiRepositoriesVerificationTotalCount = groupWikiRepositoriesVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesVerifiedCount(final String groupWikiRepositoriesVerifiedCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesVerifiedCount(final Integer groupWikiRepositoriesVerifiedCount) {
         this.groupWikiRepositoriesVerifiedCount = groupWikiRepositoriesVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesVerificationFailedCount(final String groupWikiRepositoriesVerificationFailedCount) {
+    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesVerificationFailedCount(final Integer groupWikiRepositoriesVerificationFailedCount) {
         this.groupWikiRepositoriesVerificationFailedCount = groupWikiRepositoriesVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesOldestUnsyncedTime(final String groupWikiRepositoriesOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusGroupBuilder groupWikiRepositoriesOldestUnsyncedTime(final Integer groupWikiRepositoriesOldestUnsyncedTime) {
         this.groupWikiRepositoriesOldestUnsyncedTime = groupWikiRepositoriesOldestUnsyncedTime;
         return this;
     }

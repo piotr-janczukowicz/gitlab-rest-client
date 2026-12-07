@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoSiteStatusLfsBuilder {
 
-    private String lfsObjectsCount;
-    private String lfsObjectsChecksumTotalCount;
-    private String lfsObjectsChecksummedCount;
-    private String lfsObjectsChecksumFailedCount;
-    private String lfsObjectsSyncedCount;
-    private String lfsObjectsFailedCount;
-    private String lfsObjectsRegistryCount;
-    private String lfsObjectsVerificationTotalCount;
-    private String lfsObjectsVerifiedCount;
-    private String lfsObjectsVerificationFailedCount;
-    private String lfsObjectsOldestUnsyncedTime;
+    private Integer lfsObjectsCount;
+    private Integer lfsObjectsChecksumTotalCount;
+    private Integer lfsObjectsChecksummedCount;
+    private Integer lfsObjectsChecksumFailedCount;
+    private Integer lfsObjectsSyncedCount;
+    private Integer lfsObjectsFailedCount;
+    private Integer lfsObjectsRegistryCount;
+    private Integer lfsObjectsVerificationTotalCount;
+    private Integer lfsObjectsVerifiedCount;
+    private Integer lfsObjectsVerificationFailedCount;
+    private Integer lfsObjectsOldestUnsyncedTime;
     private String lfsObjectsSyncedInPercentage;
     private String lfsObjectsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoSiteStatusLfsBuilder {
                 .lfsObjectsVerifiedInPercentage(from.lfsObjectsVerifiedInPercentage());
     }
 
-    public GitLabGeoSiteStatusLfsBuilder lfsObjectsCount(final String lfsObjectsCount) {
+    public GitLabGeoSiteStatusLfsBuilder lfsObjectsCount(final Integer lfsObjectsCount) {
         this.lfsObjectsCount = lfsObjectsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusLfsBuilder lfsObjectsChecksumTotalCount(final String lfsObjectsChecksumTotalCount) {
+    public GitLabGeoSiteStatusLfsBuilder lfsObjectsChecksumTotalCount(final Integer lfsObjectsChecksumTotalCount) {
         this.lfsObjectsChecksumTotalCount = lfsObjectsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusLfsBuilder lfsObjectsChecksummedCount(final String lfsObjectsChecksummedCount) {
+    public GitLabGeoSiteStatusLfsBuilder lfsObjectsChecksummedCount(final Integer lfsObjectsChecksummedCount) {
         this.lfsObjectsChecksummedCount = lfsObjectsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusLfsBuilder lfsObjectsChecksumFailedCount(final String lfsObjectsChecksumFailedCount) {
+    public GitLabGeoSiteStatusLfsBuilder lfsObjectsChecksumFailedCount(final Integer lfsObjectsChecksumFailedCount) {
         this.lfsObjectsChecksumFailedCount = lfsObjectsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusLfsBuilder lfsObjectsSyncedCount(final String lfsObjectsSyncedCount) {
+    public GitLabGeoSiteStatusLfsBuilder lfsObjectsSyncedCount(final Integer lfsObjectsSyncedCount) {
         this.lfsObjectsSyncedCount = lfsObjectsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusLfsBuilder lfsObjectsFailedCount(final String lfsObjectsFailedCount) {
+    public GitLabGeoSiteStatusLfsBuilder lfsObjectsFailedCount(final Integer lfsObjectsFailedCount) {
         this.lfsObjectsFailedCount = lfsObjectsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusLfsBuilder lfsObjectsRegistryCount(final String lfsObjectsRegistryCount) {
+    public GitLabGeoSiteStatusLfsBuilder lfsObjectsRegistryCount(final Integer lfsObjectsRegistryCount) {
         this.lfsObjectsRegistryCount = lfsObjectsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusLfsBuilder lfsObjectsVerificationTotalCount(final String lfsObjectsVerificationTotalCount) {
+    public GitLabGeoSiteStatusLfsBuilder lfsObjectsVerificationTotalCount(final Integer lfsObjectsVerificationTotalCount) {
         this.lfsObjectsVerificationTotalCount = lfsObjectsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusLfsBuilder lfsObjectsVerifiedCount(final String lfsObjectsVerifiedCount) {
+    public GitLabGeoSiteStatusLfsBuilder lfsObjectsVerifiedCount(final Integer lfsObjectsVerifiedCount) {
         this.lfsObjectsVerifiedCount = lfsObjectsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusLfsBuilder lfsObjectsVerificationFailedCount(final String lfsObjectsVerificationFailedCount) {
+    public GitLabGeoSiteStatusLfsBuilder lfsObjectsVerificationFailedCount(final Integer lfsObjectsVerificationFailedCount) {
         this.lfsObjectsVerificationFailedCount = lfsObjectsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusLfsBuilder lfsObjectsOldestUnsyncedTime(final String lfsObjectsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusLfsBuilder lfsObjectsOldestUnsyncedTime(final Integer lfsObjectsOldestUnsyncedTime) {
         this.lfsObjectsOldestUnsyncedTime = lfsObjectsOldestUnsyncedTime;
         return this;
     }

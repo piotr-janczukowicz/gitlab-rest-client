@@ -17,6 +17,7 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
@@ -52,6 +53,8 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
     private static final GitLabListSpec<GitLabCiPipelineBasic> CI_PIPELINE_BASIC_SPEC =
             GitLabListSpec.pages(CI_PIPELINE_BASIC_LIST_TYPE);
     private static final GitLabListSpec<GitLabCiBridge> CI_BRIDGE_SPEC = GitLabListSpec.pages(CI_BRIDGE_LIST_TYPE);
+    private static final GitLabListSpec<GitLabCiVariable> CI_VARIABLE_SPEC =
+            GitLabListSpec.pages(CI_VARIABLE_LIST_TYPE);
 
     public GitLabProjectPipelinesApi(final GitLabCaller caller) {
         super(caller);
@@ -418,14 +421,32 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param pipelineId the pipeline id
-     * @return the items
+     * @return the first page; the others are requested when they are asked for
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public List<GitLabCiVariable> listVariables(final String id, final long pipelineId) throws IOException {
+    public GitLabPage<GitLabCiVariable> listVariables(final String id, final long pipelineId) throws IOException {
+        return listVariables(id, pipelineId, GitLabPageRequest.byPage());
+    }
+
+    /**
+     * List variables ({@code GET /projects/{id}/pipelines/{pipeline_id}/variables}).
+     *
+     * @param id the id
+     * @param pipelineId the pipeline id
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code request} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPage<GitLabCiVariable> listVariables(
+            final String id, final long pipelineId, final GitLabPageRequest request) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(get(LIST_VARIABLES, id, pipelineId), CI_VARIABLE_LIST_TYPE);
+        requireNonNull(request, PARAM_REQUEST);
+        return list(LIST_VARIABLES, Map.of(), request, CI_VARIABLE_SPEC, id, pipelineId);
     }
 
     /**

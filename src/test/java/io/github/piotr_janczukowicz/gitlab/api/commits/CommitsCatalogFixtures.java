@@ -2,6 +2,7 @@ package io.github.piotr_janczukowicz.gitlab.api.commits;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
 public final class CommitsCatalogFixtures {
@@ -70,6 +71,33 @@ public final class CommitsCatalogFixtures {
                 .path("doc/update/5.4-to-6.0.md")
                 .line(1)
                 .lineType(GitLabProjectCommitsCreateCommentLineType.NEW)
+                .build();
+    }
+
+    public static GitLabProjectCommitsCreateCommitsAction projectCommitsCreateCommitsAction() {
+        return GitLabProjectCommitsCreateCommitsActionBuilder.builder()
+                .action(GitLabProjectCommitsCreateCommitsActionAction.CREATE)
+                .filePath("file_path")
+                .content("content")
+                .encoding(GitLabProjectCommitsCreateCommitsActionEncoding.TEXT)
+                .executeFilemode(true)
+                .lastCommitId("last_commit_id")
+                .previousPath("previous_path")
+                .build();
+    }
+
+    public static GitLabProjectCommitsCreateCommitsPayload projectCommitsCreateCommitsPayload() {
+        return GitLabProjectCommitsCreateCommitsPayloadBuilder.builder()
+                .branch("branch")
+                .commitMessage("commit_message")
+                .actions(List.of(projectCommitsCreateCommitsAction()))
+                .allowEmpty(true)
+                .authorEmail("author_email")
+                .authorName("author_name")
+                .force(true)
+                .startBranch("start_branch")
+                .startProject(GitLabProjectCommitsCreateCommitsStartProject.of("text"))
+                .stats(true)
                 .build();
     }
 

@@ -31,8 +31,8 @@ public record GitLabUserProfile(
         @Nullable String organization,
         @Nullable Boolean bot,
         @Nullable String workInformation,
-        @Nullable String followers,
-        @Nullable String following,
-        @Nullable String isFollowed,
+        @Nullable Integer followers,
+        @Nullable Integer following,
+        @Nullable Boolean isFollowed,
         @Nullable String localTime,
         @Nullable String bioHtml) {}

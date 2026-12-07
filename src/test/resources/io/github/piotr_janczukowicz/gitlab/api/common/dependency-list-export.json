@@ -1,0 +1,10 @@
+{
+  "id": 3000000000,
+  "status": "status",
+  "has_finished": true,
+  "export_type": "export_type",
+  "send_email": true,
+  "expires_at": "2026-01-01T00:00:00Z",
+  "self": "self",
+  "download": "download"
+}

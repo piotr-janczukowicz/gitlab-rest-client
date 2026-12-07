@@ -208,13 +208,14 @@ class GitLabSystemHooksApiTest {
     @Test
     void list_shouldReturnTheFirstPage_whenCalledWithTheDefaults() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, "[" + FileUtils.readString(GitLabHook.class, "hook.json") + "]"));
+                .thenReturn(
+                        response(200, "[" + FileUtils.readString(GitLabSystemHook.class, "system-hook.json") + "]"));
 
-        final GitLabPage<GitLabHook> page = api().list();
+        final GitLabPage<GitLabSystemHook> page = api().list();
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(SystemHooksCatalogFixtures.hook());
+            softly.assertThat(page.items()).containsExactly(SystemHooksCatalogFixtures.systemHook());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/hooks");
             softly.assertThat(request.uri()).hasParameter("page", "1");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -224,13 +225,14 @@ class GitLabSystemHooksApiTest {
     @Test
     void list_shouldReturnTheFirstPage_whenAPageRequestIsGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, "[" + FileUtils.readString(GitLabHook.class, "hook.json") + "]"));
+                .thenReturn(
+                        response(200, "[" + FileUtils.readString(GitLabSystemHook.class, "system-hook.json") + "]"));
 
-        final GitLabPage<GitLabHook> page = api().list(GitLabPageNumberRequest.of(2));
+        final GitLabPage<GitLabSystemHook> page = api().list(GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(SystemHooksCatalogFixtures.hook());
+            softly.assertThat(page.items()).containsExactly(SystemHooksCatalogFixtures.systemHook());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/hooks");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
@@ -262,13 +264,14 @@ class GitLabSystemHooksApiTest {
 
     @Test
     void create_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabHook.class, "hook.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabSystemHook.class, "system-hook.json")));
 
-        final GitLabHook result = api().create(SystemHooksCatalogFixtures.systemHooksCreatePayload());
+        final GitLabSystemHook result = api().create(SystemHooksCatalogFixtures.systemHooksCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(SystemHooksCatalogFixtures.hook());
+            softly.assertThat(result).isEqualTo(SystemHooksCatalogFixtures.systemHook());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/hooks");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"url\":");
             softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
@@ -297,13 +300,14 @@ class GitLabSystemHooksApiTest {
 
     @Test
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabHook.class, "hook.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabSystemHook.class, "system-hook.json")));
 
-        final Optional<GitLabHook> result = api().get(3_000_000_000L);
+        final Optional<GitLabSystemHook> result = api().get(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(SystemHooksCatalogFixtures.hook());
+            softly.assertThat(result).contains(SystemHooksCatalogFixtures.systemHook());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/hooks/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
@@ -313,7 +317,7 @@ class GitLabSystemHooksApiTest {
     void get_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabHook> result = api().get(3_000_000_000L);
+        final Optional<GitLabSystemHook> result = api().get(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -342,13 +346,15 @@ class GitLabSystemHooksApiTest {
 
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabHook.class, "hook.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabSystemHook.class, "system-hook.json")));
 
-        final GitLabHook result = api().update(3_000_000_000L, SystemHooksCatalogFixtures.systemHooksUpdatePayload());
+        final GitLabSystemHook result =
+                api().update(3_000_000_000L, SystemHooksCatalogFixtures.systemHooksUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(SystemHooksCatalogFixtures.hook());
+            softly.assertThat(result).isEqualTo(SystemHooksCatalogFixtures.systemHook());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/hooks/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"url\":");
             softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
@@ -377,13 +383,14 @@ class GitLabSystemHooksApiTest {
 
     @Test
     void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabHook.class, "hook.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabSystemHook.class, "system-hook.json")));
 
-        final GitLabHook result = api().update(3_000_000_000L);
+        final GitLabSystemHook result = api().update(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(SystemHooksCatalogFixtures.hook());
+            softly.assertThat(result).isEqualTo(SystemHooksCatalogFixtures.systemHook());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/hooks/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
@@ -400,13 +407,14 @@ class GitLabSystemHooksApiTest {
 
     @Test
     void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabHook.class, "hook.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabSystemHook.class, "system-hook.json")));
 
-        final Optional<GitLabHook> result = api().delete(3_000_000_000L);
+        final Optional<GitLabSystemHook> result = api().delete(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(SystemHooksCatalogFixtures.hook());
+            softly.assertThat(result).contains(SystemHooksCatalogFixtures.systemHook());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/hooks/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
@@ -425,7 +433,7 @@ class GitLabSystemHooksApiTest {
     void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabHook> result = api().delete(3_000_000_000L);
+        final Optional<GitLabSystemHook> result = api().delete(3_000_000_000L);
 
         assertThat(result).isEmpty();
     }

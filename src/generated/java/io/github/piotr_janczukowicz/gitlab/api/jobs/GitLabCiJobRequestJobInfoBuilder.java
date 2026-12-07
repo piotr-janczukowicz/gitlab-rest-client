@@ -6,25 +6,25 @@ import java.util.List;
 @Generated
 public final class GitLabCiJobRequestJobInfoBuilder {
 
-    private String id;
+    private Long id;
     private String name;
     private String stage;
     private List<String> tagList;
-    private String pipelineId;
-    private String projectId;
+    private Long pipelineId;
+    private Long projectId;
     private String projectName;
     private String projectFullPath;
-    private String namespaceId;
-    private String rootNamespaceId;
-    private String organizationId;
+    private Long namespaceId;
+    private Long rootNamespaceId;
+    private Long organizationId;
     private String instanceId;
     private String instanceUuid;
-    private String userId;
-    private String scopedUserId;
-    private String timeInQueueSeconds;
+    private Long userId;
+    private Long scopedUserId;
+    private Integer timeInQueueSeconds;
     private String projectJobsRunningOnInstanceRunnersCount;
-    private String queueSize;
-    private String queueDepth;
+    private Long queueSize;
+    private Integer queueDepth;
 
     private GitLabCiJobRequestJobInfoBuilder() {}
 
@@ -55,7 +55,7 @@ public final class GitLabCiJobRequestJobInfoBuilder {
                 .queueDepth(from.queueDepth());
     }
 
-    public GitLabCiJobRequestJobInfoBuilder id(final String id) {
+    public GitLabCiJobRequestJobInfoBuilder id(final Long id) {
         this.id = id;
         return this;
     }
@@ -75,12 +75,12 @@ public final class GitLabCiJobRequestJobInfoBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestJobInfoBuilder pipelineId(final String pipelineId) {
+    public GitLabCiJobRequestJobInfoBuilder pipelineId(final Long pipelineId) {
         this.pipelineId = pipelineId;
         return this;
     }
 
-    public GitLabCiJobRequestJobInfoBuilder projectId(final String projectId) {
+    public GitLabCiJobRequestJobInfoBuilder projectId(final Long projectId) {
         this.projectId = projectId;
         return this;
     }
@@ -95,17 +95,17 @@ public final class GitLabCiJobRequestJobInfoBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestJobInfoBuilder namespaceId(final String namespaceId) {
+    public GitLabCiJobRequestJobInfoBuilder namespaceId(final Long namespaceId) {
         this.namespaceId = namespaceId;
         return this;
     }
 
-    public GitLabCiJobRequestJobInfoBuilder rootNamespaceId(final String rootNamespaceId) {
+    public GitLabCiJobRequestJobInfoBuilder rootNamespaceId(final Long rootNamespaceId) {
         this.rootNamespaceId = rootNamespaceId;
         return this;
     }
 
-    public GitLabCiJobRequestJobInfoBuilder organizationId(final String organizationId) {
+    public GitLabCiJobRequestJobInfoBuilder organizationId(final Long organizationId) {
         this.organizationId = organizationId;
         return this;
     }
@@ -120,17 +120,17 @@ public final class GitLabCiJobRequestJobInfoBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestJobInfoBuilder userId(final String userId) {
+    public GitLabCiJobRequestJobInfoBuilder userId(final Long userId) {
         this.userId = userId;
         return this;
     }
 
-    public GitLabCiJobRequestJobInfoBuilder scopedUserId(final String scopedUserId) {
+    public GitLabCiJobRequestJobInfoBuilder scopedUserId(final Long scopedUserId) {
         this.scopedUserId = scopedUserId;
         return this;
     }
 
-    public GitLabCiJobRequestJobInfoBuilder timeInQueueSeconds(final String timeInQueueSeconds) {
+    public GitLabCiJobRequestJobInfoBuilder timeInQueueSeconds(final Integer timeInQueueSeconds) {
         this.timeInQueueSeconds = timeInQueueSeconds;
         return this;
     }
@@ -140,12 +140,12 @@ public final class GitLabCiJobRequestJobInfoBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestJobInfoBuilder queueSize(final String queueSize) {
+    public GitLabCiJobRequestJobInfoBuilder queueSize(final Long queueSize) {
         this.queueSize = queueSize;
         return this;
     }
 
-    public GitLabCiJobRequestJobInfoBuilder queueDepth(final String queueDepth) {
+    public GitLabCiJobRequestJobInfoBuilder queueDepth(final Integer queueDepth) {
         this.queueDepth = queueDepth;
         return this;
     }

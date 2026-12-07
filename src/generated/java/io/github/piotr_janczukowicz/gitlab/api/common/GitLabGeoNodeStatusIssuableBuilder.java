@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusIssuableBuilder {
 
-    private String issuableMetricImageUploadsCount;
-    private String issuableMetricImageUploadsChecksumTotalCount;
-    private String issuableMetricImageUploadsChecksummedCount;
-    private String issuableMetricImageUploadsChecksumFailedCount;
-    private String issuableMetricImageUploadsSyncedCount;
-    private String issuableMetricImageUploadsFailedCount;
-    private String issuableMetricImageUploadsRegistryCount;
-    private String issuableMetricImageUploadsVerificationTotalCount;
-    private String issuableMetricImageUploadsVerifiedCount;
-    private String issuableMetricImageUploadsVerificationFailedCount;
-    private String issuableMetricImageUploadsOldestUnsyncedTime;
+    private Integer issuableMetricImageUploadsCount;
+    private Integer issuableMetricImageUploadsChecksumTotalCount;
+    private Integer issuableMetricImageUploadsChecksummedCount;
+    private Integer issuableMetricImageUploadsChecksumFailedCount;
+    private Integer issuableMetricImageUploadsSyncedCount;
+    private Integer issuableMetricImageUploadsFailedCount;
+    private Integer issuableMetricImageUploadsRegistryCount;
+    private Integer issuableMetricImageUploadsVerificationTotalCount;
+    private Integer issuableMetricImageUploadsVerifiedCount;
+    private Integer issuableMetricImageUploadsVerificationFailedCount;
+    private Integer issuableMetricImageUploadsOldestUnsyncedTime;
     private String issuableMetricImageUploadsSyncedInPercentage;
     private String issuableMetricImageUploadsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoNodeStatusIssuableBuilder {
                 .issuableMetricImageUploadsVerifiedInPercentage(from.issuableMetricImageUploadsVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsCount(final String issuableMetricImageUploadsCount) {
+    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsCount(final Integer issuableMetricImageUploadsCount) {
         this.issuableMetricImageUploadsCount = issuableMetricImageUploadsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsChecksumTotalCount(final String issuableMetricImageUploadsChecksumTotalCount) {
+    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsChecksumTotalCount(final Integer issuableMetricImageUploadsChecksumTotalCount) {
         this.issuableMetricImageUploadsChecksumTotalCount = issuableMetricImageUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsChecksummedCount(final String issuableMetricImageUploadsChecksummedCount) {
+    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsChecksummedCount(final Integer issuableMetricImageUploadsChecksummedCount) {
         this.issuableMetricImageUploadsChecksummedCount = issuableMetricImageUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsChecksumFailedCount(final String issuableMetricImageUploadsChecksumFailedCount) {
+    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsChecksumFailedCount(final Integer issuableMetricImageUploadsChecksumFailedCount) {
         this.issuableMetricImageUploadsChecksumFailedCount = issuableMetricImageUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsSyncedCount(final String issuableMetricImageUploadsSyncedCount) {
+    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsSyncedCount(final Integer issuableMetricImageUploadsSyncedCount) {
         this.issuableMetricImageUploadsSyncedCount = issuableMetricImageUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsFailedCount(final String issuableMetricImageUploadsFailedCount) {
+    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsFailedCount(final Integer issuableMetricImageUploadsFailedCount) {
         this.issuableMetricImageUploadsFailedCount = issuableMetricImageUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsRegistryCount(final String issuableMetricImageUploadsRegistryCount) {
+    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsRegistryCount(final Integer issuableMetricImageUploadsRegistryCount) {
         this.issuableMetricImageUploadsRegistryCount = issuableMetricImageUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsVerificationTotalCount(final String issuableMetricImageUploadsVerificationTotalCount) {
+    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsVerificationTotalCount(final Integer issuableMetricImageUploadsVerificationTotalCount) {
         this.issuableMetricImageUploadsVerificationTotalCount = issuableMetricImageUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsVerifiedCount(final String issuableMetricImageUploadsVerifiedCount) {
+    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsVerifiedCount(final Integer issuableMetricImageUploadsVerifiedCount) {
         this.issuableMetricImageUploadsVerifiedCount = issuableMetricImageUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsVerificationFailedCount(final String issuableMetricImageUploadsVerificationFailedCount) {
+    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsVerificationFailedCount(final Integer issuableMetricImageUploadsVerificationFailedCount) {
         this.issuableMetricImageUploadsVerificationFailedCount = issuableMetricImageUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsOldestUnsyncedTime(final String issuableMetricImageUploadsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusIssuableBuilder issuableMetricImageUploadsOldestUnsyncedTime(final Integer issuableMetricImageUploadsOldestUnsyncedTime) {
         this.issuableMetricImageUploadsOldestUnsyncedTime = issuableMetricImageUploadsOldestUnsyncedTime;
         return this;
     }

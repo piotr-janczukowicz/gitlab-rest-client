@@ -5,7 +5,7 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabMembershipBuilder {
 
-    private String sourceId;
+    private Long sourceId;
     private String sourceName;
     private String sourceType;
     private String accessLevel;
@@ -24,7 +24,7 @@ public final class GitLabMembershipBuilder {
                 .accessLevel(from.accessLevel());
     }
 
-    public GitLabMembershipBuilder sourceId(final String sourceId) {
+    public GitLabMembershipBuilder sourceId(final Long sourceId) {
         this.sourceId = sourceId;
         return this;
     }

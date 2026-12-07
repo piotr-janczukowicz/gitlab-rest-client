@@ -291,7 +291,7 @@ class GitLabActiveContextApiTest {
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/admin/active_context/dead_queue/replay");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"queue\":");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"source_queue\":");
             softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }

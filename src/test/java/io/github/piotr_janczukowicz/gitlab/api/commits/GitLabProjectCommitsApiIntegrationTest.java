@@ -14,7 +14,6 @@ import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
-import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
@@ -118,20 +117,24 @@ class GitLabProjectCommitsApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/repository/commits",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCommitDetail.class, "commit-detail.json")));
 
-        final GitLabCommitDetail result = call(api -> api.createCommits(
-                "group/sub/project",
-                MultipartFormData.builder().text("field", "value").build()));
+        final GitLabCommitDetail result = call(api ->
+                api.createCommits("group/sub/project", CommitsCatalogFixtures.projectCommitsCreateCommitsPayload()));
 
         assertThat(result).isEqualTo(CommonCatalogFixtures.commitDetail());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/repository/commits");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/repository/commits",
+                GitLabApiStubSupport.json(CommitsCatalogFixtures.projectCommitsCreateCommitsPayload()));
+        HTTP.verifyHeader(
+                POST, "/api/v4/projects/group%2Fsub%2Fproject/repository/commits", "Content-Type", "application/json");
     }
 
     @Test
     void createCommits_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/repository/commits", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabProjectCommitsApi, Object> request = api -> api.createCommits(
-                "group/sub/project",
-                MultipartFormData.builder().text("field", "value").build());
+        final IoFunction<GitLabProjectCommitsApi, Object> request = api ->
+                api.createCommits("group/sub/project", CommitsCatalogFixtures.projectCommitsCreateCommitsPayload());
 
         final Throwable thrown = catchThrowable(() -> call(request));
 

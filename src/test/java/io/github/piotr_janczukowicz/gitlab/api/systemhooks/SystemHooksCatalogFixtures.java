@@ -10,8 +10,8 @@ public final class SystemHooksCatalogFixtures {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitLabHook hook() {
-        return GitLabHookBuilder.builder()
+    public static GitLabSystemHook systemHook() {
+        return GitLabSystemHookBuilder.builder()
                 .id(3_000_000_000L)
                 .url("https://webhook.site")
                 .name("Hook name")
@@ -32,6 +32,8 @@ public final class SystemHooksCatalogFixtures {
                 .customHeaders(List.of(Map.of("key", "value")))
                 .tokenPresent(true)
                 .signingTokenPresent(true)
+                .logSuccessfulDeliveries(true)
+                .logFailedDeliveries(true)
                 .build();
     }
 
@@ -54,6 +56,8 @@ public final class SystemHooksCatalogFixtures {
                 .mergeRequestsEvents(true)
                 .repositoryUpdateEvents(true)
                 .enableSslVerification(true)
+                .logSuccessfulDeliveries(true)
+                .logFailedDeliveries(true)
                 .pushEventsBranchFilter("push_events_branch_filter")
                 .branchFilterStrategy(GitLabSystemHooksCreateBranchFilterStrategy.WILDCARD)
                 .customWebhookTemplate("custom_webhook_template")
@@ -94,6 +98,8 @@ public final class SystemHooksCatalogFixtures {
                 .mergeRequestsEvents(true)
                 .repositoryUpdateEvents(true)
                 .enableSslVerification(true)
+                .logSuccessfulDeliveries(true)
+                .logFailedDeliveries(true)
                 .pushEventsBranchFilter("push_events_branch_filter")
                 .branchFilterStrategy(GitLabSystemHooksUpdateBranchFilterStrategy.WILDCARD)
                 .customWebhookTemplate("custom_webhook_template")

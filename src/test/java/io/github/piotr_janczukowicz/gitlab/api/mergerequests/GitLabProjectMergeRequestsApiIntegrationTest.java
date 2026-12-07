@@ -82,17 +82,19 @@ class GitLabProjectMergeRequestsApiIntegrationTest {
     }
 
     @Test
-    void createBlock_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+    void createBlock_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks",
-                GitLabApiStubSupport.noContent());
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabMergeRequestDependency.class, "merge-request-dependency.json")));
 
-        run(api -> api.createBlock(
+        final GitLabMergeRequestDependency result = call(api -> api.createBlock(
                 "group/sub/project",
                 3_000_000_000L,
                 MergeRequestsCatalogFixtures.projectMergeRequestsCreateBlockPayload()));
 
+        assertThat(result).isEqualTo(MergeRequestsCatalogFixtures.mergeRequestDependency());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks");
         HTTP.verifyBody(
                 POST,
@@ -111,26 +113,28 @@ class GitLabProjectMergeRequestsApiIntegrationTest {
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks",
                 GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabProjectMergeRequestsApi> request = api -> api.createBlock(
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request = api -> api.createBlock(
                 "group/sub/project",
                 3_000_000_000L,
                 MergeRequestsCatalogFixtures.projectMergeRequestsCreateBlockPayload());
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks");
     }
 
     @Test
-    void createBlockWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+    void createBlockWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks",
-                GitLabApiStubSupport.noContent());
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabMergeRequestDependency.class, "merge-request-dependency.json")));
 
-        run(api -> api.createBlock("group/sub/project", 3_000_000_000L));
+        final GitLabMergeRequestDependency result = call(api -> api.createBlock("group/sub/project", 3_000_000_000L));
 
+        assertThat(result).isEqualTo(MergeRequestsCatalogFixtures.mergeRequestDependency());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks");
         HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks");
     }
@@ -141,41 +145,43 @@ class GitLabProjectMergeRequestsApiIntegrationTest {
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks",
                 GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabProjectMergeRequestsApi> request =
+        final IoFunction<GitLabProjectMergeRequestsApi, Object> request =
                 api -> api.createBlock("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks");
     }
 
     @Test
-    void callBlock_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+    void getBlock_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000",
-                GitLabApiStubSupport.noContent());
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabMergeRequestDependency.class, "merge-request-dependency.json")));
 
-        run(api -> api.callBlock("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+        final Optional<GitLabMergeRequestDependency> result =
+                call(api -> api.getBlock("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
+        assertThat(result).contains(MergeRequestsCatalogFixtures.mergeRequestDependency());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000");
         HTTP.verifyAbsentBody(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000");
     }
 
     @Test
-    void callBlock_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void getBlock_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabProjectMergeRequestsApi> request =
-                api -> api.callBlock("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Optional<GitLabMergeRequestDependency> result =
+                call(api -> api.getBlock("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000");
     }
 

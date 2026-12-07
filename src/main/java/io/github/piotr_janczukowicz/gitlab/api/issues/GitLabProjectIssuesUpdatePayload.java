@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.gitlab.api.issues;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireBetween;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLength;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -14,6 +15,7 @@ public record GitLabProjectIssuesUpdatePayload(
         @Nullable String title,
         @Nullable Instant updatedAt,
         @Nullable GitLabProjectIssuesUpdateStateEvent stateEvent,
+        @Nullable Integer lockVersion,
         @Nullable String description,
         @Nullable List<Long> assigneeIds,
         @Deprecated @Nullable Long assigneeId,
@@ -35,6 +37,7 @@ public record GitLabProjectIssuesUpdatePayload(
 
         @Nullable Instant createdAt) {
     public GitLabProjectIssuesUpdatePayload {
+        requireBetween(lockVersion, 0, 2_147_483_647, "lockVersion");
         assigneeIds = ListUtils.copy(assigneeIds);
         requireMaxLength(milestone, 255, "milestone");
         labels = ListUtils.copy(labels);

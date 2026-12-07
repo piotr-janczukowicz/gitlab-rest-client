@@ -47,6 +47,8 @@ public final class GitLabGroupHookBuilder {
     private Boolean vulnerabilityEvents;
     private Boolean projectEvents;
     private Boolean duoFlowCallbackEnabled;
+    private Boolean logSuccessfulDeliveries;
+    private Boolean logFailedDeliveries;
 
     private GitLabGroupHookBuilder() {}
 
@@ -94,7 +96,9 @@ public final class GitLabGroupHookBuilder {
                 .memberEvents(from.memberEvents())
                 .vulnerabilityEvents(from.vulnerabilityEvents())
                 .projectEvents(from.projectEvents())
-                .duoFlowCallbackEnabled(from.duoFlowCallbackEnabled());
+                .duoFlowCallbackEnabled(from.duoFlowCallbackEnabled())
+                .logSuccessfulDeliveries(from.logSuccessfulDeliveries())
+                .logFailedDeliveries(from.logFailedDeliveries());
     }
 
     public GitLabGroupHookBuilder id(final Long id) {
@@ -292,7 +296,17 @@ public final class GitLabGroupHookBuilder {
         return this;
     }
 
+    public GitLabGroupHookBuilder logSuccessfulDeliveries(final Boolean logSuccessfulDeliveries) {
+        this.logSuccessfulDeliveries = logSuccessfulDeliveries;
+        return this;
+    }
+
+    public GitLabGroupHookBuilder logFailedDeliveries(final Boolean logFailedDeliveries) {
+        this.logFailedDeliveries = logFailedDeliveries;
+        return this;
+    }
+
     public GitLabGroupHook build() {
-        return new GitLabGroupHook(id, url, name, description, createdAt, pushEvents, tagPushEvents, mergeRequestsEvents, repositoryUpdateEvents, enableSslVerification, organizationId, alertStatus, disabledUntil, urlVariables, pushEventsBranchFilter, branchFilterStrategy, customWebhookTemplate, customHeaders, tokenPresent, signingTokenPresent, groupId, issuesEvents, confidentialIssuesEvents, noteEvents, confidentialNoteEvents, pipelineEvents, wikiPageEvents, jobEvents, deploymentEvents, featureFlagEvents, releasesEvents, milestoneEvents, subgroupEvents, emojiEvents, resourceAccessTokenEvents, memberEvents, vulnerabilityEvents, projectEvents, duoFlowCallbackEnabled);
+        return new GitLabGroupHook(id, url, name, description, createdAt, pushEvents, tagPushEvents, mergeRequestsEvents, repositoryUpdateEvents, enableSslVerification, organizationId, alertStatus, disabledUntil, urlVariables, pushEventsBranchFilter, branchFilterStrategy, customWebhookTemplate, customHeaders, tokenPresent, signingTokenPresent, groupId, issuesEvents, confidentialIssuesEvents, noteEvents, confidentialNoteEvents, pipelineEvents, wikiPageEvents, jobEvents, deploymentEvents, featureFlagEvents, releasesEvents, milestoneEvents, subgroupEvents, emojiEvents, resourceAccessTokenEvents, memberEvents, vulnerabilityEvents, projectEvents, duoFlowCallbackEnabled, logSuccessfulDeliveries, logFailedDeliveries);
     }
 }

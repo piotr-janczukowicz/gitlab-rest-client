@@ -23,6 +23,16 @@ class RepositoryFilesCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenProjectRepositoryFilesCreatePayloadIsCopied() {
+        final GitLabProjectRepositoryFilesCreatePayload fixture =
+                RepositoryFilesCatalogFixtures.projectRepositoryFilesCreatePayload();
+
+        assertThat(GitLabProjectRepositoryFilesCreatePayloadBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenProjectRepositoryFilesCreateResponseIsCopied() {
         final GitLabProjectRepositoryFilesCreateResponse fixture =
                 RepositoryFilesCatalogFixtures.projectRepositoryFilesCreateResponse();
@@ -97,6 +107,16 @@ class RepositoryFilesCatalogFixturesTest {
                 RepositoryFilesCatalogFixtures.projectRepositoryFilesListBlameFilter();
 
         assertThat(GitLabProjectRepositoryFilesListBlameFilterBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenProjectRepositoryFilesUpdatePayloadIsCopied() {
+        final GitLabProjectRepositoryFilesUpdatePayload fixture =
+                RepositoryFilesCatalogFixtures.projectRepositoryFilesUpdatePayload();
+
+        assertThat(GitLabProjectRepositoryFilesUpdatePayloadBuilder.builder(fixture)
                         .build())
                 .isEqualTo(fixture);
     }

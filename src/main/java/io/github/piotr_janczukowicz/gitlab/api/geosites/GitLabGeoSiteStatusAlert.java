@@ -5,16 +5,16 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabGeoSiteStatusAlert(
-        @Nullable String alertManagementMetricImageUploadsCount,
-        @Nullable String alertManagementMetricImageUploadsChecksumTotalCount,
-        @Nullable String alertManagementMetricImageUploadsChecksummedCount,
-        @Nullable String alertManagementMetricImageUploadsChecksumFailedCount,
-        @Nullable String alertManagementMetricImageUploadsSyncedCount,
-        @Nullable String alertManagementMetricImageUploadsFailedCount,
-        @Nullable String alertManagementMetricImageUploadsRegistryCount,
-        @Nullable String alertManagementMetricImageUploadsVerificationTotalCount,
-        @Nullable String alertManagementMetricImageUploadsVerifiedCount,
-        @Nullable String alertManagementMetricImageUploadsVerificationFailedCount,
-        @Nullable String alertManagementMetricImageUploadsOldestUnsyncedTime,
+        @Nullable Integer alertManagementMetricImageUploadsCount,
+        @Nullable Integer alertManagementMetricImageUploadsChecksumTotalCount,
+        @Nullable Integer alertManagementMetricImageUploadsChecksummedCount,
+        @Nullable Integer alertManagementMetricImageUploadsChecksumFailedCount,
+        @Nullable Integer alertManagementMetricImageUploadsSyncedCount,
+        @Nullable Integer alertManagementMetricImageUploadsFailedCount,
+        @Nullable Integer alertManagementMetricImageUploadsRegistryCount,
+        @Nullable Integer alertManagementMetricImageUploadsVerificationTotalCount,
+        @Nullable Integer alertManagementMetricImageUploadsVerifiedCount,
+        @Nullable Integer alertManagementMetricImageUploadsVerificationFailedCount,
+        @Nullable Integer alertManagementMetricImageUploadsOldestUnsyncedTime,
         @Nullable String alertManagementMetricImageUploadsSyncedInPercentage,
         @Nullable String alertManagementMetricImageUploadsVerifiedInPercentage) {}
