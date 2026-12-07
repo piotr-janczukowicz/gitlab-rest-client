@@ -5,28 +5,28 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoSiteStatusUserBuilder {
 
-    private String userPermissionExportUploadUploadsCount;
-    private String userPermissionExportUploadUploadsChecksumTotalCount;
-    private String userPermissionExportUploadUploadsChecksummedCount;
-    private String userPermissionExportUploadUploadsChecksumFailedCount;
-    private String userPermissionExportUploadUploadsSyncedCount;
-    private String userPermissionExportUploadUploadsFailedCount;
-    private String userPermissionExportUploadUploadsRegistryCount;
-    private String userPermissionExportUploadUploadsVerificationTotalCount;
-    private String userPermissionExportUploadUploadsVerifiedCount;
-    private String userPermissionExportUploadUploadsVerificationFailedCount;
-    private String userPermissionExportUploadUploadsOldestUnsyncedTime;
-    private String userUploadsCount;
-    private String userUploadsChecksumTotalCount;
-    private String userUploadsChecksummedCount;
-    private String userUploadsChecksumFailedCount;
-    private String userUploadsSyncedCount;
-    private String userUploadsFailedCount;
-    private String userUploadsRegistryCount;
-    private String userUploadsVerificationTotalCount;
-    private String userUploadsVerifiedCount;
-    private String userUploadsVerificationFailedCount;
-    private String userUploadsOldestUnsyncedTime;
+    private Integer userPermissionExportUploadUploadsCount;
+    private Integer userPermissionExportUploadUploadsChecksumTotalCount;
+    private Integer userPermissionExportUploadUploadsChecksummedCount;
+    private Integer userPermissionExportUploadUploadsChecksumFailedCount;
+    private Integer userPermissionExportUploadUploadsSyncedCount;
+    private Integer userPermissionExportUploadUploadsFailedCount;
+    private Integer userPermissionExportUploadUploadsRegistryCount;
+    private Integer userPermissionExportUploadUploadsVerificationTotalCount;
+    private Integer userPermissionExportUploadUploadsVerifiedCount;
+    private Integer userPermissionExportUploadUploadsVerificationFailedCount;
+    private Integer userPermissionExportUploadUploadsOldestUnsyncedTime;
+    private Integer userUploadsCount;
+    private Integer userUploadsChecksumTotalCount;
+    private Integer userUploadsChecksummedCount;
+    private Integer userUploadsChecksumFailedCount;
+    private Integer userUploadsSyncedCount;
+    private Integer userUploadsFailedCount;
+    private Integer userUploadsRegistryCount;
+    private Integer userUploadsVerificationTotalCount;
+    private Integer userUploadsVerifiedCount;
+    private Integer userUploadsVerificationFailedCount;
+    private Integer userUploadsOldestUnsyncedTime;
     private String userPermissionExportUploadUploadsSyncedInPercentage;
     private String userPermissionExportUploadUploadsVerifiedInPercentage;
     private String userUploadsSyncedInPercentage;
@@ -68,112 +68,112 @@ public final class GitLabGeoSiteStatusUserBuilder {
                 .userUploadsVerifiedInPercentage(from.userUploadsVerifiedInPercentage());
     }
 
-    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsCount(final String userPermissionExportUploadUploadsCount) {
+    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsCount(final Integer userPermissionExportUploadUploadsCount) {
         this.userPermissionExportUploadUploadsCount = userPermissionExportUploadUploadsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsChecksumTotalCount(final String userPermissionExportUploadUploadsChecksumTotalCount) {
+    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsChecksumTotalCount(final Integer userPermissionExportUploadUploadsChecksumTotalCount) {
         this.userPermissionExportUploadUploadsChecksumTotalCount = userPermissionExportUploadUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsChecksummedCount(final String userPermissionExportUploadUploadsChecksummedCount) {
+    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsChecksummedCount(final Integer userPermissionExportUploadUploadsChecksummedCount) {
         this.userPermissionExportUploadUploadsChecksummedCount = userPermissionExportUploadUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsChecksumFailedCount(final String userPermissionExportUploadUploadsChecksumFailedCount) {
+    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsChecksumFailedCount(final Integer userPermissionExportUploadUploadsChecksumFailedCount) {
         this.userPermissionExportUploadUploadsChecksumFailedCount = userPermissionExportUploadUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsSyncedCount(final String userPermissionExportUploadUploadsSyncedCount) {
+    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsSyncedCount(final Integer userPermissionExportUploadUploadsSyncedCount) {
         this.userPermissionExportUploadUploadsSyncedCount = userPermissionExportUploadUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsFailedCount(final String userPermissionExportUploadUploadsFailedCount) {
+    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsFailedCount(final Integer userPermissionExportUploadUploadsFailedCount) {
         this.userPermissionExportUploadUploadsFailedCount = userPermissionExportUploadUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsRegistryCount(final String userPermissionExportUploadUploadsRegistryCount) {
+    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsRegistryCount(final Integer userPermissionExportUploadUploadsRegistryCount) {
         this.userPermissionExportUploadUploadsRegistryCount = userPermissionExportUploadUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsVerificationTotalCount(final String userPermissionExportUploadUploadsVerificationTotalCount) {
+    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsVerificationTotalCount(final Integer userPermissionExportUploadUploadsVerificationTotalCount) {
         this.userPermissionExportUploadUploadsVerificationTotalCount = userPermissionExportUploadUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsVerifiedCount(final String userPermissionExportUploadUploadsVerifiedCount) {
+    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsVerifiedCount(final Integer userPermissionExportUploadUploadsVerifiedCount) {
         this.userPermissionExportUploadUploadsVerifiedCount = userPermissionExportUploadUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsVerificationFailedCount(final String userPermissionExportUploadUploadsVerificationFailedCount) {
+    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsVerificationFailedCount(final Integer userPermissionExportUploadUploadsVerificationFailedCount) {
         this.userPermissionExportUploadUploadsVerificationFailedCount = userPermissionExportUploadUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsOldestUnsyncedTime(final String userPermissionExportUploadUploadsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusUserBuilder userPermissionExportUploadUploadsOldestUnsyncedTime(final Integer userPermissionExportUploadUploadsOldestUnsyncedTime) {
         this.userPermissionExportUploadUploadsOldestUnsyncedTime = userPermissionExportUploadUploadsOldestUnsyncedTime;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userUploadsCount(final String userUploadsCount) {
+    public GitLabGeoSiteStatusUserBuilder userUploadsCount(final Integer userUploadsCount) {
         this.userUploadsCount = userUploadsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userUploadsChecksumTotalCount(final String userUploadsChecksumTotalCount) {
+    public GitLabGeoSiteStatusUserBuilder userUploadsChecksumTotalCount(final Integer userUploadsChecksumTotalCount) {
         this.userUploadsChecksumTotalCount = userUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userUploadsChecksummedCount(final String userUploadsChecksummedCount) {
+    public GitLabGeoSiteStatusUserBuilder userUploadsChecksummedCount(final Integer userUploadsChecksummedCount) {
         this.userUploadsChecksummedCount = userUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userUploadsChecksumFailedCount(final String userUploadsChecksumFailedCount) {
+    public GitLabGeoSiteStatusUserBuilder userUploadsChecksumFailedCount(final Integer userUploadsChecksumFailedCount) {
         this.userUploadsChecksumFailedCount = userUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userUploadsSyncedCount(final String userUploadsSyncedCount) {
+    public GitLabGeoSiteStatusUserBuilder userUploadsSyncedCount(final Integer userUploadsSyncedCount) {
         this.userUploadsSyncedCount = userUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userUploadsFailedCount(final String userUploadsFailedCount) {
+    public GitLabGeoSiteStatusUserBuilder userUploadsFailedCount(final Integer userUploadsFailedCount) {
         this.userUploadsFailedCount = userUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userUploadsRegistryCount(final String userUploadsRegistryCount) {
+    public GitLabGeoSiteStatusUserBuilder userUploadsRegistryCount(final Integer userUploadsRegistryCount) {
         this.userUploadsRegistryCount = userUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userUploadsVerificationTotalCount(final String userUploadsVerificationTotalCount) {
+    public GitLabGeoSiteStatusUserBuilder userUploadsVerificationTotalCount(final Integer userUploadsVerificationTotalCount) {
         this.userUploadsVerificationTotalCount = userUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userUploadsVerifiedCount(final String userUploadsVerifiedCount) {
+    public GitLabGeoSiteStatusUserBuilder userUploadsVerifiedCount(final Integer userUploadsVerifiedCount) {
         this.userUploadsVerifiedCount = userUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userUploadsVerificationFailedCount(final String userUploadsVerificationFailedCount) {
+    public GitLabGeoSiteStatusUserBuilder userUploadsVerificationFailedCount(final Integer userUploadsVerificationFailedCount) {
         this.userUploadsVerificationFailedCount = userUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusUserBuilder userUploadsOldestUnsyncedTime(final String userUploadsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusUserBuilder userUploadsOldestUnsyncedTime(final Integer userUploadsOldestUnsyncedTime) {
         this.userUploadsOldestUnsyncedTime = userUploadsOldestUnsyncedTime;
         return this;
     }

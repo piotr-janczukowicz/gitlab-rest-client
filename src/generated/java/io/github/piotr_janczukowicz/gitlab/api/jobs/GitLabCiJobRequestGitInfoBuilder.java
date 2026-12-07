@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.jobs;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
+import java.util.List;
 
 @Generated
 public final class GitLabCiJobRequestGitInfoBuilder {
@@ -10,10 +11,10 @@ public final class GitLabCiJobRequestGitInfoBuilder {
     private String sha;
     private String beforeSha;
     private String refType;
-    private String refspecs;
+    private List<String> refspecs;
     private String depth;
     private String repoObjectFormat;
-    private String protectedValue;
+    private Boolean isProtected;
 
     private GitLabCiJobRequestGitInfoBuilder() {}
 
@@ -31,7 +32,7 @@ public final class GitLabCiJobRequestGitInfoBuilder {
                 .refspecs(from.refspecs())
                 .depth(from.depth())
                 .repoObjectFormat(from.repoObjectFormat())
-                .protectedValue(from.protectedValue());
+                .isProtected(from.isProtected());
     }
 
     public GitLabCiJobRequestGitInfoBuilder repoUrl(final String repoUrl) {
@@ -59,7 +60,7 @@ public final class GitLabCiJobRequestGitInfoBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestGitInfoBuilder refspecs(final String refspecs) {
+    public GitLabCiJobRequestGitInfoBuilder refspecs(final List<String> refspecs) {
         this.refspecs = refspecs;
         return this;
     }
@@ -74,12 +75,12 @@ public final class GitLabCiJobRequestGitInfoBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestGitInfoBuilder protectedValue(final String protectedValue) {
-        this.protectedValue = protectedValue;
+    public GitLabCiJobRequestGitInfoBuilder isProtected(final Boolean isProtected) {
+        this.isProtected = isProtected;
         return this;
     }
 
     public GitLabCiJobRequestGitInfo build() {
-        return new GitLabCiJobRequestGitInfo(repoUrl, ref, sha, beforeSha, refType, refspecs, depth, repoObjectFormat, protectedValue);
+        return new GitLabCiJobRequestGitInfo(repoUrl, ref, sha, beforeSha, refType, refspecs, depth, repoObjectFormat, isProtected);
     }
 }

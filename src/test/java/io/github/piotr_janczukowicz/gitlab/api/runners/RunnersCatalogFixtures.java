@@ -59,7 +59,7 @@ public final class RunnersCatalogFixtures {
                 .status("online")
                 .jobExecutionStatus(GitLabCiRunnerDetailsJobExecutionStatus.ACTIVE)
                 .uuid("01966aa0-f383-7a6b-b694-cd4f2f96cca1")
-                .tagList(List.of("tag_list"))
+                .tagList(List.of("docker"))
                 .runUntagged(true)
                 .locked(true)
                 .maximumTimeout(1)

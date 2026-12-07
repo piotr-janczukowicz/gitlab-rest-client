@@ -1,0 +1,9 @@
+{
+  "action": "create",
+  "file_path": "file_path",
+  "content": "content",
+  "encoding": "text",
+  "execute_filemode": true,
+  "last_commit_id": "last_commit_id",
+  "previous_path": "previous_path"
+}

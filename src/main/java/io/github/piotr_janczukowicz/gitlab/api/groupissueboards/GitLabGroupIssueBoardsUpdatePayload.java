@@ -1,5 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.groupissueboards;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLength;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.jspecify.annotations.Nullable;
 
@@ -11,4 +13,8 @@ public record GitLabGroupIssueBoardsUpdatePayload(
         @Nullable Long assigneeId,
         @Nullable Long milestoneId,
         @Nullable String labels,
-        @Nullable Integer weight) {}
+        @Nullable Integer weight) {
+    public GitLabGroupIssueBoardsUpdatePayload {
+        requireMaxLength(name, 255, "name");
+    }
+}

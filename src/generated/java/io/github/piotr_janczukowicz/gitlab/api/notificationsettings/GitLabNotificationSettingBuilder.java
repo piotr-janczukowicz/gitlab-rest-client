@@ -1,12 +1,13 @@
 package io.github.piotr_janczukowicz.gitlab.api.notificationsettings;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
+import java.util.Map;
 
 @Generated
 public final class GitLabNotificationSettingBuilder {
 
     private GitLabNotificationSettingLevel level;
-    private String events;
+    private Map<String, Object> events;
 
     private GitLabNotificationSettingBuilder() {}
 
@@ -25,7 +26,7 @@ public final class GitLabNotificationSettingBuilder {
         return this;
     }
 
-    public GitLabNotificationSettingBuilder events(final String events) {
+    public GitLabNotificationSettingBuilder events(final Map<String, Object> events) {
         this.events = events;
         return this;
     }

@@ -12,12 +12,12 @@ class GitLabBatchedMigrationGetFilterTest {
     @Test
     void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
         final GitLabBatchedMigrationGetFilter filter = GitLabBatchedMigrationGetFilterBuilder.builder()
-                .database(GitLabBatchedMigrationGetDatabase.MAIN)
+                .database(GitLabBatchedMigrationGetDatabase.CI)
                 .build();
 
         final Map<String, String> query = filter.toQueryParameters();
 
-        assertThat(query).containsExactly(Map.entry("database", "main"));
+        assertThat(query).containsExactly(Map.entry("database", "ci"));
     }
 
     @Test

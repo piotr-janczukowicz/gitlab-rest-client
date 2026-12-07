@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusPersonalBuilder {
 
-    private String personalSnippetUploadsCount;
-    private String personalSnippetUploadsChecksumTotalCount;
-    private String personalSnippetUploadsChecksummedCount;
-    private String personalSnippetUploadsChecksumFailedCount;
-    private String personalSnippetUploadsSyncedCount;
-    private String personalSnippetUploadsFailedCount;
-    private String personalSnippetUploadsRegistryCount;
-    private String personalSnippetUploadsVerificationTotalCount;
-    private String personalSnippetUploadsVerifiedCount;
-    private String personalSnippetUploadsVerificationFailedCount;
-    private String personalSnippetUploadsOldestUnsyncedTime;
+    private Integer personalSnippetUploadsCount;
+    private Integer personalSnippetUploadsChecksumTotalCount;
+    private Integer personalSnippetUploadsChecksummedCount;
+    private Integer personalSnippetUploadsChecksumFailedCount;
+    private Integer personalSnippetUploadsSyncedCount;
+    private Integer personalSnippetUploadsFailedCount;
+    private Integer personalSnippetUploadsRegistryCount;
+    private Integer personalSnippetUploadsVerificationTotalCount;
+    private Integer personalSnippetUploadsVerifiedCount;
+    private Integer personalSnippetUploadsVerificationFailedCount;
+    private Integer personalSnippetUploadsOldestUnsyncedTime;
     private String personalSnippetUploadsSyncedInPercentage;
     private String personalSnippetUploadsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoNodeStatusPersonalBuilder {
                 .personalSnippetUploadsVerifiedInPercentage(from.personalSnippetUploadsVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsCount(final String personalSnippetUploadsCount) {
+    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsCount(final Integer personalSnippetUploadsCount) {
         this.personalSnippetUploadsCount = personalSnippetUploadsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsChecksumTotalCount(final String personalSnippetUploadsChecksumTotalCount) {
+    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsChecksumTotalCount(final Integer personalSnippetUploadsChecksumTotalCount) {
         this.personalSnippetUploadsChecksumTotalCount = personalSnippetUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsChecksummedCount(final String personalSnippetUploadsChecksummedCount) {
+    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsChecksummedCount(final Integer personalSnippetUploadsChecksummedCount) {
         this.personalSnippetUploadsChecksummedCount = personalSnippetUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsChecksumFailedCount(final String personalSnippetUploadsChecksumFailedCount) {
+    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsChecksumFailedCount(final Integer personalSnippetUploadsChecksumFailedCount) {
         this.personalSnippetUploadsChecksumFailedCount = personalSnippetUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsSyncedCount(final String personalSnippetUploadsSyncedCount) {
+    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsSyncedCount(final Integer personalSnippetUploadsSyncedCount) {
         this.personalSnippetUploadsSyncedCount = personalSnippetUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsFailedCount(final String personalSnippetUploadsFailedCount) {
+    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsFailedCount(final Integer personalSnippetUploadsFailedCount) {
         this.personalSnippetUploadsFailedCount = personalSnippetUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsRegistryCount(final String personalSnippetUploadsRegistryCount) {
+    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsRegistryCount(final Integer personalSnippetUploadsRegistryCount) {
         this.personalSnippetUploadsRegistryCount = personalSnippetUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsVerificationTotalCount(final String personalSnippetUploadsVerificationTotalCount) {
+    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsVerificationTotalCount(final Integer personalSnippetUploadsVerificationTotalCount) {
         this.personalSnippetUploadsVerificationTotalCount = personalSnippetUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsVerifiedCount(final String personalSnippetUploadsVerifiedCount) {
+    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsVerifiedCount(final Integer personalSnippetUploadsVerifiedCount) {
         this.personalSnippetUploadsVerifiedCount = personalSnippetUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsVerificationFailedCount(final String personalSnippetUploadsVerificationFailedCount) {
+    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsVerificationFailedCount(final Integer personalSnippetUploadsVerificationFailedCount) {
         this.personalSnippetUploadsVerificationFailedCount = personalSnippetUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsOldestUnsyncedTime(final String personalSnippetUploadsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusPersonalBuilder personalSnippetUploadsOldestUnsyncedTime(final Integer personalSnippetUploadsOldestUnsyncedTime) {
         this.personalSnippetUploadsOldestUnsyncedTime = personalSnippetUploadsOldestUnsyncedTime;
         return this;
     }

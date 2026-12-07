@@ -472,14 +472,15 @@ class GitLabProjectIssuesApiTest {
 
     @Test
     void create_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabIssue.class, "issue.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabIssueDetails.class, "issue-details.json")));
 
-        final GitLabIssue result =
+        final GitLabIssueDetails result =
                 api().create("group/sub/project", IssuesCatalogFixtures.projectIssuesCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
+            softly.assertThat(result).isEqualTo(IssuesCatalogFixtures.issueDetails());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/issues");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"title\":");
@@ -521,13 +522,14 @@ class GitLabProjectIssuesApiTest {
 
     @Test
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabIssue.class, "issue.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabIssueDetails.class, "issue-details.json")));
 
-        final Optional<GitLabIssue> result = api().get("group/sub/project", 3_000_000_000L);
+        final Optional<GitLabIssueDetails> result = api().get("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(IssuesCatalogFixtures.issue());
+            softly.assertThat(result).contains(IssuesCatalogFixtures.issueDetails());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -538,7 +540,7 @@ class GitLabProjectIssuesApiTest {
     void get_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabIssue> result = api().get("group/sub/project", 3_000_000_000L);
+        final Optional<GitLabIssueDetails> result = api().get("group/sub/project", 3_000_000_000L);
 
         assertThat(result).isEmpty();
     }
@@ -556,14 +558,15 @@ class GitLabProjectIssuesApiTest {
 
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabIssue.class, "issue.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabIssueDetails.class, "issue-details.json")));
 
-        final GitLabIssue result =
+        final GitLabIssueDetails result =
                 api().update("group/sub/project", 3_000_000_000L, IssuesCatalogFixtures.projectIssuesUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
+            softly.assertThat(result).isEqualTo(IssuesCatalogFixtures.issueDetails());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"title\":");
@@ -605,13 +608,14 @@ class GitLabProjectIssuesApiTest {
 
     @Test
     void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabIssue.class, "issue.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabIssueDetails.class, "issue-details.json")));
 
-        final GitLabIssue result = api().update("group/sub/project", 3_000_000_000L);
+        final GitLabIssueDetails result = api().update("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(IssuesCatalogFixtures.issue());
+            softly.assertThat(result).isEqualTo(IssuesCatalogFixtures.issueDetails());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/issues/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();

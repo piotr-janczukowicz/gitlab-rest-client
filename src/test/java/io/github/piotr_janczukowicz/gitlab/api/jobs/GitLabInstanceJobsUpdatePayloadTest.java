@@ -11,17 +11,6 @@ import org.junit.jupiter.api.Test;
 class GitLabInstanceJobsUpdatePayloadTest {
 
     @Test
-    void constructor_shouldRefuseNull_whenTokenIsNull() {
-        final GitLabInstanceJobsUpdatePayloadBuilder builder = GitLabInstanceJobsUpdatePayloadBuilder.builder(
-                        JobsCatalogFixtures.instanceJobsUpdatePayload())
-                .token(null);
-
-        final Throwable thrown = catchThrowable(builder::build);
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("token");
-    }
-
-    @Test
     void constructor_shouldRefuse_whenRuntimeEnvironmentKeyIsTooLong() {
         final GitLabInstanceJobsUpdatePayloadBuilder builder = GitLabInstanceJobsUpdatePayloadBuilder.builder(
                         JobsCatalogFixtures.instanceJobsUpdatePayload())

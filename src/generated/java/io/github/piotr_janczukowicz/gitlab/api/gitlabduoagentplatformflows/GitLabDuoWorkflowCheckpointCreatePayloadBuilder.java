@@ -17,6 +17,7 @@ public final class GitLabDuoWorkflowCheckpointCreatePayloadBuilder {
     private String flowMetadataJson;
     private Integer currentThread;
     private List<String> channelKeys;
+    private List<String> consumedMessageIds;
     private List<GitLabDuoWorkflowCheckpointCreateChannelBlob> channelBlobs;
 
     private GitLabDuoWorkflowCheckpointCreatePayloadBuilder() {}
@@ -37,6 +38,7 @@ public final class GitLabDuoWorkflowCheckpointCreatePayloadBuilder {
                 .flowMetadataJson(from.flowMetadataJson())
                 .currentThread(from.currentThread())
                 .channelKeys(from.channelKeys())
+                .consumedMessageIds(from.consumedMessageIds())
                 .channelBlobs(from.channelBlobs());
     }
 
@@ -90,12 +92,17 @@ public final class GitLabDuoWorkflowCheckpointCreatePayloadBuilder {
         return this;
     }
 
+    public GitLabDuoWorkflowCheckpointCreatePayloadBuilder consumedMessageIds(final List<String> consumedMessageIds) {
+        this.consumedMessageIds = consumedMessageIds;
+        return this;
+    }
+
     public GitLabDuoWorkflowCheckpointCreatePayloadBuilder channelBlobs(final List<GitLabDuoWorkflowCheckpointCreateChannelBlob> channelBlobs) {
         this.channelBlobs = channelBlobs;
         return this;
     }
 
     public GitLabDuoWorkflowCheckpointCreatePayload build() {
-        return new GitLabDuoWorkflowCheckpointCreatePayload(threadTs, parentTs, checkpointNs, checkpoint, compressedCheckpoint, metadata, modelMetadataJson, flowMetadataJson, currentThread, channelKeys, channelBlobs);
+        return new GitLabDuoWorkflowCheckpointCreatePayload(threadTs, parentTs, checkpointNs, checkpoint, compressedCheckpoint, metadata, modelMetadataJson, flowMetadataJson, currentThread, channelKeys, consumedMessageIds, channelBlobs);
     }
 }

@@ -12,7 +12,6 @@ import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
-import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import io.github.piotr_janczukowicz.testsupport.IoConsumer;
@@ -148,10 +147,19 @@ class GitLabProjectRepositoryFilesApiIntegrationTest {
         final GitLabProjectRepositoryFilesCreateResponse result = call(api -> api.create(
                 "group/sub/project",
                 "file_path",
-                MultipartFormData.builder().text("field", "value").build()));
+                RepositoryFilesCatalogFixtures.projectRepositoryFilesCreatePayload()));
 
         assertThat(result).isEqualTo(RepositoryFilesCatalogFixtures.projectRepositoryFilesCreateResponse());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path",
+                GitLabApiStubSupport.json(RepositoryFilesCatalogFixtures.projectRepositoryFilesCreatePayload()));
+        HTTP.verifyHeader(
+                POST,
+                "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
@@ -161,9 +169,7 @@ class GitLabProjectRepositoryFilesApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path",
                 GitLabApiStubSupport.notFound());
         final IoFunction<GitLabProjectRepositoryFilesApi, Object> request = api -> api.create(
-                "group/sub/project",
-                "file_path",
-                MultipartFormData.builder().text("field", "value").build());
+                "group/sub/project", "file_path", RepositoryFilesCatalogFixtures.projectRepositoryFilesCreatePayload());
 
         final Throwable thrown = catchThrowable(() -> call(request));
 
@@ -183,10 +189,19 @@ class GitLabProjectRepositoryFilesApiIntegrationTest {
         final GitLabProjectRepositoryFilesUpdateResponse result = call(api -> api.update(
                 "group/sub/project",
                 "file_path",
-                MultipartFormData.builder().text("field", "value").build()));
+                RepositoryFilesCatalogFixtures.projectRepositoryFilesUpdatePayload()));
 
         assertThat(result).isEqualTo(RepositoryFilesCatalogFixtures.projectRepositoryFilesUpdateResponse());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path",
+                GitLabApiStubSupport.json(RepositoryFilesCatalogFixtures.projectRepositoryFilesUpdatePayload()));
+        HTTP.verifyHeader(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path",
+                "Content-Type",
+                "application/json");
     }
 
     @Test
@@ -196,9 +211,7 @@ class GitLabProjectRepositoryFilesApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path",
                 GitLabApiStubSupport.notFound());
         final IoFunction<GitLabProjectRepositoryFilesApi, Object> request = api -> api.update(
-                "group/sub/project",
-                "file_path",
-                MultipartFormData.builder().text("field", "value").build());
+                "group/sub/project", "file_path", RepositoryFilesCatalogFixtures.projectRepositoryFilesUpdatePayload());
 
         final Throwable thrown = catchThrowable(() -> call(request));
 

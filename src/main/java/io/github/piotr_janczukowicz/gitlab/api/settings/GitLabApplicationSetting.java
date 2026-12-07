@@ -28,7 +28,8 @@ public record GitLabApplicationSetting(
         @JsonUnwrapped GitLabApplicationSettingZoekt zoekt,
         @JsonUnwrapped GitLabApplicationSettingOther other,
         @JsonUnwrapped GitLabApplicationSettingOtherMore otherMore,
-        @JsonUnwrapped GitLabApplicationSettingOtherFurther otherFurther) {
+        @JsonUnwrapped GitLabApplicationSettingOtherFurther otherFurther,
+        @JsonUnwrapped GitLabApplicationSettingOtherAdditional otherAdditional) {
     public GitLabApplicationSetting {
         requireNonNull(allow, "allow");
         requireNonNull(ci, "ci");
@@ -52,5 +53,6 @@ public record GitLabApplicationSetting(
         requireNonNull(other, "other");
         requireNonNull(otherMore, "otherMore");
         requireNonNull(otherFurther, "otherFurther");
+        requireNonNull(otherAdditional, "otherAdditional");
     }
 }

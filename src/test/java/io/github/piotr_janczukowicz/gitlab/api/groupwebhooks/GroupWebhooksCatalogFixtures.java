@@ -51,6 +51,8 @@ public final class GroupWebhooksCatalogFixtures {
                 .vulnerabilityEvents(true)
                 .projectEvents(true)
                 .duoFlowCallbackEnabled(true)
+                .logSuccessfulDeliveries(true)
+                .logFailedDeliveries(true)
                 .build();
     }
 
@@ -88,6 +90,8 @@ public final class GroupWebhooksCatalogFixtures {
                 .memberEvents(true)
                 .vulnerabilityEvents(true)
                 .enableSslVerification(true)
+                .logSuccessfulDeliveries(true)
+                .logFailedDeliveries(true)
                 .token("token")
                 .signingToken("signing_token")
                 .customWebhookTemplate("custom_webhook_template")
@@ -151,6 +155,8 @@ public final class GroupWebhooksCatalogFixtures {
                 .memberEvents(true)
                 .vulnerabilityEvents(true)
                 .enableSslVerification(true)
+                .logSuccessfulDeliveries(true)
+                .logFailedDeliveries(true)
                 .token("token")
                 .signingToken("signing_token")
                 .customWebhookTemplate("custom_webhook_template")

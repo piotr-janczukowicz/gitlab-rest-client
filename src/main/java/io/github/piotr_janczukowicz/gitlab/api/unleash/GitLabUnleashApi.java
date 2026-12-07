@@ -8,13 +8,14 @@ import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
+import java.util.Optional;
 
 public final class GitLabUnleashApi extends GitLabResourceApi {
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_PROJECTID = "projectId";
     private static final PathTemplate CALL = PathTemplate.of("/feature_flags/unleash/{project_id}");
-    private static final PathTemplate CALL_FEATURES = PathTemplate.of("/feature_flags/unleash/{project_id}/features");
-    private static final PathTemplate CALL_CLIENT_FEATURES =
+    private static final PathTemplate GET_FEATURES = PathTemplate.of("/feature_flags/unleash/{project_id}/features");
+    private static final PathTemplate GET_CLIENT_FEATURES =
             PathTemplate.of("/feature_flags/unleash/{project_id}/client/features");
     private static final PathTemplate REGISTER_CLIENT =
             PathTemplate.of("/feature_flags/unleash/{project_id}/client/register");
@@ -54,24 +55,26 @@ public final class GitLabUnleashApi extends GitLabResourceApi {
     }
 
     /**
-     * Call features ({@code GET /feature_flags/unleash/{project_id}/features}).
+     * Get features ({@code GET /feature_flags/unleash/{project_id}/features}).
      *
      * @param projectId the project id
+     * @return the resource, or empty when GitLab answers 404
      * @throws IllegalArgumentException if {@code projectId} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @deprecated Deprecated in the API description.
      */
     @Deprecated
-    public void callFeatures(final String projectId) throws IOException {
-        callFeatures(projectId, GitLabUnleashCallFeaturesFilter.empty());
+    public Optional<GitLabUnleashClientFeatureFlags> getFeatures(final String projectId) throws IOException {
+        return getFeatures(projectId, GitLabUnleashGetFeaturesFilter.empty());
     }
 
     /**
-     * Call features ({@code GET /feature_flags/unleash/{project_id}/features}).
+     * Get features ({@code GET /feature_flags/unleash/{project_id}/features}).
      *
      * @param projectId the project id
      * @param filter the optional query parameters
+     * @return the resource, or empty when GitLab answers 404
      * @throws IllegalArgumentException if {@code projectId} is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
@@ -79,39 +82,46 @@ public final class GitLabUnleashApi extends GitLabResourceApi {
      * @deprecated Deprecated in the API description.
      */
     @Deprecated
-    public void callFeatures(final String projectId, final GitLabUnleashCallFeaturesFilter filter) throws IOException {
+    public Optional<GitLabUnleashClientFeatureFlags> getFeatures(
+            final String projectId, final GitLabUnleashGetFeaturesFilter filter) throws IOException {
         requireNotBlank(projectId, PARAM_PROJECTID);
         requireNonNull(filter, PARAM_FILTER);
-        caller.send(get(CALL_FEATURES, projectId).withQuery(filter.toQueryParameters()));
+        return caller.find(
+                get(GET_FEATURES, projectId).withQuery(filter.toQueryParameters()),
+                GitLabUnleashClientFeatureFlags.class);
     }
 
     /**
-     * Call client features ({@code GET /feature_flags/unleash/{project_id}/client/features}).
+     * Get client features ({@code GET /feature_flags/unleash/{project_id}/client/features}).
      *
      * @param projectId the project id
+     * @return the resource, or empty when GitLab answers 404
      * @throws IllegalArgumentException if {@code projectId} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callClientFeatures(final String projectId) throws IOException {
-        callClientFeatures(projectId, GitLabUnleashCallClientFeaturesFilter.empty());
+    public Optional<GitLabUnleashClientFeatureFlags> getClientFeatures(final String projectId) throws IOException {
+        return getClientFeatures(projectId, GitLabUnleashGetClientFeaturesFilter.empty());
     }
 
     /**
-     * Call client features ({@code GET /feature_flags/unleash/{project_id}/client/features}).
+     * Get client features ({@code GET /feature_flags/unleash/{project_id}/client/features}).
      *
      * @param projectId the project id
      * @param filter the optional query parameters
+     * @return the resource, or empty when GitLab answers 404
      * @throws IllegalArgumentException if {@code projectId} is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callClientFeatures(final String projectId, final GitLabUnleashCallClientFeaturesFilter filter)
-            throws IOException {
+    public Optional<GitLabUnleashClientFeatureFlags> getClientFeatures(
+            final String projectId, final GitLabUnleashGetClientFeaturesFilter filter) throws IOException {
         requireNotBlank(projectId, PARAM_PROJECTID);
         requireNonNull(filter, PARAM_FILTER);
-        caller.send(get(CALL_CLIENT_FEATURES, projectId).withQuery(filter.toQueryParameters()));
+        return caller.find(
+                get(GET_CLIENT_FEATURES, projectId).withQuery(filter.toQueryParameters()),
+                GitLabUnleashClientFeatureFlags.class);
     }
 
     /**

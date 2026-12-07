@@ -17,6 +17,15 @@ public final class GitLabSettingsUpdateOtherAdditionalBuilder {
     private String elasticMigrationWorkerEnabled;
     private String displayGitlabCreditsUserData;
     private String vacProjectIdsRaw;
+    private Integer participantWalkSecondsLimit;
+    private Integer repositoryReadRequestLimit;
+    private Integer repositoryReadRequestLimitUnauthenticated;
+    private Integer repositoryReadRequestLimitUnauthenticatedPerNamespace;
+    private Boolean aiGovernanceEnabled;
+    private Boolean aiAuditEventsStorageEnabled;
+    private Boolean aiGovernanceDapDashboardEnabled;
+    private Boolean aiGovernanceExternalAgentsDashboardEnabled;
+    private Boolean aiGovernanceMcpAuditingEnabled;
 
     private GitLabSettingsUpdateOtherAdditionalBuilder() {}
 
@@ -37,7 +46,16 @@ public final class GitLabSettingsUpdateOtherAdditionalBuilder {
                 .fetchObservabilityAlertsFromCloud(from.fetchObservabilityAlertsFromCloud())
                 .elasticMigrationWorkerEnabled(from.elasticMigrationWorkerEnabled())
                 .displayGitlabCreditsUserData(from.displayGitlabCreditsUserData())
-                .vacProjectIdsRaw(from.vacProjectIdsRaw());
+                .vacProjectIdsRaw(from.vacProjectIdsRaw())
+                .participantWalkSecondsLimit(from.participantWalkSecondsLimit())
+                .repositoryReadRequestLimit(from.repositoryReadRequestLimit())
+                .repositoryReadRequestLimitUnauthenticated(from.repositoryReadRequestLimitUnauthenticated())
+                .repositoryReadRequestLimitUnauthenticatedPerNamespace(from.repositoryReadRequestLimitUnauthenticatedPerNamespace())
+                .aiGovernanceEnabled(from.aiGovernanceEnabled())
+                .aiAuditEventsStorageEnabled(from.aiAuditEventsStorageEnabled())
+                .aiGovernanceDapDashboardEnabled(from.aiGovernanceDapDashboardEnabled())
+                .aiGovernanceExternalAgentsDashboardEnabled(from.aiGovernanceExternalAgentsDashboardEnabled())
+                .aiGovernanceMcpAuditingEnabled(from.aiGovernanceMcpAuditingEnabled());
     }
 
     public GitLabSettingsUpdateOtherAdditionalBuilder cubeApiBaseUrl(final String cubeApiBaseUrl) {
@@ -100,7 +118,52 @@ public final class GitLabSettingsUpdateOtherAdditionalBuilder {
         return this;
     }
 
+    public GitLabSettingsUpdateOtherAdditionalBuilder participantWalkSecondsLimit(final Integer participantWalkSecondsLimit) {
+        this.participantWalkSecondsLimit = participantWalkSecondsLimit;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder repositoryReadRequestLimit(final Integer repositoryReadRequestLimit) {
+        this.repositoryReadRequestLimit = repositoryReadRequestLimit;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder repositoryReadRequestLimitUnauthenticated(final Integer repositoryReadRequestLimitUnauthenticated) {
+        this.repositoryReadRequestLimitUnauthenticated = repositoryReadRequestLimitUnauthenticated;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder repositoryReadRequestLimitUnauthenticatedPerNamespace(final Integer repositoryReadRequestLimitUnauthenticatedPerNamespace) {
+        this.repositoryReadRequestLimitUnauthenticatedPerNamespace = repositoryReadRequestLimitUnauthenticatedPerNamespace;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder aiGovernanceEnabled(final Boolean aiGovernanceEnabled) {
+        this.aiGovernanceEnabled = aiGovernanceEnabled;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder aiAuditEventsStorageEnabled(final Boolean aiAuditEventsStorageEnabled) {
+        this.aiAuditEventsStorageEnabled = aiAuditEventsStorageEnabled;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder aiGovernanceDapDashboardEnabled(final Boolean aiGovernanceDapDashboardEnabled) {
+        this.aiGovernanceDapDashboardEnabled = aiGovernanceDapDashboardEnabled;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder aiGovernanceExternalAgentsDashboardEnabled(final Boolean aiGovernanceExternalAgentsDashboardEnabled) {
+        this.aiGovernanceExternalAgentsDashboardEnabled = aiGovernanceExternalAgentsDashboardEnabled;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder aiGovernanceMcpAuditingEnabled(final Boolean aiGovernanceMcpAuditingEnabled) {
+        this.aiGovernanceMcpAuditingEnabled = aiGovernanceMcpAuditingEnabled;
+        return this;
+    }
+
     public GitLabSettingsUpdateOtherAdditional build() {
-        return new GitLabSettingsUpdateOtherAdditional(cubeApiBaseUrl, cubeApiKey, toolApprovalForSessionEnabled, toolApprovalForSessionAvailability, foundationalAgentsDefaultEnabled, foundationalAgentsStatuses, epicMoveListLimit, policyStoreExperimentEnabled, fetchObservabilityAlertsFromCloud, elasticMigrationWorkerEnabled, displayGitlabCreditsUserData, vacProjectIdsRaw);
+        return new GitLabSettingsUpdateOtherAdditional(cubeApiBaseUrl, cubeApiKey, toolApprovalForSessionEnabled, toolApprovalForSessionAvailability, foundationalAgentsDefaultEnabled, foundationalAgentsStatuses, epicMoveListLimit, policyStoreExperimentEnabled, fetchObservabilityAlertsFromCloud, elasticMigrationWorkerEnabled, displayGitlabCreditsUserData, vacProjectIdsRaw, participantWalkSecondsLimit, repositoryReadRequestLimit, repositoryReadRequestLimitUnauthenticated, repositoryReadRequestLimitUnauthenticatedPerNamespace, aiGovernanceEnabled, aiAuditEventsStorageEnabled, aiGovernanceDapDashboardEnabled, aiGovernanceExternalAgentsDashboardEnabled, aiGovernanceMcpAuditingEnabled);
     }
 }

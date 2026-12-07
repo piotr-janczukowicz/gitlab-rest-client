@@ -2,6 +2,7 @@ package io.github.piotr_janczukowicz.gitlab.api.gitlabduoagentplatformflows;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLength;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireSizeAtMost;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.github.piotr_janczukowicz.util.ListUtils;
@@ -24,6 +25,7 @@ public record GitLabDuoWorkflowCheckpointCreatePayload(
         @Nullable String flowMetadataJson,
         @Nullable Integer currentThread,
         @Nullable List<String> channelKeys,
+        @Nullable List<String> consumedMessageIds,
         @Nullable List<GitLabDuoWorkflowCheckpointCreateChannelBlob> channelBlobs) {
     public GitLabDuoWorkflowCheckpointCreatePayload {
         requireNonNull(threadTs, "threadTs");
@@ -31,6 +33,7 @@ public record GitLabDuoWorkflowCheckpointCreatePayload(
         checkpoint = MapUtils.deepCopy(checkpoint);
         metadata = MapUtils.deepCopy(requireNonNull(metadata, "metadata"));
         channelKeys = ListUtils.copy(channelKeys);
+        consumedMessageIds = ListUtils.copy(requireSizeAtMost(consumedMessageIds, 100, "consumedMessageIds"));
         channelBlobs = ListUtils.copy(channelBlobs);
     }
 }

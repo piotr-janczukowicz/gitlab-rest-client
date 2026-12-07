@@ -23,7 +23,8 @@ public final class ActiveContextCatalogFixtures {
 
     public static GitLabActiveContextReplayDeadQueuePayload activeContextReplayDeadQueuePayload() {
         return GitLabActiveContextReplayDeadQueuePayloadBuilder.builder()
-                .queue("queue")
+                .sourceQueue(GitLabActiveContextReplayDeadQueueSourceQueue.DEAD_QUEUE)
+                .targetQueue("target_queue")
                 .build();
     }
 

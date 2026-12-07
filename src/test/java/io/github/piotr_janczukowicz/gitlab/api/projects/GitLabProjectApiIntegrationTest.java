@@ -11,6 +11,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAuditEvent;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipeline;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequest;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProject;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectImportStatus;
@@ -302,15 +303,17 @@ class GitLabProjectApiIntegrationTest {
     }
 
     @Test
-    void createDependencyListExport_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+    void createDependencyListExport_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/dependency_list_exports",
-                GitLabApiStubSupport.noContent());
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabDependencyListExport.class, "dependency-list-export.json")));
 
-        run(api -> api.createDependencyListExport(
+        final GitLabDependencyListExport result = call(api -> api.createDependencyListExport(
                 "group/sub/project", ProjectsCatalogFixtures.projectCreateDependencyListExportPayload()));
 
+        assertThat(result).isEqualTo(CommonCatalogFixtures.dependencyListExport());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/dependency_list_exports");
         HTTP.verifyBody(
                 POST,
@@ -329,24 +332,26 @@ class GitLabProjectApiIntegrationTest {
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/dependency_list_exports",
                 GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabProjectApi> request = api -> api.createDependencyListExport(
+        final IoFunction<GitLabProjectApi, Object> request = api -> api.createDependencyListExport(
                 "group/sub/project", ProjectsCatalogFixtures.projectCreateDependencyListExportPayload());
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/dependency_list_exports");
     }
 
     @Test
-    void createDependencyListExportWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+    void createDependencyListExportWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/dependency_list_exports",
-                GitLabApiStubSupport.noContent());
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabDependencyListExport.class, "dependency-list-export.json")));
 
-        run(api -> api.createDependencyListExport("group/sub/project"));
+        final GitLabDependencyListExport result = call(api -> api.createDependencyListExport("group/sub/project"));
 
+        assertThat(result).isEqualTo(CommonCatalogFixtures.dependencyListExport());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/dependency_list_exports");
         HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/dependency_list_exports");
     }
@@ -357,9 +362,9 @@ class GitLabProjectApiIntegrationTest {
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/dependency_list_exports",
                 GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabProjectApi> request = api -> api.createDependencyListExport("group/sub/project");
+        final IoFunction<GitLabProjectApi, Object> request = api -> api.createDependencyListExport("group/sub/project");
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/dependency_list_exports");
@@ -982,14 +987,17 @@ class GitLabProjectApiIntegrationTest {
     }
 
     @Test
-    void callMlMlflowApiMlflowArtifactsArtifacts_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+    void getMlMlflowApiMlflowArtifactsArtifacts_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow-artifacts/artifacts",
-                GitLabApiStubSupport.noContent());
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabMlMlflowArtifactsArtifactsList.class, "ml-mlflow-artifacts-artifacts-list.json")));
 
-        run(api -> api.callMlMlflowApiMlflowArtifactsArtifacts("group/sub/project"));
+        final GitLabMlMlflowArtifactsArtifactsList result =
+                call(api -> api.getMlMlflowApiMlflowArtifactsArtifacts("group/sub/project"));
 
+        assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowArtifactsArtifactsList());
         HTTP.verifyRequested(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow-artifacts/artifacts");
         HTTP.verifyNoQueryParam(
@@ -999,15 +1007,15 @@ class GitLabProjectApiIntegrationTest {
     }
 
     @Test
-    void callMlMlflowApiMlflowArtifactsArtifacts_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void getMlMlflowApiMlflowArtifactsArtifacts_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow-artifacts/artifacts",
                 GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabProjectApi> request =
-                api -> api.callMlMlflowApiMlflowArtifactsArtifacts("group/sub/project");
+        final IoFunction<GitLabProjectApi, Object> request =
+                api -> api.getMlMlflowApiMlflowArtifactsArtifacts("group/sub/project");
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(

@@ -3,6 +3,8 @@ package io.github.piotr_janczukowicz.gitlab.api.integrations;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.github.piotr_janczukowicz.util.MapUtils;
+import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -26,10 +28,13 @@ public record GitLabProjectIntegrationsMatrixPayload(
         @Nullable Boolean workItemEvents,
         @Nullable Boolean confidentialWorkItemEvents,
         @Nullable Boolean vulnerabilityEvents,
-        @Nullable Boolean useInheritedSettings) {
+        @Nullable Boolean useInheritedSettings,
+
+        @Nullable Map<String, Object> filter) {
     public GitLabProjectIntegrationsMatrixPayload {
         requireNonNull(token, "token");
         requireNonNull(room, "room");
+        filter = MapUtils.deepCopy(filter);
     }
 
     /**
@@ -48,6 +53,6 @@ public record GitLabProjectIntegrationsMatrixPayload(
                 + ", pipelineEvents=" + pipelineEvents + ", wikiPageEvents=" + wikiPageEvents + ", incidentEvents="
                 + incidentEvents + ", workItemEvents=" + workItemEvents + ", confidentialWorkItemEvents="
                 + confidentialWorkItemEvents + ", vulnerabilityEvents=" + vulnerabilityEvents
-                + ", useInheritedSettings=" + useInheritedSettings + "]";
+                + ", useInheritedSettings=" + useInheritedSettings + ", filter=" + filter + "]";
     }
 }

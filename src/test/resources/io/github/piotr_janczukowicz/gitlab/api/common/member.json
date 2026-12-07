@@ -46,8 +46,8 @@
     "active": true
   },
   "email": "email",
-  "is_using_seat": "is_using_seat",
-  "override": "override",
+  "is_using_seat": true,
+  "override": true,
   "membership_state": "membership_state",
   "member_role": {
     "id": 3000000000,
@@ -65,6 +65,9 @@
     "remove_project": true,
     "delete_security_scan_profiles": true,
     "remove_group": true,
+    "dismiss_vulnerability": true,
+    "update_vulnerability_severity": true,
+    "update_vulnerability_status": true,
     "manage_security_policy_link": true,
     "admin_ai_catalog_item": true,
     "admin_compliance_framework": true,

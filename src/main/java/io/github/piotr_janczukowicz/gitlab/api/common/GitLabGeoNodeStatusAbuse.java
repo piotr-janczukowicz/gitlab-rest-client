@@ -5,16 +5,16 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabGeoNodeStatusAbuse(
-        @Nullable String abuseReportUploadsCount,
-        @Nullable String abuseReportUploadsChecksumTotalCount,
-        @Nullable String abuseReportUploadsChecksummedCount,
-        @Nullable String abuseReportUploadsChecksumFailedCount,
-        @Nullable String abuseReportUploadsSyncedCount,
-        @Nullable String abuseReportUploadsFailedCount,
-        @Nullable String abuseReportUploadsRegistryCount,
-        @Nullable String abuseReportUploadsVerificationTotalCount,
-        @Nullable String abuseReportUploadsVerifiedCount,
-        @Nullable String abuseReportUploadsVerificationFailedCount,
-        @Nullable String abuseReportUploadsOldestUnsyncedTime,
+        @Nullable Integer abuseReportUploadsCount,
+        @Nullable Integer abuseReportUploadsChecksumTotalCount,
+        @Nullable Integer abuseReportUploadsChecksummedCount,
+        @Nullable Integer abuseReportUploadsChecksumFailedCount,
+        @Nullable Integer abuseReportUploadsSyncedCount,
+        @Nullable Integer abuseReportUploadsFailedCount,
+        @Nullable Integer abuseReportUploadsRegistryCount,
+        @Nullable Integer abuseReportUploadsVerificationTotalCount,
+        @Nullable Integer abuseReportUploadsVerifiedCount,
+        @Nullable Integer abuseReportUploadsVerificationFailedCount,
+        @Nullable Integer abuseReportUploadsOldestUnsyncedTime,
         @Nullable String abuseReportUploadsSyncedInPercentage,
         @Nullable String abuseReportUploadsVerifiedInPercentage) {}

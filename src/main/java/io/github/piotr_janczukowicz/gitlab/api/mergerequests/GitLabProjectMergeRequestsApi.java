@@ -39,7 +39,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
     private static final String PARAM_REQUEST = "request";
     private static final PathTemplate LIST_BLOCKS =
             PathTemplate.of("/projects/{id}/merge_requests/{merge_request_iid}/blocks");
-    private static final PathTemplate CALL_BLOCK =
+    private static final PathTemplate GET_BLOCK =
             PathTemplate.of("/projects/{id}/merge_requests/{merge_request_iid}/blocks/{block_id}");
     private static final PathTemplate LIST_BLOCKEES =
             PathTemplate.of("/projects/{id}/merge_requests/{merge_request_iid}/blockees");
@@ -184,17 +184,19 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
      * @param id the id
      * @param mergeRequestIid the merge request iid
      * @param payload the request body
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void createBlock(
+    public GitLabMergeRequestDependency createBlock(
             final String id, final long mergeRequestIid, final GitLabProjectMergeRequestsCreateBlockPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        caller.send(caller.json(post(LIST_BLOCKS, id, mergeRequestIid), payload));
+        return caller.fetch(
+                caller.json(post(LIST_BLOCKS, id, mergeRequestIid), payload), GitLabMergeRequestDependency.class);
     }
 
     /**
@@ -202,28 +204,31 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param mergeRequestIid the merge request iid
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void createBlock(final String id, final long mergeRequestIid) throws IOException {
+    public GitLabMergeRequestDependency createBlock(final String id, final long mergeRequestIid) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        caller.send(post(LIST_BLOCKS, id, mergeRequestIid));
+        return caller.fetch(post(LIST_BLOCKS, id, mergeRequestIid), GitLabMergeRequestDependency.class);
     }
 
     /**
-     * Call block ({@code GET /projects/{id}/merge_requests/{merge_request_iid}/blocks/{block_id}}).
+     * Get block ({@code GET /projects/{id}/merge_requests/{merge_request_iid}/blocks/{block_id}}).
      *
      * @param id the id
      * @param mergeRequestIid the merge request iid
      * @param blockId the block id
+     * @return the resource, or empty when GitLab answers 404
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void callBlock(final String id, final long mergeRequestIid, final long blockId) throws IOException {
+    public Optional<GitLabMergeRequestDependency> getBlock(
+            final String id, final long mergeRequestIid, final long blockId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        caller.send(get(CALL_BLOCK, id, mergeRequestIid, blockId));
+        return caller.find(get(GET_BLOCK, id, mergeRequestIid, blockId), GitLabMergeRequestDependency.class);
     }
 
     /**
@@ -238,7 +243,7 @@ public final class GitLabProjectMergeRequestsApi extends GitLabResourceApi {
      */
     public void deleteBlock(final String id, final long mergeRequestIid, final long blockId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        caller.send(delete(CALL_BLOCK, id, mergeRequestIid, blockId));
+        caller.send(delete(GET_BLOCK, id, mergeRequestIid, blockId));
     }
 
     /**

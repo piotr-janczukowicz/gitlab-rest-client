@@ -300,5 +300,6 @@
       "notification_level": 1
     }
   },
-  "cicd_catalog_enabled": true
+  "cicd_catalog_enabled": true,
+  "ai_governance_enabled": true
 }

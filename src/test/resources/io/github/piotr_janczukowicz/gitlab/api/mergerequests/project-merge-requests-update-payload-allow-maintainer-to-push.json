@@ -1,4 +1,5 @@
 {
+  "lock_version": 1,
   "allow_maintainer_to_push": true,
   "approvals_before_merge": 1
 }

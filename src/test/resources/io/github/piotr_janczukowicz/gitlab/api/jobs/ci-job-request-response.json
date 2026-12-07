@@ -1,29 +1,30 @@
 {
-  "id": "id",
+  "id": 3000000000,
   "token": "token",
-  "allow_git_fetch": "allow_git_fetch",
+  "job_scoped_runner_token": "job_scoped_runner_token",
+  "allow_git_fetch": true,
   "job_info": {
-    "id": "id",
+    "id": 3000000000,
     "name": "name",
     "stage": "stage",
     "tag_list": [
       "docker"
     ],
-    "pipeline_id": "pipeline_id",
-    "project_id": "project_id",
+    "pipeline_id": 3000000000,
+    "project_id": 3000000000,
     "project_name": "project_name",
     "project_full_path": "project_full_path",
-    "namespace_id": "namespace_id",
-    "root_namespace_id": "root_namespace_id",
-    "organization_id": "organization_id",
+    "namespace_id": 3000000000,
+    "root_namespace_id": 3000000000,
+    "organization_id": 3000000000,
     "instance_id": "instance_id",
     "instance_uuid": "instance_uuid",
-    "user_id": "user_id",
-    "scoped_user_id": "scoped_user_id",
-    "time_in_queue_seconds": "time_in_queue_seconds",
+    "user_id": 3000000000,
+    "scoped_user_id": 3000000000,
+    "time_in_queue_seconds": 1,
     "project_jobs_running_on_instance_runners_count": "project_jobs_running_on_instance_runners_count",
-    "queue_size": "queue_size",
-    "queue_depth": "queue_depth"
+    "queue_size": 3000000000,
+    "queue_depth": 1
   },
   "git_info": {
     "repo_url": "repo_url",
@@ -31,18 +32,28 @@
     "sha": "sha",
     "before_sha": "before_sha",
     "ref_type": "ref_type",
-    "refspecs": "refspecs",
+    "refspecs": [
+      "refspec"
+    ],
     "depth": "depth",
     "repo_object_format": "repo_object_format",
-    "protected": "protected"
+    "protected": true
   },
   "runner_info": {
     "uuid": "uuid",
     "timeout": "timeout",
     "runner_session_url": "runner_session_url"
   },
-  "inputs": "inputs",
-  "variables": "variables",
+  "inputs": [
+    {
+      "key": "value"
+    }
+  ],
+  "variables": [
+    {
+      "key": "value"
+    }
+  ],
   "steps": [
     {
       "name": "name",
@@ -64,7 +75,9 @@
   ],
   "image": {
     "name": "name",
-    "entrypoint": "entrypoint",
+    "entrypoint": [
+      "entrypoint"
+    ],
     "ports": [
       {
         "number": 1,
@@ -73,12 +86,16 @@
       }
     ],
     "executor_opts": "executor_opts",
-    "pull_policy": "pull_policy"
+    "pull_policy": [
+      "pull_policy"
+    ]
   },
   "services": [
     {
       "name": "name",
-      "entrypoint": "entrypoint",
+      "entrypoint": [
+        "entrypoint"
+      ],
       "ports": [
         {
           "number": 1,
@@ -87,9 +104,13 @@
         }
       ],
       "executor_opts": "executor_opts",
-      "pull_policy": "pull_policy",
+      "pull_policy": [
+        "pull_policy"
+      ],
       "alias": "alias",
-      "command": "command",
+      "command": [
+        "command"
+      ],
       "variables": [
         {
           "key": "value"

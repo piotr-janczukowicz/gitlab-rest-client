@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDiscussion;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNote;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
@@ -52,8 +53,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
         final List<GitLabDiscussion> items = call(api ->
                 api.listIssuesDiscussions("group/sub/project", 3_000_000_000L).all());
 
-        assertThat(items)
-                .containsExactly(DiscussionsCatalogFixtures.discussion(), DiscussionsCatalogFixtures.discussion());
+        assertThat(items).containsExactly(CommonCatalogFixtures.discussion(), CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions", 2);
     }
 
@@ -69,7 +69,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
                 3_000_000_000L,
                 DiscussionsCatalogFixtures.projectDiscussionsCreateIssuesDiscussionsPayload()));
 
-        assertThat(result).isEqualTo(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions");
         HTTP.verifyBody(
                 POST,
@@ -110,7 +110,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
         final Optional<GitLabDiscussion> result =
                 call(api -> api.getIssuesDiscussions("group/sub/project", 3_000_000_000L, "discussion_id"));
 
-        assertThat(result).contains(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).contains(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id");
         HTTP.verifyAbsentBody(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id");
@@ -143,7 +143,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
                 "discussion_id",
                 DiscussionsCatalogFixtures.projectDiscussionsUpdateIssuesDiscussionsPayload()));
 
-        assertThat(result).isEqualTo(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/discussions/discussion_id");
         HTTP.verifyBody(
                 PUT,
@@ -192,8 +192,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
         final List<GitLabDiscussion> items = call(api ->
                 api.listSnippetsDiscussions("group/sub/project", 3_000_000_000L).all());
 
-        assertThat(items)
-                .containsExactly(DiscussionsCatalogFixtures.discussion(), DiscussionsCatalogFixtures.discussion());
+        assertThat(items).containsExactly(CommonCatalogFixtures.discussion(), CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions", 2);
     }
 
@@ -209,7 +208,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
                 3_000_000_000L,
                 DiscussionsCatalogFixtures.projectDiscussionsCreateSnippetsDiscussionsPayload()));
 
-        assertThat(result).isEqualTo(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions");
         HTTP.verifyBody(
                 POST,
@@ -250,7 +249,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
         final Optional<GitLabDiscussion> result =
                 call(api -> api.getSnippetsDiscussions("group/sub/project", 3_000_000_000L, "discussion_id"));
 
-        assertThat(result).contains(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).contains(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id");
         HTTP.verifyAbsentBody(
@@ -289,8 +288,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
         final List<GitLabDiscussion> items = call(api ->
                 api.listRequestsDiscussions("group/sub/project", 3_000_000_000L).all());
 
-        assertThat(items)
-                .containsExactly(DiscussionsCatalogFixtures.discussion(), DiscussionsCatalogFixtures.discussion());
+        assertThat(items).containsExactly(CommonCatalogFixtures.discussion(), CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions", 2);
     }
 
@@ -306,7 +304,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
                 3_000_000_000L,
                 DiscussionsCatalogFixtures.projectDiscussionsCreateRequestsDiscussionsPayload()));
 
-        assertThat(result).isEqualTo(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions");
         HTTP.verifyBody(
                 POST,
@@ -347,7 +345,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
         final Optional<GitLabDiscussion> result =
                 call(api -> api.getRequestsDiscussions("group/sub/project", 3_000_000_000L, "discussion_id"));
 
-        assertThat(result).contains(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).contains(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id");
         HTTP.verifyAbsentBody(
@@ -382,7 +380,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
                 "discussion_id",
                 DiscussionsCatalogFixtures.projectDiscussionsUpdateRequestsDiscussionsPayload()));
 
-        assertThat(result).isEqualTo(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(
                 PUT, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id");
         HTTP.verifyBody(
@@ -434,8 +432,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
                 call(api -> api.listRepositoryCommitsDiscussions("group/sub/project", "noteable_id")
                         .all());
 
-        assertThat(items)
-                .containsExactly(DiscussionsCatalogFixtures.discussion(), DiscussionsCatalogFixtures.discussion());
+        assertThat(items).containsExactly(CommonCatalogFixtures.discussion(), CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/repository/commits/noteable_id/discussions", 2);
     }
@@ -450,7 +447,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
         final GitLabDiscussion result = call(api -> api.createRepositoryCommitsDiscussion(
                 "group/sub/project", "noteable_id", DiscussionsCatalogFixtures.projectCommitDiscussionCreatePayload()));
 
-        assertThat(result).isEqualTo(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/repository/commits/noteable_id/discussions");
         HTTP.verifyBody(
                 POST,
@@ -488,7 +485,7 @@ class GitLabProjectDiscussionsApiIntegrationTest {
         final Optional<GitLabDiscussion> result =
                 call(api -> api.getRepositoryCommitsDiscussion("group/sub/project", "noteable_id", "discussion_id"));
 
-        assertThat(result).contains(DiscussionsCatalogFixtures.discussion());
+        assertThat(result).contains(CommonCatalogFixtures.discussion());
         HTTP.verifyRequested(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/repository/commits/noteable_id/discussions/discussion_id");
         HTTP.verifyAbsentBody(

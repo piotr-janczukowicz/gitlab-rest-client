@@ -26,8 +26,8 @@ public final class GitLabMemberBuilder {
     private GitLabIdentity groupSamlIdentity;
     private GitLabScimIdentity groupScimIdentity;
     private String email;
-    private String isUsingSeat;
-    private String override;
+    private Boolean isUsingSeat;
+    private Boolean override;
     private String membershipState;
     private GitLabMemberRole memberRole;
 
@@ -153,12 +153,12 @@ public final class GitLabMemberBuilder {
         return this;
     }
 
-    public GitLabMemberBuilder isUsingSeat(final String isUsingSeat) {
+    public GitLabMemberBuilder isUsingSeat(final Boolean isUsingSeat) {
         this.isUsingSeat = isUsingSeat;
         return this;
     }
 
-    public GitLabMemberBuilder override(final String override) {
+    public GitLabMemberBuilder override(final Boolean override) {
         this.override = override;
         return this;
     }

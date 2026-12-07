@@ -46,4 +46,6 @@ public record GitLabProjectHook(
         @Nullable Boolean resourceAccessTokenEvents,
         @Nullable Boolean resourceDeployTokenEvents,
         @Nullable Boolean vulnerabilityEvents,
-        @Nullable Boolean duoFlowCallbackEnabled) {}
+        @Nullable Boolean duoFlowCallbackEnabled,
+        @Nullable Boolean logSuccessfulDeliveries,
+        @Nullable Boolean logFailedDeliveries) {}

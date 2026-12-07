@@ -221,6 +221,7 @@ public final class MergeRequestsCatalogFixtures {
                 .rebaseInProgress(true)
                 .divergedCommitsCount(1)
                 .firstContribution(true)
+                .lockVersion(1)
                 .user(mergeRequestChangesUser())
                 .changes(List.of(CommonCatalogFixtures.diff()))
                 .overflow(true)
@@ -460,6 +461,7 @@ public final class MergeRequestsCatalogFixtures {
     public static GitLabProjectMergeRequestsUpdatePayload projectMergeRequestsUpdatePayload() {
         return GitLabProjectMergeRequestsUpdatePayloadBuilder.builder()
                 .title("title")
+                .lockVersion(1)
                 .approvalsBeforeMerge(1)
                 .build();
     }

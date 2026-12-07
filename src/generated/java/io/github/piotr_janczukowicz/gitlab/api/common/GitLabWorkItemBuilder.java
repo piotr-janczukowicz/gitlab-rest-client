@@ -48,7 +48,7 @@ public final class GitLabWorkItemBuilder {
     private Boolean imported;
     private String importedFrom;
     private String serviceDeskReplyTo;
-    private String epicIid;
+    private Long epicIid;
     private GitLabEpicBaseEntity epic;
     private GitLabIteration iteration;
     private String healthStatus;
@@ -307,7 +307,7 @@ public final class GitLabWorkItemBuilder {
         return this;
     }
 
-    public GitLabWorkItemBuilder epicIid(final String epicIid) {
+    public GitLabWorkItemBuilder epicIid(final Long epicIid) {
         this.epicIid = epicIid;
         return this;
     }

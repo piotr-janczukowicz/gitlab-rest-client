@@ -7,7 +7,6 @@ import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
 import io.github.piotr_janczukowicz.http.HttpMethod;
-import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.http.client.HttpCall;
 import io.github.piotr_janczukowicz.json.JsonType;
 import io.github.piotr_janczukowicz.json.JsonTypes;
@@ -187,20 +186,21 @@ public final class GitLabProjectRepositoryFilesApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param filePath the file path
-     * @param form the form to send
+     * @param payload the request body
      * @return the resource
      * @throws IllegalArgumentException if {@code id} or {@code filePath} is blank
-     * @throws NullPointerException if {@code form} is {@code null}
+     * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
     public GitLabProjectRepositoryFilesCreateResponse create(
-            final String id, final String filePath, final MultipartFormData form) throws IOException {
+            final String id, final String filePath, final GitLabProjectRepositoryFilesCreatePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(filePath, PARAM_FILEPATH);
-        requireNonNull(form, "form");
+        requireNonNull(payload, "payload");
         return caller.fetch(
-                caller.multipart(post(GET, id, filePath), form), GitLabProjectRepositoryFilesCreateResponse.class);
+                caller.json(post(GET, id, filePath), payload), GitLabProjectRepositoryFilesCreateResponse.class);
     }
 
     /**
@@ -208,20 +208,21 @@ public final class GitLabProjectRepositoryFilesApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param filePath the file path
-     * @param form the form to send
+     * @param payload the request body
      * @return the resource
      * @throws IllegalArgumentException if {@code id} or {@code filePath} is blank
-     * @throws NullPointerException if {@code form} is {@code null}
+     * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
     public GitLabProjectRepositoryFilesUpdateResponse update(
-            final String id, final String filePath, final MultipartFormData form) throws IOException {
+            final String id, final String filePath, final GitLabProjectRepositoryFilesUpdatePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(filePath, PARAM_FILEPATH);
-        requireNonNull(form, "form");
+        requireNonNull(payload, "payload");
         return caller.fetch(
-                caller.multipart(put(GET, id, filePath), form), GitLabProjectRepositoryFilesUpdateResponse.class);
+                caller.json(put(GET, id, filePath), payload), GitLabProjectRepositoryFilesUpdateResponse.class);
     }
 
     /**

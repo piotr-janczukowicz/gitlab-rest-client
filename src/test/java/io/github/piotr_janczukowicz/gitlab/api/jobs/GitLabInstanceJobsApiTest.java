@@ -124,6 +124,28 @@ class GitLabInstanceJobsApiTest {
     }
 
     @Test
+    void updateWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().update(3_000_000_000L);
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/jobs/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updateWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().update(3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
     void getRuntimeEnvironmentKey_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(

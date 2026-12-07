@@ -11,6 +11,7 @@ public final class GitLabProjectIssuesUpdatePayloadBuilder {
     private String title;
     private Instant updatedAt;
     private GitLabProjectIssuesUpdateStateEvent stateEvent;
+    private Integer lockVersion;
     private String description;
     private List<Long> assigneeIds;
     private Long assigneeId;
@@ -41,6 +42,7 @@ public final class GitLabProjectIssuesUpdatePayloadBuilder {
                 .title(from.title())
                 .updatedAt(from.updatedAt())
                 .stateEvent(from.stateEvent())
+                .lockVersion(from.lockVersion())
                 .description(from.description())
                 .assigneeIds(from.assigneeIds())
                 .assigneeId(from.assigneeId())
@@ -73,6 +75,11 @@ public final class GitLabProjectIssuesUpdatePayloadBuilder {
 
     public GitLabProjectIssuesUpdatePayloadBuilder stateEvent(final GitLabProjectIssuesUpdateStateEvent stateEvent) {
         this.stateEvent = stateEvent;
+        return this;
+    }
+
+    public GitLabProjectIssuesUpdatePayloadBuilder lockVersion(final Integer lockVersion) {
+        this.lockVersion = lockVersion;
         return this;
     }
 
@@ -167,6 +174,6 @@ public final class GitLabProjectIssuesUpdatePayloadBuilder {
     }
 
     public GitLabProjectIssuesUpdatePayload build() {
-        return new GitLabProjectIssuesUpdatePayload(title, updatedAt, stateEvent, description, assigneeIds, assigneeId, milestoneId, milestone, labels, addLabels, removeLabels, dueDate, startDate, confidential, discussionLocked, issueType, severity, weight, epicId, epicIid, createdAt);
+        return new GitLabProjectIssuesUpdatePayload(title, updatedAt, stateEvent, lockVersion, description, assigneeIds, assigneeId, milestoneId, milestone, labels, addLabels, removeLabels, dueDate, startDate, confidential, discussionLocked, issueType, severity, weight, epicId, epicIid, createdAt);
     }
 }

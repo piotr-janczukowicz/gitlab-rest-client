@@ -5,16 +5,16 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabGeoNodeStatusLfs(
-        @Nullable String lfsObjectsCount,
-        @Nullable String lfsObjectsChecksumTotalCount,
-        @Nullable String lfsObjectsChecksummedCount,
-        @Nullable String lfsObjectsChecksumFailedCount,
-        @Nullable String lfsObjectsSyncedCount,
-        @Nullable String lfsObjectsFailedCount,
-        @Nullable String lfsObjectsRegistryCount,
-        @Nullable String lfsObjectsVerificationTotalCount,
-        @Nullable String lfsObjectsVerifiedCount,
-        @Nullable String lfsObjectsVerificationFailedCount,
-        @Nullable String lfsObjectsOldestUnsyncedTime,
+        @Nullable Integer lfsObjectsCount,
+        @Nullable Integer lfsObjectsChecksumTotalCount,
+        @Nullable Integer lfsObjectsChecksummedCount,
+        @Nullable Integer lfsObjectsChecksumFailedCount,
+        @Nullable Integer lfsObjectsSyncedCount,
+        @Nullable Integer lfsObjectsFailedCount,
+        @Nullable Integer lfsObjectsRegistryCount,
+        @Nullable Integer lfsObjectsVerificationTotalCount,
+        @Nullable Integer lfsObjectsVerifiedCount,
+        @Nullable Integer lfsObjectsVerificationFailedCount,
+        @Nullable Integer lfsObjectsOldestUnsyncedTime,
         @Nullable String lfsObjectsSyncedInPercentage,
         @Nullable String lfsObjectsVerifiedInPercentage) {}

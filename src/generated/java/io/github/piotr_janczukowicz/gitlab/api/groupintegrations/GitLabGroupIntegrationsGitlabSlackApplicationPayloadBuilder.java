@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.groupintegrations;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
+import java.util.Map;
 
 @Generated
 public final class GitLabGroupIntegrationsGitlabSlackApplicationPayloadBuilder {
@@ -40,6 +41,7 @@ public final class GitLabGroupIntegrationsGitlabSlackApplicationPayloadBuilder {
     private Boolean vulnerabilityEvents;
     private Boolean alertEvents;
     private Boolean useInheritedSettings;
+    private Map<String, Object> filter;
 
     private GitLabGroupIntegrationsGitlabSlackApplicationPayloadBuilder() {}
 
@@ -83,7 +85,8 @@ public final class GitLabGroupIntegrationsGitlabSlackApplicationPayloadBuilder {
                 .confidentialWorkItemEvents(from.confidentialWorkItemEvents())
                 .vulnerabilityEvents(from.vulnerabilityEvents())
                 .alertEvents(from.alertEvents())
-                .useInheritedSettings(from.useInheritedSettings());
+                .useInheritedSettings(from.useInheritedSettings())
+                .filter(from.filter());
     }
 
     public GitLabGroupIntegrationsGitlabSlackApplicationPayloadBuilder channel(final String channel) {
@@ -261,7 +264,12 @@ public final class GitLabGroupIntegrationsGitlabSlackApplicationPayloadBuilder {
         return this;
     }
 
+    public GitLabGroupIntegrationsGitlabSlackApplicationPayloadBuilder filter(final Map<String, Object> filter) {
+        this.filter = filter;
+        return this;
+    }
+
     public GitLabGroupIntegrationsGitlabSlackApplicationPayload build() {
-        return new GitLabGroupIntegrationsGitlabSlackApplicationPayload(channel, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, labelsToBeNotified, labelsToBeNotifiedBehavior, pushChannel, issueChannel, incidentChannel, alertChannel, confidentialIssueChannel, mergeRequestChannel, noteChannel, confidentialNoteChannel, tagPushChannel, deploymentChannel, pipelineChannel, wikiPageChannel, vulnerabilityChannel, pushEvents, issuesEvents, confidentialIssuesEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, deploymentEvents, incidentEvents, workItemEvents, confidentialWorkItemEvents, vulnerabilityEvents, alertEvents, useInheritedSettings);
+        return new GitLabGroupIntegrationsGitlabSlackApplicationPayload(channel, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, labelsToBeNotified, labelsToBeNotifiedBehavior, pushChannel, issueChannel, incidentChannel, alertChannel, confidentialIssueChannel, mergeRequestChannel, noteChannel, confidentialNoteChannel, tagPushChannel, deploymentChannel, pipelineChannel, wikiPageChannel, vulnerabilityChannel, pushEvents, issuesEvents, confidentialIssuesEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, deploymentEvents, incidentEvents, workItemEvents, confidentialWorkItemEvents, vulnerabilityEvents, alertEvents, useInheritedSettings, filter);
     }
 }

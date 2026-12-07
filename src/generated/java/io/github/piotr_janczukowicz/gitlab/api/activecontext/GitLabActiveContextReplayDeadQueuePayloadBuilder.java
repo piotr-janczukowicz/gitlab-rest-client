@@ -5,7 +5,8 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabActiveContextReplayDeadQueuePayloadBuilder {
 
-    private String queue;
+    private GitLabActiveContextReplayDeadQueueSourceQueue sourceQueue;
+    private String targetQueue;
 
     private GitLabActiveContextReplayDeadQueuePayloadBuilder() {}
 
@@ -15,15 +16,21 @@ public final class GitLabActiveContextReplayDeadQueuePayloadBuilder {
 
     public static GitLabActiveContextReplayDeadQueuePayloadBuilder builder(final GitLabActiveContextReplayDeadQueuePayload from) {
         return new GitLabActiveContextReplayDeadQueuePayloadBuilder()
-                .queue(from.queue());
+                .sourceQueue(from.sourceQueue())
+                .targetQueue(from.targetQueue());
     }
 
-    public GitLabActiveContextReplayDeadQueuePayloadBuilder queue(final String queue) {
-        this.queue = queue;
+    public GitLabActiveContextReplayDeadQueuePayloadBuilder sourceQueue(final GitLabActiveContextReplayDeadQueueSourceQueue sourceQueue) {
+        this.sourceQueue = sourceQueue;
+        return this;
+    }
+
+    public GitLabActiveContextReplayDeadQueuePayloadBuilder targetQueue(final String targetQueue) {
+        this.targetQueue = targetQueue;
         return this;
     }
 
     public GitLabActiveContextReplayDeadQueuePayload build() {
-        return new GitLabActiveContextReplayDeadQueuePayload(queue);
+        return new GitLabActiveContextReplayDeadQueuePayload(sourceQueue, targetQueue);
     }
 }

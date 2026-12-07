@@ -43,5 +43,7 @@
   "resource_access_token_events": true,
   "resource_deploy_token_events": true,
   "vulnerability_events": true,
-  "duo_flow_callback_enabled": true
+  "duo_flow_callback_enabled": true,
+  "log_successful_deliveries": true,
+  "log_failed_deliveries": true
 }

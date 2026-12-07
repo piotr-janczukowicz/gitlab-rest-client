@@ -104,7 +104,7 @@ public final class GitLabInstanceSearchListItemBuilder {
     private Boolean subscribed;
     private Long movedToId;
     private String serviceDeskReplyTo;
-    private String epicIid;
+    private Long epicIid;
     private GitLabEpicBaseEntity epic;
     private GitLabIteration iteration;
     private String healthStatus;
@@ -763,7 +763,7 @@ public final class GitLabInstanceSearchListItemBuilder {
         return this;
     }
 
-    public GitLabInstanceSearchListItemBuilder epicIid(final String epicIid) {
+    public GitLabInstanceSearchListItemBuilder epicIid(final Long epicIid) {
         this.epicIid = epicIid;
         return this;
     }

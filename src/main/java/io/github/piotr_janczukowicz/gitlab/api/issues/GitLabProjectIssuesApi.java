@@ -276,10 +276,11 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIssue create(final String id, final GitLabProjectIssuesCreatePayload payload) throws IOException {
+    public GitLabIssueDetails create(final String id, final GitLabProjectIssuesCreatePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(post(LIST, id), payload), GitLabIssue.class);
+        return caller.fetch(caller.json(post(LIST, id), payload), GitLabIssueDetails.class);
     }
 
     /**
@@ -292,9 +293,9 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabIssue> get(final String id, final long issueIid) throws IOException {
+    public Optional<GitLabIssueDetails> get(final String id, final long issueIid) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.find(get(GET, id, issueIid), GitLabIssue.class);
+        return caller.find(get(GET, id, issueIid), GitLabIssueDetails.class);
     }
 
     /**
@@ -309,11 +310,11 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIssue update(final String id, final long issueIid, final GitLabProjectIssuesUpdatePayload payload)
-            throws IOException {
+    public GitLabIssueDetails update(
+            final String id, final long issueIid, final GitLabProjectIssuesUpdatePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(GET, id, issueIid), payload), GitLabIssue.class);
+        return caller.fetch(caller.json(put(GET, id, issueIid), payload), GitLabIssueDetails.class);
     }
 
     /**
@@ -326,9 +327,9 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIssue update(final String id, final long issueIid) throws IOException {
+    public GitLabIssueDetails update(final String id, final long issueIid) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(put(GET, id, issueIid), GitLabIssue.class);
+        return caller.fetch(put(GET, id, issueIid), GitLabIssueDetails.class);
     }
 
     /**

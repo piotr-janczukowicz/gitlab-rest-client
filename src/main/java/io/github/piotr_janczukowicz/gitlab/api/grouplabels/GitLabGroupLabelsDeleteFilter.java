@@ -7,6 +7,7 @@ import io.github.piotr_janczukowicz.http.uri.QueryParameters;
 import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Deprecated
 public record GitLabGroupLabelsDeleteFilter(String name) {
     public GitLabGroupLabelsDeleteFilter {
         requireNotBlank(name, "name");

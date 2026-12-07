@@ -1,0 +1,140 @@
+{
+  "cursor": "cursor",
+  "ids": [
+    3000000000
+  ],
+  "iids": [
+    "iid"
+  ],
+  "state": "opened",
+  "work_item_type_ids": [
+    3000000000
+  ],
+  "work_item_type_names": [
+    "work_item_type_name"
+  ],
+  "author_username": "author_username",
+  "assignee_usernames": [
+    "assignee_username"
+  ],
+  "assignee_wildcard_id": "None",
+  "label_name": [
+    "label_name"
+  ],
+  "milestone_title": [
+    "milestone_title"
+  ],
+  "milestone_wildcard_id": "None",
+  "my_reaction_emoji": "my_reaction_emoji",
+  "created_before": "2026-01-01T00:00:00Z",
+  "created_after": "2026-01-01T00:00:00Z",
+  "updated_before": "2026-01-01T00:00:00Z",
+  "updated_after": "2026-01-01T00:00:00Z",
+  "closed_before": "2026-01-01T00:00:00Z",
+  "closed_after": "2026-01-01T00:00:00Z",
+  "due_before": "2026-01-01T00:00:00Z",
+  "due_after": "2026-01-01T00:00:00Z",
+  "relative_date_filters[created_after][amount]": 1,
+  "relative_date_filters[created_after][unit]": "DAY",
+  "relative_date_filters[created_before][amount]": 1,
+  "relative_date_filters[created_before][unit]": "DAY",
+  "relative_date_filters[updated_after][amount]": 1,
+  "relative_date_filters[updated_after][unit]": "DAY",
+  "relative_date_filters[updated_before][amount]": 1,
+  "relative_date_filters[updated_before][unit]": "DAY",
+  "relative_date_filters[closed_after][amount]": 1,
+  "relative_date_filters[closed_after][unit]": "DAY",
+  "relative_date_filters[closed_before][amount]": 1,
+  "relative_date_filters[closed_before][unit]": "DAY",
+  "relative_date_filters[due_after][amount]": 1,
+  "relative_date_filters[due_after][unit]": "DAY",
+  "relative_date_filters[due_before][amount]": 1,
+  "relative_date_filters[due_before][unit]": "DAY",
+  "search": "search",
+  "in": [
+    "title"
+  ],
+  "timeframe[start]": "2026-01-01",
+  "timeframe[end]": "2026-01-01",
+  "confidential": true,
+  "subscribed": "explicitly_subscribed",
+  "parent_ids": [
+    3000000000
+  ],
+  "parent_wildcard_id": "None",
+  "include_descendant_work_items": true,
+  "release_tag": [
+    "release_tag"
+  ],
+  "release_tag_wildcard_id": "None",
+  "crm_contact_id": "crm_contact_id",
+  "crm_organization_id": "crm_organization_id",
+  "not[assignee_usernames]": [
+    "not[assignee_usernames]"
+  ],
+  "not[author_username]": [
+    "not[author_username]"
+  ],
+  "not[label_name]": [
+    "not[label_name]"
+  ],
+  "not[milestone_title]": [
+    "not[milestone_title]"
+  ],
+  "not[milestone_wildcard_id]": "Started",
+  "not[my_reaction_emoji]": "not[my_reaction_emoji]",
+  "not[parent_ids]": [
+    3000000000
+  ],
+  "not[release_tag]": [
+    "not[release_tag]"
+  ],
+  "not[work_item_type_ids]": [
+    3000000000
+  ],
+  "not[work_item_type_names]": [
+    "not[work_item_type_names]"
+  ],
+  "not[iteration_id]": 3000000000,
+  "not[iteration_wildcard_id]": "None",
+  "not[health_status_filter]": [
+    "on_track"
+  ],
+  "not[weight]": "not[weight]",
+  "or[assignee_usernames]": [
+    "or[assignee_usernames]"
+  ],
+  "or[author_usernames]": [
+    "or[author_usernames]"
+  ],
+  "or[label_names]": [
+    "or[label_names]"
+  ],
+  "iteration_id": 3000000000,
+  "iteration_wildcard_id": "None",
+  "iteration_cadence_id": [
+    3000000000
+  ],
+  "health_status_filter": [
+    "none"
+  ],
+  "weight": "weight",
+  "weight_wildcard_id": "None",
+  "custom_field[][custom_field_id]": 3000000000,
+  "custom_field[][custom_field_name]": "custom_field[][custom_field_name]",
+  "custom_field[][selected_option_ids]": [
+    3000000000
+  ],
+  "custom_field[][selected_option_values]": [
+    "custom_field[][selected_option_values]"
+  ],
+  "status[id]": 3000000000,
+  "status[name]": "status[name]",
+  "verification_status_widget[verification_status]": "passed",
+  "progress_widget[greater_than_or_equal_to]": 1,
+  "progress_widget[less_than_or_equal_to]": 1,
+  "order_by": "closed_at",
+  "sort": "asc",
+  "fields": "fields",
+  "features": "features"
+}

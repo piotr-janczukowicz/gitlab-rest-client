@@ -22,6 +22,18 @@ public final class OfflineTransfersCatalogFixtures {
                 .build();
     }
 
+    public static GitLabImportOfflineImport importOfflineImport() {
+        return GitLabImportOfflineImportBuilder.builder()
+                .id(3_000_000_000L)
+                .status(GitLabImportOfflineImportStatus.CREATED)
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .hasFailures(true)
+                .bucket("gitlab-exports")
+                .exportPrefix("2012-05-28_04-42-42_export_ab12cd34")
+                .build();
+    }
+
     public static GitLabOfflineTransfersCreateExportsAwsS3Configuration
             offlineTransfersCreateExportsAwsS3Configuration() {
         return GitLabOfflineTransfersCreateExportsAwsS3ConfigurationBuilder.builder()
@@ -150,10 +162,17 @@ public final class OfflineTransfersCatalogFixtures {
                 .build();
     }
 
-    public static GitLabOfflineTransfersListFilter offlineTransfersListFilter() {
-        return GitLabOfflineTransfersListFilterBuilder.builder()
-                .sort(GitLabOfflineTransfersListSort.ASC)
-                .status(GitLabOfflineTransfersListStatus.CREATED)
+    public static GitLabOfflineTransfersListExportsFilter offlineTransfersListExportsFilter() {
+        return GitLabOfflineTransfersListExportsFilterBuilder.builder()
+                .sort(GitLabOfflineTransfersListExportsSort.ASC)
+                .status(GitLabOfflineTransfersListExportsStatus.CREATED)
+                .build();
+    }
+
+    public static GitLabOfflineTransfersListImportsFilter offlineTransfersListImportsFilter() {
+        return GitLabOfflineTransfersListImportsFilterBuilder.builder()
+                .sort(GitLabOfflineTransfersListImportsSort.ASC)
+                .status(GitLabOfflineTransfersListImportsStatus.CREATED)
                 .build();
     }
 }

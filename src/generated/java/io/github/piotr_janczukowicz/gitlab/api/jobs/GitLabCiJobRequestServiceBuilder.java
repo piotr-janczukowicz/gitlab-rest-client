@@ -8,12 +8,12 @@ import java.util.Map;
 public final class GitLabCiJobRequestServiceBuilder {
 
     private String name;
-    private String entrypoint;
+    private List<String> entrypoint;
     private List<GitLabCiJobRequestPort> ports;
     private String executorOpts;
-    private String pullPolicy;
+    private List<String> pullPolicy;
     private String alias;
-    private String command;
+    private List<String> command;
     private List<Map<String, Object>> variables;
 
     private GitLabCiJobRequestServiceBuilder() {}
@@ -39,7 +39,7 @@ public final class GitLabCiJobRequestServiceBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestServiceBuilder entrypoint(final String entrypoint) {
+    public GitLabCiJobRequestServiceBuilder entrypoint(final List<String> entrypoint) {
         this.entrypoint = entrypoint;
         return this;
     }
@@ -54,7 +54,7 @@ public final class GitLabCiJobRequestServiceBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestServiceBuilder pullPolicy(final String pullPolicy) {
+    public GitLabCiJobRequestServiceBuilder pullPolicy(final List<String> pullPolicy) {
         this.pullPolicy = pullPolicy;
         return this;
     }
@@ -64,7 +64,7 @@ public final class GitLabCiJobRequestServiceBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestServiceBuilder command(final String command) {
+    public GitLabCiJobRequestServiceBuilder command(final List<String> command) {
         this.command = command;
         return this;
     }

@@ -1,0 +1,27 @@
+{
+  "id": 3000000000,
+  "global_id": "gid://gitlab/WorkItem/1",
+  "iid": 3000000000,
+  "title": "Plan first milestone",
+  "title_html": "<p>Plan first milestone</p>",
+  "state": "opened",
+  "confidential": true,
+  "work_item_type": {
+    "id": 3000000000,
+    "name": "Issue",
+    "icon_name": "work-item-issue"
+  },
+  "reference": "gitlab-org/example#42",
+  "web_url": "https://gitlab.example.com/groups/example/-/work_items/42",
+  "web_path": "/groups/example/-/work_items/42",
+  "namespace": {
+    "id": 3000000000,
+    "name": "project",
+    "path": "my_project",
+    "kind": "project",
+    "full_path": "group/my_project",
+    "parent_id": 3000000000,
+    "avatar_url": "https://example.com/avatar/12345",
+    "web_url": "https://example.com/group/my_project"
+  }
+}

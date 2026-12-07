@@ -202,6 +202,66 @@ public final class IssuesCatalogFixtures {
                 .build();
     }
 
+    public static GitLabIssueDetails issueDetails() {
+        return GitLabIssueDetailsBuilder.builder()
+                .id(3_000_000_000L)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
+                .title("Impedit et ut et dolores vero provident ullam est")
+                .description("Repellendus impedit et vel velit dignissimos.")
+                .state("closed")
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .closedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .closedBy(CommonCatalogFixtures.userBasic())
+                .labels(List.of("bug"))
+                .milestone(CommonCatalogFixtures.milestone())
+                .assignees(List.of(CommonCatalogFixtures.userBasic()))
+                .author(CommonCatalogFixtures.userBasic())
+                .type(GitLabIssueDetailsType.ISSUE)
+                .assignee(CommonCatalogFixtures.userBasic())
+                .userNotesCount(1)
+                .mergeRequestsCount(1)
+                .upvotes(1)
+                .downvotes(1)
+                .startDate(LocalDate.parse("2026-01-01"))
+                .dueDate(LocalDate.parse("2026-01-01"))
+                .confidential(true)
+                .discussionLocked(true)
+                .issueType("issue")
+                .webUrl("http://example.com/example/example/issues/14")
+                .timeStats(CommonCatalogFixtures.issuableTimeStats())
+                .taskCompletionStatus(CommonCatalogFixtures.taskCompletionStatus())
+                .weight(1)
+                .blockingIssuesCount(1)
+                .hasTasks(true)
+                .taskStatus("2 of 4 tasks completed")
+                .links(issueDetailsLinks())
+                .references(CommonCatalogFixtures.issuableReferences())
+                .severity(GitLabIssueDetailsSeverity.UNKNOWN)
+                .subscribed(true)
+                .movedToId(3_000_000_000L)
+                .imported(true)
+                .importedFrom("github")
+                .serviceDeskReplyTo("user@example.com")
+                .epicIid(3_000_000_000L)
+                .epic(CommonCatalogFixtures.epicBaseEntity())
+                .iteration(CommonCatalogFixtures.iteration())
+                .healthStatus("health_status")
+                .lockVersion(1)
+                .build();
+    }
+
+    public static GitLabIssueDetailsLinks issueDetailsLinks() {
+        return GitLabIssueDetailsLinksBuilder.builder()
+                .self("http://example.com/api/v4/projects/1/issues/2")
+                .notes("http://example.com/api/v4/projects/1/issues/2/notes")
+                .awardEmoji("http://example.com/api/v4/projects/1/issues/2/award_emoji")
+                .project("http://example.com/api/v4/projects/1")
+                .closedAsDuplicateOf("http://example.com/api/v4/projects/1/issues/75")
+                .build();
+    }
+
     public static GitLabIssueLinks issueLinks() {
         return GitLabIssueLinksBuilder.builder()
                 .self("http://example.com/api/v4/projects/1/issues/2")
@@ -323,6 +383,7 @@ public final class IssuesCatalogFixtures {
         return GitLabProjectIssuesUpdatePayloadBuilder.builder()
                 .title("title")
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .lockVersion(1)
                 .build();
     }
 }

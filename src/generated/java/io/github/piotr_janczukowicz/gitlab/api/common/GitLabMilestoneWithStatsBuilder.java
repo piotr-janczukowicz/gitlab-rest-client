@@ -10,7 +10,7 @@ public final class GitLabMilestoneWithStatsBuilder {
     private Long id;
     private Long iid;
     private Long projectId;
-    private String groupId;
+    private Long groupId;
     private String title;
     private String description;
     private GitLabMilestoneState state;
@@ -61,7 +61,7 @@ public final class GitLabMilestoneWithStatsBuilder {
         return this;
     }
 
-    public GitLabMilestoneWithStatsBuilder groupId(final String groupId) {
+    public GitLabMilestoneWithStatsBuilder groupId(final Long groupId) {
         this.groupId = groupId;
         return this;
     }

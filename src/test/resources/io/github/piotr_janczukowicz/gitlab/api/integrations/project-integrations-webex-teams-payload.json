@@ -14,5 +14,8 @@
   "tag_push_events": true,
   "pipeline_events": true,
   "wiki_page_events": true,
-  "use_inherited_settings": true
+  "use_inherited_settings": true,
+  "filter": {
+    "key": "value"
+  }
 }

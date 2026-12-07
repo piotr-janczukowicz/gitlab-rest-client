@@ -19,7 +19,6 @@ import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageRequest;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
-import io.github.piotr_janczukowicz.http.MultipartFormData;
 import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
@@ -345,16 +344,16 @@ class GitLabProjectCommitsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabCommitDetail.class, "commit-detail.json")));
 
-        final GitLabCommitDetail result = api().createCommits(
-                        "group/sub/project",
-                        MultipartFormData.builder().text("field", "value").build());
+        final GitLabCommitDetail result =
+                api().createCommits("group/sub/project", CommitsCatalogFixtures.projectCommitsCreateCommitsPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
             softly.assertThat(result).isEqualTo(CommonCatalogFixtures.commitDetail());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/repository/commits");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"branch\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
 
@@ -362,21 +361,30 @@ class GitLabProjectCommitsApiTest {
     void createCommits_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown = catchThrowable(() -> api().createCommits(
-                        "group/sub/project",
-                        MultipartFormData.builder().text("field", "value").build()));
+        final Throwable thrown = catchThrowable(() ->
+                api().createCommits("group/sub/project", CommitsCatalogFixtures.projectCommitsCreateCommitsPayload()));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createCommits_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectCommitsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.createCommits("group/sub/project", null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", " "})
     void createCommits_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
         final GitLabProjectCommitsApi api = api();
-        final MultipartFormData form =
-                MultipartFormData.builder().text("field", "value").build();
+        final GitLabProjectCommitsCreateCommitsPayload payload =
+                CommitsCatalogFixtures.projectCommitsCreateCommitsPayload();
 
-        final Throwable thrown = catchThrowable(() -> api.createCommits(value, form));
+        final Throwable thrown = catchThrowable(() -> api.createCommits(value, payload));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
         GitLabApiTestClients.verifyNoRequest(transport);

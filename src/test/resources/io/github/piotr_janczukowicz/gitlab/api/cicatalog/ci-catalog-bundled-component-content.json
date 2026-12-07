@@ -1,0 +1,11 @@
+{
+  "server_fqdn": "gitlab.com",
+  "full_path": "components/sast",
+  "semver": "1.2.0",
+  "name": "sast",
+  "file_sha256": "ed7002b439e9ac845f22357d822bac1444730fbdb6016d3ec9432297b9ec9f73",
+  "spec": {
+    "key": "value"
+  },
+  "content": "{\"format_version\":1}"
+}

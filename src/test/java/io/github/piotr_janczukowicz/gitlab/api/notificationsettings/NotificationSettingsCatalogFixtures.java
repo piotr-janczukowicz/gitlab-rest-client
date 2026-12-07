@@ -1,5 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.notificationsettings;
 
+import java.util.Map;
+
 public final class NotificationSettingsCatalogFixtures {
 
     private NotificationSettingsCatalogFixtures() {
@@ -9,7 +11,7 @@ public final class NotificationSettingsCatalogFixtures {
     public static GitLabGlobalNotificationSetting globalNotificationSetting() {
         return GitLabGlobalNotificationSettingBuilder.builder()
                 .level(GitLabGlobalNotificationSettingLevel.GLOBAL)
-                .events("events")
+                .events(Map.of("key", "value"))
                 .notificationEmail("user@example.com")
                 .build();
     }
@@ -77,7 +79,7 @@ public final class NotificationSettingsCatalogFixtures {
     public static GitLabNotificationSetting notificationSetting() {
         return GitLabNotificationSettingBuilder.builder()
                 .level(GitLabNotificationSettingLevel.GLOBAL)
-                .events("events")
+                .events(Map.of("key", "value"))
                 .build();
     }
 

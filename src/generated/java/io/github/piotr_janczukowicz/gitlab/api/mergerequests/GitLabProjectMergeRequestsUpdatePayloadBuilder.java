@@ -11,6 +11,7 @@ public final class GitLabProjectMergeRequestsUpdatePayloadBuilder {
     private String targetBranch;
     private GitLabProjectMergeRequestsUpdateStateEvent stateEvent;
     private Boolean discussionLocked;
+    private Integer lockVersion;
     private Long assigneeId;
     private List<Long> assigneeIds;
     private List<Long> reviewerIds;
@@ -39,6 +40,7 @@ public final class GitLabProjectMergeRequestsUpdatePayloadBuilder {
                 .targetBranch(from.targetBranch())
                 .stateEvent(from.stateEvent())
                 .discussionLocked(from.discussionLocked())
+                .lockVersion(from.lockVersion())
                 .assigneeId(from.assigneeId())
                 .assigneeIds(from.assigneeIds())
                 .reviewerIds(from.reviewerIds())
@@ -73,6 +75,11 @@ public final class GitLabProjectMergeRequestsUpdatePayloadBuilder {
 
     public GitLabProjectMergeRequestsUpdatePayloadBuilder discussionLocked(final Boolean discussionLocked) {
         this.discussionLocked = discussionLocked;
+        return this;
+    }
+
+    public GitLabProjectMergeRequestsUpdatePayloadBuilder lockVersion(final Integer lockVersion) {
+        this.lockVersion = lockVersion;
         return this;
     }
 
@@ -152,6 +159,6 @@ public final class GitLabProjectMergeRequestsUpdatePayloadBuilder {
     }
 
     public GitLabProjectMergeRequestsUpdatePayload build() {
-        return new GitLabProjectMergeRequestsUpdatePayload(title, targetBranch, stateEvent, discussionLocked, assigneeId, assigneeIds, reviewerIds, description, labels, addLabels, removeLabels, milestoneId, milestone, removeSourceBranch, allowCollaboration, allowMaintainerToPush, squash, mergeAfter, approvalsBeforeMerge);
+        return new GitLabProjectMergeRequestsUpdatePayload(title, targetBranch, stateEvent, discussionLocked, lockVersion, assigneeId, assigneeIds, reviewerIds, description, labels, addLabels, removeLabels, milestoneId, milestone, removeSourceBranch, allowCollaboration, allowMaintainerToPush, squash, mergeAfter, approvalsBeforeMerge);
     }
 }

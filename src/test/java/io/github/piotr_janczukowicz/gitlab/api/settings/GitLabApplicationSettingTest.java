@@ -39,7 +39,8 @@ class GitLabApplicationSettingTest {
                 Arguments.of("zoekt", valid().zoekt(null)),
                 Arguments.of("other", valid().other(null)),
                 Arguments.of("otherMore", valid().otherMore(null)),
-                Arguments.of("otherFurther", valid().otherFurther(null)));
+                Arguments.of("otherFurther", valid().otherFurther(null)),
+                Arguments.of("otherAdditional", valid().otherAdditional(null)));
     }
 
     @MethodSource("requiredComponents")

@@ -55,6 +55,22 @@ class ProjectsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenMlMlflowArtifactsArtifactIsCopied() {
+        final GitLabMlMlflowArtifactsArtifact fixture = ProjectsCatalogFixtures.mlMlflowArtifactsArtifact();
+
+        assertThat(GitLabMlMlflowArtifactsArtifactBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenMlMlflowArtifactsArtifactsListIsCopied() {
+        final GitLabMlMlflowArtifactsArtifactsList fixture = ProjectsCatalogFixtures.mlMlflowArtifactsArtifactsList();
+
+        assertThat(GitLabMlMlflowArtifactsArtifactsListBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenMlMlflowExperimentIsCopied() {
         final GitLabMlMlflowExperiment fixture = ProjectsCatalogFixtures.mlMlflowExperiment();
 
@@ -213,16 +229,6 @@ class ProjectsCatalogFixturesTest {
         final GitLabProjectApprovalSettings fixture = ProjectsCatalogFixtures.projectApprovalSettings();
 
         assertThat(GitLabProjectApprovalSettingsBuilder.builder(fixture).build())
-                .isEqualTo(fixture);
-    }
-
-    @Test
-    void builder_shouldEqualTheFixture_whenProjectCallMlMlflowApiMlflowArtifactsArtifactsFilterIsCopied() {
-        final GitLabProjectCallMlMlflowApiMlflowArtifactsArtifactsFilter fixture =
-                ProjectsCatalogFixtures.projectCallMlMlflowApiMlflowArtifactsArtifactsFilter();
-
-        assertThat(GitLabProjectCallMlMlflowApiMlflowArtifactsArtifactsFilterBuilder.builder(fixture)
-                        .build())
                 .isEqualTo(fixture);
     }
 
@@ -449,6 +455,16 @@ class ProjectsCatalogFixturesTest {
         final GitLabProjectGetFilter fixture = ProjectsCatalogFixtures.projectGetFilter();
 
         assertThat(GitLabProjectGetFilterBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenProjectGetMlMlflowApiMlflowArtifactsArtifactsFilterIsCopied() {
+        final GitLabProjectGetMlMlflowApiMlflowArtifactsArtifactsFilter fixture =
+                ProjectsCatalogFixtures.projectGetMlMlflowApiMlflowArtifactsArtifactsFilter();
+
+        assertThat(GitLabProjectGetMlMlflowApiMlflowArtifactsArtifactsFilterBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
     }
 
     @Test

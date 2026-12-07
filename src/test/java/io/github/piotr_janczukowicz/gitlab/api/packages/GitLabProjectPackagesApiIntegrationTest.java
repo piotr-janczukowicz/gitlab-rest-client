@@ -48,6 +48,34 @@ class GitLabProjectPackagesApiIntegrationTest {
     }
 
     @Test
+    void callSwift_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/swift/package_scope/package_name",
+                GitLabApiStubSupport.noContent());
+
+        run(api -> api.callSwift("group/sub/project", "package_scope", "package_name"));
+
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/swift/package_scope/package_name");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/swift/package_scope/package_name");
+    }
+
+    @Test
+    void callSwift_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/swift/package_scope/package_name",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectPackagesApi> request =
+                api -> api.callSwift("group/sub/project", "package_scope", "package_name");
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/swift/package_scope/package_name");
+    }
+
+    @Test
     void callRpmRepodata_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 GET,

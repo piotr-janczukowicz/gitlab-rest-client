@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@Deprecated
 public record GitLabGroupLabelsUpdatePayload(
         @Nullable Long labelId,
         @Nullable String name,

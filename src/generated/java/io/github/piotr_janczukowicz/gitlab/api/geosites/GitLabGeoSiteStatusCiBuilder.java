@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoSiteStatusCiBuilder {
 
-    private String ciSecureFilesCount;
-    private String ciSecureFilesChecksumTotalCount;
-    private String ciSecureFilesChecksummedCount;
-    private String ciSecureFilesChecksumFailedCount;
-    private String ciSecureFilesSyncedCount;
-    private String ciSecureFilesFailedCount;
-    private String ciSecureFilesRegistryCount;
-    private String ciSecureFilesVerificationTotalCount;
-    private String ciSecureFilesVerifiedCount;
-    private String ciSecureFilesVerificationFailedCount;
-    private String ciSecureFilesOldestUnsyncedTime;
+    private Integer ciSecureFilesCount;
+    private Integer ciSecureFilesChecksumTotalCount;
+    private Integer ciSecureFilesChecksummedCount;
+    private Integer ciSecureFilesChecksumFailedCount;
+    private Integer ciSecureFilesSyncedCount;
+    private Integer ciSecureFilesFailedCount;
+    private Integer ciSecureFilesRegistryCount;
+    private Integer ciSecureFilesVerificationTotalCount;
+    private Integer ciSecureFilesVerifiedCount;
+    private Integer ciSecureFilesVerificationFailedCount;
+    private Integer ciSecureFilesOldestUnsyncedTime;
     private String ciSecureFilesSyncedInPercentage;
     private String ciSecureFilesVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoSiteStatusCiBuilder {
                 .ciSecureFilesVerifiedInPercentage(from.ciSecureFilesVerifiedInPercentage());
     }
 
-    public GitLabGeoSiteStatusCiBuilder ciSecureFilesCount(final String ciSecureFilesCount) {
+    public GitLabGeoSiteStatusCiBuilder ciSecureFilesCount(final Integer ciSecureFilesCount) {
         this.ciSecureFilesCount = ciSecureFilesCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusCiBuilder ciSecureFilesChecksumTotalCount(final String ciSecureFilesChecksumTotalCount) {
+    public GitLabGeoSiteStatusCiBuilder ciSecureFilesChecksumTotalCount(final Integer ciSecureFilesChecksumTotalCount) {
         this.ciSecureFilesChecksumTotalCount = ciSecureFilesChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusCiBuilder ciSecureFilesChecksummedCount(final String ciSecureFilesChecksummedCount) {
+    public GitLabGeoSiteStatusCiBuilder ciSecureFilesChecksummedCount(final Integer ciSecureFilesChecksummedCount) {
         this.ciSecureFilesChecksummedCount = ciSecureFilesChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusCiBuilder ciSecureFilesChecksumFailedCount(final String ciSecureFilesChecksumFailedCount) {
+    public GitLabGeoSiteStatusCiBuilder ciSecureFilesChecksumFailedCount(final Integer ciSecureFilesChecksumFailedCount) {
         this.ciSecureFilesChecksumFailedCount = ciSecureFilesChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusCiBuilder ciSecureFilesSyncedCount(final String ciSecureFilesSyncedCount) {
+    public GitLabGeoSiteStatusCiBuilder ciSecureFilesSyncedCount(final Integer ciSecureFilesSyncedCount) {
         this.ciSecureFilesSyncedCount = ciSecureFilesSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusCiBuilder ciSecureFilesFailedCount(final String ciSecureFilesFailedCount) {
+    public GitLabGeoSiteStatusCiBuilder ciSecureFilesFailedCount(final Integer ciSecureFilesFailedCount) {
         this.ciSecureFilesFailedCount = ciSecureFilesFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusCiBuilder ciSecureFilesRegistryCount(final String ciSecureFilesRegistryCount) {
+    public GitLabGeoSiteStatusCiBuilder ciSecureFilesRegistryCount(final Integer ciSecureFilesRegistryCount) {
         this.ciSecureFilesRegistryCount = ciSecureFilesRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusCiBuilder ciSecureFilesVerificationTotalCount(final String ciSecureFilesVerificationTotalCount) {
+    public GitLabGeoSiteStatusCiBuilder ciSecureFilesVerificationTotalCount(final Integer ciSecureFilesVerificationTotalCount) {
         this.ciSecureFilesVerificationTotalCount = ciSecureFilesVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusCiBuilder ciSecureFilesVerifiedCount(final String ciSecureFilesVerifiedCount) {
+    public GitLabGeoSiteStatusCiBuilder ciSecureFilesVerifiedCount(final Integer ciSecureFilesVerifiedCount) {
         this.ciSecureFilesVerifiedCount = ciSecureFilesVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusCiBuilder ciSecureFilesVerificationFailedCount(final String ciSecureFilesVerificationFailedCount) {
+    public GitLabGeoSiteStatusCiBuilder ciSecureFilesVerificationFailedCount(final Integer ciSecureFilesVerificationFailedCount) {
         this.ciSecureFilesVerificationFailedCount = ciSecureFilesVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusCiBuilder ciSecureFilesOldestUnsyncedTime(final String ciSecureFilesOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusCiBuilder ciSecureFilesOldestUnsyncedTime(final Integer ciSecureFilesOldestUnsyncedTime) {
         this.ciSecureFilesOldestUnsyncedTime = ciSecureFilesOldestUnsyncedTime;
         return this;
     }

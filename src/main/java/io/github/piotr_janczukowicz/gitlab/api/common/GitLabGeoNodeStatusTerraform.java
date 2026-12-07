@@ -5,16 +5,16 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabGeoNodeStatusTerraform(
-        @Nullable String terraformStateVersionsCount,
-        @Nullable String terraformStateVersionsChecksumTotalCount,
-        @Nullable String terraformStateVersionsChecksummedCount,
-        @Nullable String terraformStateVersionsChecksumFailedCount,
-        @Nullable String terraformStateVersionsSyncedCount,
-        @Nullable String terraformStateVersionsFailedCount,
-        @Nullable String terraformStateVersionsRegistryCount,
-        @Nullable String terraformStateVersionsVerificationTotalCount,
-        @Nullable String terraformStateVersionsVerifiedCount,
-        @Nullable String terraformStateVersionsVerificationFailedCount,
-        @Nullable String terraformStateVersionsOldestUnsyncedTime,
+        @Nullable Integer terraformStateVersionsCount,
+        @Nullable Integer terraformStateVersionsChecksumTotalCount,
+        @Nullable Integer terraformStateVersionsChecksummedCount,
+        @Nullable Integer terraformStateVersionsChecksumFailedCount,
+        @Nullable Integer terraformStateVersionsSyncedCount,
+        @Nullable Integer terraformStateVersionsFailedCount,
+        @Nullable Integer terraformStateVersionsRegistryCount,
+        @Nullable Integer terraformStateVersionsVerificationTotalCount,
+        @Nullable Integer terraformStateVersionsVerifiedCount,
+        @Nullable Integer terraformStateVersionsVerificationFailedCount,
+        @Nullable Integer terraformStateVersionsOldestUnsyncedTime,
         @Nullable String terraformStateVersionsSyncedInPercentage,
         @Nullable String terraformStateVersionsVerifiedInPercentage) {}

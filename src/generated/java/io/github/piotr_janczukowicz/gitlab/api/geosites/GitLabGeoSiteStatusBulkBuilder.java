@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoSiteStatusBulkBuilder {
 
-    private String bulkImportExportUploadUploadsCount;
-    private String bulkImportExportUploadUploadsChecksumTotalCount;
-    private String bulkImportExportUploadUploadsChecksummedCount;
-    private String bulkImportExportUploadUploadsChecksumFailedCount;
-    private String bulkImportExportUploadUploadsSyncedCount;
-    private String bulkImportExportUploadUploadsFailedCount;
-    private String bulkImportExportUploadUploadsRegistryCount;
-    private String bulkImportExportUploadUploadsVerificationTotalCount;
-    private String bulkImportExportUploadUploadsVerifiedCount;
-    private String bulkImportExportUploadUploadsVerificationFailedCount;
-    private String bulkImportExportUploadUploadsOldestUnsyncedTime;
+    private Integer bulkImportExportUploadUploadsCount;
+    private Integer bulkImportExportUploadUploadsChecksumTotalCount;
+    private Integer bulkImportExportUploadUploadsChecksummedCount;
+    private Integer bulkImportExportUploadUploadsChecksumFailedCount;
+    private Integer bulkImportExportUploadUploadsSyncedCount;
+    private Integer bulkImportExportUploadUploadsFailedCount;
+    private Integer bulkImportExportUploadUploadsRegistryCount;
+    private Integer bulkImportExportUploadUploadsVerificationTotalCount;
+    private Integer bulkImportExportUploadUploadsVerifiedCount;
+    private Integer bulkImportExportUploadUploadsVerificationFailedCount;
+    private Integer bulkImportExportUploadUploadsOldestUnsyncedTime;
     private String bulkImportExportUploadUploadsSyncedInPercentage;
     private String bulkImportExportUploadUploadsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoSiteStatusBulkBuilder {
                 .bulkImportExportUploadUploadsVerifiedInPercentage(from.bulkImportExportUploadUploadsVerifiedInPercentage());
     }
 
-    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsCount(final String bulkImportExportUploadUploadsCount) {
+    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsCount(final Integer bulkImportExportUploadUploadsCount) {
         this.bulkImportExportUploadUploadsCount = bulkImportExportUploadUploadsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsChecksumTotalCount(final String bulkImportExportUploadUploadsChecksumTotalCount) {
+    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsChecksumTotalCount(final Integer bulkImportExportUploadUploadsChecksumTotalCount) {
         this.bulkImportExportUploadUploadsChecksumTotalCount = bulkImportExportUploadUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsChecksummedCount(final String bulkImportExportUploadUploadsChecksummedCount) {
+    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsChecksummedCount(final Integer bulkImportExportUploadUploadsChecksummedCount) {
         this.bulkImportExportUploadUploadsChecksummedCount = bulkImportExportUploadUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsChecksumFailedCount(final String bulkImportExportUploadUploadsChecksumFailedCount) {
+    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsChecksumFailedCount(final Integer bulkImportExportUploadUploadsChecksumFailedCount) {
         this.bulkImportExportUploadUploadsChecksumFailedCount = bulkImportExportUploadUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsSyncedCount(final String bulkImportExportUploadUploadsSyncedCount) {
+    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsSyncedCount(final Integer bulkImportExportUploadUploadsSyncedCount) {
         this.bulkImportExportUploadUploadsSyncedCount = bulkImportExportUploadUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsFailedCount(final String bulkImportExportUploadUploadsFailedCount) {
+    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsFailedCount(final Integer bulkImportExportUploadUploadsFailedCount) {
         this.bulkImportExportUploadUploadsFailedCount = bulkImportExportUploadUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsRegistryCount(final String bulkImportExportUploadUploadsRegistryCount) {
+    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsRegistryCount(final Integer bulkImportExportUploadUploadsRegistryCount) {
         this.bulkImportExportUploadUploadsRegistryCount = bulkImportExportUploadUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsVerificationTotalCount(final String bulkImportExportUploadUploadsVerificationTotalCount) {
+    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsVerificationTotalCount(final Integer bulkImportExportUploadUploadsVerificationTotalCount) {
         this.bulkImportExportUploadUploadsVerificationTotalCount = bulkImportExportUploadUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsVerifiedCount(final String bulkImportExportUploadUploadsVerifiedCount) {
+    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsVerifiedCount(final Integer bulkImportExportUploadUploadsVerifiedCount) {
         this.bulkImportExportUploadUploadsVerifiedCount = bulkImportExportUploadUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsVerificationFailedCount(final String bulkImportExportUploadUploadsVerificationFailedCount) {
+    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsVerificationFailedCount(final Integer bulkImportExportUploadUploadsVerificationFailedCount) {
         this.bulkImportExportUploadUploadsVerificationFailedCount = bulkImportExportUploadUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsOldestUnsyncedTime(final String bulkImportExportUploadUploadsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusBulkBuilder bulkImportExportUploadUploadsOldestUnsyncedTime(final Integer bulkImportExportUploadUploadsOldestUnsyncedTime) {
         this.bulkImportExportUploadUploadsOldestUnsyncedTime = bulkImportExportUploadUploadsOldestUnsyncedTime;
         return this;
     }

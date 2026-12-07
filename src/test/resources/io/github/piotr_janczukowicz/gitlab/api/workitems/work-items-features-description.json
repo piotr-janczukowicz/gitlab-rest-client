@@ -1,0 +1,27 @@
+{
+  "description": "Repellendus impedit et vel velit dignissimos.",
+  "description_html": "<p>Repellendus impedit et vel velit dignissimos.</p>",
+  "edited": true,
+  "last_edited_at": "2026-01-01T00:00:00Z",
+  "last_edited_by": {
+    "id": 3000000000,
+    "username": "admin",
+    "public_email": "john@example.com",
+    "name": "Administrator",
+    "state": "active",
+    "locked": true,
+    "avatar_url": "https://gravatar.com/avatar/1",
+    "avatar_path": "/user/avatar/28/The-Big-Lebowski-400-400.png",
+    "custom_attributes": [
+      {
+        "key": "foo",
+        "value": "bar"
+      }
+    ],
+    "web_url": "https://gitlab.example.com/root"
+  },
+  "task_completion_status": {
+    "count": 1,
+    "completed_count": 1
+  }
+}

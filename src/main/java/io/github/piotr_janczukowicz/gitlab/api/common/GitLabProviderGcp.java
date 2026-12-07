@@ -5,10 +5,10 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabProviderGcp(
-        @Nullable String clusterId,
+        @Nullable Long clusterId,
         @Nullable String statusName,
         @Nullable String gcpProjectId,
         @Nullable String zone,
         @Nullable String machineType,
-        @Nullable String numNodes,
+        @Nullable Integer numNodes,
         @Nullable String endpoint) {}

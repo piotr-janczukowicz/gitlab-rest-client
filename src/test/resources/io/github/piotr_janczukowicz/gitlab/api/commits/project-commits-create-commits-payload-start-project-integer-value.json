@@ -1,0 +1,22 @@
+{
+  "branch": "branch",
+  "commit_message": "commit_message",
+  "actions": [
+    {
+      "action": "create",
+      "file_path": "file_path",
+      "content": "content",
+      "encoding": "text",
+      "execute_filemode": true,
+      "last_commit_id": "last_commit_id",
+      "previous_path": "previous_path"
+    }
+  ],
+  "allow_empty": true,
+  "author_email": "author_email",
+  "author_name": "author_name",
+  "force": true,
+  "start_branch": "start_branch",
+  "start_project": 2,
+  "stats": true
+}

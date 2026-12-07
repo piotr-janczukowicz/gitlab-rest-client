@@ -160,7 +160,9 @@ public final class GitLabGroupLabelsApi extends GitLabResourceApi {
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
+     * @deprecated Deprecated in the API description.
      */
+    @Deprecated
     public GitLabGroupLabel update(final String id, final GitLabGroupLabelsUpdatePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
@@ -175,7 +177,9 @@ public final class GitLabGroupLabelsApi extends GitLabResourceApi {
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
+     * @deprecated Deprecated in the API description.
      */
+    @Deprecated
     public GitLabGroupLabel update(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
         return caller.fetch(put(LIST, id), GitLabGroupLabel.class);
@@ -191,7 +195,9 @@ public final class GitLabGroupLabelsApi extends GitLabResourceApi {
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
+     * @deprecated Deprecated in the API description.
      */
+    @Deprecated
     public Optional<GitLabGroupLabel> delete(final String id, final GitLabGroupLabelsDeleteFilter filter)
             throws IOException {
         requireNotBlank(id, PARAM_ID);

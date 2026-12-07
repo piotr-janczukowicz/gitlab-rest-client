@@ -18,7 +18,7 @@ public final class GitLabUserPathBuilder {
     private List<GitLabCustomAttribute> customAttributes;
     private String webUrl;
     private String statusTooltipHtml;
-    private String showStatus;
+    private Boolean showStatus;
     private String availability;
     private String path;
 
@@ -101,7 +101,7 @@ public final class GitLabUserPathBuilder {
         return this;
     }
 
-    public GitLabUserPathBuilder showStatus(final String showStatus) {
+    public GitLabUserPathBuilder showStatus(final Boolean showStatus) {
         this.showStatus = showStatus;
         return this;
     }

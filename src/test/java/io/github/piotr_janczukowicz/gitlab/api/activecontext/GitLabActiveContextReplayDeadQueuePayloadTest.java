@@ -10,14 +10,26 @@ import org.junit.jupiter.api.Test;
 class GitLabActiveContextReplayDeadQueuePayloadTest {
 
     @Test
-    void constructor_shouldRefuseNull_whenQueueIsNull() {
+    void constructor_shouldRefuseNull_whenSourceQueueIsNull() {
         final GitLabActiveContextReplayDeadQueuePayloadBuilder builder =
                 GitLabActiveContextReplayDeadQueuePayloadBuilder.builder(
                                 ActiveContextCatalogFixtures.activeContextReplayDeadQueuePayload())
-                        .queue(null);
+                        .sourceQueue(null);
 
         final Throwable thrown = catchThrowable(builder::build);
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("queue");
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("sourceQueue");
+    }
+
+    @Test
+    void constructor_shouldRefuseNull_whenTargetQueueIsNull() {
+        final GitLabActiveContextReplayDeadQueuePayloadBuilder builder =
+                GitLabActiveContextReplayDeadQueuePayloadBuilder.builder(
+                                ActiveContextCatalogFixtures.activeContextReplayDeadQueuePayload())
+                        .targetQueue(null);
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("targetQueue");
     }
 }

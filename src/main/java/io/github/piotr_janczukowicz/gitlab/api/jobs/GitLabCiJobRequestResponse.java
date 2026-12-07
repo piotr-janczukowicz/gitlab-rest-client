@@ -2,18 +2,21 @@ package io.github.piotr_janczukowicz.gitlab.api.jobs;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
+import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabCiJobRequestResponse(
-        @Nullable String id,
+        @Nullable Long id,
         @Nullable String token,
-        @Nullable String allowGitFetch,
+        @Nullable String jobScopedRunnerToken,
+        @Nullable Boolean allowGitFetch,
         @Nullable GitLabCiJobRequestJobInfo jobInfo,
         @Nullable GitLabCiJobRequestGitInfo gitInfo,
         @Nullable GitLabCiJobRequestRunnerInfo runnerInfo,
-        @Nullable String inputs,
-        @Nullable String variables,
+
+        @Nullable List<Map<String, Object>> inputs,
+        @Nullable List<Map<String, Object>> variables,
         @Nullable List<GitLabCiJobRequestStep> steps,
         @Nullable List<GitLabCiJobRequestHook> hooks,
         @Nullable GitLabCiJobRequestImage image,
@@ -30,12 +33,13 @@ public record GitLabCiJobRequestResponse(
     /**
      * Describes this record without its secret.
      *
-     * @return text with {@code token}, {@code secrets} redacted
+     * @return text with {@code token}, {@code jobScopedRunnerToken}, {@code secrets} redacted
      */
     @Override
     public String toString() {
-        return "GitLabCiJobRequestResponse[id=" + id + ", token=<redacted>, allowGitFetch=" + allowGitFetch
-                + ", jobInfo=" + jobInfo + ", gitInfo=" + gitInfo + ", runnerInfo=" + runnerInfo + ", inputs=" + inputs
+        return "GitLabCiJobRequestResponse[id=" + id
+                + ", token=<redacted>, jobScopedRunnerToken=<redacted>, allowGitFetch=" + allowGitFetch + ", jobInfo="
+                + jobInfo + ", gitInfo=" + gitInfo + ", runnerInfo=" + runnerInfo + ", inputs=" + inputs
                 + ", variables=" + variables + ", steps=" + steps + ", hooks=" + hooks + ", image=" + image
                 + ", services=" + services + ", artifacts=" + artifacts + ", cache=" + cache + ", credentials="
                 + credentials + ", features=" + features + ", dependencies=" + dependencies + ", run=" + run

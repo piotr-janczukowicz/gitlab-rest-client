@@ -32,17 +32,17 @@ class GitLabDatabaseDictionaryApiIntegrationTest {
     void listTables_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 GET,
-                "/api/v4/databases/main/dictionary/tables",
+                "/api/v4/databases/ci/dictionary/tables",
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabDictionaryTable.class, "dictionary-table.json") + "]"));
 
         final List<GitLabDictionaryTable> result =
-                call(api -> api.listTables(GitLabDatabaseDictionaryListTablesDatabaseName.MAIN));
+                call(api -> api.listTables(GitLabDatabaseDictionaryListTablesDatabaseName.CI));
 
         assertThat(result).containsExactly(DatabaseDictionaryCatalogFixtures.dictionaryTable());
-        HTTP.verifyRequested(GET, "/api/v4/databases/main/dictionary/tables");
-        HTTP.verifyNoQueryParam(GET, "/api/v4/databases/main/dictionary/tables", "table_size");
-        HTTP.verifyAbsentBody(GET, "/api/v4/databases/main/dictionary/tables");
+        HTTP.verifyRequested(GET, "/api/v4/databases/ci/dictionary/tables");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/databases/ci/dictionary/tables", "table_size");
+        HTTP.verifyAbsentBody(GET, "/api/v4/databases/ci/dictionary/tables");
     }
 
     @Test

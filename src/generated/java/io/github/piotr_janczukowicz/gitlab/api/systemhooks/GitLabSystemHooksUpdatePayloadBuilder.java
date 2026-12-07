@@ -16,6 +16,8 @@ public final class GitLabSystemHooksUpdatePayloadBuilder {
     private Boolean mergeRequestsEvents;
     private Boolean repositoryUpdateEvents;
     private Boolean enableSslVerification;
+    private Boolean logSuccessfulDeliveries;
+    private Boolean logFailedDeliveries;
     private String pushEventsBranchFilter;
     private GitLabSystemHooksUpdateBranchFilterStrategy branchFilterStrategy;
     private String customWebhookTemplate;
@@ -40,6 +42,8 @@ public final class GitLabSystemHooksUpdatePayloadBuilder {
                 .mergeRequestsEvents(from.mergeRequestsEvents())
                 .repositoryUpdateEvents(from.repositoryUpdateEvents())
                 .enableSslVerification(from.enableSslVerification())
+                .logSuccessfulDeliveries(from.logSuccessfulDeliveries())
+                .logFailedDeliveries(from.logFailedDeliveries())
                 .pushEventsBranchFilter(from.pushEventsBranchFilter())
                 .branchFilterStrategy(from.branchFilterStrategy())
                 .customWebhookTemplate(from.customWebhookTemplate())
@@ -97,6 +101,16 @@ public final class GitLabSystemHooksUpdatePayloadBuilder {
         return this;
     }
 
+    public GitLabSystemHooksUpdatePayloadBuilder logSuccessfulDeliveries(final Boolean logSuccessfulDeliveries) {
+        this.logSuccessfulDeliveries = logSuccessfulDeliveries;
+        return this;
+    }
+
+    public GitLabSystemHooksUpdatePayloadBuilder logFailedDeliveries(final Boolean logFailedDeliveries) {
+        this.logFailedDeliveries = logFailedDeliveries;
+        return this;
+    }
+
     public GitLabSystemHooksUpdatePayloadBuilder pushEventsBranchFilter(final String pushEventsBranchFilter) {
         this.pushEventsBranchFilter = pushEventsBranchFilter;
         return this;
@@ -123,6 +137,6 @@ public final class GitLabSystemHooksUpdatePayloadBuilder {
     }
 
     public GitLabSystemHooksUpdatePayload build() {
-        return new GitLabSystemHooksUpdatePayload(url, name, description, token, signingToken, pushEvents, tagPushEvents, mergeRequestsEvents, repositoryUpdateEvents, enableSslVerification, pushEventsBranchFilter, branchFilterStrategy, customWebhookTemplate, urlVariables, customHeaders);
+        return new GitLabSystemHooksUpdatePayload(url, name, description, token, signingToken, pushEvents, tagPushEvents, mergeRequestsEvents, repositoryUpdateEvents, enableSslVerification, logSuccessfulDeliveries, logFailedDeliveries, pushEventsBranchFilter, branchFilterStrategy, customWebhookTemplate, urlVariables, customHeaders);
     }
 }

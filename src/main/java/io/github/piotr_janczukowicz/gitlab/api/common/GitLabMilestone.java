@@ -16,7 +16,6 @@ public record GitLabMilestone(
         @Nullable String title,
         @Nullable String description,
         @Nullable GitLabMilestoneState state,
-
         @Nullable Instant createdAt,
         @Nullable Instant updatedAt,
         @Nullable LocalDate dueDate,

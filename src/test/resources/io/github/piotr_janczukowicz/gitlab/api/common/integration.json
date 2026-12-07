@@ -24,5 +24,8 @@
   "vulnerability_events": true,
   "properties": {
     "key": "value"
+  },
+  "filter": {
+    "key": "value"
   }
 }

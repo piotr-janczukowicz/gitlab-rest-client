@@ -1,23 +1,23 @@
 {
-  "id": "id",
+  "id": 3000000000,
   "name": "name",
   "stage": "stage",
   "tag_list": [
     "docker"
   ],
-  "pipeline_id": "pipeline_id",
-  "project_id": "project_id",
+  "pipeline_id": 3000000000,
+  "project_id": 3000000000,
   "project_name": "project_name",
   "project_full_path": "project_full_path",
-  "namespace_id": "namespace_id",
-  "root_namespace_id": "root_namespace_id",
-  "organization_id": "organization_id",
+  "namespace_id": 3000000000,
+  "root_namespace_id": 3000000000,
+  "organization_id": 3000000000,
   "instance_id": "instance_id",
   "instance_uuid": "instance_uuid",
-  "user_id": "user_id",
-  "scoped_user_id": "scoped_user_id",
-  "time_in_queue_seconds": "time_in_queue_seconds",
+  "user_id": 3000000000,
+  "scoped_user_id": 3000000000,
+  "time_in_queue_seconds": 1,
   "project_jobs_running_on_instance_runners_count": "project_jobs_running_on_instance_runners_count",
-  "queue_size": "queue_size",
-  "queue_depth": "queue_depth"
+  "queue_size": 3000000000,
+  "queue_depth": 1
 }

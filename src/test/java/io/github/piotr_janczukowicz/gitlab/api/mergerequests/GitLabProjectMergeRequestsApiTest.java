@@ -131,16 +131,20 @@ class GitLabProjectMergeRequestsApiTest {
     }
 
     @Test
-    void createBlock_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void createBlock_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(GitLabMergeRequestDependency.class, "merge-request-dependency.json")));
 
-        api().createBlock(
+        final GitLabMergeRequestDependency result = api().createBlock(
                         "group/sub/project",
                         3_000_000_000L,
                         MergeRequestsCatalogFixtures.projectMergeRequestsCreateBlockPayload());
-
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(MergeRequestsCatalogFixtures.mergeRequestDependency());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"blocking_merge_request_id\":");
@@ -184,13 +188,17 @@ class GitLabProjectMergeRequestsApiTest {
     }
 
     @Test
-    void createBlockWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void createBlockWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(GitLabMergeRequestDependency.class, "merge-request-dependency.json")));
 
-        api().createBlock("group/sub/project", 3_000_000_000L);
-
+        final GitLabMergeRequestDependency result = api().createBlock("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(MergeRequestsCatalogFixtures.mergeRequestDependency());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -218,13 +226,18 @@ class GitLabProjectMergeRequestsApiTest {
     }
 
     @Test
-    void callBlock_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void getBlock_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(GitLabMergeRequestDependency.class, "merge-request-dependency.json")));
 
-        api().callBlock("group/sub/project", 3_000_000_000L, 3_000_000_000L);
-
+        final Optional<GitLabMergeRequestDependency> result =
+                api().getBlock("group/sub/project", 3_000_000_000L, 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).contains(MergeRequestsCatalogFixtures.mergeRequestDependency());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/blocks/3000000000");
@@ -233,21 +246,21 @@ class GitLabProjectMergeRequestsApiTest {
     }
 
     @Test
-    void callBlock_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void getBlock_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Throwable thrown =
-                catchThrowable(() -> api().callBlock("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+        final Optional<GitLabMergeRequestDependency> result =
+                api().getBlock("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", " "})
-    void callBlock_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+    void getBlock_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
         final GitLabProjectMergeRequestsApi api = api();
 
-        final Throwable thrown = catchThrowable(() -> api.callBlock(value, 3_000_000_000L, 3_000_000_000L));
+        final Throwable thrown = catchThrowable(() -> api.getBlock(value, 3_000_000_000L, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
         GitLabApiTestClients.verifyNoRequest(transport);

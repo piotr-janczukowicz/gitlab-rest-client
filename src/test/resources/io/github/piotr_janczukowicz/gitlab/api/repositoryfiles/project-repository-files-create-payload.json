@@ -1,0 +1,10 @@
+{
+  "branch": "branch",
+  "commit_message": "commit_message",
+  "content": "content",
+  "author_email": "author_email",
+  "author_name": "author_name",
+  "encoding": "text",
+  "execute_filemode": true,
+  "start_branch": "start_branch"
+}

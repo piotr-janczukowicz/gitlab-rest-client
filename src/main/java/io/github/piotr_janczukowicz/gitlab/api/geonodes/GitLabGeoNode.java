@@ -23,6 +23,7 @@ public record GitLabGeoNode(
         @Nullable List<Long> selectiveSyncNamespaceIds,
         @Nullable List<Long> selectiveSyncOrganizationIds,
         @Nullable Integer minimumReverificationInterval,
+        @Nullable Integer blobDownloadTimeout,
         @Nullable Integer checksumMismatchReportThreshold,
         @Nullable Integer checksumMismatchSelfHealCooldownMinutes,
         @Nullable Boolean syncObjectStorage,

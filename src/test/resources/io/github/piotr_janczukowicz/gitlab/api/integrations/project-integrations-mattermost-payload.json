@@ -34,5 +34,8 @@
   "work_item_events": true,
   "confidential_work_item_events": true,
   "vulnerability_events": true,
-  "use_inherited_settings": true
+  "use_inherited_settings": true,
+  "filter": {
+    "key": "value"
+  }
 }

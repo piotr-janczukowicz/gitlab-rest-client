@@ -3,6 +3,8 @@ package io.github.piotr_janczukowicz.gitlab.api.integrations;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.github.piotr_janczukowicz.util.MapUtils;
+import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -14,6 +16,7 @@ public record GitLabProjectIntegrationsTelegramPayload(
         @Nullable Boolean notifyOnlyBrokenPipelines,
         @Nullable Boolean notifyOnlyWhenPipelineStatusChanges,
         @Nullable String branchesToBeNotified,
+        @Nullable Boolean disableLinkPreviews,
         @Nullable Boolean pushEvents,
         @Nullable Boolean issuesEvents,
         @Nullable Boolean confidentialIssuesEvents,
@@ -27,10 +30,13 @@ public record GitLabProjectIntegrationsTelegramPayload(
         @Nullable Boolean workItemEvents,
         @Nullable Boolean confidentialWorkItemEvents,
         @Nullable Boolean vulnerabilityEvents,
-        @Nullable Boolean useInheritedSettings) {
+        @Nullable Boolean useInheritedSettings,
+
+        @Nullable Map<String, Object> filter) {
     public GitLabProjectIntegrationsTelegramPayload {
         requireNonNull(token, "token");
         requireNonNull(room, "room");
+        filter = MapUtils.deepCopy(filter);
     }
 
     /**
@@ -43,13 +49,13 @@ public record GitLabProjectIntegrationsTelegramPayload(
         return "GitLabProjectIntegrationsTelegramPayload[hostname=" + hostname + ", token=<redacted>, room=" + room
                 + ", thread=" + thread + ", notifyOnlyBrokenPipelines=" + notifyOnlyBrokenPipelines
                 + ", notifyOnlyWhenPipelineStatusChanges=" + notifyOnlyWhenPipelineStatusChanges
-                + ", branchesToBeNotified=" + branchesToBeNotified + ", pushEvents=" + pushEvents + ", issuesEvents="
-                + issuesEvents + ", confidentialIssuesEvents=" + confidentialIssuesEvents + ", mergeRequestsEvents="
-                + mergeRequestsEvents + ", noteEvents=" + noteEvents + ", confidentialNoteEvents="
-                + confidentialNoteEvents + ", tagPushEvents=" + tagPushEvents + ", pipelineEvents=" + pipelineEvents
-                + ", wikiPageEvents=" + wikiPageEvents + ", incidentEvents=" + incidentEvents + ", workItemEvents="
-                + workItemEvents + ", confidentialWorkItemEvents=" + confidentialWorkItemEvents
-                + ", vulnerabilityEvents=" + vulnerabilityEvents + ", useInheritedSettings=" + useInheritedSettings
-                + "]";
+                + ", branchesToBeNotified=" + branchesToBeNotified + ", disableLinkPreviews=" + disableLinkPreviews
+                + ", pushEvents=" + pushEvents + ", issuesEvents=" + issuesEvents + ", confidentialIssuesEvents="
+                + confidentialIssuesEvents + ", mergeRequestsEvents=" + mergeRequestsEvents + ", noteEvents="
+                + noteEvents + ", confidentialNoteEvents=" + confidentialNoteEvents + ", tagPushEvents=" + tagPushEvents
+                + ", pipelineEvents=" + pipelineEvents + ", wikiPageEvents=" + wikiPageEvents + ", incidentEvents="
+                + incidentEvents + ", workItemEvents=" + workItemEvents + ", confidentialWorkItemEvents="
+                + confidentialWorkItemEvents + ", vulnerabilityEvents=" + vulnerabilityEvents
+                + ", useInheritedSettings=" + useInheritedSettings + ", filter=" + filter + "]";
     }
 }

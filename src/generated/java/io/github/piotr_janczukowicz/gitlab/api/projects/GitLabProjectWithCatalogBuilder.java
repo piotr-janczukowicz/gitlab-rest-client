@@ -165,8 +165,8 @@ public final class GitLabProjectWithCatalogBuilder {
     private Boolean onlyAllowMergeIfAllStatusChecksPassed;
     private Boolean allowPipelineTriggerApproveDeployment;
     private Boolean preventMergeWithoutJiraIssue;
-    private String autoDuoCodeReviewEnabled;
-    private String duoCodeReviewDecisionsEnabled;
+    private Boolean autoDuoCodeReviewEnabled;
+    private Boolean duoCodeReviewDecisionsEnabled;
     private Boolean duoCodeReviewLevelAllowed;
     private String duoCodeReviewDefaultLevel;
     private String reviewerAssignmentStrategy;
@@ -174,8 +174,8 @@ public final class GitLabProjectWithCatalogBuilder {
     private Boolean duoFoundationalFlowsEnabled;
     private Boolean duoScheduledAutomationsEnabled;
     private Boolean duoSastFpDetectionEnabled;
-    private String duoSecretDetectionFpEnabled;
-    private String duoDependencyBumpBreakingChangesEnabled;
+    private Boolean duoSecretDetectionFpEnabled;
+    private Boolean duoDependencyBumpBreakingChangesEnabled;
     private Boolean duoSastVrWorkflowEnabled;
     private Boolean webBasedCommitSigningEnabled;
     private Boolean sppRepositoryPipelineAccess;
@@ -1100,12 +1100,12 @@ public final class GitLabProjectWithCatalogBuilder {
         return this;
     }
 
-    public GitLabProjectWithCatalogBuilder autoDuoCodeReviewEnabled(final String autoDuoCodeReviewEnabled) {
+    public GitLabProjectWithCatalogBuilder autoDuoCodeReviewEnabled(final Boolean autoDuoCodeReviewEnabled) {
         this.autoDuoCodeReviewEnabled = autoDuoCodeReviewEnabled;
         return this;
     }
 
-    public GitLabProjectWithCatalogBuilder duoCodeReviewDecisionsEnabled(final String duoCodeReviewDecisionsEnabled) {
+    public GitLabProjectWithCatalogBuilder duoCodeReviewDecisionsEnabled(final Boolean duoCodeReviewDecisionsEnabled) {
         this.duoCodeReviewDecisionsEnabled = duoCodeReviewDecisionsEnabled;
         return this;
     }
@@ -1145,12 +1145,12 @@ public final class GitLabProjectWithCatalogBuilder {
         return this;
     }
 
-    public GitLabProjectWithCatalogBuilder duoSecretDetectionFpEnabled(final String duoSecretDetectionFpEnabled) {
+    public GitLabProjectWithCatalogBuilder duoSecretDetectionFpEnabled(final Boolean duoSecretDetectionFpEnabled) {
         this.duoSecretDetectionFpEnabled = duoSecretDetectionFpEnabled;
         return this;
     }
 
-    public GitLabProjectWithCatalogBuilder duoDependencyBumpBreakingChangesEnabled(final String duoDependencyBumpBreakingChangesEnabled) {
+    public GitLabProjectWithCatalogBuilder duoDependencyBumpBreakingChangesEnabled(final Boolean duoDependencyBumpBreakingChangesEnabled) {
         this.duoDependencyBumpBreakingChangesEnabled = duoDependencyBumpBreakingChangesEnabled;
         return this;
     }

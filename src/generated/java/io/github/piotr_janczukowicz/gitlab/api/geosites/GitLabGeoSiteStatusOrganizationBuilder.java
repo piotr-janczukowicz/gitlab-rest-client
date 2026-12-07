@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoSiteStatusOrganizationBuilder {
 
-    private String organizationDetailUploadsCount;
-    private String organizationDetailUploadsChecksumTotalCount;
-    private String organizationDetailUploadsChecksummedCount;
-    private String organizationDetailUploadsChecksumFailedCount;
-    private String organizationDetailUploadsSyncedCount;
-    private String organizationDetailUploadsFailedCount;
-    private String organizationDetailUploadsRegistryCount;
-    private String organizationDetailUploadsVerificationTotalCount;
-    private String organizationDetailUploadsVerifiedCount;
-    private String organizationDetailUploadsVerificationFailedCount;
-    private String organizationDetailUploadsOldestUnsyncedTime;
+    private Integer organizationDetailUploadsCount;
+    private Integer organizationDetailUploadsChecksumTotalCount;
+    private Integer organizationDetailUploadsChecksummedCount;
+    private Integer organizationDetailUploadsChecksumFailedCount;
+    private Integer organizationDetailUploadsSyncedCount;
+    private Integer organizationDetailUploadsFailedCount;
+    private Integer organizationDetailUploadsRegistryCount;
+    private Integer organizationDetailUploadsVerificationTotalCount;
+    private Integer organizationDetailUploadsVerifiedCount;
+    private Integer organizationDetailUploadsVerificationFailedCount;
+    private Integer organizationDetailUploadsOldestUnsyncedTime;
     private String organizationDetailUploadsSyncedInPercentage;
     private String organizationDetailUploadsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoSiteStatusOrganizationBuilder {
                 .organizationDetailUploadsVerifiedInPercentage(from.organizationDetailUploadsVerifiedInPercentage());
     }
 
-    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsCount(final String organizationDetailUploadsCount) {
+    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsCount(final Integer organizationDetailUploadsCount) {
         this.organizationDetailUploadsCount = organizationDetailUploadsCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsChecksumTotalCount(final String organizationDetailUploadsChecksumTotalCount) {
+    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsChecksumTotalCount(final Integer organizationDetailUploadsChecksumTotalCount) {
         this.organizationDetailUploadsChecksumTotalCount = organizationDetailUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsChecksummedCount(final String organizationDetailUploadsChecksummedCount) {
+    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsChecksummedCount(final Integer organizationDetailUploadsChecksummedCount) {
         this.organizationDetailUploadsChecksummedCount = organizationDetailUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsChecksumFailedCount(final String organizationDetailUploadsChecksumFailedCount) {
+    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsChecksumFailedCount(final Integer organizationDetailUploadsChecksumFailedCount) {
         this.organizationDetailUploadsChecksumFailedCount = organizationDetailUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsSyncedCount(final String organizationDetailUploadsSyncedCount) {
+    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsSyncedCount(final Integer organizationDetailUploadsSyncedCount) {
         this.organizationDetailUploadsSyncedCount = organizationDetailUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsFailedCount(final String organizationDetailUploadsFailedCount) {
+    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsFailedCount(final Integer organizationDetailUploadsFailedCount) {
         this.organizationDetailUploadsFailedCount = organizationDetailUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsRegistryCount(final String organizationDetailUploadsRegistryCount) {
+    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsRegistryCount(final Integer organizationDetailUploadsRegistryCount) {
         this.organizationDetailUploadsRegistryCount = organizationDetailUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsVerificationTotalCount(final String organizationDetailUploadsVerificationTotalCount) {
+    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsVerificationTotalCount(final Integer organizationDetailUploadsVerificationTotalCount) {
         this.organizationDetailUploadsVerificationTotalCount = organizationDetailUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsVerifiedCount(final String organizationDetailUploadsVerifiedCount) {
+    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsVerifiedCount(final Integer organizationDetailUploadsVerifiedCount) {
         this.organizationDetailUploadsVerifiedCount = organizationDetailUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsVerificationFailedCount(final String organizationDetailUploadsVerificationFailedCount) {
+    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsVerificationFailedCount(final Integer organizationDetailUploadsVerificationFailedCount) {
         this.organizationDetailUploadsVerificationFailedCount = organizationDetailUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsOldestUnsyncedTime(final String organizationDetailUploadsOldestUnsyncedTime) {
+    public GitLabGeoSiteStatusOrganizationBuilder organizationDetailUploadsOldestUnsyncedTime(final Integer organizationDetailUploadsOldestUnsyncedTime) {
         this.organizationDetailUploadsOldestUnsyncedTime = organizationDetailUploadsOldestUnsyncedTime;
         return this;
     }

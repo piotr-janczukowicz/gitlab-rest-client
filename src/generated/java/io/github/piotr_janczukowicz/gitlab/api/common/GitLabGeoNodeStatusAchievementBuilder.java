@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusAchievementBuilder {
 
-    private String achievementUploadsCount;
-    private String achievementUploadsChecksumTotalCount;
-    private String achievementUploadsChecksummedCount;
-    private String achievementUploadsChecksumFailedCount;
-    private String achievementUploadsSyncedCount;
-    private String achievementUploadsFailedCount;
-    private String achievementUploadsRegistryCount;
-    private String achievementUploadsVerificationTotalCount;
-    private String achievementUploadsVerifiedCount;
-    private String achievementUploadsVerificationFailedCount;
-    private String achievementUploadsOldestUnsyncedTime;
+    private Integer achievementUploadsCount;
+    private Integer achievementUploadsChecksumTotalCount;
+    private Integer achievementUploadsChecksummedCount;
+    private Integer achievementUploadsChecksumFailedCount;
+    private Integer achievementUploadsSyncedCount;
+    private Integer achievementUploadsFailedCount;
+    private Integer achievementUploadsRegistryCount;
+    private Integer achievementUploadsVerificationTotalCount;
+    private Integer achievementUploadsVerifiedCount;
+    private Integer achievementUploadsVerificationFailedCount;
+    private Integer achievementUploadsOldestUnsyncedTime;
     private String achievementUploadsSyncedInPercentage;
     private String achievementUploadsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoNodeStatusAchievementBuilder {
                 .achievementUploadsVerifiedInPercentage(from.achievementUploadsVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsCount(final String achievementUploadsCount) {
+    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsCount(final Integer achievementUploadsCount) {
         this.achievementUploadsCount = achievementUploadsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsChecksumTotalCount(final String achievementUploadsChecksumTotalCount) {
+    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsChecksumTotalCount(final Integer achievementUploadsChecksumTotalCount) {
         this.achievementUploadsChecksumTotalCount = achievementUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsChecksummedCount(final String achievementUploadsChecksummedCount) {
+    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsChecksummedCount(final Integer achievementUploadsChecksummedCount) {
         this.achievementUploadsChecksummedCount = achievementUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsChecksumFailedCount(final String achievementUploadsChecksumFailedCount) {
+    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsChecksumFailedCount(final Integer achievementUploadsChecksumFailedCount) {
         this.achievementUploadsChecksumFailedCount = achievementUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsSyncedCount(final String achievementUploadsSyncedCount) {
+    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsSyncedCount(final Integer achievementUploadsSyncedCount) {
         this.achievementUploadsSyncedCount = achievementUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsFailedCount(final String achievementUploadsFailedCount) {
+    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsFailedCount(final Integer achievementUploadsFailedCount) {
         this.achievementUploadsFailedCount = achievementUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsRegistryCount(final String achievementUploadsRegistryCount) {
+    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsRegistryCount(final Integer achievementUploadsRegistryCount) {
         this.achievementUploadsRegistryCount = achievementUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsVerificationTotalCount(final String achievementUploadsVerificationTotalCount) {
+    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsVerificationTotalCount(final Integer achievementUploadsVerificationTotalCount) {
         this.achievementUploadsVerificationTotalCount = achievementUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsVerifiedCount(final String achievementUploadsVerifiedCount) {
+    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsVerifiedCount(final Integer achievementUploadsVerifiedCount) {
         this.achievementUploadsVerifiedCount = achievementUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsVerificationFailedCount(final String achievementUploadsVerificationFailedCount) {
+    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsVerificationFailedCount(final Integer achievementUploadsVerificationFailedCount) {
         this.achievementUploadsVerificationFailedCount = achievementUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsOldestUnsyncedTime(final String achievementUploadsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusAchievementBuilder achievementUploadsOldestUnsyncedTime(final Integer achievementUploadsOldestUnsyncedTime) {
         this.achievementUploadsOldestUnsyncedTime = achievementUploadsOldestUnsyncedTime;
         return this;
     }

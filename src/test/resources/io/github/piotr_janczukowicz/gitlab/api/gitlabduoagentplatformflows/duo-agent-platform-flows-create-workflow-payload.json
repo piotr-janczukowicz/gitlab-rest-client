@@ -10,7 +10,7 @@
   "pre_approved_agent_privileges": [
     3000000000
   ],
-  "workflow_definition": "software_developer",
+  "workflow_definition": "developer/v1",
   "allow_agent_to_request_user": true,
   "image": "registry.gitlab.com/gitlab-org/duo-workflow/custom-image:latest",
   "source_branch": "main",

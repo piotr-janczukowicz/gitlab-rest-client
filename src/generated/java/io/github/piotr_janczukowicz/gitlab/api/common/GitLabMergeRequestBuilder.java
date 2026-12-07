@@ -74,6 +74,7 @@ public final class GitLabMergeRequestBuilder {
     private Boolean rebaseInProgress;
     private Integer divergedCommitsCount;
     private Boolean firstContribution;
+    private Integer lockVersion;
     private GitLabMergeRequestUser user;
 
     private GitLabMergeRequestBuilder() {}
@@ -151,6 +152,7 @@ public final class GitLabMergeRequestBuilder {
                 .rebaseInProgress(from.rebaseInProgress())
                 .divergedCommitsCount(from.divergedCommitsCount())
                 .firstContribution(from.firstContribution())
+                .lockVersion(from.lockVersion())
                 .user(from.user());
     }
 
@@ -489,12 +491,17 @@ public final class GitLabMergeRequestBuilder {
         return this;
     }
 
+    public GitLabMergeRequestBuilder lockVersion(final Integer lockVersion) {
+        this.lockVersion = lockVersion;
+        return this;
+    }
+
     public GitLabMergeRequestBuilder user(final GitLabMergeRequestUser user) {
         this.user = user;
         return this;
     }
 
     public GitLabMergeRequest build() {
-        return new GitLabMergeRequest(id, iid, projectId, title, description, state, createdAt, updatedAt, mergedBy, mergeUser, mergedAt, closedBy, closedAt, titleHtml, descriptionHtml, targetBranch, sourceBranch, userNotesCount, upvotes, downvotes, author, assignees, assignee, reviewers, sourceProjectId, targetProjectId, labels, draft, imported, importedFrom, workInProgress, milestone, mergeWhenPipelineSucceeds, mergeStatus, detailedMergeStatus, mergeAfter, sha, mergeCommitSha, squashCommitSha, discussionLocked, shouldRemoveSourceBranch, forceRemoveSourceBranch, preparedAt, allowCollaboration, allowMaintainerToPush, reference, references, webUrl, timeStats, squash, squashOnMerge, taskCompletionStatus, hasConflicts, blockingDiscussionsResolved, approvalsBeforeMerge, subscribed, changesCount, latestBuildStartedAt, latestBuildFinishedAt, firstDeployedToProductionAt, pipeline, headPipeline, diffRefs, mergeError, rebaseInProgress, divergedCommitsCount, firstContribution, user);
+        return new GitLabMergeRequest(id, iid, projectId, title, description, state, createdAt, updatedAt, mergedBy, mergeUser, mergedAt, closedBy, closedAt, titleHtml, descriptionHtml, targetBranch, sourceBranch, userNotesCount, upvotes, downvotes, author, assignees, assignee, reviewers, sourceProjectId, targetProjectId, labels, draft, imported, importedFrom, workInProgress, milestone, mergeWhenPipelineSucceeds, mergeStatus, detailedMergeStatus, mergeAfter, sha, mergeCommitSha, squashCommitSha, discussionLocked, shouldRemoveSourceBranch, forceRemoveSourceBranch, preparedAt, allowCollaboration, allowMaintainerToPush, reference, references, webUrl, timeStats, squash, squashOnMerge, taskCompletionStatus, hasConflicts, blockingDiscussionsResolved, approvalsBeforeMerge, subscribed, changesCount, latestBuildStartedAt, latestBuildFinishedAt, firstDeployedToProductionAt, pipeline, headPipeline, diffRefs, mergeError, rebaseInProgress, divergedCommitsCount, firstContribution, lockVersion, user);
     }
 }

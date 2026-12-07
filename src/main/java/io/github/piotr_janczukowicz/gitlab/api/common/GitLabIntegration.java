@@ -31,4 +31,5 @@ public record GitLabIntegration(
         @Nullable Boolean inherited,
         @Nullable Boolean vulnerabilityEvents,
 
-        @Nullable Map<String, Object> properties) {}
+        @Nullable Map<String, Object> properties,
+        @Nullable Map<String, Object> filter) {}

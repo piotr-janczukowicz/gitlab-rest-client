@@ -31,6 +31,7 @@ public final class GitLabIntegrationBuilder {
     private Boolean inherited;
     private Boolean vulnerabilityEvents;
     private Map<String, Object> properties;
+    private Map<String, Object> filter;
 
     private GitLabIntegrationBuilder() {}
 
@@ -63,7 +64,8 @@ public final class GitLabIntegrationBuilder {
                 .commentOnEventEnabled(from.commentOnEventEnabled())
                 .inherited(from.inherited())
                 .vulnerabilityEvents(from.vulnerabilityEvents())
-                .properties(from.properties());
+                .properties(from.properties())
+                .filter(from.filter());
     }
 
     public GitLabIntegrationBuilder id(final Long id) {
@@ -186,7 +188,12 @@ public final class GitLabIntegrationBuilder {
         return this;
     }
 
+    public GitLabIntegrationBuilder filter(final Map<String, Object> filter) {
+        this.filter = filter;
+        return this;
+    }
+
     public GitLabIntegration build() {
-        return new GitLabIntegration(id, title, slug, createdAt, updatedAt, active, commitEvents, pushEvents, issuesEvents, incidentEvents, alertEvents, confidentialIssuesEvents, mergeRequestsEvents, tagPushEvents, deploymentEvents, noteEvents, confidentialNoteEvents, pipelineEvents, wikiPageEvents, jobEvents, commentOnEventEnabled, inherited, vulnerabilityEvents, properties);
+        return new GitLabIntegration(id, title, slug, createdAt, updatedAt, active, commitEvents, pushEvents, issuesEvents, incidentEvents, alertEvents, confidentialIssuesEvents, mergeRequestsEvents, tagPushEvents, deploymentEvents, noteEvents, confidentialNoteEvents, pipelineEvents, wikiPageEvents, jobEvents, commentOnEventEnabled, inherited, vulnerabilityEvents, properties, filter);
     }
 }

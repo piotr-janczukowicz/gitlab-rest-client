@@ -27,6 +27,7 @@ public final class GitLabApplicationSettingBuilder {
     private GitLabApplicationSettingOther other;
     private GitLabApplicationSettingOtherMore otherMore;
     private GitLabApplicationSettingOtherFurther otherFurther;
+    private GitLabApplicationSettingOtherAdditional otherAdditional;
 
     private GitLabApplicationSettingBuilder() {}
 
@@ -57,7 +58,8 @@ public final class GitLabApplicationSettingBuilder {
                 .zoekt(from.zoekt())
                 .other(from.other())
                 .otherMore(from.otherMore())
-                .otherFurther(from.otherFurther());
+                .otherFurther(from.otherFurther())
+                .otherAdditional(from.otherAdditional());
     }
 
     public GitLabApplicationSettingBuilder allow(final GitLabApplicationSettingAllow allow) {
@@ -170,7 +172,12 @@ public final class GitLabApplicationSettingBuilder {
         return this;
     }
 
+    public GitLabApplicationSettingBuilder otherAdditional(final GitLabApplicationSettingOtherAdditional otherAdditional) {
+        this.otherAdditional = otherAdditional;
+        return this;
+    }
+
     public GitLabApplicationSetting build() {
-        return new GitLabApplicationSetting(allow, ci, container, defaultValue, external, lock, max, project, throttle, user, group, merge, users, runner, pipeline, global, duo, elasticsearch, zoekt, other, otherMore, otherFurther);
+        return new GitLabApplicationSetting(allow, ci, container, defaultValue, external, lock, max, project, throttle, user, group, merge, users, runner, pipeline, global, duo, elasticsearch, zoekt, other, otherMore, otherFurther, otherAdditional);
     }
 }

@@ -13,6 +13,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiResetTokenResult;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerWithUuid;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCluster;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabContainerRegistryRepository;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroup;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroupRepositoryStorageMove;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIdentityDetail;
@@ -90,14 +91,17 @@ class GitLabGroupApiTest {
     }
 
     @Test
-    void createDependencyListExport_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void createDependencyListExport_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200, FileUtils.readString(GitLabDependencyListExport.class, "dependency-list-export.json")));
 
-        api().createDependencyListExport(
+        final GitLabDependencyListExport result = api().createDependencyListExport(
                         "group/sub/project", GroupsCatalogFixtures.groupCreateDependencyListExportPayload());
-
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.dependencyListExport());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"send_email\":");
@@ -158,13 +162,16 @@ class GitLabGroupApiTest {
     }
 
     @Test
-    void createDependencyListExportWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void createDependencyListExportWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200, FileUtils.readString(GitLabDependencyListExport.class, "dependency-list-export.json")));
 
-        api().createDependencyListExport("group/sub/project");
-
+        final GitLabDependencyListExport result = api().createDependencyListExport("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.dependencyListExport());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/groups/group%2Fsub%2Fproject/dependency_list_exports");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -4091,13 +4098,15 @@ class GitLabGroupApiTest {
     }
 
     @Test
-    void restore_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void restore_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
 
-        api().restore("group/sub/project");
-
+        final GitLabGroupDetail result = api().restore("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(GroupsCatalogFixtures.groupDetail());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/groups/group%2Fsub%2Fproject/restore");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -5002,13 +5011,16 @@ class GitLabGroupApiTest {
     }
 
     @Test
-    void transfer_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void transfer_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
 
-        api().transfer("group/sub/project", GroupsCatalogFixtures.groupTransferPayload());
-
+        final GitLabGroupDetail result =
+                api().transfer("group/sub/project", GroupsCatalogFixtures.groupTransferPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(GroupsCatalogFixtures.groupDetail());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/groups/group%2Fsub%2Fproject/transfer");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"group_id\":");
@@ -5049,13 +5061,15 @@ class GitLabGroupApiTest {
     }
 
     @Test
-    void transferWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
+    void transferWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
 
-        api().transfer("group/sub/project");
-
+        final GitLabGroupDetail result = api().transfer("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
         assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(GroupsCatalogFixtures.groupDetail());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/groups/group%2Fsub%2Fproject/transfer");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();

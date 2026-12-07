@@ -7,10 +7,10 @@ import java.util.List;
 public final class GitLabCiJobRequestImageBuilder {
 
     private String name;
-    private String entrypoint;
+    private List<String> entrypoint;
     private List<GitLabCiJobRequestPort> ports;
     private String executorOpts;
-    private String pullPolicy;
+    private List<String> pullPolicy;
 
     private GitLabCiJobRequestImageBuilder() {}
 
@@ -32,7 +32,7 @@ public final class GitLabCiJobRequestImageBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestImageBuilder entrypoint(final String entrypoint) {
+    public GitLabCiJobRequestImageBuilder entrypoint(final List<String> entrypoint) {
         this.entrypoint = entrypoint;
         return this;
     }
@@ -47,7 +47,7 @@ public final class GitLabCiJobRequestImageBuilder {
         return this;
     }
 
-    public GitLabCiJobRequestImageBuilder pullPolicy(final String pullPolicy) {
+    public GitLabCiJobRequestImageBuilder pullPolicy(final List<String> pullPolicy) {
         this.pullPolicy = pullPolicy;
         return this;
     }

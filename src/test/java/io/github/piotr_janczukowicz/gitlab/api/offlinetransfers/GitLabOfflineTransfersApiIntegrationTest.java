@@ -13,11 +13,11 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
-import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -33,14 +33,8 @@ class GitLabOfflineTransfersApiIntegrationTest {
         }
     }
 
-    private static void run(final IoConsumer<GitLabOfflineTransfersApi> request) throws IOException {
-        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
-            request.accept(new GitLabOfflineTransfersApi(GitLabCaller.of(client)));
-        }
-    }
-
     @Test
-    void list_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
+    void listExports_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
         final String base = GitLabApiStubSupport.baseUrl(HTTP);
         HTTP.stub(
                 GET,
@@ -52,7 +46,8 @@ class GitLabOfflineTransfersApiIntegrationTest {
                 GitLabApiStubSupport.okJson("["
                         + FileUtils.readString(GitLabImportOfflineExport.class, "import-offline-export.json") + "]"));
 
-        final List<GitLabImportOfflineExport> items = call(api -> api.list().all());
+        final List<GitLabImportOfflineExport> items =
+                call(api -> api.listExports().all());
 
         assertThat(items)
                 .containsExactly(
@@ -62,11 +57,17 @@ class GitLabOfflineTransfersApiIntegrationTest {
     }
 
     @Test
-    void createExports_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(POST, "/api/v4/offline_exports", GitLabApiStubSupport.noContent());
+    void createExports_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/offline_exports",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabImportOfflineExport.class, "import-offline-export.json")));
 
-        run(api -> api.createExports(OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsPayload()));
+        final GitLabImportOfflineExport result =
+                call(api -> api.createExports(OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsPayload()));
 
+        assertThat(result).isEqualTo(OfflineTransfersCatalogFixtures.importOfflineExport());
         HTTP.verifyRequested(POST, "/api/v4/offline_exports");
         HTTP.verifyBody(
                 POST,
@@ -78,34 +79,87 @@ class GitLabOfflineTransfersApiIntegrationTest {
     @Test
     void createExports_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/offline_exports", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabOfflineTransfersApi> request =
+        final IoFunction<GitLabOfflineTransfersApi, Object> request =
                 api -> api.createExports(OfflineTransfersCatalogFixtures.offlineTransfersCreateExportsPayload());
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Throwable thrown = catchThrowable(() -> call(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/offline_exports");
     }
 
     @Test
-    void call_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(GET, "/api/v4/offline_exports/3000000000", GitLabApiStubSupport.noContent());
+    void cancel_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/offline_exports/3000000000/cancel",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabImportOfflineExport.class, "import-offline-export.json")));
 
-        run(api -> api.call(3_000_000_000L));
+        final GitLabImportOfflineExport result = call(api -> api.cancel(3_000_000_000L));
 
+        assertThat(result).isEqualTo(OfflineTransfersCatalogFixtures.importOfflineExport());
+        HTTP.verifyRequested(POST, "/api/v4/offline_exports/3000000000/cancel");
+        HTTP.verifyAbsentBody(POST, "/api/v4/offline_exports/3000000000/cancel");
+    }
+
+    @Test
+    void cancel_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/offline_exports/3000000000/cancel", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabOfflineTransfersApi, Object> request = api -> api.cancel(3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/offline_exports/3000000000/cancel");
+    }
+
+    @Test
+    void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                GET,
+                "/api/v4/offline_exports/3000000000",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabImportOfflineExport.class, "import-offline-export.json")));
+
+        final Optional<GitLabImportOfflineExport> result = call(api -> api.get(3_000_000_000L));
+
+        assertThat(result).contains(OfflineTransfersCatalogFixtures.importOfflineExport());
         HTTP.verifyRequested(GET, "/api/v4/offline_exports/3000000000");
         HTTP.verifyAbsentBody(GET, "/api/v4/offline_exports/3000000000");
     }
 
     @Test
-    void call_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void get_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
         HTTP.stub(GET, "/api/v4/offline_exports/3000000000", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabOfflineTransfersApi> request = api -> api.call(3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        final Optional<GitLabImportOfflineExport> result = call(api -> api.get(3_000_000_000L));
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        assertThat(result).isEmpty();
         HTTP.verifyRequested(GET, "/api/v4/offline_exports/3000000000");
+    }
+
+    @Test
+    void listImports_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
+        HTTP.stub(
+                GET,
+                "/api/v4/offline_imports",
+                GitLabApiStubSupport.okJson("["
+                                + FileUtils.readString(GitLabImportOfflineImport.class, "import-offline-import.json")
+                                + "]")
+                        .header("Link", "<" + base + "/api/v4/offline_imports?page=2>; rel=\"next\""),
+                GitLabApiStubSupport.okJson("["
+                        + FileUtils.readString(GitLabImportOfflineImport.class, "import-offline-import.json") + "]"));
+
+        final List<GitLabImportOfflineImport> items =
+                call(api -> api.listImports().all());
+
+        assertThat(items)
+                .containsExactly(
+                        OfflineTransfersCatalogFixtures.importOfflineImport(),
+                        OfflineTransfersCatalogFixtures.importOfflineImport());
+        HTTP.verifyRequested(GET, "/api/v4/offline_imports", 2);
     }
 
     @Test

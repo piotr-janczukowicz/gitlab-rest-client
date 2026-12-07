@@ -202,6 +202,11 @@
   "lock_resource_access_token_notify_inherited": "lock_resource_access_token_notify_inherited",
   "lock_memberships_to_ldap": "lock_memberships_to_ldap",
   "lock_model_prompt_cache_enabled": "lock_model_prompt_cache_enabled",
+  "lock_ai_governance_enabled": true,
+  "lock_ai_audit_events_storage_enabled": true,
+  "lock_ai_governance_dap_dashboard_enabled": true,
+  "lock_ai_governance_external_agents_dashboard_enabled": true,
+  "lock_ai_governance_mcp_auditing_enabled": true,
   "throttle_authenticated_api_enabled": "throttle_authenticated_api_enabled",
   "throttle_authenticated_api_period_in_seconds": "throttle_authenticated_api_period_in_seconds",
   "throttle_authenticated_api_requests_per_period": "throttle_authenticated_api_requests_per_period",
@@ -870,5 +875,14 @@
   "fetch_observability_alerts_from_cloud": "fetch_observability_alerts_from_cloud",
   "elastic_migration_worker_enabled": "elastic_migration_worker_enabled",
   "display_gitlab_credits_user_data": "display_gitlab_credits_user_data",
-  "vac_project_ids_raw": "vac_project_ids_raw"
+  "vac_project_ids_raw": "vac_project_ids_raw",
+  "participant_walk_seconds_limit": 1,
+  "repository_read_request_limit": 1,
+  "repository_read_request_limit_unauthenticated": 1,
+  "repository_read_request_limit_unauthenticated_per_namespace": 1,
+  "ai_governance_enabled": true,
+  "ai_audit_events_storage_enabled": true,
+  "ai_governance_dap_dashboard_enabled": true,
+  "ai_governance_external_agents_dashboard_enabled": true,
+  "ai_governance_mcp_auditing_enabled": true
 }

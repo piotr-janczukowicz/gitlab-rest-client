@@ -34,6 +34,8 @@ public record GitLabGroupWebhooksCreatePayload(
         @Nullable Boolean memberEvents,
         @Nullable Boolean vulnerabilityEvents,
         @Nullable Boolean enableSslVerification,
+        @Nullable Boolean logSuccessfulDeliveries,
+        @Nullable Boolean logFailedDeliveries,
         @Nullable String token,
         @Nullable String signingToken,
         @Nullable String customWebhookTemplate,
@@ -65,8 +67,9 @@ public record GitLabGroupWebhooksCreatePayload(
                 + subgroupEvents + ", emojiEvents=" + emojiEvents + ", resourceAccessTokenEvents="
                 + resourceAccessTokenEvents + ", memberEvents=" + memberEvents + ", vulnerabilityEvents="
                 + vulnerabilityEvents + ", enableSslVerification=" + enableSslVerification
-                + ", token=<redacted>, signingToken=<redacted>, customWebhookTemplate=" + customWebhookTemplate
-                + ", branchFilterStrategy=" + branchFilterStrategy + ", duoFlowCallbackEnabled="
+                + ", logSuccessfulDeliveries=" + logSuccessfulDeliveries + ", logFailedDeliveries="
+                + logFailedDeliveries + ", token=<redacted>, signingToken=<redacted>, customWebhookTemplate="
+                + customWebhookTemplate + ", branchFilterStrategy=" + branchFilterStrategy + ", duoFlowCallbackEnabled="
                 + duoFlowCallbackEnabled + ", urlVariables=" + urlVariables + ", customHeaders=" + customHeaders + "]";
     }
 }

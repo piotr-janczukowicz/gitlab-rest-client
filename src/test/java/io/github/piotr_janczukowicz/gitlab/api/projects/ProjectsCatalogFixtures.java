@@ -71,6 +71,20 @@ public final class ProjectsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabMlMlflowArtifactsArtifact mlMlflowArtifactsArtifact() {
+        return GitLabMlMlflowArtifactsArtifactBuilder.builder()
+                .path("path")
+                .fileSize(3_000_000_000L)
+                .isDir(true)
+                .build();
+    }
+
+    public static GitLabMlMlflowArtifactsArtifactsList mlMlflowArtifactsArtifactsList() {
+        return GitLabMlMlflowArtifactsArtifactsListBuilder.builder()
+                .files(List.of(mlMlflowArtifactsArtifact()))
+                .build();
+    }
+
     public static GitLabMlMlflowExperiment mlMlflowExperiment() {
         return GitLabMlMlflowExperimentBuilder.builder()
                 .experimentId("1")
@@ -265,13 +279,6 @@ public final class ProjectsCatalogFixtures {
         return GitLabProjectApprovalSettingsBuilder.builder()
                 .rules(List.of(projectApprovalSettingRule()))
                 .fallbackApprovalsRequired(1)
-                .build();
-    }
-
-    public static GitLabProjectCallMlMlflowApiMlflowArtifactsArtifactsFilter
-            projectCallMlMlflowApiMlflowArtifactsArtifactsFilter() {
-        return GitLabProjectCallMlMlflowApiMlflowArtifactsArtifactsFilterBuilder.builder()
-                .path("path")
                 .build();
     }
 
@@ -482,6 +489,13 @@ public final class ProjectsCatalogFixtures {
                 .withCustomAttributes(true)
                 .customAttributes(Map.of("key", "value"))
                 .license(true)
+                .build();
+    }
+
+    public static GitLabProjectGetMlMlflowApiMlflowArtifactsArtifactsFilter
+            projectGetMlMlflowApiMlflowArtifactsArtifactsFilter() {
+        return GitLabProjectGetMlMlflowApiMlflowArtifactsArtifactsFilterBuilder.builder()
+                .path("path")
                 .build();
     }
 
@@ -1058,8 +1072,8 @@ public final class ProjectsCatalogFixtures {
                 .onlyAllowMergeIfAllStatusChecksPassed(true)
                 .allowPipelineTriggerApproveDeployment(true)
                 .preventMergeWithoutJiraIssue(true)
-                .autoDuoCodeReviewEnabled("auto_duo_code_review_enabled")
-                .duoCodeReviewDecisionsEnabled("duo_code_review_decisions_enabled")
+                .autoDuoCodeReviewEnabled(true)
+                .duoCodeReviewDecisionsEnabled(true)
                 .duoCodeReviewLevelAllowed(true)
                 .duoCodeReviewDefaultLevel("lite")
                 .reviewerAssignmentStrategy("code_owners")
@@ -1248,6 +1262,7 @@ public final class ProjectsCatalogFixtures {
                 .mergeRequestTitleRegexDescription("This requires the title to include a Jira label")
                 .permissions(projectWithAccessAndCatalogPermissions())
                 .cicdCatalogEnabled(true)
+                .aiGovernanceEnabled(true)
                 .build();
     }
 
@@ -1441,8 +1456,8 @@ public final class ProjectsCatalogFixtures {
                 .onlyAllowMergeIfAllStatusChecksPassed(true)
                 .allowPipelineTriggerApproveDeployment(true)
                 .preventMergeWithoutJiraIssue(true)
-                .autoDuoCodeReviewEnabled("auto_duo_code_review_enabled")
-                .duoCodeReviewDecisionsEnabled("duo_code_review_decisions_enabled")
+                .autoDuoCodeReviewEnabled(true)
+                .duoCodeReviewDecisionsEnabled(true)
                 .duoCodeReviewLevelAllowed(true)
                 .duoCodeReviewDefaultLevel("lite")
                 .reviewerAssignmentStrategy("code_owners")
@@ -1450,8 +1465,8 @@ public final class ProjectsCatalogFixtures {
                 .duoFoundationalFlowsEnabled(true)
                 .duoScheduledAutomationsEnabled(true)
                 .duoSastFpDetectionEnabled(true)
-                .duoSecretDetectionFpEnabled("duo_secret_detection_fp_enabled")
-                .duoDependencyBumpBreakingChangesEnabled("duo_dependency_bump_breaking_changes_enabled")
+                .duoSecretDetectionFpEnabled(true)
+                .duoDependencyBumpBreakingChangesEnabled(true)
                 .duoSastVrWorkflowEnabled(true)
                 .webBasedCommitSigningEnabled(true)
                 .sppRepositoryPipelineAccess(true)

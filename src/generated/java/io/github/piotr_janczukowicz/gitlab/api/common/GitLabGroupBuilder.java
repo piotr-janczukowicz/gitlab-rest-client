@@ -49,7 +49,7 @@ public final class GitLabGroupBuilder {
     private LocalDate markedForDeletionOn;
     private GitLabNamespaceRootStorageStatistics rootStorageStatistics;
     private String ldapCn;
-    private String ldapAccess;
+    private Integer ldapAccess;
     private List<GitLabLdapGroupLink> ldapGroupLinks;
     private List<GitLabSamlGroupLink> samlGroupLinks;
     private Long fileTemplateProjectId;
@@ -60,12 +60,12 @@ public final class GitLabGroupBuilder {
     private Boolean lockDuoFeaturesEnabled;
     private Boolean duoCodeSuggestionsEnabled;
     private Boolean lockDuoCodeSuggestionsEnabled;
-    private String autoDuoCodeReviewEnabled;
+    private Boolean autoDuoCodeReviewEnabled;
     private Boolean duoCodeReviewLevelAllowed;
     private String duoCodeReviewDefaultLevel;
-    private String duoCodeReviewDecisionsEnabled;
+    private Boolean duoCodeReviewDecisionsEnabled;
     private Boolean webBasedCommitSigningEnabled;
-    private String allowPersonalSnippets;
+    private Boolean allowPersonalSnippets;
     private List<Map<String, Object>> duoNamespaceAccessRules;
     private Boolean builtInProjectTemplatesEnabled;
     private Boolean lockBuiltInProjectTemplatesEnabled;
@@ -340,7 +340,7 @@ public final class GitLabGroupBuilder {
         return this;
     }
 
-    public GitLabGroupBuilder ldapAccess(final String ldapAccess) {
+    public GitLabGroupBuilder ldapAccess(final Integer ldapAccess) {
         this.ldapAccess = ldapAccess;
         return this;
     }
@@ -395,7 +395,7 @@ public final class GitLabGroupBuilder {
         return this;
     }
 
-    public GitLabGroupBuilder autoDuoCodeReviewEnabled(final String autoDuoCodeReviewEnabled) {
+    public GitLabGroupBuilder autoDuoCodeReviewEnabled(final Boolean autoDuoCodeReviewEnabled) {
         this.autoDuoCodeReviewEnabled = autoDuoCodeReviewEnabled;
         return this;
     }
@@ -410,7 +410,7 @@ public final class GitLabGroupBuilder {
         return this;
     }
 
-    public GitLabGroupBuilder duoCodeReviewDecisionsEnabled(final String duoCodeReviewDecisionsEnabled) {
+    public GitLabGroupBuilder duoCodeReviewDecisionsEnabled(final Boolean duoCodeReviewDecisionsEnabled) {
         this.duoCodeReviewDecisionsEnabled = duoCodeReviewDecisionsEnabled;
         return this;
     }
@@ -420,7 +420,7 @@ public final class GitLabGroupBuilder {
         return this;
     }
 
-    public GitLabGroupBuilder allowPersonalSnippets(final String allowPersonalSnippets) {
+    public GitLabGroupBuilder allowPersonalSnippets(final Boolean allowPersonalSnippets) {
         this.allowPersonalSnippets = allowPersonalSnippets;
         return this;
     }

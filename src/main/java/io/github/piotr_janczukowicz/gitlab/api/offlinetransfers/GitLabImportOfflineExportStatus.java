@@ -9,6 +9,7 @@ public enum GitLabImportOfflineExportStatus {
     STARTED("started"),
     FINISHED("finished"),
     FAILED("failed"),
+    CANCELED("canceled"),
     UNRECOGNIZED("unrecognized");
 
     private static final EnumUtils.ValueIndex<GitLabImportOfflineExportStatus> VALUE_INDEX =

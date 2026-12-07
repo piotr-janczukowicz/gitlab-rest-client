@@ -5,12 +5,12 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabGroupDetailStatistics(
-        @Nullable String storageSize,
-        @Nullable String repositorySize,
-        @Nullable String wikiSize,
-        @Nullable String lfsObjectsSize,
-        @Nullable String jobArtifactsSize,
-        @Nullable String pipelineArtifactsSize,
-        @Nullable String packagesSize,
-        @Nullable String snippetsSize,
-        @Nullable String uploadsSize) {}
+        @Nullable Long storageSize,
+        @Nullable Long repositorySize,
+        @Nullable Long wikiSize,
+        @Nullable Long lfsObjectsSize,
+        @Nullable Long jobArtifactsSize,
+        @Nullable Long pipelineArtifactsSize,
+        @Nullable Long packagesSize,
+        @Nullable Long snippetsSize,
+        @Nullable Long uploadsSize) {}

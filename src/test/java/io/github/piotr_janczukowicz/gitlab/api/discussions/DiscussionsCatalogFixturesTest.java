@@ -9,13 +9,6 @@ import org.junit.jupiter.api.Test;
 class DiscussionsCatalogFixturesTest {
 
     @Test
-    void builder_shouldEqualTheFixture_whenDiscussionIsCopied() {
-        final GitLabDiscussion fixture = DiscussionsCatalogFixtures.discussion();
-
-        assertThat(GitLabDiscussionBuilder.builder(fixture).build()).isEqualTo(fixture);
-    }
-
-    @Test
     void builder_shouldEqualTheFixture_whenGroupDiscussionsCreatePayloadIsCopied() {
         final GitLabGroupDiscussionsCreatePayload fixture = DiscussionsCatalogFixtures.groupDiscussionsCreatePayload();
 

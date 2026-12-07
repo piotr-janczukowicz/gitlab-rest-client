@@ -18,6 +18,6 @@ public record GitLabUserPath(
         @Nullable List<GitLabCustomAttribute> customAttributes,
         @Nullable String webUrl,
         @Nullable String statusTooltipHtml,
-        @Nullable String showStatus,
+        @Nullable Boolean showStatus,
         @Nullable String availability,
         @Nullable String path) {}

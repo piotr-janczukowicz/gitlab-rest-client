@@ -8,6 +8,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiResetTokenResult;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerWithUuid;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCluster;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabContainerRegistryRepository;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroup;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroupRepositoryStorageMove;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIdentityDetail;
@@ -198,6 +199,7 @@ public final class GitLabGroupApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param payload the request body
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
@@ -205,28 +207,30 @@ public final class GitLabGroupApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public void createDependencyListExport(final String id, final GitLabGroupCreateDependencyListExportPayload payload)
-            throws IOException {
+    public GitLabDependencyListExport createDependencyListExport(
+            final String id, final GitLabGroupCreateDependencyListExportPayload payload) throws IOException {
         requireTier(GitLabTier.ULTIMATE, "postApiV4GroupsIdDependencyListExports");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        caller.send(caller.json(post(CREATE_DEPENDENCY_LIST_EXPORT, id), payload));
+        return caller.fetch(
+                caller.json(post(CREATE_DEPENDENCY_LIST_EXPORT, id), payload), GitLabDependencyListExport.class);
     }
 
     /**
      * Create dependency list export ({@code POST /groups/{id}/dependency_list_exports}).
      *
      * @param id the id
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public void createDependencyListExport(final String id) throws IOException {
+    public GitLabDependencyListExport createDependencyListExport(final String id) throws IOException {
         requireTier(GitLabTier.ULTIMATE, "postApiV4GroupsIdDependencyListExports");
         requireNotBlank(id, PARAM_ID);
-        caller.send(post(CREATE_DEPENDENCY_LIST_EXPORT, id));
+        return caller.fetch(post(CREATE_DEPENDENCY_LIST_EXPORT, id), GitLabDependencyListExport.class);
     }
 
     /**
@@ -1894,13 +1898,14 @@ public final class GitLabGroupApi extends GitLabResourceApi {
      * Restore ({@code POST /groups/{id}/restore}).
      *
      * @param id the id
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void restore(final String id) throws IOException {
+    public GitLabGroupDetail restore(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        caller.send(post(RESTORE, id));
+        return caller.fetch(post(RESTORE, id), GitLabGroupDetail.class);
     }
 
     /**
@@ -2383,28 +2388,30 @@ public final class GitLabGroupApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param payload the request body
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws NullPointerException if {@code payload} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void transfer(final String id, final GitLabGroupTransferPayload payload) throws IOException {
+    public GitLabGroupDetail transfer(final String id, final GitLabGroupTransferPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        caller.send(caller.json(post(TRANSFER, id), payload));
+        return caller.fetch(caller.json(post(TRANSFER, id), payload), GitLabGroupDetail.class);
     }
 
     /**
      * Transfer ({@code POST /groups/{id}/transfer}).
      *
      * @param id the id
+     * @return the resource
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public void transfer(final String id) throws IOException {
+    public GitLabGroupDetail transfer(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        caller.send(post(TRANSFER, id));
+        return caller.fetch(post(TRANSFER, id), GitLabGroupDetail.class);
     }
 
     /**

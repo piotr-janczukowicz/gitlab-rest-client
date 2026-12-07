@@ -5,12 +5,12 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabProviderGcpBuilder {
 
-    private String clusterId;
+    private Long clusterId;
     private String statusName;
     private String gcpProjectId;
     private String zone;
     private String machineType;
-    private String numNodes;
+    private Integer numNodes;
     private String endpoint;
 
     private GitLabProviderGcpBuilder() {}
@@ -30,7 +30,7 @@ public final class GitLabProviderGcpBuilder {
                 .endpoint(from.endpoint());
     }
 
-    public GitLabProviderGcpBuilder clusterId(final String clusterId) {
+    public GitLabProviderGcpBuilder clusterId(final Long clusterId) {
         this.clusterId = clusterId;
         return this;
     }
@@ -55,7 +55,7 @@ public final class GitLabProviderGcpBuilder {
         return this;
     }
 
-    public GitLabProviderGcpBuilder numNodes(final String numNodes) {
+    public GitLabProviderGcpBuilder numNodes(final Integer numNodes) {
         this.numNodes = numNodes;
         return this;
     }

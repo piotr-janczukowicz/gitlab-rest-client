@@ -88,6 +88,16 @@ class DuoAgentPlatformFlowsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenDuoAgentPlatformFlowsCallWorkflowsCatalogItemsFilterIsCopied() {
+        final GitLabDuoAgentPlatformFlowsCallWorkflowsCatalogItemsFilter fixture =
+                DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCallWorkflowsCatalogItemsFilter();
+
+        assertThat(GitLabDuoAgentPlatformFlowsCallWorkflowsCatalogItemsFilterBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenDuoAgentPlatformFlowsCallWsFilterIsCopied() {
         final GitLabDuoAgentPlatformFlowsCallWsFilter fixture =
                 DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCallWsFilter();
@@ -263,6 +273,16 @@ class DuoAgentPlatformFlowsCatalogFixturesTest {
                 DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsListWorkflowsCheckpointsFilter();
 
         assertThat(GitLabDuoAgentPlatformFlowsListWorkflowsCheckpointsFilterBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenDuoAgentPlatformFlowsListWorkflowsEventsFilterIsCopied() {
+        final GitLabDuoAgentPlatformFlowsListWorkflowsEventsFilter fixture =
+                DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsListWorkflowsEventsFilter();
+
+        assertThat(GitLabDuoAgentPlatformFlowsListWorkflowsEventsFilterBuilder.builder(fixture)
                         .build())
                 .isEqualTo(fixture);
     }

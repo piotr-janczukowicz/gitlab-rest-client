@@ -19,6 +19,8 @@ public record GitLabSystemHooksCreatePayload(
         @Nullable Boolean mergeRequestsEvents,
         @Nullable Boolean repositoryUpdateEvents,
         @Nullable Boolean enableSslVerification,
+        @Nullable Boolean logSuccessfulDeliveries,
+        @Nullable Boolean logFailedDeliveries,
         @Nullable String pushEventsBranchFilter,
         @Nullable GitLabSystemHooksCreateBranchFilterStrategy branchFilterStrategy,
         @Nullable String customWebhookTemplate,
@@ -41,7 +43,8 @@ public record GitLabSystemHooksCreatePayload(
                 + ", token=<redacted>, signingToken=<redacted>, pushEvents=" + pushEvents + ", tagPushEvents="
                 + tagPushEvents + ", mergeRequestsEvents=" + mergeRequestsEvents + ", repositoryUpdateEvents="
                 + repositoryUpdateEvents + ", enableSslVerification=" + enableSslVerification
-                + ", pushEventsBranchFilter=" + pushEventsBranchFilter + ", branchFilterStrategy="
+                + ", logSuccessfulDeliveries=" + logSuccessfulDeliveries + ", logFailedDeliveries="
+                + logFailedDeliveries + ", pushEventsBranchFilter=" + pushEventsBranchFilter + ", branchFilterStrategy="
                 + branchFilterStrategy + ", customWebhookTemplate=" + customWebhookTemplate + ", urlVariables="
                 + urlVariables + ", customHeaders=" + customHeaders + "]";
     }

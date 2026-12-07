@@ -285,6 +285,7 @@
   "rebase_in_progress": true,
   "diverged_commits_count": 1,
   "first_contribution": true,
+  "lock_version": 1,
   "user": {
     "can_merge": true
   },

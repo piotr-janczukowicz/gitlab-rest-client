@@ -1,4 +1,5 @@
 {
   "discussion_locked": true,
+  "lock_version": 1,
   "approvals_before_merge": 1
 }

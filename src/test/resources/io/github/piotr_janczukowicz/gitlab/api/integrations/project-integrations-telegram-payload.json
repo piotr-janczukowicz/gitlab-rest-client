@@ -6,6 +6,7 @@
   "notify_only_broken_pipelines": true,
   "notify_only_when_pipeline_status_changes": true,
   "branches_to_be_notified": "branches_to_be_notified",
+  "disable_link_previews": true,
   "push_events": true,
   "issues_events": true,
   "confidential_issues_events": true,
@@ -19,5 +20,8 @@
   "work_item_events": true,
   "confidential_work_item_events": true,
   "vulnerability_events": true,
-  "use_inherited_settings": true
+  "use_inherited_settings": true,
+  "filter": {
+    "key": "value"
+  }
 }

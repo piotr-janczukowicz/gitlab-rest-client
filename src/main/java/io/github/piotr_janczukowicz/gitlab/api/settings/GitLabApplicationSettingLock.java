@@ -15,7 +15,12 @@ public record GitLabApplicationSettingLock(
         @Nullable Boolean lockDuoCustomFlowsEnabled,
         @Nullable Boolean lockDuoExternalAgentsEnabled,
         @Nullable Boolean lockDuoCodeSuggestionsEnabled,
-        @Nullable Boolean lockBuiltInProjectTemplatesEnabled) {
+        @Nullable Boolean lockBuiltInProjectTemplatesEnabled,
+        @Nullable Boolean lockAiGovernanceEnabled,
+        @Nullable Boolean lockAiAuditEventsStorageEnabled,
+        @Nullable Boolean lockAiGovernanceDapDashboardEnabled,
+        @Nullable Boolean lockAiGovernanceExternalAgentsDashboardEnabled,
+        @Nullable Boolean lockAiGovernanceMcpAuditingEnabled) {
     /**
      * Describes this record without its secret.
      *
@@ -30,6 +35,11 @@ public record GitLabApplicationSettingLock(
                 + ", lockDuoCustomAgentsEnabled=" + lockDuoCustomAgentsEnabled + ", lockDuoCustomFlowsEnabled="
                 + lockDuoCustomFlowsEnabled + ", lockDuoExternalAgentsEnabled=" + lockDuoExternalAgentsEnabled
                 + ", lockDuoCodeSuggestionsEnabled=" + lockDuoCodeSuggestionsEnabled
-                + ", lockBuiltInProjectTemplatesEnabled=" + lockBuiltInProjectTemplatesEnabled + "]";
+                + ", lockBuiltInProjectTemplatesEnabled=" + lockBuiltInProjectTemplatesEnabled
+                + ", lockAiGovernanceEnabled=" + lockAiGovernanceEnabled + ", lockAiAuditEventsStorageEnabled="
+                + lockAiAuditEventsStorageEnabled + ", lockAiGovernanceDapDashboardEnabled="
+                + lockAiGovernanceDapDashboardEnabled + ", lockAiGovernanceExternalAgentsDashboardEnabled="
+                + lockAiGovernanceExternalAgentsDashboardEnabled + ", lockAiGovernanceMcpAuditingEnabled="
+                + lockAiGovernanceMcpAuditingEnabled + "]";
     }
 }

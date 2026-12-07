@@ -1,6 +1,9 @@
 package io.github.piotr_janczukowicz.gitlab.api.notes;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 
 public final class NotesCatalogFixtures {
 
@@ -74,6 +77,35 @@ public final class NotesCatalogFixtures {
         return GitLabGroupNotesUpdateWikiPagesNotePayloadBuilder.builder()
                 .body("body")
                 .confidential(true)
+                .build();
+    }
+
+    public static GitLabIssueNoteWithCommandSummary issueNoteWithCommandSummary() {
+        return GitLabIssueNoteWithCommandSummaryBuilder.builder()
+                .id(3_000_000_000L)
+                .type("DiscussionNote")
+                .body("Note body.")
+                .author(CommonCatalogFixtures.userBasic())
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .system(true)
+                .noteableId(3_000_000_000L)
+                .noteableType("Issue")
+                .projectId(3_000_000_000L)
+                .commitId("7b09ce7e6f80347baf0316c8c94cdba9a0a7e91d")
+                .position(Map.of("key", "value"))
+                .resolvable(true)
+                .resolved(true)
+                .resolvedBy(CommonCatalogFixtures.userBasic())
+                .resolvedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .suggestions(List.of(CommonCatalogFixtures.suggestion()))
+                .confidential(true)
+                .internal(true)
+                .imported(true)
+                .importedFrom("github")
+                .noteableIid(3_000_000_000L)
+                .commandsChanges(Map.of("key", "value"))
+                .summary(List.of("summary"))
                 .build();
     }
 

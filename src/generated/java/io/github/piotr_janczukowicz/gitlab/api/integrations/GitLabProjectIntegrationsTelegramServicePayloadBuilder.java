@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.integrations;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
+import java.util.Map;
 
 @Generated
 public final class GitLabProjectIntegrationsTelegramServicePayloadBuilder {
@@ -12,6 +13,7 @@ public final class GitLabProjectIntegrationsTelegramServicePayloadBuilder {
     private Boolean notifyOnlyBrokenPipelines;
     private Boolean notifyOnlyWhenPipelineStatusChanges;
     private String branchesToBeNotified;
+    private Boolean disableLinkPreviews;
     private Boolean pushEvents;
     private Boolean issuesEvents;
     private Boolean confidentialIssuesEvents;
@@ -26,6 +28,7 @@ public final class GitLabProjectIntegrationsTelegramServicePayloadBuilder {
     private Boolean confidentialWorkItemEvents;
     private Boolean vulnerabilityEvents;
     private Boolean useInheritedSettings;
+    private Map<String, Object> filter;
 
     private GitLabProjectIntegrationsTelegramServicePayloadBuilder() {}
 
@@ -42,6 +45,7 @@ public final class GitLabProjectIntegrationsTelegramServicePayloadBuilder {
                 .notifyOnlyBrokenPipelines(from.notifyOnlyBrokenPipelines())
                 .notifyOnlyWhenPipelineStatusChanges(from.notifyOnlyWhenPipelineStatusChanges())
                 .branchesToBeNotified(from.branchesToBeNotified())
+                .disableLinkPreviews(from.disableLinkPreviews())
                 .pushEvents(from.pushEvents())
                 .issuesEvents(from.issuesEvents())
                 .confidentialIssuesEvents(from.confidentialIssuesEvents())
@@ -55,7 +59,8 @@ public final class GitLabProjectIntegrationsTelegramServicePayloadBuilder {
                 .workItemEvents(from.workItemEvents())
                 .confidentialWorkItemEvents(from.confidentialWorkItemEvents())
                 .vulnerabilityEvents(from.vulnerabilityEvents())
-                .useInheritedSettings(from.useInheritedSettings());
+                .useInheritedSettings(from.useInheritedSettings())
+                .filter(from.filter());
     }
 
     public GitLabProjectIntegrationsTelegramServicePayloadBuilder hostname(final String hostname) {
@@ -90,6 +95,11 @@ public final class GitLabProjectIntegrationsTelegramServicePayloadBuilder {
 
     public GitLabProjectIntegrationsTelegramServicePayloadBuilder branchesToBeNotified(final String branchesToBeNotified) {
         this.branchesToBeNotified = branchesToBeNotified;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsTelegramServicePayloadBuilder disableLinkPreviews(final Boolean disableLinkPreviews) {
+        this.disableLinkPreviews = disableLinkPreviews;
         return this;
     }
 
@@ -163,7 +173,12 @@ public final class GitLabProjectIntegrationsTelegramServicePayloadBuilder {
         return this;
     }
 
+    public GitLabProjectIntegrationsTelegramServicePayloadBuilder filter(final Map<String, Object> filter) {
+        this.filter = filter;
+        return this;
+    }
+
     public GitLabProjectIntegrationsTelegramServicePayload build() {
-        return new GitLabProjectIntegrationsTelegramServicePayload(hostname, token, room, thread, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, pushEvents, issuesEvents, confidentialIssuesEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, incidentEvents, workItemEvents, confidentialWorkItemEvents, vulnerabilityEvents, useInheritedSettings);
+        return new GitLabProjectIntegrationsTelegramServicePayload(hostname, token, room, thread, notifyOnlyBrokenPipelines, notifyOnlyWhenPipelineStatusChanges, branchesToBeNotified, disableLinkPreviews, pushEvents, issuesEvents, confidentialIssuesEvents, mergeRequestsEvents, noteEvents, confidentialNoteEvents, tagPushEvents, pipelineEvents, wikiPageEvents, incidentEvents, workItemEvents, confidentialWorkItemEvents, vulnerabilityEvents, useInheritedSettings, filter);
     }
 }

@@ -5,16 +5,16 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabGeoSiteStatusSupply(
-        @Nullable String supplyChainAttestationsCount,
-        @Nullable String supplyChainAttestationsChecksumTotalCount,
-        @Nullable String supplyChainAttestationsChecksummedCount,
-        @Nullable String supplyChainAttestationsChecksumFailedCount,
-        @Nullable String supplyChainAttestationsSyncedCount,
-        @Nullable String supplyChainAttestationsFailedCount,
-        @Nullable String supplyChainAttestationsRegistryCount,
-        @Nullable String supplyChainAttestationsVerificationTotalCount,
-        @Nullable String supplyChainAttestationsVerifiedCount,
-        @Nullable String supplyChainAttestationsVerificationFailedCount,
-        @Nullable String supplyChainAttestationsOldestUnsyncedTime,
+        @Nullable Integer supplyChainAttestationsCount,
+        @Nullable Integer supplyChainAttestationsChecksumTotalCount,
+        @Nullable Integer supplyChainAttestationsChecksummedCount,
+        @Nullable Integer supplyChainAttestationsChecksumFailedCount,
+        @Nullable Integer supplyChainAttestationsSyncedCount,
+        @Nullable Integer supplyChainAttestationsFailedCount,
+        @Nullable Integer supplyChainAttestationsRegistryCount,
+        @Nullable Integer supplyChainAttestationsVerificationTotalCount,
+        @Nullable Integer supplyChainAttestationsVerifiedCount,
+        @Nullable Integer supplyChainAttestationsVerificationFailedCount,
+        @Nullable Integer supplyChainAttestationsOldestUnsyncedTime,
         @Nullable String supplyChainAttestationsSyncedInPercentage,
         @Nullable String supplyChainAttestationsVerifiedInPercentage) {}

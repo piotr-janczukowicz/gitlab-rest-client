@@ -18,6 +18,39 @@ import org.junit.jupiter.params.provider.MethodSource;
 class GitLabProjectIssuesUpdatePayloadTest {
 
     @Test
+    void constructor_shouldRefuse_whenLockVersionIsBelowTheMinimum() {
+        final GitLabProjectIssuesUpdatePayloadBuilder builder = GitLabProjectIssuesUpdatePayloadBuilder.builder(
+                        IssuesCatalogFixtures.projectIssuesUpdatePayload())
+                .lockVersion(-1);
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenLockVersionIsTheMinimum() {
+        final GitLabProjectIssuesUpdatePayloadBuilder builder = GitLabProjectIssuesUpdatePayloadBuilder.builder(
+                        IssuesCatalogFixtures.projectIssuesUpdatePayload())
+                .lockVersion(0);
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldAccept_whenLockVersionIsTheMaximum() {
+        final GitLabProjectIssuesUpdatePayloadBuilder builder = GitLabProjectIssuesUpdatePayloadBuilder.builder(
+                        IssuesCatalogFixtures.projectIssuesUpdatePayload())
+                .lockVersion(2_147_483_647);
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
     void constructor_shouldCopyAssigneeIds_whenSourceChanges() {
         final List<Long> source = new ArrayList<>(List.of(1L));
         final GitLabProjectIssuesUpdatePayload value = GitLabProjectIssuesUpdatePayloadBuilder.builder(

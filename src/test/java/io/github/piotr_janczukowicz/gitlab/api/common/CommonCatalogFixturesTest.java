@@ -308,6 +308,13 @@ class CommonCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenDependencyListExportIsCopied() {
+        final GitLabDependencyListExport fixture = CommonCatalogFixtures.dependencyListExport();
+
+        assertThat(GitLabDependencyListExportBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenDeployKeyIsCopied() {
         final GitLabDeployKey fixture = CommonCatalogFixtures.deployKey();
 
@@ -348,6 +355,13 @@ class CommonCatalogFixturesTest {
         final GitLabDiffRefs fixture = CommonCatalogFixtures.diffRefs();
 
         assertThat(GitLabDiffRefsBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenDiscussionIsCopied() {
+        final GitLabDiscussion fixture = CommonCatalogFixtures.discussion();
+
+        assertThat(GitLabDiscussionBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 
     @Test

@@ -1,0 +1,67 @@
+{
+  "description": {
+    "description": "description"
+  },
+  "assignees": {
+    "assignee_ids": [
+      3000000000
+    ]
+  },
+  "labels": {
+    "label_ids": [
+      3000000000
+    ]
+  },
+  "milestone": {
+    "milestone_id": 3000000000
+  },
+  "hierarchy": {
+    "parent_id": 3000000000
+  },
+  "start_and_due_date": {
+    "start_date": "2026-01-01",
+    "due_date": "2026-01-01"
+  },
+  "linked_items": {
+    "work_items_ids": [
+      3000000000
+    ],
+    "link_type": "relates_to"
+  },
+  "crm_contacts": {
+    "contact_ids": [
+      3000000000
+    ]
+  },
+  "color": {
+    "color": "color"
+  },
+  "health_status": {
+    "health_status": "on_track"
+  },
+  "iteration": {
+    "iteration_id": 3000000000
+  },
+  "weight": {
+    "weight": 1
+  },
+  "status": {
+    "status_id": 3000000000
+  },
+  "agent_plan": {
+    "content": "content",
+    "readiness_score": 1,
+    "readiness_score_feedback": "readiness_score_feedback"
+  },
+  "custom_fields": [
+    {
+      "custom_field_id": 3000000000,
+      "text_value": "text_value",
+      "number_value": 1.5,
+      "date_value": "2026-01-01",
+      "selected_option_ids": [
+        3000000000
+      ]
+    }
+  ]
+}

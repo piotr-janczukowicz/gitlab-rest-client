@@ -338,6 +338,7 @@ public final class IntegrationsCatalogFixtures {
                 .wikiPageEvents(true)
                 .deploymentEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -373,6 +374,7 @@ public final class IntegrationsCatalogFixtures {
                 .wikiPageEvents(true)
                 .deploymentEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -532,6 +534,7 @@ public final class IntegrationsCatalogFixtures {
                 .vulnerabilityEvents(true)
                 .alertEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -573,6 +576,7 @@ public final class IntegrationsCatalogFixtures {
                 .vulnerabilityEvents(true)
                 .alertEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -614,6 +618,7 @@ public final class IntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -635,6 +640,7 @@ public final class IntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -822,6 +828,7 @@ public final class IntegrationsCatalogFixtures {
                 .confidentialWorkItemEvents(true)
                 .vulnerabilityEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -847,6 +854,7 @@ public final class IntegrationsCatalogFixtures {
                 .confidentialWorkItemEvents(true)
                 .vulnerabilityEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -888,6 +896,7 @@ public final class IntegrationsCatalogFixtures {
                 .confidentialWorkItemEvents(true)
                 .vulnerabilityEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -929,6 +938,7 @@ public final class IntegrationsCatalogFixtures {
                 .confidentialWorkItemEvents(true)
                 .vulnerabilityEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -966,6 +976,7 @@ public final class IntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -988,6 +999,7 @@ public final class IntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -1128,6 +1140,7 @@ public final class IntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -1149,6 +1162,7 @@ public final class IntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -1235,6 +1249,7 @@ public final class IntegrationsCatalogFixtures {
                 .vulnerabilityEvents(true)
                 .alertEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -1277,6 +1292,7 @@ public final class IntegrationsCatalogFixtures {
                 .vulnerabilityEvents(true)
                 .alertEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -1335,6 +1351,7 @@ public final class IntegrationsCatalogFixtures {
                 .notifyOnlyBrokenPipelines(true)
                 .notifyOnlyWhenPipelineStatusChanges(true)
                 .branchesToBeNotified("branches_to_be_notified")
+                .disableLinkPreviews(true)
                 .pushEvents(true)
                 .issuesEvents(true)
                 .confidentialIssuesEvents(true)
@@ -1349,6 +1366,7 @@ public final class IntegrationsCatalogFixtures {
                 .confidentialWorkItemEvents(true)
                 .vulnerabilityEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -1361,6 +1379,7 @@ public final class IntegrationsCatalogFixtures {
                 .notifyOnlyBrokenPipelines(true)
                 .notifyOnlyWhenPipelineStatusChanges(true)
                 .branchesToBeNotified("branches_to_be_notified")
+                .disableLinkPreviews(true)
                 .pushEvents(true)
                 .issuesEvents(true)
                 .confidentialIssuesEvents(true)
@@ -1375,6 +1394,7 @@ public final class IntegrationsCatalogFixtures {
                 .confidentialWorkItemEvents(true)
                 .vulnerabilityEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -1416,6 +1436,7 @@ public final class IntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -1437,6 +1458,7 @@ public final class IntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -1458,6 +1480,7 @@ public final class IntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 
@@ -1479,6 +1502,7 @@ public final class IntegrationsCatalogFixtures {
                 .pipelineEvents(true)
                 .wikiPageEvents(true)
                 .useInheritedSettings(true)
+                .filter(Map.of("key", "value"))
                 .build();
     }
 

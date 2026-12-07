@@ -1,4 +1,5 @@
 {
   "updated_at": "2026-01-01T00:00:00Z",
-  "state_event": "reopen"
+  "state_event": "reopen",
+  "lock_version": 1
 }

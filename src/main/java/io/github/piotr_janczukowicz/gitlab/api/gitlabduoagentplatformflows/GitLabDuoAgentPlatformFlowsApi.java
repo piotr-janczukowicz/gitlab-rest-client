@@ -360,7 +360,22 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public void callWorkflowsCatalogItems(final long id) throws IOException {
-        caller.send(get(CALL_WORKFLOWS_CATALOG_ITEMS, id));
+        callWorkflowsCatalogItems(id, GitLabDuoAgentPlatformFlowsCallWorkflowsCatalogItemsFilter.empty());
+    }
+
+    /**
+     * Call workflows catalog items ({@code GET /ai/duo_workflows/workflows/{id}/catalog_items}).
+     *
+     * @param id the id
+     * @param filter the optional query parameters
+     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void callWorkflowsCatalogItems(
+            final long id, final GitLabDuoAgentPlatformFlowsCallWorkflowsCatalogItemsFilter filter) throws IOException {
+        requireNonNull(filter, PARAM_FILTER);
+        caller.send(get(CALL_WORKFLOWS_CATALOG_ITEMS, id).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -490,7 +505,24 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public List<GitLabAiDuoWorkflowsEvent> listWorkflowsEvents(final long id) throws IOException {
-        return caller.fetch(get(LIST_WORKFLOWS_EVENTS, id), AI_DUO_WORKFLOWS_EVENT_LIST_TYPE);
+        return listWorkflowsEvents(id, GitLabDuoAgentPlatformFlowsListWorkflowsEventsFilter.empty());
+    }
+
+    /**
+     * List workflows events ({@code GET /ai/duo_workflows/workflows/{id}/events}).
+     *
+     * @param id the id
+     * @param filter the optional query parameters
+     * @return the items
+     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public List<GitLabAiDuoWorkflowsEvent> listWorkflowsEvents(
+            final long id, final GitLabDuoAgentPlatformFlowsListWorkflowsEventsFilter filter) throws IOException {
+        requireNonNull(filter, PARAM_FILTER);
+        return caller.fetch(
+                get(LIST_WORKFLOWS_EVENTS, id).withQuery(filter.toQueryParameters()), AI_DUO_WORKFLOWS_EVENT_LIST_TYPE);
     }
 
     /**

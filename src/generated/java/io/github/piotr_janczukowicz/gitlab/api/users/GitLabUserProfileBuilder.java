@@ -31,9 +31,9 @@ public final class GitLabUserProfileBuilder {
     private String organization;
     private Boolean bot;
     private String workInformation;
-    private String followers;
-    private String following;
-    private String isFollowed;
+    private Integer followers;
+    private Integer following;
+    private Boolean isFollowed;
     private String localTime;
     private String bioHtml;
 
@@ -190,17 +190,17 @@ public final class GitLabUserProfileBuilder {
         return this;
     }
 
-    public GitLabUserProfileBuilder followers(final String followers) {
+    public GitLabUserProfileBuilder followers(final Integer followers) {
         this.followers = followers;
         return this;
     }
 
-    public GitLabUserProfileBuilder following(final String following) {
+    public GitLabUserProfileBuilder following(final Integer following) {
         this.following = following;
         return this;
     }
 
-    public GitLabUserProfileBuilder isFollowed(final String isFollowed) {
+    public GitLabUserProfileBuilder isFollowed(final Boolean isFollowed) {
         this.isFollowed = isFollowed;
         return this;
     }

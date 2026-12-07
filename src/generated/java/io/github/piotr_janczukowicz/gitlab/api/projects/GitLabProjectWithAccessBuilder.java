@@ -165,8 +165,8 @@ public final class GitLabProjectWithAccessBuilder {
     private Boolean onlyAllowMergeIfAllStatusChecksPassed;
     private Boolean allowPipelineTriggerApproveDeployment;
     private Boolean preventMergeWithoutJiraIssue;
-    private String autoDuoCodeReviewEnabled;
-    private String duoCodeReviewDecisionsEnabled;
+    private Boolean autoDuoCodeReviewEnabled;
+    private Boolean duoCodeReviewDecisionsEnabled;
     private Boolean duoCodeReviewLevelAllowed;
     private String duoCodeReviewDefaultLevel;
     private String reviewerAssignmentStrategy;
@@ -1100,12 +1100,12 @@ public final class GitLabProjectWithAccessBuilder {
         return this;
     }
 
-    public GitLabProjectWithAccessBuilder autoDuoCodeReviewEnabled(final String autoDuoCodeReviewEnabled) {
+    public GitLabProjectWithAccessBuilder autoDuoCodeReviewEnabled(final Boolean autoDuoCodeReviewEnabled) {
         this.autoDuoCodeReviewEnabled = autoDuoCodeReviewEnabled;
         return this;
     }
 
-    public GitLabProjectWithAccessBuilder duoCodeReviewDecisionsEnabled(final String duoCodeReviewDecisionsEnabled) {
+    public GitLabProjectWithAccessBuilder duoCodeReviewDecisionsEnabled(final Boolean duoCodeReviewDecisionsEnabled) {
         this.duoCodeReviewDecisionsEnabled = duoCodeReviewDecisionsEnabled;
         return this;
     }

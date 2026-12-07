@@ -67,12 +67,13 @@ class GitLabProjectNotesApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabIssueNoteWithCommandSummary.class, "issue-note-with-command-summary.json")));
 
-        final GitLabNote result = call(api -> api.createIssuesNotes(
+        final GitLabIssueNoteWithCommandSummary result = call(api -> api.createIssuesNotes(
                 "group/sub/project", 3_000_000_000L, NotesCatalogFixtures.projectNotesCreateIssuesNotesPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.note());
+        assertThat(result).isEqualTo(NotesCatalogFixtures.issueNoteWithCommandSummary());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/notes");
         HTTP.verifyBody(
                 POST,

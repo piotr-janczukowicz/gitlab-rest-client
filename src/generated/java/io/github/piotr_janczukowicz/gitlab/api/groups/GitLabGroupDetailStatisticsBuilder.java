@@ -5,15 +5,15 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGroupDetailStatisticsBuilder {
 
-    private String storageSize;
-    private String repositorySize;
-    private String wikiSize;
-    private String lfsObjectsSize;
-    private String jobArtifactsSize;
-    private String pipelineArtifactsSize;
-    private String packagesSize;
-    private String snippetsSize;
-    private String uploadsSize;
+    private Long storageSize;
+    private Long repositorySize;
+    private Long wikiSize;
+    private Long lfsObjectsSize;
+    private Long jobArtifactsSize;
+    private Long pipelineArtifactsSize;
+    private Long packagesSize;
+    private Long snippetsSize;
+    private Long uploadsSize;
 
     private GitLabGroupDetailStatisticsBuilder() {}
 
@@ -34,47 +34,47 @@ public final class GitLabGroupDetailStatisticsBuilder {
                 .uploadsSize(from.uploadsSize());
     }
 
-    public GitLabGroupDetailStatisticsBuilder storageSize(final String storageSize) {
+    public GitLabGroupDetailStatisticsBuilder storageSize(final Long storageSize) {
         this.storageSize = storageSize;
         return this;
     }
 
-    public GitLabGroupDetailStatisticsBuilder repositorySize(final String repositorySize) {
+    public GitLabGroupDetailStatisticsBuilder repositorySize(final Long repositorySize) {
         this.repositorySize = repositorySize;
         return this;
     }
 
-    public GitLabGroupDetailStatisticsBuilder wikiSize(final String wikiSize) {
+    public GitLabGroupDetailStatisticsBuilder wikiSize(final Long wikiSize) {
         this.wikiSize = wikiSize;
         return this;
     }
 
-    public GitLabGroupDetailStatisticsBuilder lfsObjectsSize(final String lfsObjectsSize) {
+    public GitLabGroupDetailStatisticsBuilder lfsObjectsSize(final Long lfsObjectsSize) {
         this.lfsObjectsSize = lfsObjectsSize;
         return this;
     }
 
-    public GitLabGroupDetailStatisticsBuilder jobArtifactsSize(final String jobArtifactsSize) {
+    public GitLabGroupDetailStatisticsBuilder jobArtifactsSize(final Long jobArtifactsSize) {
         this.jobArtifactsSize = jobArtifactsSize;
         return this;
     }
 
-    public GitLabGroupDetailStatisticsBuilder pipelineArtifactsSize(final String pipelineArtifactsSize) {
+    public GitLabGroupDetailStatisticsBuilder pipelineArtifactsSize(final Long pipelineArtifactsSize) {
         this.pipelineArtifactsSize = pipelineArtifactsSize;
         return this;
     }
 
-    public GitLabGroupDetailStatisticsBuilder packagesSize(final String packagesSize) {
+    public GitLabGroupDetailStatisticsBuilder packagesSize(final Long packagesSize) {
         this.packagesSize = packagesSize;
         return this;
     }
 
-    public GitLabGroupDetailStatisticsBuilder snippetsSize(final String snippetsSize) {
+    public GitLabGroupDetailStatisticsBuilder snippetsSize(final Long snippetsSize) {
         this.snippetsSize = snippetsSize;
         return this;
     }
 
-    public GitLabGroupDetailStatisticsBuilder uploadsSize(final String uploadsSize) {
+    public GitLabGroupDetailStatisticsBuilder uploadsSize(final Long uploadsSize) {
         this.uploadsSize = uploadsSize;
         return this;
     }

@@ -45,6 +45,7 @@ class GitLabTest {
                 target.batchedBackgroundMigrations(),
                 target.branches(),
                 target.broadcastMessages(),
+                target.ciCatalog(),
                 target.clusterDiscoveryCertificateBasedDeprecated(),
                 target.codeReviewAnalytics(),
                 target.codeSearch(),
@@ -258,7 +259,8 @@ class GitLabTest {
                 target.vsCode(),
                 target.vulnerabilities(),
                 target.vulnerabilityFindings(),
-                target.webCommits());
+                target.webCommits(),
+                target.workItems());
         final List<Object> second = List.of(
                 target.accessRequests(),
                 target.accessTokens(),
@@ -276,6 +278,7 @@ class GitLabTest {
                 target.batchedBackgroundMigrations(),
                 target.branches(),
                 target.broadcastMessages(),
+                target.ciCatalog(),
                 target.clusterDiscoveryCertificateBasedDeprecated(),
                 target.codeReviewAnalytics(),
                 target.codeSearch(),
@@ -489,7 +492,8 @@ class GitLabTest {
                 target.vsCode(),
                 target.vulnerabilities(),
                 target.vulnerabilityFindings(),
-                target.webCommits());
+                target.webCommits(),
+                target.workItems());
 
         assertThat(second)
                 .usingElementComparator((left, right) -> left == right ? 0 : 1)

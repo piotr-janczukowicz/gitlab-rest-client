@@ -5,39 +5,39 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusPackagesBuilder {
 
-    private String packagesDebianProjectComponentFilesCount;
-    private String packagesDebianProjectComponentFilesChecksumTotalCount;
-    private String packagesDebianProjectComponentFilesChecksummedCount;
-    private String packagesDebianProjectComponentFilesChecksumFailedCount;
-    private String packagesDebianProjectComponentFilesSyncedCount;
-    private String packagesDebianProjectComponentFilesFailedCount;
-    private String packagesDebianProjectComponentFilesRegistryCount;
-    private String packagesDebianProjectComponentFilesVerificationTotalCount;
-    private String packagesDebianProjectComponentFilesVerifiedCount;
-    private String packagesDebianProjectComponentFilesVerificationFailedCount;
-    private String packagesDebianProjectComponentFilesOldestUnsyncedTime;
-    private String packagesHelmMetadataCachesCount;
-    private String packagesHelmMetadataCachesChecksumTotalCount;
-    private String packagesHelmMetadataCachesChecksummedCount;
-    private String packagesHelmMetadataCachesChecksumFailedCount;
-    private String packagesHelmMetadataCachesSyncedCount;
-    private String packagesHelmMetadataCachesFailedCount;
-    private String packagesHelmMetadataCachesRegistryCount;
-    private String packagesHelmMetadataCachesVerificationTotalCount;
-    private String packagesHelmMetadataCachesVerifiedCount;
-    private String packagesHelmMetadataCachesVerificationFailedCount;
-    private String packagesHelmMetadataCachesOldestUnsyncedTime;
-    private String packagesNugetSymbolsCount;
-    private String packagesNugetSymbolsChecksumTotalCount;
-    private String packagesNugetSymbolsChecksummedCount;
-    private String packagesNugetSymbolsChecksumFailedCount;
-    private String packagesNugetSymbolsSyncedCount;
-    private String packagesNugetSymbolsFailedCount;
-    private String packagesNugetSymbolsRegistryCount;
-    private String packagesNugetSymbolsVerificationTotalCount;
-    private String packagesNugetSymbolsVerifiedCount;
-    private String packagesNugetSymbolsVerificationFailedCount;
-    private String packagesNugetSymbolsOldestUnsyncedTime;
+    private Integer packagesDebianProjectComponentFilesCount;
+    private Integer packagesDebianProjectComponentFilesChecksumTotalCount;
+    private Integer packagesDebianProjectComponentFilesChecksummedCount;
+    private Integer packagesDebianProjectComponentFilesChecksumFailedCount;
+    private Integer packagesDebianProjectComponentFilesSyncedCount;
+    private Integer packagesDebianProjectComponentFilesFailedCount;
+    private Integer packagesDebianProjectComponentFilesRegistryCount;
+    private Integer packagesDebianProjectComponentFilesVerificationTotalCount;
+    private Integer packagesDebianProjectComponentFilesVerifiedCount;
+    private Integer packagesDebianProjectComponentFilesVerificationFailedCount;
+    private Integer packagesDebianProjectComponentFilesOldestUnsyncedTime;
+    private Integer packagesHelmMetadataCachesCount;
+    private Integer packagesHelmMetadataCachesChecksumTotalCount;
+    private Integer packagesHelmMetadataCachesChecksummedCount;
+    private Integer packagesHelmMetadataCachesChecksumFailedCount;
+    private Integer packagesHelmMetadataCachesSyncedCount;
+    private Integer packagesHelmMetadataCachesFailedCount;
+    private Integer packagesHelmMetadataCachesRegistryCount;
+    private Integer packagesHelmMetadataCachesVerificationTotalCount;
+    private Integer packagesHelmMetadataCachesVerifiedCount;
+    private Integer packagesHelmMetadataCachesVerificationFailedCount;
+    private Integer packagesHelmMetadataCachesOldestUnsyncedTime;
+    private Integer packagesNugetSymbolsCount;
+    private Integer packagesNugetSymbolsChecksumTotalCount;
+    private Integer packagesNugetSymbolsChecksummedCount;
+    private Integer packagesNugetSymbolsChecksumFailedCount;
+    private Integer packagesNugetSymbolsSyncedCount;
+    private Integer packagesNugetSymbolsFailedCount;
+    private Integer packagesNugetSymbolsRegistryCount;
+    private Integer packagesNugetSymbolsVerificationTotalCount;
+    private Integer packagesNugetSymbolsVerifiedCount;
+    private Integer packagesNugetSymbolsVerificationFailedCount;
+    private Integer packagesNugetSymbolsOldestUnsyncedTime;
     private String packagesDebianProjectComponentFilesSyncedInPercentage;
     private String packagesDebianProjectComponentFilesVerifiedInPercentage;
     private String packagesHelmMetadataCachesSyncedInPercentage;
@@ -94,167 +94,167 @@ public final class GitLabGeoNodeStatusPackagesBuilder {
                 .packagesNugetSymbolsVerifiedInPercentage(from.packagesNugetSymbolsVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesCount(final String packagesDebianProjectComponentFilesCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesCount(final Integer packagesDebianProjectComponentFilesCount) {
         this.packagesDebianProjectComponentFilesCount = packagesDebianProjectComponentFilesCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesChecksumTotalCount(final String packagesDebianProjectComponentFilesChecksumTotalCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesChecksumTotalCount(final Integer packagesDebianProjectComponentFilesChecksumTotalCount) {
         this.packagesDebianProjectComponentFilesChecksumTotalCount = packagesDebianProjectComponentFilesChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesChecksummedCount(final String packagesDebianProjectComponentFilesChecksummedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesChecksummedCount(final Integer packagesDebianProjectComponentFilesChecksummedCount) {
         this.packagesDebianProjectComponentFilesChecksummedCount = packagesDebianProjectComponentFilesChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesChecksumFailedCount(final String packagesDebianProjectComponentFilesChecksumFailedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesChecksumFailedCount(final Integer packagesDebianProjectComponentFilesChecksumFailedCount) {
         this.packagesDebianProjectComponentFilesChecksumFailedCount = packagesDebianProjectComponentFilesChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesSyncedCount(final String packagesDebianProjectComponentFilesSyncedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesSyncedCount(final Integer packagesDebianProjectComponentFilesSyncedCount) {
         this.packagesDebianProjectComponentFilesSyncedCount = packagesDebianProjectComponentFilesSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesFailedCount(final String packagesDebianProjectComponentFilesFailedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesFailedCount(final Integer packagesDebianProjectComponentFilesFailedCount) {
         this.packagesDebianProjectComponentFilesFailedCount = packagesDebianProjectComponentFilesFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesRegistryCount(final String packagesDebianProjectComponentFilesRegistryCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesRegistryCount(final Integer packagesDebianProjectComponentFilesRegistryCount) {
         this.packagesDebianProjectComponentFilesRegistryCount = packagesDebianProjectComponentFilesRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesVerificationTotalCount(final String packagesDebianProjectComponentFilesVerificationTotalCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesVerificationTotalCount(final Integer packagesDebianProjectComponentFilesVerificationTotalCount) {
         this.packagesDebianProjectComponentFilesVerificationTotalCount = packagesDebianProjectComponentFilesVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesVerifiedCount(final String packagesDebianProjectComponentFilesVerifiedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesVerifiedCount(final Integer packagesDebianProjectComponentFilesVerifiedCount) {
         this.packagesDebianProjectComponentFilesVerifiedCount = packagesDebianProjectComponentFilesVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesVerificationFailedCount(final String packagesDebianProjectComponentFilesVerificationFailedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesVerificationFailedCount(final Integer packagesDebianProjectComponentFilesVerificationFailedCount) {
         this.packagesDebianProjectComponentFilesVerificationFailedCount = packagesDebianProjectComponentFilesVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesOldestUnsyncedTime(final String packagesDebianProjectComponentFilesOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesDebianProjectComponentFilesOldestUnsyncedTime(final Integer packagesDebianProjectComponentFilesOldestUnsyncedTime) {
         this.packagesDebianProjectComponentFilesOldestUnsyncedTime = packagesDebianProjectComponentFilesOldestUnsyncedTime;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesCount(final String packagesHelmMetadataCachesCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesCount(final Integer packagesHelmMetadataCachesCount) {
         this.packagesHelmMetadataCachesCount = packagesHelmMetadataCachesCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesChecksumTotalCount(final String packagesHelmMetadataCachesChecksumTotalCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesChecksumTotalCount(final Integer packagesHelmMetadataCachesChecksumTotalCount) {
         this.packagesHelmMetadataCachesChecksumTotalCount = packagesHelmMetadataCachesChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesChecksummedCount(final String packagesHelmMetadataCachesChecksummedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesChecksummedCount(final Integer packagesHelmMetadataCachesChecksummedCount) {
         this.packagesHelmMetadataCachesChecksummedCount = packagesHelmMetadataCachesChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesChecksumFailedCount(final String packagesHelmMetadataCachesChecksumFailedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesChecksumFailedCount(final Integer packagesHelmMetadataCachesChecksumFailedCount) {
         this.packagesHelmMetadataCachesChecksumFailedCount = packagesHelmMetadataCachesChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesSyncedCount(final String packagesHelmMetadataCachesSyncedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesSyncedCount(final Integer packagesHelmMetadataCachesSyncedCount) {
         this.packagesHelmMetadataCachesSyncedCount = packagesHelmMetadataCachesSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesFailedCount(final String packagesHelmMetadataCachesFailedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesFailedCount(final Integer packagesHelmMetadataCachesFailedCount) {
         this.packagesHelmMetadataCachesFailedCount = packagesHelmMetadataCachesFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesRegistryCount(final String packagesHelmMetadataCachesRegistryCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesRegistryCount(final Integer packagesHelmMetadataCachesRegistryCount) {
         this.packagesHelmMetadataCachesRegistryCount = packagesHelmMetadataCachesRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesVerificationTotalCount(final String packagesHelmMetadataCachesVerificationTotalCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesVerificationTotalCount(final Integer packagesHelmMetadataCachesVerificationTotalCount) {
         this.packagesHelmMetadataCachesVerificationTotalCount = packagesHelmMetadataCachesVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesVerifiedCount(final String packagesHelmMetadataCachesVerifiedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesVerifiedCount(final Integer packagesHelmMetadataCachesVerifiedCount) {
         this.packagesHelmMetadataCachesVerifiedCount = packagesHelmMetadataCachesVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesVerificationFailedCount(final String packagesHelmMetadataCachesVerificationFailedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesVerificationFailedCount(final Integer packagesHelmMetadataCachesVerificationFailedCount) {
         this.packagesHelmMetadataCachesVerificationFailedCount = packagesHelmMetadataCachesVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesOldestUnsyncedTime(final String packagesHelmMetadataCachesOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesHelmMetadataCachesOldestUnsyncedTime(final Integer packagesHelmMetadataCachesOldestUnsyncedTime) {
         this.packagesHelmMetadataCachesOldestUnsyncedTime = packagesHelmMetadataCachesOldestUnsyncedTime;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsCount(final String packagesNugetSymbolsCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsCount(final Integer packagesNugetSymbolsCount) {
         this.packagesNugetSymbolsCount = packagesNugetSymbolsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsChecksumTotalCount(final String packagesNugetSymbolsChecksumTotalCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsChecksumTotalCount(final Integer packagesNugetSymbolsChecksumTotalCount) {
         this.packagesNugetSymbolsChecksumTotalCount = packagesNugetSymbolsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsChecksummedCount(final String packagesNugetSymbolsChecksummedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsChecksummedCount(final Integer packagesNugetSymbolsChecksummedCount) {
         this.packagesNugetSymbolsChecksummedCount = packagesNugetSymbolsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsChecksumFailedCount(final String packagesNugetSymbolsChecksumFailedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsChecksumFailedCount(final Integer packagesNugetSymbolsChecksumFailedCount) {
         this.packagesNugetSymbolsChecksumFailedCount = packagesNugetSymbolsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsSyncedCount(final String packagesNugetSymbolsSyncedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsSyncedCount(final Integer packagesNugetSymbolsSyncedCount) {
         this.packagesNugetSymbolsSyncedCount = packagesNugetSymbolsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsFailedCount(final String packagesNugetSymbolsFailedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsFailedCount(final Integer packagesNugetSymbolsFailedCount) {
         this.packagesNugetSymbolsFailedCount = packagesNugetSymbolsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsRegistryCount(final String packagesNugetSymbolsRegistryCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsRegistryCount(final Integer packagesNugetSymbolsRegistryCount) {
         this.packagesNugetSymbolsRegistryCount = packagesNugetSymbolsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsVerificationTotalCount(final String packagesNugetSymbolsVerificationTotalCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsVerificationTotalCount(final Integer packagesNugetSymbolsVerificationTotalCount) {
         this.packagesNugetSymbolsVerificationTotalCount = packagesNugetSymbolsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsVerifiedCount(final String packagesNugetSymbolsVerifiedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsVerifiedCount(final Integer packagesNugetSymbolsVerifiedCount) {
         this.packagesNugetSymbolsVerifiedCount = packagesNugetSymbolsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsVerificationFailedCount(final String packagesNugetSymbolsVerificationFailedCount) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsVerificationFailedCount(final Integer packagesNugetSymbolsVerificationFailedCount) {
         this.packagesNugetSymbolsVerificationFailedCount = packagesNugetSymbolsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsOldestUnsyncedTime(final String packagesNugetSymbolsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusPackagesBuilder packagesNugetSymbolsOldestUnsyncedTime(final Integer packagesNugetSymbolsOldestUnsyncedTime) {
         this.packagesNugetSymbolsOldestUnsyncedTime = packagesNugetSymbolsOldestUnsyncedTime;
         return this;
     }

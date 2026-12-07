@@ -18,7 +18,9 @@ import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
 import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.URI;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -212,89 +214,78 @@ class GitLabProjectReleasesApiIntegrationTest {
     }
 
     @Test
-    void callDownload_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                GET,
+    void getDownload_shouldReturnTheLocation_whenResponseIsARedirect() throws Exception {
+        HTTP.stubRedirect(
                 "/api/v4/projects/group%2Fsub%2Fproject/releases/tag_name/downloads/direct_asset_path",
-                GitLabApiStubSupport.noContent());
+                "https://gitlab.example.test/files/1", 302);
 
-        run(api -> api.callDownload("group/sub/project", "tag_name", "direct_asset_path"));
+        final URI location = call(api -> api.getDownload("group/sub/project", "tag_name", "direct_asset_path"));
 
-        HTTP.verifyRequested(
-                GET, "/api/v4/projects/group%2Fsub%2Fproject/releases/tag_name/downloads/direct_asset_path");
-        HTTP.verifyAbsentBody(
-                GET, "/api/v4/projects/group%2Fsub%2Fproject/releases/tag_name/downloads/direct_asset_path");
+        assertThat(location).hasToString("https://gitlab.example.test/files/1");
     }
 
     @Test
-    void callDownload_shouldAnswerNotFound_whenResponseIsNotFound() {
-        HTTP.stub(
-                GET,
+    void getDownload_shouldWriteTheBytes_whenTheRedirectLeadsToAFile() throws Exception {
+        HTTP.stubRedirect(
                 "/api/v4/projects/group%2Fsub%2Fproject/releases/tag_name/downloads/direct_asset_path",
-                GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabProjectReleasesApi> request =
-                api -> api.callDownload("group/sub/project", "tag_name", "direct_asset_path");
+                HTTP.uri("/redirected.bin").toString(), 302);
+        HTTP.stub(GET, "/redirected.bin", StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        run(api -> api.getDownload("group/sub/project", "tag_name", "direct_asset_path", out));
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(
-                GET, "/api/v4/projects/group%2Fsub%2Fproject/releases/tag_name/downloads/direct_asset_path");
+        assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/redirected.bin");
     }
 
     @Test
-    void callPermalinkLatest_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                GET,
+    void getPermalinkLatest_shouldReturnTheLocation_whenResponseIsARedirect() throws Exception {
+        HTTP.stubRedirect(
                 "/api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest",
-                GitLabApiStubSupport.noContent());
+                "https://gitlab.example.test/files/1", 302);
 
-        run(api -> api.callPermalinkLatest("group/sub/project"));
+        final URI location = call(api -> api.getPermalinkLatest("group/sub/project"));
 
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest");
-        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest");
+        assertThat(location).hasToString("https://gitlab.example.test/files/1");
     }
 
     @Test
-    void callPermalinkLatest_shouldAnswerNotFound_whenResponseIsNotFound() {
-        HTTP.stub(
-                GET,
+    void getPermalinkLatest_shouldWriteTheBytes_whenTheRedirectLeadsToAFile() throws Exception {
+        HTTP.stubRedirect(
                 "/api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest",
-                GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabProjectReleasesApi> request = api -> api.callPermalinkLatest("group/sub/project");
+                HTTP.uri("/redirected.bin").toString(), 302);
+        HTTP.stub(GET, "/redirected.bin", StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        run(api -> api.getPermalinkLatest("group/sub/project", out));
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest");
+        assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/redirected.bin");
     }
 
     @Test
-    void callPermalinkLatestBySuffixPath_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                GET,
+    void getPermalinkLatestBySuffixPath_shouldReturnTheLocation_whenResponseIsARedirect() throws Exception {
+        HTTP.stubRedirect(
                 "/api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest/suffix_path",
-                GitLabApiStubSupport.noContent());
+                "https://gitlab.example.test/files/1", 302);
 
-        run(api -> api.callPermalinkLatestBySuffixPath("group/sub/project", "suffix_path"));
+        final URI location = call(api -> api.getPermalinkLatestBySuffixPath("group/sub/project", "suffix_path"));
 
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest/suffix_path");
-        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest/suffix_path");
+        assertThat(location).hasToString("https://gitlab.example.test/files/1");
     }
 
     @Test
-    void callPermalinkLatestBySuffixPath_shouldAnswerNotFound_whenResponseIsNotFound() {
-        HTTP.stub(
-                GET,
+    void getPermalinkLatestBySuffixPath_shouldWriteTheBytes_whenTheRedirectLeadsToAFile() throws Exception {
+        HTTP.stubRedirect(
                 "/api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest/suffix_path",
-                GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabProjectReleasesApi> request =
-                api -> api.callPermalinkLatestBySuffixPath("group/sub/project", "suffix_path");
+                HTTP.uri("/redirected.bin").toString(), 302);
+        HTTP.stub(GET, "/redirected.bin", StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        final Throwable thrown = catchThrowable(() -> run(request));
+        run(api -> api.getPermalinkLatestBySuffixPath("group/sub/project", "suffix_path", out));
 
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/releases/permalink/latest/suffix_path");
+        assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/redirected.bin");
     }
 
     @Test

@@ -1,0 +1,227 @@
+package io.github.piotr_janczukowicz.gitlab.api.workitems;
+
+import io.github.piotr_janczukowicz.annotation.Generated;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNamespaceBasic;
+import java.time.Instant;
+
+@Generated
+public final class GitLabWorkItemBasicBuilder {
+
+    private Long id;
+    private String globalId;
+    private Long iid;
+    private String title;
+    private String state;
+    private Boolean confidential;
+    private Boolean imported;
+    private Boolean hidden;
+    private Integer lockVersion;
+    private Instant createdAt;
+    private Instant updatedAt;
+    private Instant closedAt;
+    private String titleHtml;
+    private GitLabWorkItemsAuthor author;
+    private String externalAuthor;
+    private GitLabWorkItemsAuthor closedBy;
+    private GitLabWorkItemsType workItemType;
+    private GitLabNamespaceBasic namespace;
+    private String createNoteEmail;
+    private String duplicatedToWorkItemUrl;
+    private String movedToWorkItemUrl;
+    private Long movedToId;
+    private String reference;
+    private String webUrl;
+    private String webPath;
+    private GitLabWorkItemsPermissions userPermissions;
+    private Integer userDiscussionsCount;
+    private Boolean hasChildren;
+    private GitLabWorkItemsFeaturesEntity features;
+
+    private GitLabWorkItemBasicBuilder() {}
+
+    public static GitLabWorkItemBasicBuilder builder() {
+        return new GitLabWorkItemBasicBuilder();
+    }
+
+    public static GitLabWorkItemBasicBuilder builder(final GitLabWorkItemBasic from) {
+        return new GitLabWorkItemBasicBuilder()
+                .id(from.id())
+                .globalId(from.globalId())
+                .iid(from.iid())
+                .title(from.title())
+                .state(from.state())
+                .confidential(from.confidential())
+                .imported(from.imported())
+                .hidden(from.hidden())
+                .lockVersion(from.lockVersion())
+                .createdAt(from.createdAt())
+                .updatedAt(from.updatedAt())
+                .closedAt(from.closedAt())
+                .titleHtml(from.titleHtml())
+                .author(from.author())
+                .externalAuthor(from.externalAuthor())
+                .closedBy(from.closedBy())
+                .workItemType(from.workItemType())
+                .namespace(from.namespace())
+                .createNoteEmail(from.createNoteEmail())
+                .duplicatedToWorkItemUrl(from.duplicatedToWorkItemUrl())
+                .movedToWorkItemUrl(from.movedToWorkItemUrl())
+                .movedToId(from.movedToId())
+                .reference(from.reference())
+                .webUrl(from.webUrl())
+                .webPath(from.webPath())
+                .userPermissions(from.userPermissions())
+                .userDiscussionsCount(from.userDiscussionsCount())
+                .hasChildren(from.hasChildren())
+                .features(from.features());
+    }
+
+    public GitLabWorkItemBasicBuilder id(final Long id) {
+        this.id = id;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder globalId(final String globalId) {
+        this.globalId = globalId;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder iid(final Long iid) {
+        this.iid = iid;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder title(final String title) {
+        this.title = title;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder state(final String state) {
+        this.state = state;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder confidential(final Boolean confidential) {
+        this.confidential = confidential;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder imported(final Boolean imported) {
+        this.imported = imported;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder hidden(final Boolean hidden) {
+        this.hidden = hidden;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder lockVersion(final Integer lockVersion) {
+        this.lockVersion = lockVersion;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder createdAt(final Instant createdAt) {
+        this.createdAt = createdAt;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder updatedAt(final Instant updatedAt) {
+        this.updatedAt = updatedAt;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder closedAt(final Instant closedAt) {
+        this.closedAt = closedAt;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder titleHtml(final String titleHtml) {
+        this.titleHtml = titleHtml;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder author(final GitLabWorkItemsAuthor author) {
+        this.author = author;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder externalAuthor(final String externalAuthor) {
+        this.externalAuthor = externalAuthor;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder closedBy(final GitLabWorkItemsAuthor closedBy) {
+        this.closedBy = closedBy;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder workItemType(final GitLabWorkItemsType workItemType) {
+        this.workItemType = workItemType;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder namespace(final GitLabNamespaceBasic namespace) {
+        this.namespace = namespace;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder createNoteEmail(final String createNoteEmail) {
+        this.createNoteEmail = createNoteEmail;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder duplicatedToWorkItemUrl(final String duplicatedToWorkItemUrl) {
+        this.duplicatedToWorkItemUrl = duplicatedToWorkItemUrl;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder movedToWorkItemUrl(final String movedToWorkItemUrl) {
+        this.movedToWorkItemUrl = movedToWorkItemUrl;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder movedToId(final Long movedToId) {
+        this.movedToId = movedToId;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder reference(final String reference) {
+        this.reference = reference;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder webUrl(final String webUrl) {
+        this.webUrl = webUrl;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder webPath(final String webPath) {
+        this.webPath = webPath;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder userPermissions(final GitLabWorkItemsPermissions userPermissions) {
+        this.userPermissions = userPermissions;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder userDiscussionsCount(final Integer userDiscussionsCount) {
+        this.userDiscussionsCount = userDiscussionsCount;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder hasChildren(final Boolean hasChildren) {
+        this.hasChildren = hasChildren;
+        return this;
+    }
+
+    public GitLabWorkItemBasicBuilder features(final GitLabWorkItemsFeaturesEntity features) {
+        this.features = features;
+        return this;
+    }
+
+    public GitLabWorkItemBasic build() {
+        return new GitLabWorkItemBasic(id, globalId, iid, title, state, confidential, imported, hidden, lockVersion, createdAt, updatedAt, closedAt, titleHtml, author, externalAuthor, closedBy, workItemType, namespace, createNoteEmail, duplicatedToWorkItemUrl, movedToWorkItemUrl, movedToId, reference, webUrl, webPath, userPermissions, userDiscussionsCount, hasChildren, features);
+    }
+}

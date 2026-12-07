@@ -97,6 +97,14 @@ class NotesCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenIssueNoteWithCommandSummaryIsCopied() {
+        final GitLabIssueNoteWithCommandSummary fixture = NotesCatalogFixtures.issueNoteWithCommandSummary();
+
+        assertThat(GitLabIssueNoteWithCommandSummaryBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenProjectNotesCreateIssuesDiscussionsNotesPayloadIsCopied() {
         final GitLabProjectNotesCreateIssuesDiscussionsNotesPayload fixture =
                 NotesCatalogFixtures.projectNotesCreateIssuesDiscussionsNotesPayload();

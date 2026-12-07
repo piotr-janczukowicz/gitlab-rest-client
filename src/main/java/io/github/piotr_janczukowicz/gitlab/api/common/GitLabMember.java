@@ -28,7 +28,7 @@ public record GitLabMember(
         @Nullable GitLabIdentity groupSamlIdentity,
         @Nullable GitLabScimIdentity groupScimIdentity,
         @Nullable String email,
-        @Nullable String isUsingSeat,
-        @Nullable String override,
+        @Nullable Boolean isUsingSeat,
+        @Nullable Boolean override,
         @Nullable String membershipState,
         @Nullable GitLabMemberRole memberRole) {}

@@ -28,6 +28,8 @@ public record GitLabProjectWebhooksUpdatePayload(
         @Nullable Boolean resourceAccessTokenEvents,
         @Nullable Boolean resourceDeployTokenEvents,
         @Nullable Boolean enableSslVerification,
+        @Nullable Boolean logSuccessfulDeliveries,
+        @Nullable Boolean logFailedDeliveries,
         @Nullable String token,
         @Nullable String signingToken,
         @Nullable String pushEventsBranchFilter,
@@ -58,10 +60,11 @@ public record GitLabProjectWebhooksUpdatePayload(
                 + ", releasesEvents=" + releasesEvents + ", milestoneEvents=" + milestoneEvents + ", emojiEvents="
                 + emojiEvents + ", resourceAccessTokenEvents=" + resourceAccessTokenEvents
                 + ", resourceDeployTokenEvents=" + resourceDeployTokenEvents + ", enableSslVerification="
-                + enableSslVerification + ", token=<redacted>, signingToken=<redacted>, pushEventsBranchFilter="
-                + pushEventsBranchFilter + ", customWebhookTemplate=" + customWebhookTemplate
-                + ", branchFilterStrategy=" + branchFilterStrategy + ", vulnerabilityEvents=" + vulnerabilityEvents
-                + ", duoFlowCallbackEnabled=" + duoFlowCallbackEnabled + ", urlVariables=" + urlVariables
-                + ", customHeaders=" + customHeaders + "]";
+                + enableSslVerification + ", logSuccessfulDeliveries=" + logSuccessfulDeliveries
+                + ", logFailedDeliveries=" + logFailedDeliveries
+                + ", token=<redacted>, signingToken=<redacted>, pushEventsBranchFilter=" + pushEventsBranchFilter
+                + ", customWebhookTemplate=" + customWebhookTemplate + ", branchFilterStrategy=" + branchFilterStrategy
+                + ", vulnerabilityEvents=" + vulnerabilityEvents + ", duoFlowCallbackEnabled=" + duoFlowCallbackEnabled
+                + ", urlVariables=" + urlVariables + ", customHeaders=" + customHeaders + "]";
     }
 }

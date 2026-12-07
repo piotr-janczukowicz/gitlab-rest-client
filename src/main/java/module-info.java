@@ -23,6 +23,7 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     exports io.github.piotr_janczukowicz.gitlab.api.batchedbackgroundmigrations;
     exports io.github.piotr_janczukowicz.gitlab.api.branches;
     exports io.github.piotr_janczukowicz.gitlab.api.broadcastmessages;
+    exports io.github.piotr_janczukowicz.gitlab.api.cicatalog;
     exports io.github.piotr_janczukowicz.gitlab.api.clusterdiscoverycertificatebaseddeprecated;
     exports io.github.piotr_janczukowicz.gitlab.api.codereviewanalytics;
     exports io.github.piotr_janczukowicz.gitlab.api.codesearch;
@@ -237,6 +238,7 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     exports io.github.piotr_janczukowicz.gitlab.api.vulnerabilities;
     exports io.github.piotr_janczukowicz.gitlab.api.vulnerabilityfindings;
     exports io.github.piotr_janczukowicz.gitlab.api.webcommits;
+    exports io.github.piotr_janczukowicz.gitlab.api.workitems;
 
     opens io.github.piotr_janczukowicz.gitlab.api.accessrequests to
             tools.jackson.databind,
@@ -281,6 +283,9 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.broadcastmessages to
+            tools.jackson.databind,
+            common.core;
+    opens io.github.piotr_janczukowicz.gitlab.api.cicatalog to
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.clusterdiscoverycertificatebaseddeprecated to
@@ -887,6 +892,9 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
             tools.jackson.databind,
             common.core;
     opens io.github.piotr_janczukowicz.gitlab.api.vulnerabilityfindings to
+            tools.jackson.databind,
+            common.core;
+    opens io.github.piotr_janczukowicz.gitlab.api.workitems to
             tools.jackson.databind,
             common.core;
 // generated:exports end

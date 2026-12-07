@@ -146,6 +146,16 @@ class SettingsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenApplicationSettingOtherAdditionalIsCopied() {
+        final GitLabApplicationSettingOtherAdditional fixture =
+                SettingsCatalogFixtures.applicationSettingOtherAdditional();
+
+        assertThat(GitLabApplicationSettingOtherAdditionalBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenApplicationSettingOtherFurtherIsCopied() {
         final GitLabApplicationSettingOtherFurther fixture = SettingsCatalogFixtures.applicationSettingOtherFurther();
 

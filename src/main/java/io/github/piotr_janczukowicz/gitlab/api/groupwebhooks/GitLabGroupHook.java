@@ -48,4 +48,6 @@ public record GitLabGroupHook(
         @Nullable Boolean memberEvents,
         @Nullable Boolean vulnerabilityEvents,
         @Nullable Boolean projectEvents,
-        @Nullable Boolean duoFlowCallbackEnabled) {}
+        @Nullable Boolean duoFlowCallbackEnabled,
+        @Nullable Boolean logSuccessfulDeliveries,
+        @Nullable Boolean logFailedDeliveries) {}

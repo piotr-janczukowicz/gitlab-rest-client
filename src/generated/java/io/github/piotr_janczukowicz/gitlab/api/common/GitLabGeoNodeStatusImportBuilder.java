@@ -5,17 +5,17 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabGeoNodeStatusImportBuilder {
 
-    private String importExportUploadUploadsCount;
-    private String importExportUploadUploadsChecksumTotalCount;
-    private String importExportUploadUploadsChecksummedCount;
-    private String importExportUploadUploadsChecksumFailedCount;
-    private String importExportUploadUploadsSyncedCount;
-    private String importExportUploadUploadsFailedCount;
-    private String importExportUploadUploadsRegistryCount;
-    private String importExportUploadUploadsVerificationTotalCount;
-    private String importExportUploadUploadsVerifiedCount;
-    private String importExportUploadUploadsVerificationFailedCount;
-    private String importExportUploadUploadsOldestUnsyncedTime;
+    private Integer importExportUploadUploadsCount;
+    private Integer importExportUploadUploadsChecksumTotalCount;
+    private Integer importExportUploadUploadsChecksummedCount;
+    private Integer importExportUploadUploadsChecksumFailedCount;
+    private Integer importExportUploadUploadsSyncedCount;
+    private Integer importExportUploadUploadsFailedCount;
+    private Integer importExportUploadUploadsRegistryCount;
+    private Integer importExportUploadUploadsVerificationTotalCount;
+    private Integer importExportUploadUploadsVerifiedCount;
+    private Integer importExportUploadUploadsVerificationFailedCount;
+    private Integer importExportUploadUploadsOldestUnsyncedTime;
     private String importExportUploadUploadsSyncedInPercentage;
     private String importExportUploadUploadsVerifiedInPercentage;
 
@@ -42,57 +42,57 @@ public final class GitLabGeoNodeStatusImportBuilder {
                 .importExportUploadUploadsVerifiedInPercentage(from.importExportUploadUploadsVerifiedInPercentage());
     }
 
-    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsCount(final String importExportUploadUploadsCount) {
+    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsCount(final Integer importExportUploadUploadsCount) {
         this.importExportUploadUploadsCount = importExportUploadUploadsCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsChecksumTotalCount(final String importExportUploadUploadsChecksumTotalCount) {
+    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsChecksumTotalCount(final Integer importExportUploadUploadsChecksumTotalCount) {
         this.importExportUploadUploadsChecksumTotalCount = importExportUploadUploadsChecksumTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsChecksummedCount(final String importExportUploadUploadsChecksummedCount) {
+    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsChecksummedCount(final Integer importExportUploadUploadsChecksummedCount) {
         this.importExportUploadUploadsChecksummedCount = importExportUploadUploadsChecksummedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsChecksumFailedCount(final String importExportUploadUploadsChecksumFailedCount) {
+    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsChecksumFailedCount(final Integer importExportUploadUploadsChecksumFailedCount) {
         this.importExportUploadUploadsChecksumFailedCount = importExportUploadUploadsChecksumFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsSyncedCount(final String importExportUploadUploadsSyncedCount) {
+    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsSyncedCount(final Integer importExportUploadUploadsSyncedCount) {
         this.importExportUploadUploadsSyncedCount = importExportUploadUploadsSyncedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsFailedCount(final String importExportUploadUploadsFailedCount) {
+    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsFailedCount(final Integer importExportUploadUploadsFailedCount) {
         this.importExportUploadUploadsFailedCount = importExportUploadUploadsFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsRegistryCount(final String importExportUploadUploadsRegistryCount) {
+    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsRegistryCount(final Integer importExportUploadUploadsRegistryCount) {
         this.importExportUploadUploadsRegistryCount = importExportUploadUploadsRegistryCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsVerificationTotalCount(final String importExportUploadUploadsVerificationTotalCount) {
+    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsVerificationTotalCount(final Integer importExportUploadUploadsVerificationTotalCount) {
         this.importExportUploadUploadsVerificationTotalCount = importExportUploadUploadsVerificationTotalCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsVerifiedCount(final String importExportUploadUploadsVerifiedCount) {
+    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsVerifiedCount(final Integer importExportUploadUploadsVerifiedCount) {
         this.importExportUploadUploadsVerifiedCount = importExportUploadUploadsVerifiedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsVerificationFailedCount(final String importExportUploadUploadsVerificationFailedCount) {
+    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsVerificationFailedCount(final Integer importExportUploadUploadsVerificationFailedCount) {
         this.importExportUploadUploadsVerificationFailedCount = importExportUploadUploadsVerificationFailedCount;
         return this;
     }
 
-    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsOldestUnsyncedTime(final String importExportUploadUploadsOldestUnsyncedTime) {
+    public GitLabGeoNodeStatusImportBuilder importExportUploadUploadsOldestUnsyncedTime(final Integer importExportUploadUploadsOldestUnsyncedTime) {
         this.importExportUploadUploadsOldestUnsyncedTime = importExportUploadUploadsOldestUnsyncedTime;
         return this;
     }

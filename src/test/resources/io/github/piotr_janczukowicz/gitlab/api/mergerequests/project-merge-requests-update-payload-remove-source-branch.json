@@ -1,4 +1,5 @@
 {
+  "lock_version": 1,
   "remove_source_branch": true,
   "approvals_before_merge": 1
 }

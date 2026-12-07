@@ -620,6 +620,28 @@ class GitLabDuoAgentPlatformFlowsApiTest {
     }
 
     @Test
+    void callWorkflowsCatalogItems_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().callWorkflowsCatalogItems(
+                        3_000_000_000L,
+                        DuoAgentPlatformFlowsCatalogFixtures.duoAgentPlatformFlowsCallWorkflowsCatalogItemsFilter());
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertThat(request.uri()).hasParameter("requested_schema", "1");
+    }
+
+    @Test
+    void callWorkflowsCatalogItems_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.callWorkflowsCatalogItems(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void listWorkflowsCheckpoints_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(
@@ -861,6 +883,16 @@ class GitLabDuoAgentPlatformFlowsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/ai/duo_workflows/workflows/3000000000/events");
         });
+    }
+
+    @Test
+    void listWorkflowsEvents_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabDuoAgentPlatformFlowsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listWorkflowsEvents(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
     }
 
     @Test

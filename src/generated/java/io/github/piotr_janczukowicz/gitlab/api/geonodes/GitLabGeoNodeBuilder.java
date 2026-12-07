@@ -22,6 +22,7 @@ public final class GitLabGeoNodeBuilder {
     private List<Long> selectiveSyncNamespaceIds;
     private List<Long> selectiveSyncOrganizationIds;
     private Integer minimumReverificationInterval;
+    private Integer blobDownloadTimeout;
     private Integer checksumMismatchReportThreshold;
     private Integer checksumMismatchSelfHealCooldownMinutes;
     private Boolean syncObjectStorage;
@@ -54,6 +55,7 @@ public final class GitLabGeoNodeBuilder {
                 .selectiveSyncNamespaceIds(from.selectiveSyncNamespaceIds())
                 .selectiveSyncOrganizationIds(from.selectiveSyncOrganizationIds())
                 .minimumReverificationInterval(from.minimumReverificationInterval())
+                .blobDownloadTimeout(from.blobDownloadTimeout())
                 .checksumMismatchReportThreshold(from.checksumMismatchReportThreshold())
                 .checksumMismatchSelfHealCooldownMinutes(from.checksumMismatchSelfHealCooldownMinutes())
                 .syncObjectStorage(from.syncObjectStorage())
@@ -143,6 +145,11 @@ public final class GitLabGeoNodeBuilder {
         return this;
     }
 
+    public GitLabGeoNodeBuilder blobDownloadTimeout(final Integer blobDownloadTimeout) {
+        this.blobDownloadTimeout = blobDownloadTimeout;
+        return this;
+    }
+
     public GitLabGeoNodeBuilder checksumMismatchReportThreshold(final Integer checksumMismatchReportThreshold) {
         this.checksumMismatchReportThreshold = checksumMismatchReportThreshold;
         return this;
@@ -179,6 +186,6 @@ public final class GitLabGeoNodeBuilder {
     }
 
     public GitLabGeoNode build() {
-        return new GitLabGeoNode(id, name, url, internalUrl, primary, enabled, current, filesMaxCapacity, reposMaxCapacity, verificationMaxCapacity, containerRepositoriesMaxCapacity, selectiveSyncType, selectiveSyncShards, selectiveSyncNamespaceIds, selectiveSyncOrganizationIds, minimumReverificationInterval, checksumMismatchReportThreshold, checksumMismatchSelfHealCooldownMinutes, syncObjectStorage, cloneProtocol, webEditUrl, webGeoReplicationDetailsUrl, links);
+        return new GitLabGeoNode(id, name, url, internalUrl, primary, enabled, current, filesMaxCapacity, reposMaxCapacity, verificationMaxCapacity, containerRepositoriesMaxCapacity, selectiveSyncType, selectiveSyncShards, selectiveSyncNamespaceIds, selectiveSyncOrganizationIds, minimumReverificationInterval, blobDownloadTimeout, checksumMismatchReportThreshold, checksumMismatchSelfHealCooldownMinutes, syncObjectStorage, cloneProtocol, webEditUrl, webGeoReplicationDetailsUrl, links);
     }
 }

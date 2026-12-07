@@ -19,7 +19,7 @@ public final class VsCodeCatalogFixtures {
         return GitLabApiVsCodeSettingsEntitiesVsCodeSettingBuilder.builder()
                 .content("content")
                 .machines("machines")
-                .version("version")
+                .version(1)
                 .machineId("machineId")
                 .build();
     }
@@ -28,7 +28,7 @@ public final class VsCodeCatalogFixtures {
             apiVsCodeSettingsEntitiesVsCodeSettingReference() {
         return GitLabApiVsCodeSettingsEntitiesVsCodeSettingReferenceBuilder.builder()
                 .url("url")
-                .created("created")
+                .created(1)
                 .build();
     }
 }

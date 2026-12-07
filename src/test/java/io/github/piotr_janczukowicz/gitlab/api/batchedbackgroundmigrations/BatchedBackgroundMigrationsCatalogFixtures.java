@@ -23,26 +23,26 @@ public final class BatchedBackgroundMigrationsCatalogFixtures {
 
     public static GitLabBatchedBackgroundMigrationsGetFilter batchedBackgroundMigrationsGetFilter() {
         return GitLabBatchedBackgroundMigrationsGetFilterBuilder.builder()
-                .database(GitLabBatchedBackgroundMigrationsGetDatabase.MAIN)
+                .database(GitLabBatchedBackgroundMigrationsGetDatabase.CI)
                 .build();
     }
 
     public static GitLabBatchedBackgroundMigrationsListFilter batchedBackgroundMigrationsListFilter() {
         return GitLabBatchedBackgroundMigrationsListFilterBuilder.builder()
-                .database(GitLabBatchedBackgroundMigrationsListDatabase.MAIN)
+                .database(GitLabBatchedBackgroundMigrationsListDatabase.CI)
                 .jobClassName("job_class_name")
                 .build();
     }
 
     public static GitLabBatchedBackgroundMigrationsPausePayload batchedBackgroundMigrationsPausePayload() {
         return GitLabBatchedBackgroundMigrationsPausePayloadBuilder.builder()
-                .database(GitLabBatchedBackgroundMigrationsPauseDatabase.MAIN)
+                .database(GitLabBatchedBackgroundMigrationsPauseDatabase.CI)
                 .build();
     }
 
     public static GitLabBatchedBackgroundMigrationsResumePayload batchedBackgroundMigrationsResumePayload() {
         return GitLabBatchedBackgroundMigrationsResumePayloadBuilder.builder()
-                .database(GitLabBatchedBackgroundMigrationsResumeDatabase.MAIN)
+                .database(GitLabBatchedBackgroundMigrationsResumeDatabase.CI)
                 .build();
     }
 
@@ -63,26 +63,26 @@ public final class BatchedBackgroundMigrationsCatalogFixtures {
 
     public static GitLabBatchedMigrationGetFilter batchedMigrationGetFilter() {
         return GitLabBatchedMigrationGetFilterBuilder.builder()
-                .database(GitLabBatchedMigrationGetDatabase.MAIN)
+                .database(GitLabBatchedMigrationGetDatabase.CI)
                 .build();
     }
 
     public static GitLabBatchedMigrationListFilter batchedMigrationListFilter() {
         return GitLabBatchedMigrationListFilterBuilder.builder()
-                .database(GitLabBatchedMigrationListDatabase.MAIN)
+                .database(GitLabBatchedMigrationListDatabase.CI)
                 .jobClassName("job_class_name")
                 .build();
     }
 
     public static GitLabBatchedMigrationRestartPayload batchedMigrationRestartPayload() {
         return GitLabBatchedMigrationRestartPayloadBuilder.builder()
-                .database(GitLabBatchedMigrationRestartDatabase.MAIN)
+                .database(GitLabBatchedMigrationRestartDatabase.CI)
                 .build();
     }
 
     public static GitLabBatchedMigrationStopPayload batchedMigrationStopPayload() {
         return GitLabBatchedMigrationStopPayloadBuilder.builder()
-                .database(GitLabBatchedMigrationStopDatabase.MAIN)
+                .database(GitLabBatchedMigrationStopDatabase.CI)
                 .build();
     }
 }
