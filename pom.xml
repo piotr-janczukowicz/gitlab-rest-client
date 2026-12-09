@@ -18,7 +18,7 @@
   <url>https://github.com/piotr-janczukowicz/gitlab-rest-client</url>
 
   <properties>
-    <common-core.version>10</common-core.version>
+    <common-core.version>11</common-core.version>
     <gitlab-client.version>4</gitlab-client.version>
     <junit.parallel.enabled>true</junit.parallel.enabled>
     <test.module.args>-Xmx3g --add-opens io.github.piotr_janczukowicz.gitlabrestclient/io.github.piotr_janczukowicz.gitlab.test=common.core</test.module.args>
