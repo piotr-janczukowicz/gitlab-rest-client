@@ -27,4 +27,5 @@ public record GitLabSettingsUpdateCi(
         @Nullable String ciTelemetryOtelEndpoint,
         @Nullable Double ciJobTelemetrySamplingRate,
         @Nullable String ciCdCatalogProjectsAllowlist,
-        @Nullable String ciCdCatalogProjectsAllowlistRaw) {}
+        @Nullable String ciCdCatalogProjectsAllowlistRaw,
+        @Nullable Integer ciMaxJobCandidatesPerPipeline) {}

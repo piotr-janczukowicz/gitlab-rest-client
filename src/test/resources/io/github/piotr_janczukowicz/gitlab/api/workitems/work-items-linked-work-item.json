@@ -76,7 +76,7 @@
     "update_work_item": true,
     "delete_work_item": true,
     "admin_work_item": true,
-    "admin_parent_link": true,
+    "update_work_item_hierarchy": true,
     "set_work_item_metadata": true,
     "create_note": true,
     "admin_work_item_link": true,

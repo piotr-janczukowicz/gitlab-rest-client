@@ -21,6 +21,8 @@ public final class CommonCatalogFixtures {
                 .confidential(true)
                 .scopes(List.of("api"))
                 .granularScopes(List.of(granularScope()))
+                .warnings(List.of(
+                        "Tokens cannot use the MCP server without a user-level scope granting execute_mcp_tool."))
                 .build();
     }
 
@@ -33,9 +35,9 @@ public final class CommonCatalogFixtures {
                 .confidential(true)
                 .scopes(List.of("api"))
                 .granularScopes(List.of(granularScope()))
-                .secret("ee1dd64b6adc89cf7e2c23099301ccc2c61b441064e9324d963c46902a85ec34")
                 .warnings(List.of(
                         "Tokens cannot use the MCP server without a user-level scope granting execute_mcp_tool."))
+                .secret("ee1dd64b6adc89cf7e2c23099301ccc2c61b441064e9324d963c46902a85ec34")
                 .build();
     }
 
@@ -1986,7 +1988,7 @@ public final class CommonCatalogFixtures {
                 .groupId(3_000_000_000L)
                 .title("Iteration I")
                 .description("Iteration description")
-                .state(1)
+                .state(GitLabIterationState.N_1)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .startDate(LocalDate.parse("2026-01-01"))
@@ -2126,9 +2128,11 @@ public final class CommonCatalogFixtures {
                 .updateSecAiWorkflowSettings(true)
                 .updateSecurityScanProfiles(true)
                 .readAdminCicd(true)
+                .readContainerRegistryProtectionRule(true)
                 .readCrmContact(true)
                 .readDependency(true)
                 .readAdminGroups(true)
+                .readPackageProtectionRule(true)
                 .readAdminProjects(true)
                 .readCode(true)
                 .readRunners(true)
@@ -2993,11 +2997,8 @@ public final class CommonCatalogFixtures {
                 .id(3_000_000_000L)
                 .accessLevel(1)
                 .accessLevelDescription("Maintainers")
-                .deployKeyId(3_000_000_000L)
                 .userId(3_000_000_000L)
                 .groupId(3_000_000_000L)
-                .memberRoleId(3_000_000_000L)
-                .memberRoleName("Lead Developer")
                 .groupInheritanceType(1)
                 .build();
     }

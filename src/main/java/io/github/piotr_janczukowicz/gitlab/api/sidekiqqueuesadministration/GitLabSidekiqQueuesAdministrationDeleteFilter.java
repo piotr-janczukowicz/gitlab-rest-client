@@ -1,5 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.sidekiqqueuesadministration;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMinLength;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.github.piotr_janczukowicz.http.uri.QueryParameters;
 import java.util.Map;
@@ -39,6 +41,41 @@ public record GitLabSidekiqQueuesAdministrationDeleteFilter(
         @Nullable String subscriptionPlan,
         @Nullable String aiResource,
         @Nullable String workerClass) {
+    public GitLabSidekiqQueuesAdministrationDeleteFilter {
+        requireMinLength(organizationId, 1, "organizationId");
+        requireMinLength(user, 1, "user");
+        requireMinLength(userId, 1, "userId");
+        requireMinLength(glUserId, 1, "glUserId");
+        requireMinLength(scopedUser, 1, "scopedUser");
+        requireMinLength(scopedUserId, 1, "scopedUserId");
+        requireMinLength(project, 1, "project");
+        requireMinLength(rootNamespace, 1, "rootNamespace");
+        requireMinLength(glRootNamespaceId, 1, "glRootNamespaceId");
+        requireMinLength(clientId, 1, "clientId");
+        requireMinLength(callerId, 1, "callerId");
+        requireMinLength(remoteIp, 1, "remoteIp");
+        requireMinLength(jobId, 1, "jobId");
+        requireMinLength(pipelineId, 1, "pipelineId");
+        requireMinLength(relatedClass, 1, "relatedClass");
+        requireMinLength(featureCategory, 1, "featureCategory");
+        requireMinLength(artifactSize, 1, "artifactSize");
+        requireMinLength(artifactUsedCdn, 1, "artifactUsedCdn");
+        requireMinLength(artifactsDependenciesSize, 1, "artifactsDependenciesSize");
+        requireMinLength(artifactsDependenciesCount, 1, "artifactsDependenciesCount");
+        requireMinLength(rootCallerId, 1, "rootCallerId");
+        requireMinLength(mergeActionStatus, 1, "mergeActionStatus");
+        requireMinLength(bulkImportEntityId, 1, "bulkImportEntityId");
+        requireMinLength(sidekiqDestinationShardRedis, 1, "sidekiqDestinationShardRedis");
+        requireMinLength(kubernetesAgentId, 1, "kubernetesAgentId");
+        requireMinLength(mvccManifest, 1, "mvccManifest");
+        requireMinLength(clientType, 1, "clientType");
+        requireMinLength(clientName, 1, "clientName");
+        requireMinLength(clientVersion, 1, "clientVersion");
+        requireMinLength(subscriptionPlan, 1, "subscriptionPlan");
+        requireMinLength(aiResource, 1, "aiResource");
+        requireMinLength(workerClass, 1, "workerClass");
+    }
+
     public static GitLabSidekiqQueuesAdministrationDeleteFilter empty() {
         return GitLabSidekiqQueuesAdministrationDeleteFilterBuilder.builder().build();
     }

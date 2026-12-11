@@ -77,6 +77,7 @@ public final class FeatureFlagsCatalogFixtures {
                 .name("name")
                 .description("description")
                 .active(true)
+                .version("version")
                 .strategies(List.of(projectFeatureFlagsCreateStrategy()))
                 .build();
     }

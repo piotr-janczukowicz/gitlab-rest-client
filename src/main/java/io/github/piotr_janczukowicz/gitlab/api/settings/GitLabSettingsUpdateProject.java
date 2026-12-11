@@ -28,7 +28,8 @@ public record GitLabSettingsUpdateProject(
         @Nullable String projectRepositoriesArchiveUnauthenticatedLimit,
         @Nullable String projectRepositoryCommitsApiLimit,
         @Nullable String projectRepositoriesCompareLimit,
-        @Nullable String projectRepositoriesCompareUnauthenticatedLimit) {
+        @Nullable String projectRepositoriesCompareUnauthenticatedLimit,
+        @Nullable Integer projectValueStreamAnalyticsLimit) {
     /**
      * Describes this record without its secret.
      *
@@ -55,6 +56,6 @@ public record GitLabSettingsUpdateProject(
                 + ", projectRepositoryCommitsApiLimit=" + projectRepositoryCommitsApiLimit
                 + ", projectRepositoriesCompareLimit=" + projectRepositoriesCompareLimit
                 + ", projectRepositoriesCompareUnauthenticatedLimit=" + projectRepositoriesCompareUnauthenticatedLimit
-                + "]";
+                + ", projectValueStreamAnalyticsLimit=" + projectValueStreamAnalyticsLimit + "]";
     }
 }

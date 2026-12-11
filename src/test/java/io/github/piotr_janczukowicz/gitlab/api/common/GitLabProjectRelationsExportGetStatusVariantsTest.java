@@ -35,7 +35,9 @@ class GitLabProjectRelationsExportGetStatusVariantsTest {
         final Throwable thrown = catchThrowable(() -> new GitLabProjectRelationsExportGetStatusVariants.Items(
                 Arrays.asList(CommonCatalogFixtures.bulkImportsExportStatus(), null)));
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class);
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("must not contain null elements");
     }
 
     @Test

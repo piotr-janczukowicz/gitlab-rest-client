@@ -19,6 +19,7 @@ public final class GitLabPlanLimitsUpdatePayloadBuilder {
     private Integer ciJobVariablesCount;
     private Integer ciProjectVariablesCount;
     private Integer ciGroupVariablesCount;
+    private Integer ciPipelineScheduleVariablesCount;
     private Integer ciRegisteredGroupRunners;
     private Integer ciRegisteredProjectRunners;
     private Long conanMaxFileSize;
@@ -69,6 +70,7 @@ public final class GitLabPlanLimitsUpdatePayloadBuilder {
                 .ciJobVariablesCount(from.ciJobVariablesCount())
                 .ciProjectVariablesCount(from.ciProjectVariablesCount())
                 .ciGroupVariablesCount(from.ciGroupVariablesCount())
+                .ciPipelineScheduleVariablesCount(from.ciPipelineScheduleVariablesCount())
                 .ciRegisteredGroupRunners(from.ciRegisteredGroupRunners())
                 .ciRegisteredProjectRunners(from.ciRegisteredProjectRunners())
                 .conanMaxFileSize(from.conanMaxFileSize())
@@ -165,6 +167,11 @@ public final class GitLabPlanLimitsUpdatePayloadBuilder {
 
     public GitLabPlanLimitsUpdatePayloadBuilder ciGroupVariablesCount(final Integer ciGroupVariablesCount) {
         this.ciGroupVariablesCount = ciGroupVariablesCount;
+        return this;
+    }
+
+    public GitLabPlanLimitsUpdatePayloadBuilder ciPipelineScheduleVariablesCount(final Integer ciPipelineScheduleVariablesCount) {
+        this.ciPipelineScheduleVariablesCount = ciPipelineScheduleVariablesCount;
         return this;
     }
 
@@ -304,6 +311,6 @@ public final class GitLabPlanLimitsUpdatePayloadBuilder {
     }
 
     public GitLabPlanLimitsUpdatePayload build() {
-        return new GitLabPlanLimitsUpdatePayload(planName, cargoMaxFileSize, ciInstanceLevelVariables, ciPipelineSize, ciPipelineVariablesCount, ciVariableValueSize, ciVariableFileValueSize, ciActiveJobs, ciProjectSubscriptions, ciPipelineSchedules, ciNeedsSizeLimit, ciJobVariablesCount, ciProjectVariablesCount, ciGroupVariablesCount, ciRegisteredGroupRunners, ciRegisteredProjectRunners, conanMaxFileSize, dotenvSize, dotenvVariables, draftNotesPerMergeRequest, enforcementLimit, genericPackagesMaxFileSize, helmMaxFileSize, mavenMaxFileSize, notificationLimit, npmMaxFileSize, nugetMaxFileSize, organizationHooks, pypiMaxFileSize, serviceDeskOutboundEmailsPerHour, serviceDeskOutboundEmailsPerDay, swiftMaxFileSize, terraformModuleMaxFileSize, storageSizeLimit, pipelineHierarchySize, webHookCalls, webHookCallsLow, webHookCallsMid, integrationExecutions, integrationExecutionsDatadog, maxPipelinesPerMergeTrain);
+        return new GitLabPlanLimitsUpdatePayload(planName, cargoMaxFileSize, ciInstanceLevelVariables, ciPipelineSize, ciPipelineVariablesCount, ciVariableValueSize, ciVariableFileValueSize, ciActiveJobs, ciProjectSubscriptions, ciPipelineSchedules, ciNeedsSizeLimit, ciJobVariablesCount, ciProjectVariablesCount, ciGroupVariablesCount, ciPipelineScheduleVariablesCount, ciRegisteredGroupRunners, ciRegisteredProjectRunners, conanMaxFileSize, dotenvSize, dotenvVariables, draftNotesPerMergeRequest, enforcementLimit, genericPackagesMaxFileSize, helmMaxFileSize, mavenMaxFileSize, notificationLimit, npmMaxFileSize, nugetMaxFileSize, organizationHooks, pypiMaxFileSize, serviceDeskOutboundEmailsPerHour, serviceDeskOutboundEmailsPerDay, swiftMaxFileSize, terraformModuleMaxFileSize, storageSizeLimit, pipelineHierarchySize, webHookCalls, webHookCallsLow, webHookCallsMid, integrationExecutions, integrationExecutionsDatadog, maxPipelinesPerMergeTrain);
     }
 }

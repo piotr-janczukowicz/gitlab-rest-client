@@ -7,8 +7,10 @@ import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 @UnitTest
@@ -113,8 +115,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -243,8 +245,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -272,6 +274,265 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         final Throwable thrown = catchThrowable(builder::build);
 
         assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenIdsHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .ids(IntStream.rangeClosed(0, 100).mapToObj(i -> i + 1L).toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveIdsNull_whenIdsIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .ids(null)
+                        .build();
+
+        assertThat(value.ids()).isNull();
     }
 
     @Test
@@ -374,8 +635,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -404,6 +665,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.ids()).isEqualTo(List.of(1L));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenIidsHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .iids(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveIidsNull_whenIidsIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .iids(null)
+                        .build();
+
+        assertThat(value.iids()).isNull();
     }
 
     @Test
@@ -506,8 +1028,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -536,6 +1058,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.iids()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenWorkItemTypeIdsHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .workItemTypeIds(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> i + 1L)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveWorkItemTypeIdsNull_whenWorkItemTypeIdsIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .workItemTypeIds(null)
+                        .build();
+
+        assertThat(value.workItemTypeIds()).isNull();
     }
 
     @Test
@@ -638,8 +1421,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -668,6 +1451,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.workItemTypeIds()).isEqualTo(List.of(1L));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenWorkItemTypeNamesHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .workItemTypeNames(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveWorkItemTypeNamesNull_whenWorkItemTypeNamesIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .workItemTypeNames(null)
+                        .build();
+
+        assertThat(value.workItemTypeNames()).isNull();
     }
 
     @Test
@@ -770,8 +1814,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -800,6 +1844,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.workItemTypeNames()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenAssigneeUsernamesHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .assigneeUsernames(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveAssigneeUsernamesNull_whenAssigneeUsernamesIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .assigneeUsernames(null)
+                        .build();
+
+        assertThat(value.assigneeUsernames()).isNull();
     }
 
     @Test
@@ -902,8 +2207,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -932,6 +2237,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.assigneeUsernames()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenLabelNameHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .labelName(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveLabelNameNull_whenLabelNameIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .labelName(null)
+                        .build();
+
+        assertThat(value.labelName()).isNull();
     }
 
     @Test
@@ -1034,8 +2600,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -1064,6 +2630,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.labelName()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenMilestoneTitleHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .milestoneTitle(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveMilestoneTitleNull_whenMilestoneTitleIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .milestoneTitle(null)
+                        .build();
+
+        assertThat(value.milestoneTitle()).isNull();
     }
 
     @Test
@@ -1166,8 +2993,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -1297,8 +3124,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -1427,8 +3254,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -1557,8 +3384,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -1687,8 +3514,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -1817,8 +3644,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -1947,8 +3774,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -2077,8 +3904,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -2207,8 +4034,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -2337,8 +4164,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -2467,8 +4294,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -2597,8 +4424,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -2727,8 +4554,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -2857,8 +4684,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -2987,8 +4814,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -3117,8 +4944,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -3247,8 +5074,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -3377,8 +5204,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -3507,8 +5334,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -3637,8 +5464,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -3767,8 +5594,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -3897,8 +5724,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -4027,8 +5854,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -4157,8 +5984,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -4287,8 +6114,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -4417,8 +6244,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -4547,8 +6374,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -4677,8 +6504,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -4807,8 +6634,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -4937,8 +6764,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -5067,8 +6894,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -5197,8 +7024,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -5327,8 +7154,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -5459,8 +7286,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -5489,6 +7316,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.in()).isEqualTo(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenParentIdsHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .parentIds(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> i + 1L)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveParentIdsNull_whenParentIdsIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .parentIds(null)
+                        .build();
+
+        assertThat(value.parentIds()).isNull();
     }
 
     @Test
@@ -5591,8 +7679,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -5621,6 +7709,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.parentIds()).isEqualTo(List.of(1L));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenReleaseTagHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .releaseTag(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveReleaseTagNull_whenReleaseTagIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .releaseTag(null)
+                        .build();
+
+        assertThat(value.releaseTag()).isNull();
     }
 
     @Test
@@ -5723,8 +8072,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -5753,6 +8102,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.releaseTag()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenNotAssigneeUsernamesHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notAssigneeUsernames(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveNotAssigneeUsernamesNull_whenNotAssigneeUsernamesIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notAssigneeUsernames(null)
+                        .build();
+
+        assertThat(value.notAssigneeUsernames()).isNull();
     }
 
     @Test
@@ -5855,8 +8465,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -5885,6 +8495,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.notAssigneeUsernames()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenNotAuthorUsernameHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notAuthorUsername(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveNotAuthorUsernameNull_whenNotAuthorUsernameIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notAuthorUsername(null)
+                        .build();
+
+        assertThat(value.notAuthorUsername()).isNull();
     }
 
     @Test
@@ -5987,8 +8858,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -6017,6 +8888,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.notAuthorUsername()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenNotLabelNameHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notLabelName(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveNotLabelNameNull_whenNotLabelNameIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notLabelName(null)
+                        .build();
+
+        assertThat(value.notLabelName()).isNull();
     }
 
     @Test
@@ -6119,8 +9251,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -6149,6 +9281,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.notLabelName()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenNotMilestoneTitleHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notMilestoneTitle(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveNotMilestoneTitleNull_whenNotMilestoneTitleIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notMilestoneTitle(null)
+                        .build();
+
+        assertThat(value.notMilestoneTitle()).isNull();
     }
 
     @Test
@@ -6251,8 +9644,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -6281,6 +9674,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.notMilestoneTitle()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenNotParentIdsHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notParentIds(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> i + 1L)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveNotParentIdsNull_whenNotParentIdsIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notParentIds(null)
+                        .build();
+
+        assertThat(value.notParentIds()).isNull();
     }
 
     @Test
@@ -6383,8 +10037,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -6413,6 +10067,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.notParentIds()).isEqualTo(List.of(1L));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenNotReleaseTagHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notReleaseTag(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveNotReleaseTagNull_whenNotReleaseTagIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notReleaseTag(null)
+                        .build();
+
+        assertThat(value.notReleaseTag()).isNull();
     }
 
     @Test
@@ -6515,8 +10430,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -6545,6 +10460,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.notReleaseTag()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenNotWorkItemTypeIdsHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notWorkItemTypeIds(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> i + 1L)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveNotWorkItemTypeIdsNull_whenNotWorkItemTypeIdsIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notWorkItemTypeIds(null)
+                        .build();
+
+        assertThat(value.notWorkItemTypeIds()).isNull();
     }
 
     @Test
@@ -6647,8 +10823,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -6677,6 +10853,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.notWorkItemTypeIds()).isEqualTo(List.of(1L));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenNotWorkItemTypeNamesHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notWorkItemTypeNames(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveNotWorkItemTypeNamesNull_whenNotWorkItemTypeNamesIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notWorkItemTypeNames(null)
+                        .build();
+
+        assertThat(value.notWorkItemTypeNames()).isNull();
     }
 
     @Test
@@ -6779,8 +11216,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -6809,6 +11246,266 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.notWorkItemTypeNames()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenNotHealthStatusFilterHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notHealthStatusFilter(Collections.nCopies(
+                                101, GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter.ON_TRACK));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveNotHealthStatusFilterNull_whenNotHealthStatusFilterIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .notHealthStatusFilter(null)
+                        .build();
+
+        assertThat(value.notHealthStatusFilter()).isNull();
     }
 
     @Test
@@ -6912,8 +11609,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -6943,6 +11640,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
 
         assertThat(value.notHealthStatusFilter())
                 .isEqualTo(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter.ON_TRACK));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenOrAssigneeUsernamesHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .orAssigneeUsernames(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveOrAssigneeUsernamesNull_whenOrAssigneeUsernamesIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .orAssigneeUsernames(null)
+                        .build();
+
+        assertThat(value.orAssigneeUsernames()).isNull();
     }
 
     @Test
@@ -7045,8 +12003,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -7075,6 +12033,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.orAssigneeUsernames()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenOrAuthorUsernamesHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .orAuthorUsernames(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveOrAuthorUsernamesNull_whenOrAuthorUsernamesIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .orAuthorUsernames(null)
+                        .build();
+
+        assertThat(value.orAuthorUsernames()).isNull();
     }
 
     @Test
@@ -7177,8 +12396,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -7207,6 +12426,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.orAuthorUsernames()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenOrLabelNamesHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .orLabelNames(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveOrLabelNamesNull_whenOrLabelNamesIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .orLabelNames(null)
+                        .build();
+
+        assertThat(value.orLabelNames()).isNull();
     }
 
     @Test
@@ -7309,8 +12789,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -7339,6 +12819,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.orLabelNames()).isEqualTo(List.of("item-0"));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenIterationCadenceIdHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .iterationCadenceId(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> i + 1L)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveIterationCadenceIdNull_whenIterationCadenceIdIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .iterationCadenceId(null)
+                        .build();
+
+        assertThat(value.iterationCadenceId()).isNull();
     }
 
     @Test
@@ -7441,8 +13182,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -7474,9 +13215,399 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
     }
 
     @Test
-    void constructor_shouldCopyHealthStatusFilter_whenSourceChanges() {
-        final List<GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter> source =
-                new ArrayList<>(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE));
+    void constructor_shouldRefuse_whenCustomFieldCustomFieldNameIsTooShort() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .customFieldCustomFieldName("");
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenCustomFieldCustomFieldNameHasTheMinimumLength() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .customFieldCustomFieldName("x".repeat(1));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenCustomFieldSelectedOptionIdsHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .customFieldSelectedOptionIds(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> i + 1L)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveCustomFieldSelectedOptionIdsNull_whenCustomFieldSelectedOptionIdsIsNull() {
         final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
                 GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
                                 GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
@@ -7574,8 +13705,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -7598,13 +13729,10 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .includeDescendants(true)
                                         .includeArchived(true)
                                         .build())
-                        .healthStatusFilter(source)
+                        .customFieldSelectedOptionIds(null)
                         .build();
 
-        source.clear();
-
-        assertThat(value.healthStatusFilter())
-                .isEqualTo(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE));
+        assertThat(value.customFieldSelectedOptionIds()).isNull();
     }
 
     @Test
@@ -7707,8 +13835,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -7737,6 +13865,267 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
         source.clear();
 
         assertThat(value.customFieldSelectedOptionIds()).isEqualTo(List.of(1L));
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenCustomFieldSelectedOptionValuesHasTooManyItems() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder builder =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .customFieldSelectedOptionValues(IntStream.rangeClosed(0, 100)
+                                .mapToObj(i -> "item-" + i)
+                                .toList());
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldLeaveCustomFieldSelectedOptionValuesNull_whenCustomFieldSelectedOptionValuesIsNull() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsFilter value =
+                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder(
+                                GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder.builder()
+                                        .cursor("cursor")
+                                        .ids(List.of(3_000_000_000L))
+                                        .iids(List.of("iid"))
+                                        .state(GitLabInstanceWorkItemsListNamespacesWorkItemsState.OPENED)
+                                        .workItemTypeIds(List.of(3_000_000_000L))
+                                        .workItemTypeNames(List.of("work_item_type_name"))
+                                        .authorUsername("author_username")
+                                        .assigneeUsernames(List.of("assignee_username"))
+                                        .assigneeWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsAssigneeWildcardId.NONE)
+                                        .labelName(List.of("label_name"))
+                                        .milestoneTitle(List.of("milestone_title"))
+                                        .milestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsMilestoneWildcardId.NONE)
+                                        .myReactionEmoji("my_reaction_emoji")
+                                        .createdBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .createdAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .updatedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .closedAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueBefore(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .dueAfter(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .relativeDateFiltersCreatedAfterAmount(1)
+                                        .relativeDateFiltersCreatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedAfterUnit.DAY)
+                                        .relativeDateFiltersCreatedBeforeAmount(1)
+                                        .relativeDateFiltersCreatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersCreatedBeforeUnit.DAY)
+                                        .relativeDateFiltersUpdatedAfterAmount(1)
+                                        .relativeDateFiltersUpdatedAfterUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedAfterUnit.DAY)
+                                        .relativeDateFiltersUpdatedBeforeAmount(1)
+                                        .relativeDateFiltersUpdatedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersUpdatedBeforeUnit.DAY)
+                                        .relativeDateFiltersClosedAfterAmount(1)
+                                        .relativeDateFiltersClosedAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersClosedAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersClosedBeforeAmount(1)
+                                        .relativeDateFiltersClosedBeforeUnit(
+                                                GitLabWorkItemsRelativeDateFiltersClosedBeforeUnit.DAY)
+                                        .relativeDateFiltersDueAfterAmount(1)
+                                        .relativeDateFiltersDueAfterUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueAfterUnit
+                                                        .DAY)
+                                        .relativeDateFiltersDueBeforeAmount(1)
+                                        .relativeDateFiltersDueBeforeUnit(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsRelativeDateFiltersDueBeforeUnit
+                                                        .DAY)
+                                        .search("search")
+                                        .in(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsIn.TITLE))
+                                        .timeframeStart(LocalDate.parse("2026-01-01"))
+                                        .timeframeEnd(LocalDate.parse("2026-01-01"))
+                                        .confidential(true)
+                                        .subscribed(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsSubscribed
+                                                        .EXPLICITLY_SUBSCRIBED)
+                                        .parentIds(List.of(3_000_000_000L))
+                                        .parentWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsParentWildcardId.NONE)
+                                        .includeDescendantWorkItems(true)
+                                        .releaseTag(List.of("release_tag"))
+                                        .releaseTagWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsReleaseTagWildcardId.NONE)
+                                        .crmContactId("crm_contact_id")
+                                        .crmOrganizationId("crm_organization_id")
+                                        .notAssigneeUsernames(List.of("not[assignee_usernames]"))
+                                        .notAuthorUsername(List.of("not[author_username]"))
+                                        .notLabelName(List.of("not[label_name]"))
+                                        .notMilestoneTitle(List.of("not[milestone_title]"))
+                                        .notMilestoneWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotMilestoneWildcardId
+                                                        .STARTED)
+                                        .notMyReactionEmoji("not[my_reaction_emoji]")
+                                        .notParentIds(List.of(3_000_000_000L))
+                                        .notReleaseTag(List.of("not[release_tag]"))
+                                        .notWorkItemTypeIds(List.of(3_000_000_000L))
+                                        .notWorkItemTypeNames(List.of("not[work_item_type_names]"))
+                                        .notIterationId(3_000_000_000L)
+                                        .notIterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotIterationWildcardId
+                                                        .NONE)
+                                        .notHealthStatusFilter(List.of(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsNotHealthStatusFilter
+                                                        .ON_TRACK))
+                                        .notWeight("not[weight]")
+                                        .orAssigneeUsernames(List.of("or[assignee_usernames]"))
+                                        .orAuthorUsernames(List.of("or[author_usernames]"))
+                                        .orLabelNames(List.of("or[label_names]"))
+                                        .iterationId(3_000_000_000L)
+                                        .iterationWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
+                                        .iterationCadenceId(List.of(3_000_000_000L))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
+                                        .weight("weight")
+                                        .weightWildcardId(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
+                                        .customFieldCustomFieldId(3_000_000_000L)
+                                        .customFieldCustomFieldName("custom_field[][custom_field_name]")
+                                        .customFieldSelectedOptionIds(List.of(3_000_000_000L))
+                                        .customFieldSelectedOptionValues(
+                                                List.of("custom_field[][selected_option_values]"))
+                                        .statusId(3_000_000_000L)
+                                        .statusName("status[name]")
+                                        .verificationStatusWidgetVerificationStatus(
+                                                GitLabWorkItemsVerificationStatusWidgetVerificationStatus.PASSED)
+                                        .progressWidgetGreaterThanOrEqualTo(1)
+                                        .progressWidgetLessThanOrEqualTo(1)
+                                        .orderBy(GitLabInstanceWorkItemsListNamespacesWorkItemsOrderBy.CLOSED_AT)
+                                        .sort(GitLabInstanceWorkItemsListNamespacesWorkItemsSort.ASC)
+                                        .fields("fields")
+                                        .features("features")
+                                        .includeAncestors(true)
+                                        .includeDescendants(true)
+                                        .includeArchived(true)
+                                        .build())
+                        .customFieldSelectedOptionValues(null)
+                        .build();
+
+        assertThat(value.customFieldSelectedOptionValues()).isNull();
     }
 
     @Test
@@ -7839,8 +14228,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -7970,8 +14359,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -8100,8 +14489,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -8230,8 +14619,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -8360,8 +14749,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -8490,8 +14879,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -8620,8 +15009,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -8750,8 +15139,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -8880,8 +15269,8 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                                         .iterationWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                                         .iterationCadenceId(List.of(3_000_000_000L))
-                                        .healthStatusFilter(List.of(
-                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                                        .healthStatusFilter(
+                                                GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                                         .weight("weight")
                                         .weightWildcardId(
                                                 GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
@@ -8991,8 +15380,7 @@ class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterTest {
                         .iterationId(3_000_000_000L)
                         .iterationWildcardId(GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                         .iterationCadenceId(List.of(3_000_000_000L))
-                        .healthStatusFilter(
-                                List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                        .healthStatusFilter(GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                         .weight("weight")
                         .weightWildcardId(GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
                         .customFieldCustomFieldId(3_000_000_000L)

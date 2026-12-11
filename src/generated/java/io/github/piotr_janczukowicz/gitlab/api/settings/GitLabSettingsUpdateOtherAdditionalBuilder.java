@@ -26,6 +26,14 @@ public final class GitLabSettingsUpdateOtherAdditionalBuilder {
     private Boolean aiGovernanceDapDashboardEnabled;
     private Boolean aiGovernanceExternalAgentsDashboardEnabled;
     private Boolean aiGovernanceMcpAuditingEnabled;
+    private Integer valueStreamStageMetricsLimit;
+    private Integer bitbucketServerImportLimit;
+    private Integer giteaImportLimit;
+    private Integer vulnerabilityBulkDismissPerMinuteLimit;
+    private Integer vulnerabilityBulkDismissPerHourLimit;
+    private Integer vulnerabilitySeverityOverridePerMinuteLimit;
+    private Integer vulnerabilitySeverityOverridePerHourLimit;
+    private Integer thirdPartyAgentsDirectAccessLimit;
 
     private GitLabSettingsUpdateOtherAdditionalBuilder() {}
 
@@ -55,7 +63,15 @@ public final class GitLabSettingsUpdateOtherAdditionalBuilder {
                 .aiAuditEventsStorageEnabled(from.aiAuditEventsStorageEnabled())
                 .aiGovernanceDapDashboardEnabled(from.aiGovernanceDapDashboardEnabled())
                 .aiGovernanceExternalAgentsDashboardEnabled(from.aiGovernanceExternalAgentsDashboardEnabled())
-                .aiGovernanceMcpAuditingEnabled(from.aiGovernanceMcpAuditingEnabled());
+                .aiGovernanceMcpAuditingEnabled(from.aiGovernanceMcpAuditingEnabled())
+                .valueStreamStageMetricsLimit(from.valueStreamStageMetricsLimit())
+                .bitbucketServerImportLimit(from.bitbucketServerImportLimit())
+                .giteaImportLimit(from.giteaImportLimit())
+                .vulnerabilityBulkDismissPerMinuteLimit(from.vulnerabilityBulkDismissPerMinuteLimit())
+                .vulnerabilityBulkDismissPerHourLimit(from.vulnerabilityBulkDismissPerHourLimit())
+                .vulnerabilitySeverityOverridePerMinuteLimit(from.vulnerabilitySeverityOverridePerMinuteLimit())
+                .vulnerabilitySeverityOverridePerHourLimit(from.vulnerabilitySeverityOverridePerHourLimit())
+                .thirdPartyAgentsDirectAccessLimit(from.thirdPartyAgentsDirectAccessLimit());
     }
 
     public GitLabSettingsUpdateOtherAdditionalBuilder cubeApiBaseUrl(final String cubeApiBaseUrl) {
@@ -163,7 +179,47 @@ public final class GitLabSettingsUpdateOtherAdditionalBuilder {
         return this;
     }
 
+    public GitLabSettingsUpdateOtherAdditionalBuilder valueStreamStageMetricsLimit(final Integer valueStreamStageMetricsLimit) {
+        this.valueStreamStageMetricsLimit = valueStreamStageMetricsLimit;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder bitbucketServerImportLimit(final Integer bitbucketServerImportLimit) {
+        this.bitbucketServerImportLimit = bitbucketServerImportLimit;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder giteaImportLimit(final Integer giteaImportLimit) {
+        this.giteaImportLimit = giteaImportLimit;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder vulnerabilityBulkDismissPerMinuteLimit(final Integer vulnerabilityBulkDismissPerMinuteLimit) {
+        this.vulnerabilityBulkDismissPerMinuteLimit = vulnerabilityBulkDismissPerMinuteLimit;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder vulnerabilityBulkDismissPerHourLimit(final Integer vulnerabilityBulkDismissPerHourLimit) {
+        this.vulnerabilityBulkDismissPerHourLimit = vulnerabilityBulkDismissPerHourLimit;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder vulnerabilitySeverityOverridePerMinuteLimit(final Integer vulnerabilitySeverityOverridePerMinuteLimit) {
+        this.vulnerabilitySeverityOverridePerMinuteLimit = vulnerabilitySeverityOverridePerMinuteLimit;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder vulnerabilitySeverityOverridePerHourLimit(final Integer vulnerabilitySeverityOverridePerHourLimit) {
+        this.vulnerabilitySeverityOverridePerHourLimit = vulnerabilitySeverityOverridePerHourLimit;
+        return this;
+    }
+
+    public GitLabSettingsUpdateOtherAdditionalBuilder thirdPartyAgentsDirectAccessLimit(final Integer thirdPartyAgentsDirectAccessLimit) {
+        this.thirdPartyAgentsDirectAccessLimit = thirdPartyAgentsDirectAccessLimit;
+        return this;
+    }
+
     public GitLabSettingsUpdateOtherAdditional build() {
-        return new GitLabSettingsUpdateOtherAdditional(cubeApiBaseUrl, cubeApiKey, toolApprovalForSessionEnabled, toolApprovalForSessionAvailability, foundationalAgentsDefaultEnabled, foundationalAgentsStatuses, epicMoveListLimit, policyStoreExperimentEnabled, fetchObservabilityAlertsFromCloud, elasticMigrationWorkerEnabled, displayGitlabCreditsUserData, vacProjectIdsRaw, participantWalkSecondsLimit, repositoryReadRequestLimit, repositoryReadRequestLimitUnauthenticated, repositoryReadRequestLimitUnauthenticatedPerNamespace, aiGovernanceEnabled, aiAuditEventsStorageEnabled, aiGovernanceDapDashboardEnabled, aiGovernanceExternalAgentsDashboardEnabled, aiGovernanceMcpAuditingEnabled);
+        return new GitLabSettingsUpdateOtherAdditional(cubeApiBaseUrl, cubeApiKey, toolApprovalForSessionEnabled, toolApprovalForSessionAvailability, foundationalAgentsDefaultEnabled, foundationalAgentsStatuses, epicMoveListLimit, policyStoreExperimentEnabled, fetchObservabilityAlertsFromCloud, elasticMigrationWorkerEnabled, displayGitlabCreditsUserData, vacProjectIdsRaw, participantWalkSecondsLimit, repositoryReadRequestLimit, repositoryReadRequestLimitUnauthenticated, repositoryReadRequestLimitUnauthenticatedPerNamespace, aiGovernanceEnabled, aiAuditEventsStorageEnabled, aiGovernanceDapDashboardEnabled, aiGovernanceExternalAgentsDashboardEnabled, aiGovernanceMcpAuditingEnabled, valueStreamStageMetricsLimit, bitbucketServerImportLimit, giteaImportLimit, vulnerabilityBulkDismissPerMinuteLimit, vulnerabilityBulkDismissPerHourLimit, vulnerabilitySeverityOverridePerMinuteLimit, vulnerabilitySeverityOverridePerHourLimit, thirdPartyAgentsDirectAccessLimit);
     }
 }

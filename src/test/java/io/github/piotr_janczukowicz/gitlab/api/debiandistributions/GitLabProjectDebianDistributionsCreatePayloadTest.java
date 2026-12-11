@@ -72,6 +72,18 @@ class GitLabProjectDebianDistributionsCreatePayloadTest {
     }
 
     @Test
+    void constructor_shouldRefuse_whenVersionDoesNotMatchThePattern() {
+        final GitLabProjectDebianDistributionsCreatePayloadBuilder builder =
+                GitLabProjectDebianDistributionsCreatePayloadBuilder.builder(
+                                DebianDistributionsCatalogFixtures.projectDebianDistributionsCreatePayload())
+                        .version("x");
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("version");
+    }
+
+    @Test
     void constructor_shouldCopyComponents_whenSourceChanges() {
         final List<String> source = new ArrayList<>(List.of("item-0"));
         final GitLabProjectDebianDistributionsCreatePayload value =

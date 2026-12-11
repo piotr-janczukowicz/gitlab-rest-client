@@ -12,4 +12,5 @@ public record GitLabApplication(
         @Nullable String callbackUrl,
         @Nullable Boolean confidential,
         @Nullable List<String> scopes,
-        @Nullable List<GitLabGranularScope> granularScopes) {}
+        @Nullable List<GitLabGranularScope> granularScopes,
+        @Nullable List<String> warnings) {}

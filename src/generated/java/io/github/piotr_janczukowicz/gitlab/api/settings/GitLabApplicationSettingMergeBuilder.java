@@ -15,6 +15,9 @@ public final class GitLabApplicationSettingMergeBuilder {
     private String mergeRequestDiffsPageRequestLimit;
     private String mergeRequestDiffResourcesRequestLimit;
     private String mergeTrainRemovalLimitPerUser;
+    private String mergeRequestBranchesAutocompleteRequestLimit;
+    private String mergeRequestBranchesAutocompleteUnauthenticatedRequestLimit;
+    private String mergeRequestClosesIssuesRequestLimit;
 
     private GitLabApplicationSettingMergeBuilder() {}
 
@@ -33,7 +36,10 @@ public final class GitLabApplicationSettingMergeBuilder {
                 .mergeRequestsUpdateLimit(from.mergeRequestsUpdateLimit())
                 .mergeRequestDiffsPageRequestLimit(from.mergeRequestDiffsPageRequestLimit())
                 .mergeRequestDiffResourcesRequestLimit(from.mergeRequestDiffResourcesRequestLimit())
-                .mergeTrainRemovalLimitPerUser(from.mergeTrainRemovalLimitPerUser());
+                .mergeTrainRemovalLimitPerUser(from.mergeTrainRemovalLimitPerUser())
+                .mergeRequestBranchesAutocompleteRequestLimit(from.mergeRequestBranchesAutocompleteRequestLimit())
+                .mergeRequestBranchesAutocompleteUnauthenticatedRequestLimit(from.mergeRequestBranchesAutocompleteUnauthenticatedRequestLimit())
+                .mergeRequestClosesIssuesRequestLimit(from.mergeRequestClosesIssuesRequestLimit());
     }
 
     public GitLabApplicationSettingMergeBuilder mergeRequestDiffDownloadRequestLimit(final String mergeRequestDiffDownloadRequestLimit) {
@@ -86,7 +92,22 @@ public final class GitLabApplicationSettingMergeBuilder {
         return this;
     }
 
+    public GitLabApplicationSettingMergeBuilder mergeRequestBranchesAutocompleteRequestLimit(final String mergeRequestBranchesAutocompleteRequestLimit) {
+        this.mergeRequestBranchesAutocompleteRequestLimit = mergeRequestBranchesAutocompleteRequestLimit;
+        return this;
+    }
+
+    public GitLabApplicationSettingMergeBuilder mergeRequestBranchesAutocompleteUnauthenticatedRequestLimit(final String mergeRequestBranchesAutocompleteUnauthenticatedRequestLimit) {
+        this.mergeRequestBranchesAutocompleteUnauthenticatedRequestLimit = mergeRequestBranchesAutocompleteUnauthenticatedRequestLimit;
+        return this;
+    }
+
+    public GitLabApplicationSettingMergeBuilder mergeRequestClosesIssuesRequestLimit(final String mergeRequestClosesIssuesRequestLimit) {
+        this.mergeRequestClosesIssuesRequestLimit = mergeRequestClosesIssuesRequestLimit;
+        return this;
+    }
+
     public GitLabApplicationSettingMerge build() {
-        return new GitLabApplicationSettingMerge(mergeRequestDiffDownloadRequestLimit, mergeRequestNotesIndexUnauthenticatedLimit, mergeRequestsCreateLimit, mergeRequestsMergeRefLimit, mergeRequestsRebaseLimit, mergeRequestsReadDiffsLimit, mergeRequestsUpdateLimit, mergeRequestDiffsPageRequestLimit, mergeRequestDiffResourcesRequestLimit, mergeTrainRemovalLimitPerUser);
+        return new GitLabApplicationSettingMerge(mergeRequestDiffDownloadRequestLimit, mergeRequestNotesIndexUnauthenticatedLimit, mergeRequestsCreateLimit, mergeRequestsMergeRefLimit, mergeRequestsRebaseLimit, mergeRequestsReadDiffsLimit, mergeRequestsUpdateLimit, mergeRequestDiffsPageRequestLimit, mergeRequestDiffResourcesRequestLimit, mergeTrainRemovalLimitPerUser, mergeRequestBranchesAutocompleteRequestLimit, mergeRequestBranchesAutocompleteUnauthenticatedRequestLimit, mergeRequestClosesIssuesRequestLimit);
     }
 }

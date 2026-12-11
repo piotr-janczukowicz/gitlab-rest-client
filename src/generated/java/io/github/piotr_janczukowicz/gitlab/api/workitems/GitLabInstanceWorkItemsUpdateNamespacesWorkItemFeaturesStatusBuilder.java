@@ -6,6 +6,7 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 public final class GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatusBuilder {
 
     private Long statusId;
+    private String name;
 
     private GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatusBuilder() {}
 
@@ -15,7 +16,8 @@ public final class GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatus
 
     public static GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatusBuilder builder(final GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatus from) {
         return new GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatusBuilder()
-                .statusId(from.statusId());
+                .statusId(from.statusId())
+                .name(from.name());
     }
 
     public GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatusBuilder statusId(final Long statusId) {
@@ -23,7 +25,12 @@ public final class GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatus
         return this;
     }
 
+    public GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatusBuilder name(final String name) {
+        this.name = name;
+        return this;
+    }
+
     public GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatus build() {
-        return new GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatus(statusId);
+        return new GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatus(statusId, name);
     }
 }

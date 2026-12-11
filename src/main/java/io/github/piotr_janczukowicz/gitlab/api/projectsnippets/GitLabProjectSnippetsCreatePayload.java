@@ -26,5 +26,8 @@ public record GitLabProjectSnippetsCreatePayload(
         if ((files == null && content == null) || (files != null && content != null)) {
             throw new IllegalArgumentException("exactly one of files or content is required");
         }
+        if (content != null && fileName == null) {
+            throw new IllegalArgumentException("fileName is required when content is given");
+        }
     }
 }

@@ -14,4 +14,7 @@ public record GitLabSettingsUpdateMerge(
         @Nullable String mergeRequestDiffDownloadRequestLimit,
         @Nullable String mergeRequestsUpdateLimit,
         @Nullable String mergeRequestDiffsPageRequestLimit,
-        @Nullable String mergeRequestDiffResourcesRequestLimit) {}
+        @Nullable String mergeRequestDiffResourcesRequestLimit,
+        @Nullable Integer mergeRequestBranchesAutocompleteRequestLimit,
+        @Nullable Integer mergeRequestBranchesAutocompleteUnauthenticatedRequestLimit,
+        @Nullable Integer mergeRequestClosesIssuesRequestLimit) {}

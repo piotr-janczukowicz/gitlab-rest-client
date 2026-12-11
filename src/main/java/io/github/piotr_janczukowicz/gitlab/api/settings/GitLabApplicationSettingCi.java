@@ -27,4 +27,5 @@ public record GitLabApplicationSettingCi(
         @Nullable String ciMinutesUsageProjectsPerMinuteLimit,
         @Nullable String ciMinutesUsageProjectsPerHourLimit,
         @Nullable String ciTelemetryOtelEndpoint,
-        @Nullable String ciJobTelemetrySamplingRate) {}
+        @Nullable String ciJobTelemetrySamplingRate,
+        @Nullable String ciMaxJobCandidatesPerPipeline) {}

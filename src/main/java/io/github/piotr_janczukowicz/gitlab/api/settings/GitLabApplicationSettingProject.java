@@ -28,7 +28,8 @@ public record GitLabApplicationSettingProject(
         @Nullable String projectHooksCreateLimit,
         @Nullable String projectJobsApiRateLimit,
         @Nullable String projectSecretsLimit,
-        @Nullable String projectAuditEventsApiLimit) {
+        @Nullable String projectAuditEventsApiLimit,
+        @Nullable String projectValueStreamAnalyticsLimit) {
     /**
      * Describes this record without its secret.
      *
@@ -54,6 +55,7 @@ public record GitLabApplicationSettingProject(
                 + ", projectRepositoriesCompareUnauthenticatedLimit=" + projectRepositoriesCompareUnauthenticatedLimit
                 + ", projectMembersApiLimit=" + projectMembersApiLimit + ", projectHooksCreateLimit="
                 + projectHooksCreateLimit + ", projectJobsApiRateLimit=" + projectJobsApiRateLimit
-                + ", projectSecretsLimit=<redacted>, projectAuditEventsApiLimit=" + projectAuditEventsApiLimit + "]";
+                + ", projectSecretsLimit=<redacted>, projectAuditEventsApiLimit=" + projectAuditEventsApiLimit
+                + ", projectValueStreamAnalyticsLimit=" + projectValueStreamAnalyticsLimit + "]";
     }
 }

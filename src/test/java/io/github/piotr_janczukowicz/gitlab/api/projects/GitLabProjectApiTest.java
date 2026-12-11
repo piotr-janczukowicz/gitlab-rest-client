@@ -6213,7 +6213,7 @@ class GitLabProjectApiTest {
             softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.ciCatalogResourcesVersion());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/catalog/publish");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"metadata\":");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"version\":");
             softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }

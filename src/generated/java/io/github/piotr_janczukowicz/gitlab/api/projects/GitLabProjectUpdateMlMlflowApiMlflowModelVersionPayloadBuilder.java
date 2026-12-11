@@ -6,6 +6,7 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 public final class GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayloadBuilder {
 
     private String name;
+    private String version;
     private String description;
 
     private GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayloadBuilder() {}
@@ -17,11 +18,17 @@ public final class GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayloadBuilde
     public static GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayloadBuilder builder(final GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayload from) {
         return new GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayloadBuilder()
                 .name(from.name())
+                .version(from.version())
                 .description(from.description());
     }
 
     public GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayloadBuilder name(final String name) {
         this.name = name;
+        return this;
+    }
+
+    public GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayloadBuilder version(final String version) {
+        this.version = version;
         return this;
     }
 
@@ -31,6 +38,6 @@ public final class GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayloadBuilde
     }
 
     public GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayload build() {
-        return new GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayload(name, description);
+        return new GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayload(name, version, description);
     }
 }

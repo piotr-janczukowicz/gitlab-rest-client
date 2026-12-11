@@ -9,6 +9,7 @@ public final class GitLabProjectDebianDistributionsUpdatePayloadBuilder {
     private String suite;
     private String origin;
     private String label;
+    private String version;
     private String description;
     private Integer validTimeDurationSeconds;
     private List<String> components;
@@ -25,6 +26,7 @@ public final class GitLabProjectDebianDistributionsUpdatePayloadBuilder {
                 .suite(from.suite())
                 .origin(from.origin())
                 .label(from.label())
+                .version(from.version())
                 .description(from.description())
                 .validTimeDurationSeconds(from.validTimeDurationSeconds())
                 .components(from.components())
@@ -43,6 +45,11 @@ public final class GitLabProjectDebianDistributionsUpdatePayloadBuilder {
 
     public GitLabProjectDebianDistributionsUpdatePayloadBuilder label(final String label) {
         this.label = label;
+        return this;
+    }
+
+    public GitLabProjectDebianDistributionsUpdatePayloadBuilder version(final String version) {
+        this.version = version;
         return this;
     }
 
@@ -67,6 +74,6 @@ public final class GitLabProjectDebianDistributionsUpdatePayloadBuilder {
     }
 
     public GitLabProjectDebianDistributionsUpdatePayload build() {
-        return new GitLabProjectDebianDistributionsUpdatePayload(suite, origin, label, description, validTimeDurationSeconds, components, architectures);
+        return new GitLabProjectDebianDistributionsUpdatePayload(suite, origin, label, version, description, validTimeDurationSeconds, components, architectures);
     }
 }

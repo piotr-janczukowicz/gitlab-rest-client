@@ -364,4 +364,19 @@ public final class GitLabProjectDebianPackagesApi extends GitLabResourceApi {
         requireNonNull(payload, "payload");
         caller.send(caller.json(put(AUTHORIZE, id, fileName), payload));
     }
+
+    /**
+     * Authorize ({@code PUT /projects/{id}/packages/debian/{file_name}/authorize}).
+     *
+     * @param id the id
+     * @param fileName the file name
+     * @throws IllegalArgumentException if {@code id} or {@code fileName} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public void authorize(final String id, final String fileName) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNotBlank(fileName, PARAM_FILENAME);
+        caller.send(put(AUTHORIZE, id, fileName));
+    }
 }

@@ -37,7 +37,8 @@ public record GitLabSettingsUpdateDuo(
         @Nullable String duoExternalAgentsAvailability,
         @Nullable String duoAutoModeEnabled,
         @Nullable String duoAutoModeAvailability,
-        @Nullable String duoWorkflowOauthApplicationId) {
+        @Nullable String duoWorkflowOauthApplicationId,
+        @Nullable Integer duoAgentPlatformConcurrentSessionsLimit) {
     public GitLabSettingsUpdateDuo {
         duoNamespaceAccessRules = ListUtils.copy(duoNamespaceAccessRules);
     }

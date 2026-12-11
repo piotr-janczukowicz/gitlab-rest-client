@@ -3,6 +3,13 @@
   "model_class": "Project",
   "created_at": "2026-01-01T00:00:00Z",
   "file_size": 3000000000,
+  "links": [
+    {
+      "type": "view_model",
+      "text": "View project",
+      "link": "https://gitlab.example.com/admin/projects/gitlab-org/gitlab"
+    }
+  ],
   "checksum_information": {
     "checksum": "checksum",
     "last_checksum": "2026-01-01T00:00:00Z",

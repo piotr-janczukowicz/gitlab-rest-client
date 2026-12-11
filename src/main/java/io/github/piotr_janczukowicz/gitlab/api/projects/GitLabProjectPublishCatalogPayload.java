@@ -7,8 +7,10 @@ import io.github.piotr_janczukowicz.util.MapUtils;
 import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record GitLabProjectPublishCatalogPayload(Map<String, Object> metadata) {
+public record GitLabProjectPublishCatalogPayload(String version, Map<String, Object> metadata) {
+
     public GitLabProjectPublishCatalogPayload {
+        requireNonNull(version, "version");
         metadata = MapUtils.deepCopy(requireNonNull(metadata, "metadata"));
     }
 }

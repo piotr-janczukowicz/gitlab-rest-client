@@ -1,6 +1,5 @@
 package io.github.piotr_janczukowicz.gitlab.api.codesnippets;
 
-import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMinLength;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -14,6 +13,5 @@ public record GitLabCodeSnippetsUpdateFile(
         @Nullable String previousPath) {
     public GitLabCodeSnippetsUpdateFile {
         requireNonNull(action, "action");
-        requireMinLength(content, 1, "content");
     }
 }

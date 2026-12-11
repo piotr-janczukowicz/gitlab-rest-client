@@ -13,7 +13,7 @@ public record GitLabIteration(
         @Nullable Long groupId,
         @Nullable String title,
         @Nullable String description,
-        @Nullable Integer state,
+        @Nullable GitLabIterationState state,
         @Nullable Instant createdAt,
         @Nullable Instant updatedAt,
         @Nullable LocalDate startDate,

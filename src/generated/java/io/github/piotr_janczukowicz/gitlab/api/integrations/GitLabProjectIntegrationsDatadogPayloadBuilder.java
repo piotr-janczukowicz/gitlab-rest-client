@@ -10,6 +10,7 @@ public final class GitLabProjectIntegrationsDatadogPayloadBuilder {
     private String apiKey;
     private Boolean datadogCiVisibility;
     private Boolean archiveTraceEvents;
+    private Boolean datadogExcludePipelineVariables;
     private String datadogService;
     private String datadogEnv;
     private String datadogTags;
@@ -36,6 +37,7 @@ public final class GitLabProjectIntegrationsDatadogPayloadBuilder {
                 .apiKey(from.apiKey())
                 .datadogCiVisibility(from.datadogCiVisibility())
                 .archiveTraceEvents(from.archiveTraceEvents())
+                .datadogExcludePipelineVariables(from.datadogExcludePipelineVariables())
                 .datadogService(from.datadogService())
                 .datadogEnv(from.datadogEnv())
                 .datadogTags(from.datadogTags())
@@ -72,6 +74,11 @@ public final class GitLabProjectIntegrationsDatadogPayloadBuilder {
 
     public GitLabProjectIntegrationsDatadogPayloadBuilder archiveTraceEvents(final Boolean archiveTraceEvents) {
         this.archiveTraceEvents = archiveTraceEvents;
+        return this;
+    }
+
+    public GitLabProjectIntegrationsDatadogPayloadBuilder datadogExcludePipelineVariables(final Boolean datadogExcludePipelineVariables) {
+        this.datadogExcludePipelineVariables = datadogExcludePipelineVariables;
         return this;
     }
 
@@ -136,6 +143,6 @@ public final class GitLabProjectIntegrationsDatadogPayloadBuilder {
     }
 
     public GitLabProjectIntegrationsDatadogPayload build() {
-        return new GitLabProjectIntegrationsDatadogPayload(datadogSite, apiUrl, apiKey, datadogCiVisibility, archiveTraceEvents, datadogService, datadogEnv, datadogTags, pipelineEvents, buildEvents, pushEvents, mergeRequestsEvents, noteEvents, tagPushEvents, subgroupEvents, projectEvents, useInheritedSettings);
+        return new GitLabProjectIntegrationsDatadogPayload(datadogSite, apiUrl, apiKey, datadogCiVisibility, archiveTraceEvents, datadogExcludePipelineVariables, datadogService, datadogEnv, datadogTags, pipelineEvents, buildEvents, pushEvents, mergeRequestsEvents, noteEvents, tagPushEvents, subgroupEvents, projectEvents, useInheritedSettings);
     }
 }

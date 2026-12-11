@@ -48,6 +48,10 @@ public final class GeoCatalogFixtures {
 
     public static GitLabGeoCreateStatusDataStatus geoCreateStatusDataStatus() {
         return GitLabGeoCreateStatusDataStatusBuilder.builder()
+                .logicalReplicationSubscriptionsCount(1)
+                .logicalReplicationSubscriptionsDownCount(1)
+                .logicalReplicationSubscriptionErrorsCount(1)
+                .logicalReplicationRelationsNotReadyCount(1)
                 .projectsCount(1)
                 .containerRepositoriesReplicationEnabled(true)
                 .lfsObjectsCount(1)

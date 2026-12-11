@@ -13,8 +13,8 @@ public final class GitLabApplicationWithSecretBuilder {
     private Boolean confidential;
     private List<String> scopes;
     private List<GitLabGranularScope> granularScopes;
-    private String secret;
     private List<String> warnings;
+    private String secret;
 
     private GitLabApplicationWithSecretBuilder() {}
 
@@ -31,8 +31,8 @@ public final class GitLabApplicationWithSecretBuilder {
                 .confidential(from.confidential())
                 .scopes(from.scopes())
                 .granularScopes(from.granularScopes())
-                .secret(from.secret())
-                .warnings(from.warnings());
+                .warnings(from.warnings())
+                .secret(from.secret());
     }
 
     public GitLabApplicationWithSecretBuilder id(final Long id) {
@@ -70,17 +70,17 @@ public final class GitLabApplicationWithSecretBuilder {
         return this;
     }
 
-    public GitLabApplicationWithSecretBuilder secret(final String secret) {
-        this.secret = secret;
-        return this;
-    }
-
     public GitLabApplicationWithSecretBuilder warnings(final List<String> warnings) {
         this.warnings = warnings;
         return this;
     }
 
+    public GitLabApplicationWithSecretBuilder secret(final String secret) {
+        this.secret = secret;
+        return this;
+    }
+
     public GitLabApplicationWithSecret build() {
-        return new GitLabApplicationWithSecret(id, applicationId, applicationName, callbackUrl, confidential, scopes, granularScopes, secret, warnings);
+        return new GitLabApplicationWithSecret(id, applicationId, applicationName, callbackUrl, confidential, scopes, granularScopes, warnings, secret);
     }
 }

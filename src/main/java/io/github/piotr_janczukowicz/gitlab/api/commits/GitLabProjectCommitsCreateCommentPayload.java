@@ -13,8 +13,8 @@ public record GitLabProjectCommitsCreateCommentPayload(
         @Nullable GitLabProjectCommitsCreateCommentLineType lineType) {
     public GitLabProjectCommitsCreateCommentPayload {
         requireNonNull(note, "note");
-        if (path != null && line == null) {
-            throw new IllegalArgumentException("line is required when path is given");
+        if (path != null && (line == null || lineType == null)) {
+            throw new IllegalArgumentException("line and lineType are required when path is given");
         }
     }
 }

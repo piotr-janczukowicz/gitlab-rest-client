@@ -2,6 +2,7 @@ package io.github.piotr_janczukowicz.gitlab.api.datamanagement;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
 import java.time.Instant;
+import java.util.List;
 
 @Generated
 public final class GitLabAdminModelBuilder {
@@ -10,6 +11,7 @@ public final class GitLabAdminModelBuilder {
     private String modelClass;
     private Instant createdAt;
     private Long fileSize;
+    private List<GitLabAdminModelLink> links;
     private GitLabAdminModelChecksumInformation checksumInformation;
 
     private GitLabAdminModelBuilder() {}
@@ -24,6 +26,7 @@ public final class GitLabAdminModelBuilder {
                 .modelClass(from.modelClass())
                 .createdAt(from.createdAt())
                 .fileSize(from.fileSize())
+                .links(from.links())
                 .checksumInformation(from.checksumInformation());
     }
 
@@ -47,12 +50,17 @@ public final class GitLabAdminModelBuilder {
         return this;
     }
 
+    public GitLabAdminModelBuilder links(final List<GitLabAdminModelLink> links) {
+        this.links = links;
+        return this;
+    }
+
     public GitLabAdminModelBuilder checksumInformation(final GitLabAdminModelChecksumInformation checksumInformation) {
         this.checksumInformation = checksumInformation;
         return this;
     }
 
     public GitLabAdminModel build() {
-        return new GitLabAdminModel(recordIdentifier, modelClass, createdAt, fileSize, checksumInformation);
+        return new GitLabAdminModel(recordIdentifier, modelClass, createdAt, fileSize, links, checksumInformation);
     }
 }

@@ -28,6 +28,7 @@ public final class GitLabSettingsUpdateCiBuilder {
     private Double ciJobTelemetrySamplingRate;
     private String ciCdCatalogProjectsAllowlist;
     private String ciCdCatalogProjectsAllowlistRaw;
+    private Integer ciMaxJobCandidatesPerPipeline;
 
     private GitLabSettingsUpdateCiBuilder() {}
 
@@ -59,7 +60,8 @@ public final class GitLabSettingsUpdateCiBuilder {
                 .ciTelemetryOtelEndpoint(from.ciTelemetryOtelEndpoint())
                 .ciJobTelemetrySamplingRate(from.ciJobTelemetrySamplingRate())
                 .ciCdCatalogProjectsAllowlist(from.ciCdCatalogProjectsAllowlist())
-                .ciCdCatalogProjectsAllowlistRaw(from.ciCdCatalogProjectsAllowlistRaw());
+                .ciCdCatalogProjectsAllowlistRaw(from.ciCdCatalogProjectsAllowlistRaw())
+                .ciMaxJobCandidatesPerPipeline(from.ciMaxJobCandidatesPerPipeline());
     }
 
     public GitLabSettingsUpdateCiBuilder ciLintLimitPerUser(final Integer ciLintLimitPerUser) {
@@ -177,7 +179,12 @@ public final class GitLabSettingsUpdateCiBuilder {
         return this;
     }
 
+    public GitLabSettingsUpdateCiBuilder ciMaxJobCandidatesPerPipeline(final Integer ciMaxJobCandidatesPerPipeline) {
+        this.ciMaxJobCandidatesPerPipeline = ciMaxJobCandidatesPerPipeline;
+        return this;
+    }
+
     public GitLabSettingsUpdateCi build() {
-        return new GitLabSettingsUpdateCi(ciLintLimitPerUser, ciMaxIncludes, ciMaxCachesPerJob, ciMaxRunnerManagersPerRunner, ciRunnerManagerCapDeletionsPerRun, ciRunnerManagerCapCleanupBacklogLimit, ciRunnerManagerCreationCeiling, ciStaleRunnerManagersCleanupDeletionsPerRun, ciStaleRunnerManagersCleanupBacklogLimit, ciLintApiRequireAuthentication, ciJobLiveTraceEnabled, ciJobTraceUpdateInterval, ciJobTraceUpdateIntervalWhenBeingWatched, ciDeletePipelinesInSecondsLimitHumanReadable, ciMaxTotalYamlSizeBytes, ciPartitionsInSecondsLimit, ciPartitionsInSecondsLimitHumanReadable, ciMinutesUsageProjectsPerMinuteLimit, ciMinutesUsageProjectsPerHourLimit, ciTelemetryOtelEndpoint, ciJobTelemetrySamplingRate, ciCdCatalogProjectsAllowlist, ciCdCatalogProjectsAllowlistRaw);
+        return new GitLabSettingsUpdateCi(ciLintLimitPerUser, ciMaxIncludes, ciMaxCachesPerJob, ciMaxRunnerManagersPerRunner, ciRunnerManagerCapDeletionsPerRun, ciRunnerManagerCapCleanupBacklogLimit, ciRunnerManagerCreationCeiling, ciStaleRunnerManagersCleanupDeletionsPerRun, ciStaleRunnerManagersCleanupBacklogLimit, ciLintApiRequireAuthentication, ciJobLiveTraceEnabled, ciJobTraceUpdateInterval, ciJobTraceUpdateIntervalWhenBeingWatched, ciDeletePipelinesInSecondsLimitHumanReadable, ciMaxTotalYamlSizeBytes, ciPartitionsInSecondsLimit, ciPartitionsInSecondsLimitHumanReadable, ciMinutesUsageProjectsPerMinuteLimit, ciMinutesUsageProjectsPerHourLimit, ciTelemetryOtelEndpoint, ciJobTelemetrySamplingRate, ciCdCatalogProjectsAllowlist, ciCdCatalogProjectsAllowlistRaw, ciMaxJobCandidatesPerPipeline);
     }
 }

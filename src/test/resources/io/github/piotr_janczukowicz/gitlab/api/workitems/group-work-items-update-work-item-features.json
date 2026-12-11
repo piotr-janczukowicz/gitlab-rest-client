@@ -74,7 +74,8 @@
     "verification_status": "passed"
   },
   "status": {
-    "status_id": 3000000000
+    "status_id": 3000000000,
+    "name": "name"
   },
   "agent_plan": {
     "content": "content",

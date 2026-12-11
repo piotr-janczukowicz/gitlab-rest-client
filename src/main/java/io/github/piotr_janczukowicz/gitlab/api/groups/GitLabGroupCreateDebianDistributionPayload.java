@@ -15,6 +15,7 @@ public record GitLabGroupCreateDebianDistributionPayload(
         @Nullable String suite,
         @Nullable String origin,
         @Nullable String label,
+        @Nullable String version,
         @Nullable String description,
         @Nullable Integer validTimeDurationSeconds,
         @Nullable List<String> components,
@@ -25,6 +26,7 @@ public record GitLabGroupCreateDebianDistributionPayload(
         requireMatches(suite, GitLabSchemaPatterns.DEBIAN_NAME, "suite");
         requireMatches(origin, GitLabSchemaPatterns.DEBIAN_NAME, "origin");
         requireMatches(label, GitLabSchemaPatterns.DEBIAN_NAME, "label");
+        requireMatches(version, GitLabSchemaPatterns.DEBIAN_VERSION, "version");
         components = ListUtils.copy(components);
         architectures = ListUtils.copy(architectures);
     }

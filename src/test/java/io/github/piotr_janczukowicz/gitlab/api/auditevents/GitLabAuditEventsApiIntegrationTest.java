@@ -42,9 +42,7 @@ class GitLabAuditEventsApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         "[" + FileUtils.readString(GitLabAuditEvent.class, "audit-event.json") + "]"));
 
-        final List<GitLabAuditEvent> items =
-                call(api -> api.list(GitLabAuditEventsListFilter.of(GitLabAuditEventsListEntityType.PROJECT))
-                        .all());
+        final List<GitLabAuditEvent> items = call(api -> api.list().all());
 
         assertThat(items).containsExactly(CommonCatalogFixtures.auditEvent(), CommonCatalogFixtures.auditEvent());
         HTTP.verifyRequested(GET, "/api/v4/audit_events", 2);

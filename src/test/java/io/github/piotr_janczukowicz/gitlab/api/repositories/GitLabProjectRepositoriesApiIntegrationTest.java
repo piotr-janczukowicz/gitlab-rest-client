@@ -418,26 +418,4 @@ class GitLabProjectRepositoriesApiIntegrationTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/repository/changelog");
     }
-
-    @Test
-    void createChangelogWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                POST, "/api/v4/projects/group%2Fsub%2Fproject/repository/changelog", GitLabApiStubSupport.noContent());
-
-        run(api -> api.createChangelog("group/sub/project"));
-
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/repository/changelog");
-        HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/repository/changelog");
-    }
-
-    @Test
-    void createChangelogWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
-        HTTP.stub(POST, "/api/v4/projects/group%2Fsub%2Fproject/repository/changelog", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabProjectRepositoriesApi> request = api -> api.createChangelog("group/sub/project");
-
-        final Throwable thrown = catchThrowable(() -> run(request));
-
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/repository/changelog");
-    }
 }

@@ -1,4 +1,8 @@
 {
+  "logical_replication_subscriptions_count": 1,
+  "logical_replication_subscriptions_down_count": 1,
+  "logical_replication_subscription_errors_count": 1,
+  "logical_replication_relations_not_ready_count": 1,
   "projects_count": 1,
   "container_repositories_replication_enabled": true,
   "lfs_objects_count": 1,

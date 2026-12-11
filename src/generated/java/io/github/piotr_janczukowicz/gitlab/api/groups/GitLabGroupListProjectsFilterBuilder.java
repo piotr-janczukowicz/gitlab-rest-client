@@ -22,6 +22,8 @@ public final class GitLabGroupListProjectsFilterBuilder {
     private Boolean includeSubgroups;
     private Boolean includeAncestorGroups;
     private GitLabGroupListProjectsMinAccessLevel minAccessLevel;
+    private Integer idAfter;
+    private Integer idBefore;
     private Boolean withCustomAttributes;
     private Map<String, Object> customAttributes;
     private Boolean withSecurityReports;
@@ -49,6 +51,8 @@ public final class GitLabGroupListProjectsFilterBuilder {
                 .includeSubgroups(from.includeSubgroups())
                 .includeAncestorGroups(from.includeAncestorGroups())
                 .minAccessLevel(from.minAccessLevel())
+                .idAfter(from.idAfter())
+                .idBefore(from.idBefore())
                 .withCustomAttributes(from.withCustomAttributes())
                 .customAttributes(from.customAttributes())
                 .withSecurityReports(from.withSecurityReports());
@@ -129,6 +133,16 @@ public final class GitLabGroupListProjectsFilterBuilder {
         return this;
     }
 
+    public GitLabGroupListProjectsFilterBuilder idAfter(final Integer idAfter) {
+        this.idAfter = idAfter;
+        return this;
+    }
+
+    public GitLabGroupListProjectsFilterBuilder idBefore(final Integer idBefore) {
+        this.idBefore = idBefore;
+        return this;
+    }
+
     public GitLabGroupListProjectsFilterBuilder withCustomAttributes(final Boolean withCustomAttributes) {
         this.withCustomAttributes = withCustomAttributes;
         return this;
@@ -145,6 +159,6 @@ public final class GitLabGroupListProjectsFilterBuilder {
     }
 
     public GitLabGroupListProjectsFilter build() {
-        return new GitLabGroupListProjectsFilter(active, archived, visibility, search, orderBy, sort, simple, owned, starred, withIssuesEnabled, withMergeRequestsEnabled, withShared, includeSubgroups, includeAncestorGroups, minAccessLevel, withCustomAttributes, customAttributes, withSecurityReports);
+        return new GitLabGroupListProjectsFilter(active, archived, visibility, search, orderBy, sort, simple, owned, starred, withIssuesEnabled, withMergeRequestsEnabled, withShared, includeSubgroups, includeAncestorGroups, minAccessLevel, idAfter, idBefore, withCustomAttributes, customAttributes, withSecurityReports);
     }
 }

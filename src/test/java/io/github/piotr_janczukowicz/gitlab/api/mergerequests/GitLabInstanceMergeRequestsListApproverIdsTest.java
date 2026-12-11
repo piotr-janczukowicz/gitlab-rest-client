@@ -47,7 +47,9 @@ class GitLabInstanceMergeRequestsListApproverIdsTest {
         final Throwable thrown = catchThrowable(
                 () -> new GitLabInstanceMergeRequestsListApproverIds.IntegerValues(Arrays.asList(1L, null)));
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class);
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("must not contain null elements");
     }
 
     @Test

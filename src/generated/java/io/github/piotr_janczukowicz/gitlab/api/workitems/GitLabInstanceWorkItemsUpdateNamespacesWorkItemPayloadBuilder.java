@@ -9,6 +9,8 @@ public final class GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder
     private Boolean confidential;
     private GitLabInstanceWorkItemsUpdateNamespacesWorkItemStateEvent stateEvent;
     private Integer lockVersion;
+    private String workItemTypeName;
+    private Long workItemTypeId;
     private GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeatures features;
     private String fields;
 
@@ -24,6 +26,8 @@ public final class GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder
                 .confidential(from.confidential())
                 .stateEvent(from.stateEvent())
                 .lockVersion(from.lockVersion())
+                .workItemTypeName(from.workItemTypeName())
+                .workItemTypeId(from.workItemTypeId())
                 .features(from.features())
                 .fields(from.fields());
     }
@@ -48,6 +52,16 @@ public final class GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder
         return this;
     }
 
+    public GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder workItemTypeName(final String workItemTypeName) {
+        this.workItemTypeName = workItemTypeName;
+        return this;
+    }
+
+    public GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder workItemTypeId(final Long workItemTypeId) {
+        this.workItemTypeId = workItemTypeId;
+        return this;
+    }
+
     public GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder features(final GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeatures features) {
         this.features = features;
         return this;
@@ -59,6 +73,6 @@ public final class GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder
     }
 
     public GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayload build() {
-        return new GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayload(title, confidential, stateEvent, lockVersion, features, fields);
+        return new GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayload(title, confidential, stateEvent, lockVersion, workItemTypeName, workItemTypeId, features, fields);
     }
 }

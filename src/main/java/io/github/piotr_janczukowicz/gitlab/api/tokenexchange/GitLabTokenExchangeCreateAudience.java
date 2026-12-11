@@ -7,7 +7,8 @@ import io.github.piotr_janczukowicz.util.EnumUtils;
 public enum GitLabTokenExchangeCreateAudience {
     GITLAB_ARTIFACT_REGISTRY("gitlab-artifact-registry"),
     GITLAB_AUTOFLOW("gitlab-autoflow"),
-    GITLAB_REPOSITORIES("gitlab-repositories");
+    GITLAB_REPOSITORIES("gitlab-repositories"),
+    GITLAB_GITREGISTER("gitlab-gitregister");
 
     private static final EnumUtils.ValueIndex<GitLabTokenExchangeCreateAudience> VALUE_INDEX =
             EnumUtils.index(GitLabTokenExchangeCreateAudience.class, GitLabTokenExchangeCreateAudience::value);

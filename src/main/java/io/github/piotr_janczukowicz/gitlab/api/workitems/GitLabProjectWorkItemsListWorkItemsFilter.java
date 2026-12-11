@@ -2,6 +2,8 @@ package io.github.piotr_janczukowicz.gitlab.api.workitems;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireBetween;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLength;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMinLength;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireSizeAtMost;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -107,7 +109,7 @@ public record GitLabProjectWorkItemsListWorkItemsFilter(
         @Nullable Long iterationId,
         @Nullable GitLabProjectWorkItemsListWorkItemsIterationWildcardId iterationWildcardId,
         @Nullable List<Long> iterationCadenceId,
-        @Nullable List<GitLabProjectWorkItemsListWorkItemsHealthStatusFilter> healthStatusFilter,
+        @Nullable GitLabProjectWorkItemsListWorkItemsHealthStatusFilter healthStatusFilter,
         @Nullable String weight,
         @Nullable GitLabProjectWorkItemsListWorkItemsWeightWildcardId weightWildcardId,
 
@@ -135,13 +137,13 @@ public record GitLabProjectWorkItemsListWorkItemsFilter(
         @Nullable String features) {
     public GitLabProjectWorkItemsListWorkItemsFilter {
         requireMaxLength(cursor, 1024, "cursor");
-        ids = ListUtils.copy(ids);
-        iids = ListUtils.copy(iids);
-        workItemTypeIds = ListUtils.copy(workItemTypeIds);
-        workItemTypeNames = ListUtils.copy(workItemTypeNames);
-        assigneeUsernames = ListUtils.copy(assigneeUsernames);
-        labelName = ListUtils.copy(labelName);
-        milestoneTitle = ListUtils.copy(milestoneTitle);
+        ids = ListUtils.copy(requireSizeAtMost(ids, 100, "ids"));
+        iids = ListUtils.copy(requireSizeAtMost(iids, 100, "iids"));
+        workItemTypeIds = ListUtils.copy(requireSizeAtMost(workItemTypeIds, 100, "workItemTypeIds"));
+        workItemTypeNames = ListUtils.copy(requireSizeAtMost(workItemTypeNames, 100, "workItemTypeNames"));
+        assigneeUsernames = ListUtils.copy(requireSizeAtMost(assigneeUsernames, 100, "assigneeUsernames"));
+        labelName = ListUtils.copy(requireSizeAtMost(labelName, 100, "labelName"));
+        milestoneTitle = ListUtils.copy(requireSizeAtMost(milestoneTitle, 100, "milestoneTitle"));
         requireBetween(relativeDateFiltersCreatedAfterAmount, -9999, 9999, "relativeDateFiltersCreatedAfterAmount");
         requireBetween(relativeDateFiltersCreatedBeforeAmount, -9999, 9999, "relativeDateFiltersCreatedBeforeAmount");
         requireBetween(relativeDateFiltersUpdatedAfterAmount, -9999, 9999, "relativeDateFiltersUpdatedAfterAmount");
@@ -151,24 +153,26 @@ public record GitLabProjectWorkItemsListWorkItemsFilter(
         requireBetween(relativeDateFiltersDueAfterAmount, -9999, 9999, "relativeDateFiltersDueAfterAmount");
         requireBetween(relativeDateFiltersDueBeforeAmount, -9999, 9999, "relativeDateFiltersDueBeforeAmount");
         in = ListUtils.copy(in);
-        parentIds = ListUtils.copy(parentIds);
-        releaseTag = ListUtils.copy(releaseTag);
-        notAssigneeUsernames = ListUtils.copy(notAssigneeUsernames);
-        notAuthorUsername = ListUtils.copy(notAuthorUsername);
-        notLabelName = ListUtils.copy(notLabelName);
-        notMilestoneTitle = ListUtils.copy(notMilestoneTitle);
-        notParentIds = ListUtils.copy(notParentIds);
-        notReleaseTag = ListUtils.copy(notReleaseTag);
-        notWorkItemTypeIds = ListUtils.copy(notWorkItemTypeIds);
-        notWorkItemTypeNames = ListUtils.copy(notWorkItemTypeNames);
-        notHealthStatusFilter = ListUtils.copy(notHealthStatusFilter);
-        orAssigneeUsernames = ListUtils.copy(orAssigneeUsernames);
-        orAuthorUsernames = ListUtils.copy(orAuthorUsernames);
-        orLabelNames = ListUtils.copy(orLabelNames);
-        iterationCadenceId = ListUtils.copy(iterationCadenceId);
-        healthStatusFilter = ListUtils.copy(healthStatusFilter);
-        customFieldSelectedOptionIds = ListUtils.copy(customFieldSelectedOptionIds);
-        customFieldSelectedOptionValues = ListUtils.copy(customFieldSelectedOptionValues);
+        parentIds = ListUtils.copy(requireSizeAtMost(parentIds, 100, "parentIds"));
+        releaseTag = ListUtils.copy(requireSizeAtMost(releaseTag, 100, "releaseTag"));
+        notAssigneeUsernames = ListUtils.copy(requireSizeAtMost(notAssigneeUsernames, 100, "notAssigneeUsernames"));
+        notAuthorUsername = ListUtils.copy(requireSizeAtMost(notAuthorUsername, 100, "notAuthorUsername"));
+        notLabelName = ListUtils.copy(requireSizeAtMost(notLabelName, 100, "notLabelName"));
+        notMilestoneTitle = ListUtils.copy(requireSizeAtMost(notMilestoneTitle, 100, "notMilestoneTitle"));
+        notParentIds = ListUtils.copy(requireSizeAtMost(notParentIds, 100, "notParentIds"));
+        notReleaseTag = ListUtils.copy(requireSizeAtMost(notReleaseTag, 100, "notReleaseTag"));
+        notWorkItemTypeIds = ListUtils.copy(requireSizeAtMost(notWorkItemTypeIds, 100, "notWorkItemTypeIds"));
+        notWorkItemTypeNames = ListUtils.copy(requireSizeAtMost(notWorkItemTypeNames, 100, "notWorkItemTypeNames"));
+        notHealthStatusFilter = ListUtils.copy(requireSizeAtMost(notHealthStatusFilter, 100, "notHealthStatusFilter"));
+        orAssigneeUsernames = ListUtils.copy(requireSizeAtMost(orAssigneeUsernames, 100, "orAssigneeUsernames"));
+        orAuthorUsernames = ListUtils.copy(requireSizeAtMost(orAuthorUsernames, 100, "orAuthorUsernames"));
+        orLabelNames = ListUtils.copy(requireSizeAtMost(orLabelNames, 100, "orLabelNames"));
+        iterationCadenceId = ListUtils.copy(requireSizeAtMost(iterationCadenceId, 100, "iterationCadenceId"));
+        requireMinLength(customFieldCustomFieldName, 1, "customFieldCustomFieldName");
+        customFieldSelectedOptionIds =
+                ListUtils.copy(requireSizeAtMost(customFieldSelectedOptionIds, 100, "customFieldSelectedOptionIds"));
+        customFieldSelectedOptionValues = ListUtils.copy(
+                requireSizeAtMost(customFieldSelectedOptionValues, 100, "customFieldSelectedOptionValues"));
         requireBetween(progressWidgetGreaterThanOrEqualTo, 0, 100, "progressWidgetGreaterThanOrEqualTo");
         requireBetween(progressWidgetLessThanOrEqualTo, 0, 100, "progressWidgetLessThanOrEqualTo");
     }
@@ -297,7 +301,7 @@ public record GitLabProjectWorkItemsListWorkItemsFilter(
                         iterationWildcardId,
                         GitLabProjectWorkItemsListWorkItemsIterationWildcardId::value)
                 .list("iteration_cadence_id", iterationCadenceId)
-                .list(
+                .value(
                         "health_status_filter",
                         healthStatusFilter,
                         GitLabProjectWorkItemsListWorkItemsHealthStatusFilter::value)

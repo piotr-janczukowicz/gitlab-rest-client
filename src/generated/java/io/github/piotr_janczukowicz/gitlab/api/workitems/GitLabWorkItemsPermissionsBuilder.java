@@ -9,7 +9,7 @@ public final class GitLabWorkItemsPermissionsBuilder {
     private Boolean updateWorkItem;
     private Boolean deleteWorkItem;
     private Boolean adminWorkItem;
-    private Boolean adminParentLink;
+    private Boolean updateWorkItemHierarchy;
     private Boolean setWorkItemMetadata;
     private Boolean createNote;
     private Boolean adminWorkItemLink;
@@ -31,7 +31,7 @@ public final class GitLabWorkItemsPermissionsBuilder {
                 .updateWorkItem(from.updateWorkItem())
                 .deleteWorkItem(from.deleteWorkItem())
                 .adminWorkItem(from.adminWorkItem())
-                .adminParentLink(from.adminParentLink())
+                .updateWorkItemHierarchy(from.updateWorkItemHierarchy())
                 .setWorkItemMetadata(from.setWorkItemMetadata())
                 .createNote(from.createNote())
                 .adminWorkItemLink(from.adminWorkItemLink())
@@ -62,8 +62,8 @@ public final class GitLabWorkItemsPermissionsBuilder {
         return this;
     }
 
-    public GitLabWorkItemsPermissionsBuilder adminParentLink(final Boolean adminParentLink) {
-        this.adminParentLink = adminParentLink;
+    public GitLabWorkItemsPermissionsBuilder updateWorkItemHierarchy(final Boolean updateWorkItemHierarchy) {
+        this.updateWorkItemHierarchy = updateWorkItemHierarchy;
         return this;
     }
 
@@ -108,6 +108,6 @@ public final class GitLabWorkItemsPermissionsBuilder {
     }
 
     public GitLabWorkItemsPermissions build() {
-        return new GitLabWorkItemsPermissions(readWorkItem, updateWorkItem, deleteWorkItem, adminWorkItem, adminParentLink, setWorkItemMetadata, createNote, adminWorkItemLink, markNoteAsInternal, reportSpam, moveWorkItem, cloneWorkItem, summarizeComments);
+        return new GitLabWorkItemsPermissions(readWorkItem, updateWorkItem, deleteWorkItem, adminWorkItem, updateWorkItemHierarchy, setWorkItemMetadata, createNote, adminWorkItemLink, markNoteAsInternal, reportSpam, moveWorkItem, cloneWorkItem, summarizeComments);
     }
 }

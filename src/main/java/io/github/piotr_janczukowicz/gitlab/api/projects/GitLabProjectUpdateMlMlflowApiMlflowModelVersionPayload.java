@@ -5,4 +5,6 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayload(
-        @Nullable String name, @Nullable String description) {}
+        @Nullable String name,
+        @Nullable String version,
+        @Nullable String description) {}

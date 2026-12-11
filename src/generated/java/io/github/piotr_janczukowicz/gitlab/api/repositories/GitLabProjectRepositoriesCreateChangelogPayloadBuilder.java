@@ -6,6 +6,7 @@ import java.time.Instant;
 @Generated
 public final class GitLabProjectRepositoriesCreateChangelogPayloadBuilder {
 
+    private String version;
     private String from;
     private String to;
     private Instant date;
@@ -24,6 +25,7 @@ public final class GitLabProjectRepositoriesCreateChangelogPayloadBuilder {
 
     public static GitLabProjectRepositoriesCreateChangelogPayloadBuilder builder(final GitLabProjectRepositoriesCreateChangelogPayload source) {
         return new GitLabProjectRepositoriesCreateChangelogPayloadBuilder()
+                .version(source.version())
                 .from(source.from())
                 .to(source.to())
                 .date(source.date())
@@ -33,6 +35,11 @@ public final class GitLabProjectRepositoriesCreateChangelogPayloadBuilder {
                 .branch(source.branch())
                 .file(source.file())
                 .message(source.message());
+    }
+
+    public GitLabProjectRepositoriesCreateChangelogPayloadBuilder version(final String version) {
+        this.version = version;
+        return this;
     }
 
     public GitLabProjectRepositoriesCreateChangelogPayloadBuilder from(final String from) {
@@ -81,6 +88,6 @@ public final class GitLabProjectRepositoriesCreateChangelogPayloadBuilder {
     }
 
     public GitLabProjectRepositoriesCreateChangelogPayload build() {
-        return new GitLabProjectRepositoriesCreateChangelogPayload(from, to, date, trailer, configFile, configFileRef, branch, file, message);
+        return new GitLabProjectRepositoriesCreateChangelogPayload(version, from, to, date, trailer, configFile, configFileRef, branch, file, message);
     }
 }

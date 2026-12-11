@@ -12,6 +12,7 @@ public record GitLabProjectIntegrationsDatadogServicePayload(
         String apiKey,
         @Nullable Boolean datadogCiVisibility,
         @Nullable Boolean archiveTraceEvents,
+        @Nullable Boolean datadogExcludePipelineVariables,
         @Nullable String datadogService,
         @Nullable String datadogEnv,
         @Nullable String datadogTags,
@@ -37,10 +38,11 @@ public record GitLabProjectIntegrationsDatadogServicePayload(
     public String toString() {
         return "GitLabProjectIntegrationsDatadogServicePayload[datadogSite=" + datadogSite + ", apiUrl=" + apiUrl
                 + ", apiKey=<redacted>, datadogCiVisibility=" + datadogCiVisibility + ", archiveTraceEvents="
-                + archiveTraceEvents + ", datadogService=" + datadogService + ", datadogEnv=" + datadogEnv
-                + ", datadogTags=" + datadogTags + ", pipelineEvents=" + pipelineEvents + ", buildEvents=" + buildEvents
-                + ", pushEvents=" + pushEvents + ", mergeRequestsEvents=" + mergeRequestsEvents + ", noteEvents="
-                + noteEvents + ", tagPushEvents=" + tagPushEvents + ", subgroupEvents=" + subgroupEvents
-                + ", projectEvents=" + projectEvents + ", useInheritedSettings=" + useInheritedSettings + "]";
+                + archiveTraceEvents + ", datadogExcludePipelineVariables=" + datadogExcludePipelineVariables
+                + ", datadogService=" + datadogService + ", datadogEnv=" + datadogEnv + ", datadogTags=" + datadogTags
+                + ", pipelineEvents=" + pipelineEvents + ", buildEvents=" + buildEvents + ", pushEvents=" + pushEvents
+                + ", mergeRequestsEvents=" + mergeRequestsEvents + ", noteEvents=" + noteEvents + ", tagPushEvents="
+                + tagPushEvents + ", subgroupEvents=" + subgroupEvents + ", projectEvents=" + projectEvents
+                + ", useInheritedSettings=" + useInheritedSettings + "]";
     }
 }

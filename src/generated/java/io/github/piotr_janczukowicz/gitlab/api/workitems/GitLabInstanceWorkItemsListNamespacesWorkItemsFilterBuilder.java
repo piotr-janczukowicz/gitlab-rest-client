@@ -78,7 +78,7 @@ public final class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder {
     private Long iterationId;
     private GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId iterationWildcardId;
     private List<Long> iterationCadenceId;
-    private List<GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter> healthStatusFilter;
+    private GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter healthStatusFilter;
     private String weight;
     private GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId weightWildcardId;
     private Long customFieldCustomFieldId;
@@ -547,7 +547,7 @@ public final class GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder {
         return this;
     }
 
-    public GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder healthStatusFilter(final List<GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter> healthStatusFilter) {
+    public GitLabInstanceWorkItemsListNamespacesWorkItemsFilterBuilder healthStatusFilter(final GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter healthStatusFilter) {
         this.healthStatusFilter = healthStatusFilter;
         return this;
     }

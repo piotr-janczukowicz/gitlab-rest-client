@@ -38,4 +38,5 @@ public record GitLabApplicationSettingDuo(
         @Nullable String duoTemplateProjectId,
         @Nullable String duoCodeReviewDecisionsEnabled,
         @Nullable Boolean duoCodeReviewLevelAllowed,
-        @Nullable String duoCodeReviewDefaultLevel) {}
+        @Nullable String duoCodeReviewDefaultLevel,
+        @Nullable String duoAgentPlatformConcurrentSessionsLimit) {}

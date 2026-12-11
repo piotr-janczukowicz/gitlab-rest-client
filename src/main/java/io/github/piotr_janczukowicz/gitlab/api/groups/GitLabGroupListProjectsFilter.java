@@ -24,6 +24,8 @@ public record GitLabGroupListProjectsFilter(
         @Nullable Boolean includeSubgroups,
         @Nullable Boolean includeAncestorGroups,
         @Nullable GitLabGroupListProjectsMinAccessLevel minAccessLevel,
+        @Nullable Integer idAfter,
+        @Nullable Integer idBefore,
         @Nullable Boolean withCustomAttributes,
 
         @Nullable Map<String, Object> customAttributes,
@@ -53,6 +55,8 @@ public record GitLabGroupListProjectsFilter(
                 .value("include_subgroups", includeSubgroups)
                 .value("include_ancestor_groups", includeAncestorGroups)
                 .value("min_access_level", minAccessLevel, GitLabGroupListProjectsMinAccessLevel::value)
+                .value("id_after", idAfter)
+                .value("id_before", idBefore)
                 .value("with_custom_attributes", withCustomAttributes)
                 .map("custom_attributes", customAttributes)
                 .value("with_security_reports", withSecurityReports)

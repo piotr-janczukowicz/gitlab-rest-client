@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -54,5 +56,20 @@ class GitLabUserApplicationsCreatePayloadTest {
         final Throwable thrown = catchThrowable(builder::build);
 
         assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldCopyGranularScopes_whenSourceChanges() {
+        final List<GitLabUserApplicationsCreateGranularScope> source =
+                new ArrayList<>(List.of(UserApplicationsCatalogFixtures.userApplicationsCreateGranularScope()));
+        final GitLabUserApplicationsCreatePayload value = GitLabUserApplicationsCreatePayloadBuilder.builder(
+                        UserApplicationsCatalogFixtures.userApplicationsCreatePayload())
+                .granularScopes(source)
+                .build();
+
+        source.clear();
+
+        assertThat(value.granularScopes())
+                .isEqualTo(List.of(UserApplicationsCatalogFixtures.userApplicationsCreateGranularScope()));
     }
 }

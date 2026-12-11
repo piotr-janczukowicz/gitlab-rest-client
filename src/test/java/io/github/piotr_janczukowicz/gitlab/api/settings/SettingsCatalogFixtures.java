@@ -85,6 +85,7 @@ public final class SettingsCatalogFixtures {
                 .ciMinutesUsageProjectsPerHourLimit("ci_minutes_usage_projects_per_hour_limit")
                 .ciTelemetryOtelEndpoint("ci_telemetry_otel_endpoint")
                 .ciJobTelemetrySamplingRate("ci_job_telemetry_sampling_rate")
+                .ciMaxJobCandidatesPerPipeline("ci_max_job_candidates_per_pipeline")
                 .build();
     }
 
@@ -189,6 +190,7 @@ public final class SettingsCatalogFixtures {
                 .duoCodeReviewDecisionsEnabled("duo_code_review_decisions_enabled")
                 .duoCodeReviewLevelAllowed(true)
                 .duoCodeReviewDefaultLevel("lite")
+                .duoAgentPlatformConcurrentSessionsLimit("duo_agent_platform_concurrent_sessions_limit")
                 .build();
     }
 
@@ -347,6 +349,10 @@ public final class SettingsCatalogFixtures {
                 .mergeRequestDiffsPageRequestLimit("merge_request_diffs_page_request_limit")
                 .mergeRequestDiffResourcesRequestLimit("merge_request_diff_resources_request_limit")
                 .mergeTrainRemovalLimitPerUser("merge_train_removal_limit_per_user")
+                .mergeRequestBranchesAutocompleteRequestLimit("merge_request_branches_autocomplete_request_limit")
+                .mergeRequestBranchesAutocompleteUnauthenticatedRequestLimit(
+                        "merge_request_branches_autocomplete_unauthenticated_request_limit")
+                .mergeRequestClosesIssuesRequestLimit("merge_request_closes_issues_request_limit")
                 .build();
     }
 
@@ -517,6 +523,14 @@ public final class SettingsCatalogFixtures {
                 .aiGovernanceDapDashboardEnabled(true)
                 .aiGovernanceExternalAgentsDashboardEnabled(true)
                 .aiGovernanceMcpAuditingEnabled(true)
+                .valueStreamStageMetricsLimit("value_stream_stage_metrics_limit")
+                .bitbucketServerImportLimit("bitbucket_server_import_limit")
+                .giteaImportLimit("gitea_import_limit")
+                .vulnerabilityBulkDismissPerMinuteLimit("vulnerability_bulk_dismiss_per_minute_limit")
+                .vulnerabilityBulkDismissPerHourLimit("vulnerability_bulk_dismiss_per_hour_limit")
+                .vulnerabilitySeverityOverridePerMinuteLimit("vulnerability_severity_override_per_minute_limit")
+                .vulnerabilitySeverityOverridePerHourLimit("vulnerability_severity_override_per_hour_limit")
+                .thirdPartyAgentsDirectAccessLimit("third_party_agents_direct_access_limit")
                 .build();
     }
 
@@ -873,6 +887,7 @@ public final class SettingsCatalogFixtures {
                 .projectJobsApiRateLimit("project_jobs_api_rate_limit")
                 .projectSecretsLimit("project_secrets_limit")
                 .projectAuditEventsApiLimit("project_audit_events_api_limit")
+                .projectValueStreamAnalyticsLimit("project_value_stream_analytics_limit")
                 .build();
     }
 
@@ -1069,6 +1084,7 @@ public final class SettingsCatalogFixtures {
                 .ciJobTelemetrySamplingRate(1.5)
                 .ciCdCatalogProjectsAllowlist("ci_cd_catalog_projects_allowlist")
                 .ciCdCatalogProjectsAllowlistRaw("ci_cd_catalog_projects_allowlist_raw")
+                .ciMaxJobCandidatesPerPipeline(1)
                 .build();
     }
 
@@ -1165,6 +1181,7 @@ public final class SettingsCatalogFixtures {
                 .duoAutoModeEnabled("duo_auto_mode_enabled")
                 .duoAutoModeAvailability("duo_auto_mode_availability")
                 .duoWorkflowOauthApplicationId("duo_workflow_oauth_application_id")
+                .duoAgentPlatformConcurrentSessionsLimit(1)
                 .build();
     }
 
@@ -1340,6 +1357,9 @@ public final class SettingsCatalogFixtures {
                 .mergeRequestsUpdateLimit("merge_requests_update_limit")
                 .mergeRequestDiffsPageRequestLimit("merge_request_diffs_page_request_limit")
                 .mergeRequestDiffResourcesRequestLimit("merge_request_diff_resources_request_limit")
+                .mergeRequestBranchesAutocompleteRequestLimit(1)
+                .mergeRequestBranchesAutocompleteUnauthenticatedRequestLimit(1)
+                .mergeRequestClosesIssuesRequestLimit(1)
                 .build();
     }
 
@@ -1524,6 +1544,14 @@ public final class SettingsCatalogFixtures {
                 .aiGovernanceDapDashboardEnabled(true)
                 .aiGovernanceExternalAgentsDashboardEnabled(true)
                 .aiGovernanceMcpAuditingEnabled(true)
+                .valueStreamStageMetricsLimit(1)
+                .bitbucketServerImportLimit(1)
+                .giteaImportLimit(1)
+                .vulnerabilityBulkDismissPerMinuteLimit(1)
+                .vulnerabilityBulkDismissPerHourLimit(1)
+                .vulnerabilitySeverityOverridePerMinuteLimit(1)
+                .vulnerabilitySeverityOverridePerHourLimit(1)
+                .thirdPartyAgentsDirectAccessLimit(1)
                 .build();
     }
 
@@ -1905,6 +1933,7 @@ public final class SettingsCatalogFixtures {
                 .projectRepositoryCommitsApiLimit("project_repository_commits_api_limit")
                 .projectRepositoriesCompareLimit("project_repositories_compare_limit")
                 .projectRepositoriesCompareUnauthenticatedLimit("project_repositories_compare_unauthenticated_limit")
+                .projectValueStreamAnalyticsLimit(1)
                 .build();
     }
 

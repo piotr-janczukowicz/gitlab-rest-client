@@ -441,4 +441,32 @@ class GitLabProjectDebianPackagesApiIntegrationTest {
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/packages/debian/file_name/authorize");
     }
+
+    @Test
+    void authorizeWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/debian/file_name/authorize",
+                GitLabApiStubSupport.noContent());
+
+        run(api -> api.authorize("group/sub/project", "file_name"));
+
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/packages/debian/file_name/authorize");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/packages/debian/file_name/authorize");
+    }
+
+    @Test
+    void authorizeWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/debian/file_name/authorize",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectDebianPackagesApi> request =
+                api -> api.authorize("group/sub/project", "file_name");
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/packages/debian/file_name/authorize");
+    }
 }

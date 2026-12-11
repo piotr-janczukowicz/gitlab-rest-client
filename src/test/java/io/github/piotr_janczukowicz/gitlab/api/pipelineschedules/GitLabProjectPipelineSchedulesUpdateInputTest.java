@@ -20,16 +20,4 @@ class GitLabProjectPipelineSchedulesUpdateInputTest {
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("name");
     }
-
-    @Test
-    void constructor_shouldRefuseNull_whenValueIsNull() {
-        final GitLabProjectPipelineSchedulesUpdateInputBuilder builder =
-                GitLabProjectPipelineSchedulesUpdateInputBuilder.builder(
-                                PipelineSchedulesCatalogFixtures.projectPipelineSchedulesUpdateInput())
-                        .value(null);
-
-        final Throwable thrown = catchThrowable(builder::build);
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("value");
-    }
 }

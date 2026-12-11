@@ -15,6 +15,7 @@ public final class DataManagementCatalogFixtures {
                 .modelClass("Project")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .fileSize(3_000_000_000L)
+                .links(List.of(adminModelLink()))
                 .checksumInformation(adminModelChecksumInformation())
                 .build();
     }
@@ -27,6 +28,14 @@ public final class DataManagementCatalogFixtures {
                 .checksumRetryCount(1)
                 .checksumRetryAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .checksumFailure("checksum_failure")
+                .build();
+    }
+
+    public static GitLabAdminModelLink adminModelLink() {
+        return GitLabAdminModelLinkBuilder.builder()
+                .type("view_model")
+                .text("View project")
+                .link("https://gitlab.example.com/admin/projects/gitlab-org/gitlab")
                 .build();
     }
 

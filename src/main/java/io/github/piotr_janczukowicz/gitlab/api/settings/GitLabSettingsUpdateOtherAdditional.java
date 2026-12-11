@@ -25,7 +25,15 @@ public record GitLabSettingsUpdateOtherAdditional(
         @Nullable Boolean aiAuditEventsStorageEnabled,
         @Nullable Boolean aiGovernanceDapDashboardEnabled,
         @Nullable Boolean aiGovernanceExternalAgentsDashboardEnabled,
-        @Nullable Boolean aiGovernanceMcpAuditingEnabled) {
+        @Nullable Boolean aiGovernanceMcpAuditingEnabled,
+        @Nullable Integer valueStreamStageMetricsLimit,
+        @Nullable Integer bitbucketServerImportLimit,
+        @Nullable Integer giteaImportLimit,
+        @Nullable Integer vulnerabilityBulkDismissPerMinuteLimit,
+        @Nullable Integer vulnerabilityBulkDismissPerHourLimit,
+        @Nullable Integer vulnerabilitySeverityOverridePerMinuteLimit,
+        @Nullable Integer vulnerabilitySeverityOverridePerHourLimit,
+        @Nullable Integer thirdPartyAgentsDirectAccessLimit) {
     /**
      * Describes this record without its secret.
      *
@@ -49,6 +57,13 @@ public record GitLabSettingsUpdateOtherAdditional(
                 + ", aiAuditEventsStorageEnabled=" + aiAuditEventsStorageEnabled + ", aiGovernanceDapDashboardEnabled="
                 + aiGovernanceDapDashboardEnabled + ", aiGovernanceExternalAgentsDashboardEnabled="
                 + aiGovernanceExternalAgentsDashboardEnabled + ", aiGovernanceMcpAuditingEnabled="
-                + aiGovernanceMcpAuditingEnabled + "]";
+                + aiGovernanceMcpAuditingEnabled + ", valueStreamStageMetricsLimit=" + valueStreamStageMetricsLimit
+                + ", bitbucketServerImportLimit=" + bitbucketServerImportLimit + ", giteaImportLimit="
+                + giteaImportLimit + ", vulnerabilityBulkDismissPerMinuteLimit="
+                + vulnerabilityBulkDismissPerMinuteLimit + ", vulnerabilityBulkDismissPerHourLimit="
+                + vulnerabilityBulkDismissPerHourLimit + ", vulnerabilitySeverityOverridePerMinuteLimit="
+                + vulnerabilitySeverityOverridePerMinuteLimit + ", vulnerabilitySeverityOverridePerHourLimit="
+                + vulnerabilitySeverityOverridePerHourLimit + ", thirdPartyAgentsDirectAccessLimit="
+                + thirdPartyAgentsDirectAccessLimit + "]";
     }
 }

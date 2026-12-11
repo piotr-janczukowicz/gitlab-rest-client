@@ -19,26 +19,4 @@ class GitLabProjectSnippetsUpdateFileTest {
 
         assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("action");
     }
-
-    @Test
-    void constructor_shouldRefuse_whenContentIsTooShort() {
-        final GitLabProjectSnippetsUpdateFileBuilder builder = GitLabProjectSnippetsUpdateFileBuilder.builder(
-                        ProjectSnippetsCatalogFixtures.projectSnippetsUpdateFile())
-                .content("");
-
-        final Throwable thrown = catchThrowable(builder::build);
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    void constructor_shouldAccept_whenContentHasTheMinimumLength() {
-        final GitLabProjectSnippetsUpdateFileBuilder builder = GitLabProjectSnippetsUpdateFileBuilder.builder(
-                        ProjectSnippetsCatalogFixtures.projectSnippetsUpdateFile())
-                .content("x".repeat(1));
-
-        final Throwable thrown = catchThrowable(builder::build);
-
-        assertThat(thrown).isNull();
-    }
 }

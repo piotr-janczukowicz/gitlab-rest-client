@@ -4,6 +4,7 @@
   "api_key": "api_key",
   "datadog_ci_visibility": true,
   "archive_trace_events": true,
+  "datadog_exclude_pipeline_variables": true,
   "datadog_service": "datadog_service",
   "datadog_env": "datadog_env",
   "datadog_tags": "datadog_tags",
