@@ -10,7 +10,7 @@
   </parent>
 
   <artifactId>gitlab-rest-client</artifactId>
-  <version>19.7.1-SNAPSHOT</version>
+  <version>19.7.2-SNAPSHOT</version>
   <packaging>jar</packaging>
 
   <name>gitlab-rest-client</name>
