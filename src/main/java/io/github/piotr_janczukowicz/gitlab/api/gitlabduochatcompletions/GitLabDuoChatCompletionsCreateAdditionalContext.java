@@ -24,7 +24,7 @@ public record GitLabDuoChatCompletionsCreateAdditionalContext(
         requireNonNull(id, PARAM_ID);
         requireMaxLength(requireMinLength(id, 1, PARAM_ID), 255, PARAM_ID);
         requireNonNull(content, PARAM_CONTENT);
-        requireMaxLength(requireMinLength(content, 1, PARAM_CONTENT), 1000, PARAM_CONTENT);
+        requireMaxLength(requireMinLength(content, 1, PARAM_CONTENT), 600_000, PARAM_CONTENT);
         metadata = MapUtils.deepCopy(metadata);
     }
 }

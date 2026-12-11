@@ -25,6 +25,13 @@ class DataManagementCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenAdminModelLinkIsCopied() {
+        final GitLabAdminModelLink fixture = DataManagementCatalogFixtures.adminModelLink();
+
+        assertThat(GitLabAdminModelLinkBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenDataManagementChecksumPayloadIsCopied() {
         final GitLabDataManagementChecksumPayload fixture =
                 DataManagementCatalogFixtures.dataManagementChecksumPayload();

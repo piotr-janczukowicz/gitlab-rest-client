@@ -23,6 +23,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroupDefaultBranchPr
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabInstanceSearchListItemSeverity;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIssueBasicType;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIssueState;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIterationState;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabJobStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMemberRoleBaseAccessLevel;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestState;
@@ -195,6 +196,11 @@ class GitLabEnumDecodeTest extends BaseMappingTest {
                         GitLabIssueState.class,
                         "\"__unknown__\"",
                         GitLabIssueState.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.common.GitLabIterationState",
+                        GitLabIterationState.class,
+                        "-12345",
+                        GitLabIterationState.UNRECOGNIZED),
                 Arguments.of(
                         "io.github.piotr_janczukowicz.gitlab.api.common.GitLabJobStatus",
                         GitLabJobStatus.class,

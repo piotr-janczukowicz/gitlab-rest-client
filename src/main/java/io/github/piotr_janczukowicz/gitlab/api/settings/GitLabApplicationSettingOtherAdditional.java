@@ -13,4 +13,12 @@ public record GitLabApplicationSettingOtherAdditional(
         @Nullable Boolean aiAuditEventsStorageEnabled,
         @Nullable Boolean aiGovernanceDapDashboardEnabled,
         @Nullable Boolean aiGovernanceExternalAgentsDashboardEnabled,
-        @Nullable Boolean aiGovernanceMcpAuditingEnabled) {}
+        @Nullable Boolean aiGovernanceMcpAuditingEnabled,
+        @Nullable String valueStreamStageMetricsLimit,
+        @Nullable String bitbucketServerImportLimit,
+        @Nullable String giteaImportLimit,
+        @Nullable String vulnerabilityBulkDismissPerMinuteLimit,
+        @Nullable String vulnerabilityBulkDismissPerHourLimit,
+        @Nullable String vulnerabilitySeverityOverridePerMinuteLimit,
+        @Nullable String vulnerabilitySeverityOverridePerHourLimit,
+        @Nullable String thirdPartyAgentsDirectAccessLimit) {}

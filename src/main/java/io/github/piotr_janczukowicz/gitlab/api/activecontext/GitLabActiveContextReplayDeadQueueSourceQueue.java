@@ -6,7 +6,8 @@ import io.github.piotr_janczukowicz.util.EnumUtils;
 
 public enum GitLabActiveContextReplayDeadQueueSourceQueue {
     DEAD_QUEUE("dead_queue"),
-    RETRY_QUEUE("retry_queue");
+    RETRY_QUEUE("retry_queue"),
+    CODE_RETRY("code_retry");
 
     private static final EnumUtils.ValueIndex<GitLabActiveContextReplayDeadQueueSourceQueue> VALUE_INDEX =
             EnumUtils.index(

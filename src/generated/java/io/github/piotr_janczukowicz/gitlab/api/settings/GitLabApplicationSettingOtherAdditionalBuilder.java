@@ -14,6 +14,14 @@ public final class GitLabApplicationSettingOtherAdditionalBuilder {
     private Boolean aiGovernanceDapDashboardEnabled;
     private Boolean aiGovernanceExternalAgentsDashboardEnabled;
     private Boolean aiGovernanceMcpAuditingEnabled;
+    private String valueStreamStageMetricsLimit;
+    private String bitbucketServerImportLimit;
+    private String giteaImportLimit;
+    private String vulnerabilityBulkDismissPerMinuteLimit;
+    private String vulnerabilityBulkDismissPerHourLimit;
+    private String vulnerabilitySeverityOverridePerMinuteLimit;
+    private String vulnerabilitySeverityOverridePerHourLimit;
+    private String thirdPartyAgentsDirectAccessLimit;
 
     private GitLabApplicationSettingOtherAdditionalBuilder() {}
 
@@ -31,7 +39,15 @@ public final class GitLabApplicationSettingOtherAdditionalBuilder {
                 .aiAuditEventsStorageEnabled(from.aiAuditEventsStorageEnabled())
                 .aiGovernanceDapDashboardEnabled(from.aiGovernanceDapDashboardEnabled())
                 .aiGovernanceExternalAgentsDashboardEnabled(from.aiGovernanceExternalAgentsDashboardEnabled())
-                .aiGovernanceMcpAuditingEnabled(from.aiGovernanceMcpAuditingEnabled());
+                .aiGovernanceMcpAuditingEnabled(from.aiGovernanceMcpAuditingEnabled())
+                .valueStreamStageMetricsLimit(from.valueStreamStageMetricsLimit())
+                .bitbucketServerImportLimit(from.bitbucketServerImportLimit())
+                .giteaImportLimit(from.giteaImportLimit())
+                .vulnerabilityBulkDismissPerMinuteLimit(from.vulnerabilityBulkDismissPerMinuteLimit())
+                .vulnerabilityBulkDismissPerHourLimit(from.vulnerabilityBulkDismissPerHourLimit())
+                .vulnerabilitySeverityOverridePerMinuteLimit(from.vulnerabilitySeverityOverridePerMinuteLimit())
+                .vulnerabilitySeverityOverridePerHourLimit(from.vulnerabilitySeverityOverridePerHourLimit())
+                .thirdPartyAgentsDirectAccessLimit(from.thirdPartyAgentsDirectAccessLimit());
     }
 
     public GitLabApplicationSettingOtherAdditionalBuilder repositoryReadRequestLimit(final Integer repositoryReadRequestLimit) {
@@ -79,7 +95,47 @@ public final class GitLabApplicationSettingOtherAdditionalBuilder {
         return this;
     }
 
+    public GitLabApplicationSettingOtherAdditionalBuilder valueStreamStageMetricsLimit(final String valueStreamStageMetricsLimit) {
+        this.valueStreamStageMetricsLimit = valueStreamStageMetricsLimit;
+        return this;
+    }
+
+    public GitLabApplicationSettingOtherAdditionalBuilder bitbucketServerImportLimit(final String bitbucketServerImportLimit) {
+        this.bitbucketServerImportLimit = bitbucketServerImportLimit;
+        return this;
+    }
+
+    public GitLabApplicationSettingOtherAdditionalBuilder giteaImportLimit(final String giteaImportLimit) {
+        this.giteaImportLimit = giteaImportLimit;
+        return this;
+    }
+
+    public GitLabApplicationSettingOtherAdditionalBuilder vulnerabilityBulkDismissPerMinuteLimit(final String vulnerabilityBulkDismissPerMinuteLimit) {
+        this.vulnerabilityBulkDismissPerMinuteLimit = vulnerabilityBulkDismissPerMinuteLimit;
+        return this;
+    }
+
+    public GitLabApplicationSettingOtherAdditionalBuilder vulnerabilityBulkDismissPerHourLimit(final String vulnerabilityBulkDismissPerHourLimit) {
+        this.vulnerabilityBulkDismissPerHourLimit = vulnerabilityBulkDismissPerHourLimit;
+        return this;
+    }
+
+    public GitLabApplicationSettingOtherAdditionalBuilder vulnerabilitySeverityOverridePerMinuteLimit(final String vulnerabilitySeverityOverridePerMinuteLimit) {
+        this.vulnerabilitySeverityOverridePerMinuteLimit = vulnerabilitySeverityOverridePerMinuteLimit;
+        return this;
+    }
+
+    public GitLabApplicationSettingOtherAdditionalBuilder vulnerabilitySeverityOverridePerHourLimit(final String vulnerabilitySeverityOverridePerHourLimit) {
+        this.vulnerabilitySeverityOverridePerHourLimit = vulnerabilitySeverityOverridePerHourLimit;
+        return this;
+    }
+
+    public GitLabApplicationSettingOtherAdditionalBuilder thirdPartyAgentsDirectAccessLimit(final String thirdPartyAgentsDirectAccessLimit) {
+        this.thirdPartyAgentsDirectAccessLimit = thirdPartyAgentsDirectAccessLimit;
+        return this;
+    }
+
     public GitLabApplicationSettingOtherAdditional build() {
-        return new GitLabApplicationSettingOtherAdditional(repositoryReadRequestLimit, repositoryReadRequestLimitUnauthenticated, repositoryReadRequestLimitUnauthenticatedPerNamespace, participantWalkSecondsLimit, aiGovernanceEnabled, aiAuditEventsStorageEnabled, aiGovernanceDapDashboardEnabled, aiGovernanceExternalAgentsDashboardEnabled, aiGovernanceMcpAuditingEnabled);
+        return new GitLabApplicationSettingOtherAdditional(repositoryReadRequestLimit, repositoryReadRequestLimitUnauthenticated, repositoryReadRequestLimitUnauthenticatedPerNamespace, participantWalkSecondsLimit, aiGovernanceEnabled, aiAuditEventsStorageEnabled, aiGovernanceDapDashboardEnabled, aiGovernanceExternalAgentsDashboardEnabled, aiGovernanceMcpAuditingEnabled, valueStreamStageMetricsLimit, bitbucketServerImportLimit, giteaImportLimit, vulnerabilityBulkDismissPerMinuteLimit, vulnerabilityBulkDismissPerHourLimit, vulnerabilitySeverityOverridePerMinuteLimit, vulnerabilitySeverityOverridePerHourLimit, thirdPartyAgentsDirectAccessLimit);
     }
 }

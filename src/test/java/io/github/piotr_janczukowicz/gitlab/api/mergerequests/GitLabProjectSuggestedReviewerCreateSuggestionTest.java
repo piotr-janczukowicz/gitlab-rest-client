@@ -32,16 +32,4 @@ class GitLabProjectSuggestedReviewerCreateSuggestionTest {
 
         assertThat(thrown).isNull();
     }
-
-    @Test
-    void constructor_shouldRefuseNull_whenApprovalRuleTypeIsNull() {
-        final GitLabProjectSuggestedReviewerCreateSuggestionBuilder builder =
-                GitLabProjectSuggestedReviewerCreateSuggestionBuilder.builder(
-                                MergeRequestsCatalogFixtures.projectSuggestedReviewerCreateSuggestion())
-                        .approvalRuleType(null);
-
-        final Throwable thrown = catchThrowable(builder::build);
-
-        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("approvalRuleType");
-    }
 }

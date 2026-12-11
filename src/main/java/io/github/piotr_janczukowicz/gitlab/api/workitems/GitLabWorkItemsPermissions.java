@@ -9,7 +9,7 @@ public record GitLabWorkItemsPermissions(
         @Nullable Boolean updateWorkItem,
         @Nullable Boolean deleteWorkItem,
         @Nullable Boolean adminWorkItem,
-        @Nullable Boolean adminParentLink,
+        @Nullable Boolean updateWorkItemHierarchy,
         @Nullable Boolean setWorkItemMetadata,
         @Nullable Boolean createNote,
         @Nullable Boolean adminWorkItemLink,

@@ -13,6 +13,7 @@ public final class GitLabApplicationBuilder {
     private Boolean confidential;
     private List<String> scopes;
     private List<GitLabGranularScope> granularScopes;
+    private List<String> warnings;
 
     private GitLabApplicationBuilder() {}
 
@@ -28,7 +29,8 @@ public final class GitLabApplicationBuilder {
                 .callbackUrl(from.callbackUrl())
                 .confidential(from.confidential())
                 .scopes(from.scopes())
-                .granularScopes(from.granularScopes());
+                .granularScopes(from.granularScopes())
+                .warnings(from.warnings());
     }
 
     public GitLabApplicationBuilder id(final Long id) {
@@ -66,7 +68,12 @@ public final class GitLabApplicationBuilder {
         return this;
     }
 
+    public GitLabApplicationBuilder warnings(final List<String> warnings) {
+        this.warnings = warnings;
+        return this;
+    }
+
     public GitLabApplication build() {
-        return new GitLabApplication(id, applicationId, applicationName, callbackUrl, confidential, scopes, granularScopes);
+        return new GitLabApplication(id, applicationId, applicationName, callbackUrl, confidential, scopes, granularScopes, warnings);
     }
 }

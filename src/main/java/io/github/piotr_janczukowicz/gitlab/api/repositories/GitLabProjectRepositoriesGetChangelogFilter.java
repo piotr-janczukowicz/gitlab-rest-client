@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.repositories;
 
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMatches;
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLength;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -24,6 +25,7 @@ public record GitLabProjectRepositoriesGetChangelogFilter(
     public GitLabProjectRepositoriesGetChangelogFilter {
         requireNotBlank(version, PARAM_VERSION);
         requireMatches(version, GitLabSchemaPatterns.SEMVER, PARAM_VERSION);
+        requireMaxLength(trailer, 255, "trailer");
     }
 
     public static GitLabProjectRepositoriesGetChangelogFilter of(final String version) {

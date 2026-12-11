@@ -1,0 +1,4 @@
+{
+  "retry_queue_shard_count": 1,
+  "connection_id": 3000000000
+}

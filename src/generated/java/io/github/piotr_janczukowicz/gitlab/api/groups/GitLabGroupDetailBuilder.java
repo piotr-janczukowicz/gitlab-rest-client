@@ -78,6 +78,7 @@ public final class GitLabGroupDetailBuilder {
     private Boolean requireShaForMerge;
     private Boolean lockRequireShaForMerge;
     private Boolean requireTwoFactorAuthenticationFromAncestor;
+    private Boolean markedForDeletion;
     private List<Map<String, Object>> sharedWithGroups;
     private String runnersToken;
     private String enabledGitAccessProtocol;
@@ -176,6 +177,7 @@ public final class GitLabGroupDetailBuilder {
                 .requireShaForMerge(from.requireShaForMerge())
                 .lockRequireShaForMerge(from.lockRequireShaForMerge())
                 .requireTwoFactorAuthenticationFromAncestor(from.requireTwoFactorAuthenticationFromAncestor())
+                .markedForDeletion(from.markedForDeletion())
                 .sharedWithGroups(from.sharedWithGroups())
                 .runnersToken(from.runnersToken())
                 .enabledGitAccessProtocol(from.enabledGitAccessProtocol())
@@ -519,6 +521,11 @@ public final class GitLabGroupDetailBuilder {
         return this;
     }
 
+    public GitLabGroupDetailBuilder markedForDeletion(final Boolean markedForDeletion) {
+        this.markedForDeletion = markedForDeletion;
+        return this;
+    }
+
     public GitLabGroupDetailBuilder sharedWithGroups(final List<Map<String, Object>> sharedWithGroups) {
         this.sharedWithGroups = sharedWithGroups;
         return this;
@@ -650,6 +657,6 @@ public final class GitLabGroupDetailBuilder {
     }
 
     public GitLabGroupDetail build() {
-        return new GitLabGroupDetail(id, webUrl, name, path, description, visibility, shareWithGroupLock, requireTwoFactorAuthentication, twoFactorGracePeriod, projectCreationLevel, autoDevopsEnabled, subgroupCreationLevel, emailsDisabled, emailsEnabled, showDiffPreviewInEmail, mentionsDisabled, lfsEnabled, archived, mathRenderingLimitsEnabled, lockMathRenderingLimitsEnabled, crmEnabled, resourceAccessTokenNotifyInherited, lockResourceAccessTokenNotifyInherited, defaultBranch, defaultBranchProtection, defaultBranchProtectionDefaults, avatarUrl, requestAccessEnabled, fullName, fullPath, createdAt, parentId, organizationId, sharedRunnersSetting, maxArtifactsSize, customAttributes, statistics, markedForDeletionOn, rootStorageStatistics, ldapCn, ldapAccess, ldapGroupLinks, samlGroupLinks, fileTemplateProjectId, wikiAccessLevel, repositoryStorage, duoCoreFeaturesEnabled, duoFeaturesEnabled, lockDuoFeaturesEnabled, duoCodeSuggestionsEnabled, lockDuoCodeSuggestionsEnabled, autoDuoCodeReviewEnabled, duoCodeReviewLevelAllowed, duoCodeReviewDefaultLevel, duoCodeReviewDecisionsEnabled, webBasedCommitSigningEnabled, allowPersonalSnippets, duoNamespaceAccessRules, builtInProjectTemplatesEnabled, lockBuiltInProjectTemplatesEnabled, requireShaForMerge, lockRequireShaForMerge, requireTwoFactorAuthenticationFromAncestor, sharedWithGroups, runnersToken, enabledGitAccessProtocol, preventSharingGroupsOutsideHierarchy, stepUpAuthRequiredOauthProvider, projects, sharedProjects, sharedRunnersMinutesLimit, extraSharedRunnersMinutesLimit, preventForkingOutsideGroup, serviceAccessTokensExpirationEnforced, experimentFeaturesEnabled, aiSettings, duoRemoteFlowsEnabled, lockDuoRemoteFlowsEnabled, membershipLock, ipRestrictionRanges, allowedEmailDomainsList, onlyAllowMergeIfPipelineSucceeds, allowMergeOnSkippedPipeline, onlyAllowMergeIfAllDiscussionsAreResolved, uniqueProjectDownloadLimit, uniqueProjectDownloadLimitIntervalInSeconds, uniqueProjectDownloadLimitAllowlist, uniqueProjectDownloadLimitAlertlist, autoBanUserOnExcessiveProjectsDownload);
+        return new GitLabGroupDetail(id, webUrl, name, path, description, visibility, shareWithGroupLock, requireTwoFactorAuthentication, twoFactorGracePeriod, projectCreationLevel, autoDevopsEnabled, subgroupCreationLevel, emailsDisabled, emailsEnabled, showDiffPreviewInEmail, mentionsDisabled, lfsEnabled, archived, mathRenderingLimitsEnabled, lockMathRenderingLimitsEnabled, crmEnabled, resourceAccessTokenNotifyInherited, lockResourceAccessTokenNotifyInherited, defaultBranch, defaultBranchProtection, defaultBranchProtectionDefaults, avatarUrl, requestAccessEnabled, fullName, fullPath, createdAt, parentId, organizationId, sharedRunnersSetting, maxArtifactsSize, customAttributes, statistics, markedForDeletionOn, rootStorageStatistics, ldapCn, ldapAccess, ldapGroupLinks, samlGroupLinks, fileTemplateProjectId, wikiAccessLevel, repositoryStorage, duoCoreFeaturesEnabled, duoFeaturesEnabled, lockDuoFeaturesEnabled, duoCodeSuggestionsEnabled, lockDuoCodeSuggestionsEnabled, autoDuoCodeReviewEnabled, duoCodeReviewLevelAllowed, duoCodeReviewDefaultLevel, duoCodeReviewDecisionsEnabled, webBasedCommitSigningEnabled, allowPersonalSnippets, duoNamespaceAccessRules, builtInProjectTemplatesEnabled, lockBuiltInProjectTemplatesEnabled, requireShaForMerge, lockRequireShaForMerge, requireTwoFactorAuthenticationFromAncestor, markedForDeletion, sharedWithGroups, runnersToken, enabledGitAccessProtocol, preventSharingGroupsOutsideHierarchy, stepUpAuthRequiredOauthProvider, projects, sharedProjects, sharedRunnersMinutesLimit, extraSharedRunnersMinutesLimit, preventForkingOutsideGroup, serviceAccessTokensExpirationEnforced, experimentFeaturesEnabled, aiSettings, duoRemoteFlowsEnabled, lockDuoRemoteFlowsEnabled, membershipLock, ipRestrictionRanges, allowedEmailDomainsList, onlyAllowMergeIfPipelineSucceeds, allowMergeOnSkippedPipeline, onlyAllowMergeIfAllDiscussionsAreResolved, uniqueProjectDownloadLimit, uniqueProjectDownloadLimitIntervalInSeconds, uniqueProjectDownloadLimitAllowlist, uniqueProjectDownloadLimitAlertlist, autoBanUserOnExcessiveProjectsDownload);
     }
 }

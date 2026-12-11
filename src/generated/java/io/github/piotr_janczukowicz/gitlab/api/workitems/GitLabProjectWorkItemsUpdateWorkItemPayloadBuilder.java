@@ -9,6 +9,8 @@ public final class GitLabProjectWorkItemsUpdateWorkItemPayloadBuilder {
     private Boolean confidential;
     private GitLabProjectWorkItemsUpdateWorkItemStateEvent stateEvent;
     private Integer lockVersion;
+    private String workItemTypeName;
+    private Long workItemTypeId;
     private GitLabProjectWorkItemsUpdateWorkItemFeatures features;
     private String fields;
 
@@ -24,6 +26,8 @@ public final class GitLabProjectWorkItemsUpdateWorkItemPayloadBuilder {
                 .confidential(from.confidential())
                 .stateEvent(from.stateEvent())
                 .lockVersion(from.lockVersion())
+                .workItemTypeName(from.workItemTypeName())
+                .workItemTypeId(from.workItemTypeId())
                 .features(from.features())
                 .fields(from.fields());
     }
@@ -48,6 +52,16 @@ public final class GitLabProjectWorkItemsUpdateWorkItemPayloadBuilder {
         return this;
     }
 
+    public GitLabProjectWorkItemsUpdateWorkItemPayloadBuilder workItemTypeName(final String workItemTypeName) {
+        this.workItemTypeName = workItemTypeName;
+        return this;
+    }
+
+    public GitLabProjectWorkItemsUpdateWorkItemPayloadBuilder workItemTypeId(final Long workItemTypeId) {
+        this.workItemTypeId = workItemTypeId;
+        return this;
+    }
+
     public GitLabProjectWorkItemsUpdateWorkItemPayloadBuilder features(final GitLabProjectWorkItemsUpdateWorkItemFeatures features) {
         this.features = features;
         return this;
@@ -59,6 +73,6 @@ public final class GitLabProjectWorkItemsUpdateWorkItemPayloadBuilder {
     }
 
     public GitLabProjectWorkItemsUpdateWorkItemPayload build() {
-        return new GitLabProjectWorkItemsUpdateWorkItemPayload(title, confidential, stateEvent, lockVersion, features, fields);
+        return new GitLabProjectWorkItemsUpdateWorkItemPayload(title, confidential, stateEvent, lockVersion, workItemTypeName, workItemTypeId, features, fields);
     }
 }

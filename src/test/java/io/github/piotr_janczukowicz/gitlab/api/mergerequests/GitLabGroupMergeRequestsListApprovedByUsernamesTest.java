@@ -47,7 +47,9 @@ class GitLabGroupMergeRequestsListApprovedByUsernamesTest {
         final Throwable thrown = catchThrowable(
                 () -> new GitLabGroupMergeRequestsListApprovedByUsernames.Texts(Arrays.asList("a", null)));
 
-        assertThat(thrown).isInstanceOf(NullPointerException.class);
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("must not contain null elements");
     }
 
     @Test

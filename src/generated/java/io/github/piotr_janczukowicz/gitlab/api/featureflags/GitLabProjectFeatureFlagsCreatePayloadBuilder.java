@@ -9,6 +9,7 @@ public final class GitLabProjectFeatureFlagsCreatePayloadBuilder {
     private String name;
     private String description;
     private Boolean active;
+    private String version;
     private List<GitLabProjectFeatureFlagsCreateStrategy> strategies;
 
     private GitLabProjectFeatureFlagsCreatePayloadBuilder() {}
@@ -22,6 +23,7 @@ public final class GitLabProjectFeatureFlagsCreatePayloadBuilder {
                 .name(from.name())
                 .description(from.description())
                 .active(from.active())
+                .version(from.version())
                 .strategies(from.strategies());
     }
 
@@ -40,12 +42,17 @@ public final class GitLabProjectFeatureFlagsCreatePayloadBuilder {
         return this;
     }
 
+    public GitLabProjectFeatureFlagsCreatePayloadBuilder version(final String version) {
+        this.version = version;
+        return this;
+    }
+
     public GitLabProjectFeatureFlagsCreatePayloadBuilder strategies(final List<GitLabProjectFeatureFlagsCreateStrategy> strategies) {
         this.strategies = strategies;
         return this;
     }
 
     public GitLabProjectFeatureFlagsCreatePayload build() {
-        return new GitLabProjectFeatureFlagsCreatePayload(name, description, active, strategies);
+        return new GitLabProjectFeatureFlagsCreatePayload(name, description, active, version, strategies);
     }
 }

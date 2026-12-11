@@ -19,7 +19,7 @@
 
   <properties>
     <common-core.version>11</common-core.version>
-    <gitlab-client.version>4</gitlab-client.version>
+    <gitlab-client.version>5</gitlab-client.version>
     <junit.parallel.enabled>true</junit.parallel.enabled>
     <test.module.args>-Xmx3g --add-opens io.github.piotr_janczukowicz.gitlabrestclient/io.github.piotr_janczukowicz.gitlab.test=common.core</test.module.args>
   </properties>

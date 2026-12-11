@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.draftnotes;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
+import java.util.List;
 
 @Generated
 public final class GitLabProjectDraftNotesBulkPublishPayloadBuilder {
@@ -8,6 +9,7 @@ public final class GitLabProjectDraftNotesBulkPublishPayloadBuilder {
     private GitLabProjectDraftNotesBulkPublishReviewerState reviewerState;
     private String note;
     private Boolean internal;
+    private List<Long> ids;
 
     private GitLabProjectDraftNotesBulkPublishPayloadBuilder() {}
 
@@ -19,7 +21,8 @@ public final class GitLabProjectDraftNotesBulkPublishPayloadBuilder {
         return new GitLabProjectDraftNotesBulkPublishPayloadBuilder()
                 .reviewerState(from.reviewerState())
                 .note(from.note())
-                .internal(from.internal());
+                .internal(from.internal())
+                .ids(from.ids());
     }
 
     public GitLabProjectDraftNotesBulkPublishPayloadBuilder reviewerState(final GitLabProjectDraftNotesBulkPublishReviewerState reviewerState) {
@@ -37,7 +40,12 @@ public final class GitLabProjectDraftNotesBulkPublishPayloadBuilder {
         return this;
     }
 
+    public GitLabProjectDraftNotesBulkPublishPayloadBuilder ids(final List<Long> ids) {
+        this.ids = ids;
+        return this;
+    }
+
     public GitLabProjectDraftNotesBulkPublishPayload build() {
-        return new GitLabProjectDraftNotesBulkPublishPayload(reviewerState, note, internal);
+        return new GitLabProjectDraftNotesBulkPublishPayload(reviewerState, note, internal, ids);
     }
 }

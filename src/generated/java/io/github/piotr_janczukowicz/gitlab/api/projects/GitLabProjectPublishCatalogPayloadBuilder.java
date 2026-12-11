@@ -6,6 +6,7 @@ import java.util.Map;
 @Generated
 public final class GitLabProjectPublishCatalogPayloadBuilder {
 
+    private String version;
     private Map<String, Object> metadata;
 
     private GitLabProjectPublishCatalogPayloadBuilder() {}
@@ -16,7 +17,13 @@ public final class GitLabProjectPublishCatalogPayloadBuilder {
 
     public static GitLabProjectPublishCatalogPayloadBuilder builder(final GitLabProjectPublishCatalogPayload from) {
         return new GitLabProjectPublishCatalogPayloadBuilder()
+                .version(from.version())
                 .metadata(from.metadata());
+    }
+
+    public GitLabProjectPublishCatalogPayloadBuilder version(final String version) {
+        this.version = version;
+        return this;
     }
 
     public GitLabProjectPublishCatalogPayloadBuilder metadata(final Map<String, Object> metadata) {
@@ -25,6 +32,6 @@ public final class GitLabProjectPublishCatalogPayloadBuilder {
     }
 
     public GitLabProjectPublishCatalogPayload build() {
-        return new GitLabProjectPublishCatalogPayload(metadata);
+        return new GitLabProjectPublishCatalogPayload(version, metadata);
     }
 }

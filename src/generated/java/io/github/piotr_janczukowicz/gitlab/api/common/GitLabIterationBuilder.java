@@ -13,7 +13,7 @@ public final class GitLabIterationBuilder {
     private Long groupId;
     private String title;
     private String description;
-    private Integer state;
+    private GitLabIterationState state;
     private Instant createdAt;
     private Instant updatedAt;
     private LocalDate startDate;
@@ -72,7 +72,7 @@ public final class GitLabIterationBuilder {
         return this;
     }
 
-    public GitLabIterationBuilder state(final Integer state) {
+    public GitLabIterationBuilder state(final GitLabIterationState state) {
         this.state = state;
         return this;
     }

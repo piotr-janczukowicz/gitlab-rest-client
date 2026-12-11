@@ -30,6 +30,8 @@ class GitLabGroupListProjectsFilterTest {
                                 .includeSubgroups(true)
                                 .includeAncestorGroups(true)
                                 .minAccessLevel(GitLabGroupListProjectsMinAccessLevel.GUEST)
+                                .idAfter(1)
+                                .idBefore(1)
                                 .withCustomAttributes(true)
                                 .customAttributes(Map.of("key", "value"))
                                 .withSecurityReports(true)
@@ -62,6 +64,8 @@ class GitLabGroupListProjectsFilterTest {
                                 .includeSubgroups(true)
                                 .includeAncestorGroups(true)
                                 .minAccessLevel(GitLabGroupListProjectsMinAccessLevel.GUEST)
+                                .idAfter(1)
+                                .idBefore(1)
                                 .withCustomAttributes(true)
                                 .customAttributes(Map.of("key", "value"))
                                 .withSecurityReports(true)
@@ -93,6 +97,8 @@ class GitLabGroupListProjectsFilterTest {
                                 .includeSubgroups(true)
                                 .includeAncestorGroups(true)
                                 .minAccessLevel(GitLabGroupListProjectsMinAccessLevel.GUEST)
+                                .idAfter(1)
+                                .idBefore(1)
                                 .withCustomAttributes(true)
                                 .customAttributes(Map.of("key", "value"))
                                 .withSecurityReports(true)
@@ -124,6 +130,8 @@ class GitLabGroupListProjectsFilterTest {
                 .includeSubgroups(true)
                 .includeAncestorGroups(true)
                 .minAccessLevel(GitLabGroupListProjectsMinAccessLevel.GUEST)
+                .idAfter(1)
+                .idBefore(1)
                 .withCustomAttributes(true)
                 .customAttributes(Map.of("key", "value"))
                 .withSecurityReports(true)
@@ -148,6 +156,8 @@ class GitLabGroupListProjectsFilterTest {
                         Map.entry("include_subgroups", "true"),
                         Map.entry("include_ancestor_groups", "true"),
                         Map.entry("min_access_level", "10"),
+                        Map.entry("id_after", "1"),
+                        Map.entry("id_before", "1"),
                         Map.entry("with_custom_attributes", "true"),
                         Map.entry("custom_attributes[key]", "value"),
                         Map.entry("with_security_reports", "true"));

@@ -81,6 +81,7 @@ public record GitLabGroupDetail(
         @Nullable Boolean requireShaForMerge,
         @Nullable Boolean lockRequireShaForMerge,
         @Nullable Boolean requireTwoFactorAuthenticationFromAncestor,
+        @Nullable Boolean markedForDeletion,
 
         @Nullable List<Map<String, Object>> sharedWithGroups,
         @Nullable String runnersToken,
@@ -148,18 +149,18 @@ public record GitLabGroupDetail(
                 + ", lockBuiltInProjectTemplatesEnabled=" + lockBuiltInProjectTemplatesEnabled + ", requireShaForMerge="
                 + requireShaForMerge + ", lockRequireShaForMerge=" + lockRequireShaForMerge
                 + ", requireTwoFactorAuthenticationFromAncestor=" + requireTwoFactorAuthenticationFromAncestor
-                + ", sharedWithGroups=" + sharedWithGroups + ", runnersToken=<redacted>, enabledGitAccessProtocol="
-                + enabledGitAccessProtocol + ", preventSharingGroupsOutsideHierarchy="
-                + preventSharingGroupsOutsideHierarchy + ", stepUpAuthRequiredOauthProvider="
-                + stepUpAuthRequiredOauthProvider + ", projects=" + projects + ", sharedProjects=" + sharedProjects
-                + ", sharedRunnersMinutesLimit=" + sharedRunnersMinutesLimit + ", extraSharedRunnersMinutesLimit="
-                + extraSharedRunnersMinutesLimit + ", preventForkingOutsideGroup=" + preventForkingOutsideGroup
-                + ", serviceAccessTokensExpirationEnforced=" + serviceAccessTokensExpirationEnforced
-                + ", experimentFeaturesEnabled=" + experimentFeaturesEnabled + ", aiSettings=" + aiSettings
-                + ", duoRemoteFlowsEnabled=" + duoRemoteFlowsEnabled + ", lockDuoRemoteFlowsEnabled="
-                + lockDuoRemoteFlowsEnabled + ", membershipLock=" + membershipLock + ", ipRestrictionRanges="
-                + ipRestrictionRanges + ", allowedEmailDomainsList=" + allowedEmailDomainsList
-                + ", onlyAllowMergeIfPipelineSucceeds=" + onlyAllowMergeIfPipelineSucceeds
+                + ", markedForDeletion=" + markedForDeletion + ", sharedWithGroups=" + sharedWithGroups
+                + ", runnersToken=<redacted>, enabledGitAccessProtocol=" + enabledGitAccessProtocol
+                + ", preventSharingGroupsOutsideHierarchy=" + preventSharingGroupsOutsideHierarchy
+                + ", stepUpAuthRequiredOauthProvider=" + stepUpAuthRequiredOauthProvider + ", projects=" + projects
+                + ", sharedProjects=" + sharedProjects + ", sharedRunnersMinutesLimit=" + sharedRunnersMinutesLimit
+                + ", extraSharedRunnersMinutesLimit=" + extraSharedRunnersMinutesLimit + ", preventForkingOutsideGroup="
+                + preventForkingOutsideGroup + ", serviceAccessTokensExpirationEnforced="
+                + serviceAccessTokensExpirationEnforced + ", experimentFeaturesEnabled=" + experimentFeaturesEnabled
+                + ", aiSettings=" + aiSettings + ", duoRemoteFlowsEnabled=" + duoRemoteFlowsEnabled
+                + ", lockDuoRemoteFlowsEnabled=" + lockDuoRemoteFlowsEnabled + ", membershipLock=" + membershipLock
+                + ", ipRestrictionRanges=" + ipRestrictionRanges + ", allowedEmailDomainsList="
+                + allowedEmailDomainsList + ", onlyAllowMergeIfPipelineSucceeds=" + onlyAllowMergeIfPipelineSucceeds
                 + ", allowMergeOnSkippedPipeline=" + allowMergeOnSkippedPipeline
                 + ", onlyAllowMergeIfAllDiscussionsAreResolved=" + onlyAllowMergeIfAllDiscussionsAreResolved
                 + ", uniqueProjectDownloadLimit=" + uniqueProjectDownloadLimit

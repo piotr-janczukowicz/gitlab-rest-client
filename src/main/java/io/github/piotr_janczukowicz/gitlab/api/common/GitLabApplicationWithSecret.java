@@ -13,8 +13,8 @@ public record GitLabApplicationWithSecret(
         @Nullable Boolean confidential,
         @Nullable List<String> scopes,
         @Nullable List<GitLabGranularScope> granularScopes,
-        @Nullable String secret,
-        @Nullable List<String> warnings) {
+        @Nullable List<String> warnings,
+        @Nullable String secret) {
     /**
      * Describes this record without its secret.
      *
@@ -24,6 +24,6 @@ public record GitLabApplicationWithSecret(
     public String toString() {
         return "GitLabApplicationWithSecret[id=" + id + ", applicationId=" + applicationId + ", applicationName="
                 + applicationName + ", callbackUrl=" + callbackUrl + ", confidential=" + confidential + ", scopes="
-                + scopes + ", granularScopes=" + granularScopes + ", secret=<redacted>, warnings=" + warnings + "]";
+                + scopes + ", granularScopes=" + granularScopes + ", warnings=" + warnings + ", secret=<redacted>]";
     }
 }

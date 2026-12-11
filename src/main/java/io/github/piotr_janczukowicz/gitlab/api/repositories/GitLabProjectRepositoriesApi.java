@@ -461,17 +461,4 @@ public final class GitLabProjectRepositoriesApi extends GitLabResourceApi {
         requireNonNull(payload, "payload");
         caller.send(caller.json(post(GET_CHANGELOG, id), payload));
     }
-
-    /**
-     * Create changelog ({@code POST /projects/{id}/repository/changelog}).
-     *
-     * @param id the id
-     * @throws IllegalArgumentException if {@code id} is blank
-     * @throws IOException if the transport fails
-     * @throws GitLabApiException if the response is unsuccessful
-     */
-    public void createChangelog(final String id) throws IOException {
-        requireNotBlank(id, PARAM_ID);
-        caller.send(post(GET_CHANGELOG, id));
-    }
 }

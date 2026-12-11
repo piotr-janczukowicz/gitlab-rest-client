@@ -68,6 +68,7 @@ class GitLabCodeSnippetsCreatePayloadTest {
         final GitLabCodeSnippetsCreatePayloadBuilder builder = GitLabCodeSnippetsCreatePayloadBuilder.builder(
                         CodeSnippetsCatalogFixtures.codeSnippetsCreatePayload())
                 .files(null)
+                .fileName("item")
                 .content("");
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -80,6 +81,7 @@ class GitLabCodeSnippetsCreatePayloadTest {
         final GitLabCodeSnippetsCreatePayloadBuilder builder = GitLabCodeSnippetsCreatePayloadBuilder.builder(
                         CodeSnippetsCatalogFixtures.codeSnippetsCreatePayload())
                 .files(null)
+                .fileName("item")
                 .content("x".repeat(1));
 
         final Throwable thrown = catchThrowable(builder::build);
@@ -101,7 +103,11 @@ class GitLabCodeSnippetsCreatePayloadTest {
                         "files and content are given",
                         valid().files(List.of(CodeSnippetsCatalogFixtures.codeSnippetsCreateFile()))
                                 .content("item"),
-                        "exactly one of files or content is required"));
+                        "exactly one of files or content is required"),
+                Arguments.of(
+                        "file name is missing and content is given",
+                        valid().files(null).content("item").fileName(null),
+                        "fileName is required when content is given"));
     }
 
     @MethodSource("unmetRequirements")
@@ -119,7 +125,15 @@ class GitLabCodeSnippetsCreatePayloadTest {
                         "only files is given",
                         valid().files(List.of(CodeSnippetsCatalogFixtures.codeSnippetsCreateFile()))
                                 .content(null)),
-                Arguments.of("only content is given", valid().files(null).content("item")));
+                Arguments.of("only content is given", valid().files(null).content("item")),
+                Arguments.of(
+                        "content is null and file name is null",
+                        valid().files(List.of(CodeSnippetsCatalogFixtures.codeSnippetsCreateFile()))
+                                .content(null)
+                                .fileName(null)),
+                Arguments.of(
+                        "content and file name is given",
+                        valid().files(null).content("item").fileName("item")));
     }
 
     @MethodSource("metRequirements")

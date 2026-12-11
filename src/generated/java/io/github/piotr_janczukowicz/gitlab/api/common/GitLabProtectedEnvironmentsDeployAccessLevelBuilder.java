@@ -8,11 +8,8 @@ public final class GitLabProtectedEnvironmentsDeployAccessLevelBuilder {
     private Long id;
     private Integer accessLevel;
     private String accessLevelDescription;
-    private Long deployKeyId;
     private Long userId;
     private Long groupId;
-    private Long memberRoleId;
-    private String memberRoleName;
     private Integer groupInheritanceType;
 
     private GitLabProtectedEnvironmentsDeployAccessLevelBuilder() {}
@@ -26,11 +23,8 @@ public final class GitLabProtectedEnvironmentsDeployAccessLevelBuilder {
                 .id(from.id())
                 .accessLevel(from.accessLevel())
                 .accessLevelDescription(from.accessLevelDescription())
-                .deployKeyId(from.deployKeyId())
                 .userId(from.userId())
                 .groupId(from.groupId())
-                .memberRoleId(from.memberRoleId())
-                .memberRoleName(from.memberRoleName())
                 .groupInheritanceType(from.groupInheritanceType());
     }
 
@@ -49,11 +43,6 @@ public final class GitLabProtectedEnvironmentsDeployAccessLevelBuilder {
         return this;
     }
 
-    public GitLabProtectedEnvironmentsDeployAccessLevelBuilder deployKeyId(final Long deployKeyId) {
-        this.deployKeyId = deployKeyId;
-        return this;
-    }
-
     public GitLabProtectedEnvironmentsDeployAccessLevelBuilder userId(final Long userId) {
         this.userId = userId;
         return this;
@@ -64,22 +53,12 @@ public final class GitLabProtectedEnvironmentsDeployAccessLevelBuilder {
         return this;
     }
 
-    public GitLabProtectedEnvironmentsDeployAccessLevelBuilder memberRoleId(final Long memberRoleId) {
-        this.memberRoleId = memberRoleId;
-        return this;
-    }
-
-    public GitLabProtectedEnvironmentsDeployAccessLevelBuilder memberRoleName(final String memberRoleName) {
-        this.memberRoleName = memberRoleName;
-        return this;
-    }
-
     public GitLabProtectedEnvironmentsDeployAccessLevelBuilder groupInheritanceType(final Integer groupInheritanceType) {
         this.groupInheritanceType = groupInheritanceType;
         return this;
     }
 
     public GitLabProtectedEnvironmentsDeployAccessLevel build() {
-        return new GitLabProtectedEnvironmentsDeployAccessLevel(id, accessLevel, accessLevelDescription, deployKeyId, userId, groupId, memberRoleId, memberRoleName, groupInheritanceType);
+        return new GitLabProtectedEnvironmentsDeployAccessLevel(id, accessLevel, accessLevelDescription, userId, groupId, groupInheritanceType);
     }
 }

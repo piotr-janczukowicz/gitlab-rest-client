@@ -14,6 +14,8 @@
   "include_subgroups": true,
   "include_ancestor_groups": true,
   "min_access_level": 10,
+  "id_after": 1,
+  "id_before": 1,
   "with_custom_attributes": true,
   "custom_attributes": {
     "key": "value"

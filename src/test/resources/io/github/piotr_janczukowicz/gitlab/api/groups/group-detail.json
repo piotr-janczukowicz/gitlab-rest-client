@@ -123,6 +123,7 @@
   "require_sha_for_merge": true,
   "lock_require_sha_for_merge": true,
   "require_two_factor_authentication_from_ancestor": true,
+  "marked_for_deletion": true,
   "shared_with_groups": [
     {
       "key": "value"

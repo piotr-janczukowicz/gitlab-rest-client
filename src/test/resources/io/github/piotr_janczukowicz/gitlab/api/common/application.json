@@ -16,5 +16,8 @@
       "project_id": 3000000000,
       "group_id": 3000000000
     }
+  ],
+  "warnings": [
+    "Tokens cannot use the MCP server without a user-level scope granting execute_mcp_tool."
   ]
 }

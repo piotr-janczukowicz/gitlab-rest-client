@@ -92,6 +92,46 @@ class GitLabProjectRepositoriesGetChangelogFilterTest {
     }
 
     @Test
+    void constructor_shouldRefuse_whenTrailerIsTooLong() {
+        final GitLabProjectRepositoriesGetChangelogFilterBuilder builder =
+                GitLabProjectRepositoriesGetChangelogFilterBuilder.builder(
+                                GitLabProjectRepositoriesGetChangelogFilterBuilder.builder()
+                                        .version("1.2.3")
+                                        .from("from")
+                                        .to("to")
+                                        .date(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .trailer("trailer")
+                                        .configFile("config_file")
+                                        .configFileRef("config_file_ref")
+                                        .build())
+                        .trailer("x".repeat(256));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenTrailerHasTheMaximumLength() {
+        final GitLabProjectRepositoriesGetChangelogFilterBuilder builder =
+                GitLabProjectRepositoriesGetChangelogFilterBuilder.builder(
+                                GitLabProjectRepositoriesGetChangelogFilterBuilder.builder()
+                                        .version("1.2.3")
+                                        .from("from")
+                                        .to("to")
+                                        .date(Instant.parse("2026-01-01T00:00:00Z"))
+                                        .trailer("trailer")
+                                        .configFile("config_file")
+                                        .configFileRef("config_file_ref")
+                                        .build())
+                        .trailer("x".repeat(255));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
     void toQueryParameters_shouldHoldEveryGivenParameterUnderItsWireName() {
         final GitLabProjectRepositoriesGetChangelogFilter filter =
                 GitLabProjectRepositoriesGetChangelogFilterBuilder.builder()

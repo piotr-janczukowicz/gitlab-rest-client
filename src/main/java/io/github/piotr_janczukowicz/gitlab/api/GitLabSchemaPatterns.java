@@ -64,10 +64,14 @@ public final class GitLabSchemaPatterns {
      * Used by:
      *
      * <ul>
+     *   <li>{@code debiandistributions.GitLabProjectDebianDistributionsCreatePayload.version}
      *   <li>{@code debiandistributions.GitLabProjectDebianDistributionsDeleteFilter.version}
      *   <li>{@code debiandistributions.GitLabProjectDebianDistributionsListFilter.version}
+     *   <li>{@code debiandistributions.GitLabProjectDebianDistributionsUpdatePayload.version}
+     *   <li>{@code groups.GitLabGroupCreateDebianDistributionPayload.version}
      *   <li>{@code groups.GitLabGroupDeleteDebianDistributionFilter.version}
      *   <li>{@code groups.GitLabGroupListDebianDistributionsFilter.version}
+     *   <li>{@code groups.GitLabGroupUpdateDebianDistributionPayload.version}
      * </ul>
      */
     public static final Pattern DEBIAN_VERSION = Pattern.compile(
@@ -118,6 +122,7 @@ public final class GitLabSchemaPatterns {
      * Used by:
      *
      * <ul>
+     *   <li>{@code repositories.GitLabProjectRepositoriesCreateChangelogPayload.version}
      *   <li>{@code repositories.GitLabProjectRepositoriesGetChangelogFilter.version}
      * </ul>
      */

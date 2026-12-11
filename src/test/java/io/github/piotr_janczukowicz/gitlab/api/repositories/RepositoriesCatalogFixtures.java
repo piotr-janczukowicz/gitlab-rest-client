@@ -96,6 +96,7 @@ public final class RepositoriesCatalogFixtures {
 
     public static GitLabProjectRepositoriesCreateChangelogPayload projectRepositoriesCreateChangelogPayload() {
         return GitLabProjectRepositoriesCreateChangelogPayloadBuilder.builder()
+                .version("1.0.0")
                 .from("ed899a2f4b50b4370feeea94676502b42383c746")
                 .to("6104942438c14ec7bd21c6cd5bd995272b3faff6")
                 .date(Instant.parse("2026-01-01T00:00:00Z"))

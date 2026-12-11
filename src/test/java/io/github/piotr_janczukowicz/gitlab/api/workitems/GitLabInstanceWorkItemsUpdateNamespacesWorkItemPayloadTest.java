@@ -44,4 +44,52 @@ class GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadTest {
 
         assertThat(thrown).isNull();
     }
+
+    @Test
+    void constructor_shouldRefuse_whenWorkItemTypeNameIsTooShort() {
+        final GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder builder =
+                GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder.builder(
+                                WorkItemsCatalogFixtures.instanceWorkItemsUpdateNamespacesWorkItemPayload())
+                        .workItemTypeName("");
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenWorkItemTypeNameHasTheMinimumLength() {
+        final GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder builder =
+                GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder.builder(
+                                WorkItemsCatalogFixtures.instanceWorkItemsUpdateNamespacesWorkItemPayload())
+                        .workItemTypeName("x".repeat(1));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenWorkItemTypeNameIsTooLong() {
+        final GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder builder =
+                GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder.builder(
+                                WorkItemsCatalogFixtures.instanceWorkItemsUpdateNamespacesWorkItemPayload())
+                        .workItemTypeName("x".repeat(256));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenWorkItemTypeNameHasTheMaximumLength() {
+        final GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder builder =
+                GitLabInstanceWorkItemsUpdateNamespacesWorkItemPayloadBuilder.builder(
+                                WorkItemsCatalogFixtures.instanceWorkItemsUpdateNamespacesWorkItemPayload())
+                        .workItemTypeName("x".repeat(255));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
 }

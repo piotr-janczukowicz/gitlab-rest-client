@@ -34,7 +34,35 @@ public final class GitLabAuditEventsApi extends GitLabResourceApi {
     /**
      * List ({@code GET /audit_events}).
      *
-     * @param filter the query parameters
+     * @return the first page; the others are requested when they are asked for
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public GitLabPage<GitLabAuditEvent> list() throws IOException {
+        return list(GitLabAuditEventsListFilter.empty(), GitLabPageRequest.byPage());
+    }
+
+    /**
+     * List ({@code GET /audit_events}).
+     *
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws NullPointerException if {@code request} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public GitLabPage<GitLabAuditEvent> list(final GitLabPageRequest request) throws IOException {
+        return list(GitLabAuditEventsListFilter.empty(), request);
+    }
+
+    /**
+     * List ({@code GET /audit_events}).
+     *
+     * @param filter the optional query parameters
      * @return the first page; the others are requested when they are asked for
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
@@ -49,7 +77,7 @@ public final class GitLabAuditEventsApi extends GitLabResourceApi {
     /**
      * List ({@code GET /audit_events}).
      *
-     * @param filter the query parameters
+     * @param filter the optional query parameters
      * @param request the page to start at
      * @return the first page; the others are requested when they are asked for
      * @throws NullPointerException if {@code filter} or {@code request} is {@code null}

@@ -7,9 +7,8 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabProjectPipelineSchedulesUpdateInput(
-        String name, @Nullable Boolean destroy, GitLabProjectPipelineSchedulesUpdateInputValue value) {
+        String name, @Nullable Boolean destroy, @Nullable GitLabProjectPipelineSchedulesUpdateInputValue value) {
     public GitLabProjectPipelineSchedulesUpdateInput {
         requireNonNull(name, "name");
-        requireNonNull(value, "value");
     }
 }

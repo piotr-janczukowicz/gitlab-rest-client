@@ -135,6 +135,7 @@ public final class GroupIntegrationsCatalogFixtures {
                 .apiKey("api_key")
                 .datadogCiVisibility(true)
                 .archiveTraceEvents(true)
+                .datadogExcludePipelineVariables(true)
                 .datadogService("datadog_service")
                 .datadogEnv("datadog_env")
                 .datadogTags("datadog_tags")

@@ -28,30 +28,6 @@ class GitLabDuoChatCompletionsCreatePayloadTest {
     }
 
     @Test
-    void constructor_shouldRefuse_whenContentIsTooShort() {
-        final GitLabDuoChatCompletionsCreatePayloadBuilder builder =
-                GitLabDuoChatCompletionsCreatePayloadBuilder.builder(
-                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreatePayload())
-                        .content("");
-
-        final Throwable thrown = catchThrowable(builder::build);
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    void constructor_shouldAccept_whenContentHasTheMinimumLength() {
-        final GitLabDuoChatCompletionsCreatePayloadBuilder builder =
-                GitLabDuoChatCompletionsCreatePayloadBuilder.builder(
-                                DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreatePayload())
-                        .content("x".repeat(1));
-
-        final Throwable thrown = catchThrowable(builder::build);
-
-        assertThat(thrown).isNull();
-    }
-
-    @Test
     void constructor_shouldRefuse_whenContentIsTooLong() {
         final GitLabDuoChatCompletionsCreatePayloadBuilder builder =
                 GitLabDuoChatCompletionsCreatePayloadBuilder.builder(

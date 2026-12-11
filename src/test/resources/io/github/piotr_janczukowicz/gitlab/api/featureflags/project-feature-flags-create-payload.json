@@ -2,6 +2,7 @@
   "name": "name",
   "description": "description",
   "active": true,
+  "version": "version",
   "strategies": [
     {
       "name": "name",

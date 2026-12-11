@@ -776,6 +776,7 @@ public final class ProjectsCatalogFixtures {
 
     public static GitLabProjectPublishCatalogPayload projectPublishCatalogPayload() {
         return GitLabProjectPublishCatalogPayloadBuilder.builder()
+                .version("version")
                 .metadata(Map.of("key", "value"))
                 .build();
     }
@@ -902,6 +903,7 @@ public final class ProjectsCatalogFixtures {
             projectUpdateMlMlflowApiMlflowModelVersionPayload() {
         return GitLabProjectUpdateMlMlflowApiMlflowModelVersionPayloadBuilder.builder()
                 .name("name")
+                .version("version")
                 .description("description")
                 .build();
     }

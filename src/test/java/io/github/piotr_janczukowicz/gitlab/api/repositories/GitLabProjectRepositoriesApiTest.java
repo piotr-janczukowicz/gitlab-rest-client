@@ -1027,7 +1027,7 @@ class GitLabProjectRepositoriesApiTest {
         assertSoftly(softly -> {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/repository/changelog");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"from\":");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"version\":");
             softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
         });
     }
@@ -1060,40 +1060,6 @@ class GitLabProjectRepositoriesApiTest {
                 RepositoriesCatalogFixtures.projectRepositoriesCreateChangelogPayload();
 
         final Throwable thrown = catchThrowable(() -> api.createChangelog(value, payload));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
-        GitLabApiTestClients.verifyNoRequest(transport);
-    }
-
-    @Test
-    void createChangelogWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        api().createChangelog("group/sub/project");
-
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertSoftly(softly -> {
-            softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/repository/changelog");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
-        });
-    }
-
-    @Test
-    void createChangelogWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
-        when(transport.execute(any())).thenReturn(response(404, null));
-
-        final Throwable thrown = catchThrowable(() -> api().createChangelog("group/sub/project"));
-
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", " "})
-    void createChangelogWithoutBody_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
-        final GitLabProjectRepositoriesApi api = api();
-
-        final Throwable thrown = catchThrowable(() -> api.createChangelog(value));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
         GitLabApiTestClients.verifyNoRequest(transport);

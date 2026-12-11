@@ -113,7 +113,7 @@ class GitLabDuoChatCompletionsCreateAdditionalContextTest {
         final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder =
                 GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
                                 DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
-                        .content("x".repeat(1001));
+                        .content("x".repeat(600_001));
 
         final Throwable thrown = catchThrowable(builder::build);
 
@@ -125,7 +125,7 @@ class GitLabDuoChatCompletionsCreateAdditionalContextTest {
         final GitLabDuoChatCompletionsCreateAdditionalContextBuilder builder =
                 GitLabDuoChatCompletionsCreateAdditionalContextBuilder.builder(
                                 DuoChatCompletionsCatalogFixtures.duoChatCompletionsCreateAdditionalContext())
-                        .content("x".repeat(1000));
+                        .content("x".repeat(600_000));
 
         final Throwable thrown = catchThrowable(builder::build);
 

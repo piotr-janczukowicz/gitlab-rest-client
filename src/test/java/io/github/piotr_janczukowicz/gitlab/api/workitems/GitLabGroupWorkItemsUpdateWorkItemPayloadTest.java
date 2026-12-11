@@ -44,4 +44,52 @@ class GitLabGroupWorkItemsUpdateWorkItemPayloadTest {
 
         assertThat(thrown).isNull();
     }
+
+    @Test
+    void constructor_shouldRefuse_whenWorkItemTypeNameIsTooShort() {
+        final GitLabGroupWorkItemsUpdateWorkItemPayloadBuilder builder =
+                GitLabGroupWorkItemsUpdateWorkItemPayloadBuilder.builder(
+                                WorkItemsCatalogFixtures.groupWorkItemsUpdateWorkItemPayload())
+                        .workItemTypeName("");
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenWorkItemTypeNameHasTheMinimumLength() {
+        final GitLabGroupWorkItemsUpdateWorkItemPayloadBuilder builder =
+                GitLabGroupWorkItemsUpdateWorkItemPayloadBuilder.builder(
+                                WorkItemsCatalogFixtures.groupWorkItemsUpdateWorkItemPayload())
+                        .workItemTypeName("x".repeat(1));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenWorkItemTypeNameIsTooLong() {
+        final GitLabGroupWorkItemsUpdateWorkItemPayloadBuilder builder =
+                GitLabGroupWorkItemsUpdateWorkItemPayloadBuilder.builder(
+                                WorkItemsCatalogFixtures.groupWorkItemsUpdateWorkItemPayload())
+                        .workItemTypeName("x".repeat(256));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenWorkItemTypeNameHasTheMaximumLength() {
+        final GitLabGroupWorkItemsUpdateWorkItemPayloadBuilder builder =
+                GitLabGroupWorkItemsUpdateWorkItemPayloadBuilder.builder(
+                                WorkItemsCatalogFixtures.groupWorkItemsUpdateWorkItemPayload())
+                        .workItemTypeName("x".repeat(255));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
 }

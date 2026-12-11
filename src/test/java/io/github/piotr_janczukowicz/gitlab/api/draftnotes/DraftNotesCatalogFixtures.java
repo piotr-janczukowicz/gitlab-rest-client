@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.gitlab.api.draftnotes;
 
+import java.util.List;
 import java.util.Map;
 
 public final class DraftNotesCatalogFixtures {
@@ -27,6 +28,7 @@ public final class DraftNotesCatalogFixtures {
                 .reviewerState(GitLabProjectDraftNotesBulkPublishReviewerState.REQUESTED_CHANGES)
                 .note("note")
                 .internal(true)
+                .ids(List.of(3_000_000_000L))
                 .build();
     }
 

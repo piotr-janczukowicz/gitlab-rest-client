@@ -315,7 +315,7 @@ public final class WorkItemsCatalogFixtures {
                 .iterationId(3_000_000_000L)
                 .iterationWildcardId(GitLabGroupWorkItemsListWorkItemsIterationWildcardId.NONE)
                 .iterationCadenceId(List.of(3_000_000_000L))
-                .healthStatusFilter(List.of(GitLabGroupWorkItemsListWorkItemsHealthStatusFilter.NONE))
+                .healthStatusFilter(GitLabGroupWorkItemsListWorkItemsHealthStatusFilter.NONE)
                 .weight("weight")
                 .weightWildcardId(GitLabGroupWorkItemsListWorkItemsWeightWildcardId.NONE)
                 .customFieldCustomFieldId(3_000_000_000L)
@@ -530,6 +530,7 @@ public final class WorkItemsCatalogFixtures {
     public static GitLabGroupWorkItemsUpdateWorkItemFeaturesStatus groupWorkItemsUpdateWorkItemFeaturesStatus() {
         return GitLabGroupWorkItemsUpdateWorkItemFeaturesStatusBuilder.builder()
                 .statusId(3_000_000_000L)
+                .name("name")
                 .build();
     }
 
@@ -570,6 +571,8 @@ public final class WorkItemsCatalogFixtures {
                 .confidential(true)
                 .stateEvent(GitLabGroupWorkItemsUpdateWorkItemStateEvent.CLOSE)
                 .lockVersion(1)
+                .workItemTypeName("work_item_type_name")
+                .workItemTypeId(3_000_000_000L)
                 .features(groupWorkItemsUpdateWorkItemFeatures())
                 .fields("fields")
                 .build();
@@ -920,7 +923,7 @@ public final class WorkItemsCatalogFixtures {
                 .iterationId(3_000_000_000L)
                 .iterationWildcardId(GitLabInstanceWorkItemsListNamespacesWorkItemsIterationWildcardId.NONE)
                 .iterationCadenceId(List.of(3_000_000_000L))
-                .healthStatusFilter(List.of(GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE))
+                .healthStatusFilter(GitLabInstanceWorkItemsListNamespacesWorkItemsHealthStatusFilter.NONE)
                 .weight("weight")
                 .weightWildcardId(GitLabInstanceWorkItemsListNamespacesWorkItemsWeightWildcardId.NONE)
                 .customFieldCustomFieldId(3_000_000_000L)
@@ -1148,6 +1151,7 @@ public final class WorkItemsCatalogFixtures {
             instanceWorkItemsUpdateNamespacesWorkItemFeaturesStatus() {
         return GitLabInstanceWorkItemsUpdateNamespacesWorkItemFeaturesStatusBuilder.builder()
                 .statusId(3_000_000_000L)
+                .name("name")
                 .build();
     }
 
@@ -1189,6 +1193,8 @@ public final class WorkItemsCatalogFixtures {
                 .confidential(true)
                 .stateEvent(GitLabInstanceWorkItemsUpdateNamespacesWorkItemStateEvent.CLOSE)
                 .lockVersion(1)
+                .workItemTypeName("work_item_type_name")
+                .workItemTypeId(3_000_000_000L)
                 .features(instanceWorkItemsUpdateNamespacesWorkItemFeatures())
                 .fields("fields")
                 .build();
@@ -1534,7 +1540,7 @@ public final class WorkItemsCatalogFixtures {
                 .iterationId(3_000_000_000L)
                 .iterationWildcardId(GitLabProjectWorkItemsListWorkItemsIterationWildcardId.NONE)
                 .iterationCadenceId(List.of(3_000_000_000L))
-                .healthStatusFilter(List.of(GitLabProjectWorkItemsListWorkItemsHealthStatusFilter.NONE))
+                .healthStatusFilter(GitLabProjectWorkItemsListWorkItemsHealthStatusFilter.NONE)
                 .weight("weight")
                 .weightWildcardId(GitLabProjectWorkItemsListWorkItemsWeightWildcardId.NONE)
                 .customFieldCustomFieldId(3_000_000_000L)
@@ -1753,6 +1759,7 @@ public final class WorkItemsCatalogFixtures {
     public static GitLabProjectWorkItemsUpdateWorkItemFeaturesStatus projectWorkItemsUpdateWorkItemFeaturesStatus() {
         return GitLabProjectWorkItemsUpdateWorkItemFeaturesStatusBuilder.builder()
                 .statusId(3_000_000_000L)
+                .name("name")
                 .build();
     }
 
@@ -1793,6 +1800,8 @@ public final class WorkItemsCatalogFixtures {
                 .confidential(true)
                 .stateEvent(GitLabProjectWorkItemsUpdateWorkItemStateEvent.CLOSE)
                 .lockVersion(1)
+                .workItemTypeName("work_item_type_name")
+                .workItemTypeId(3_000_000_000L)
                 .features(projectWorkItemsUpdateWorkItemFeatures())
                 .fields("fields")
                 .build();
@@ -2253,7 +2262,7 @@ public final class WorkItemsCatalogFixtures {
                 .updateWorkItem(true)
                 .deleteWorkItem(true)
                 .adminWorkItem(true)
-                .adminParentLink(true)
+                .updateWorkItemHierarchy(true)
                 .setWorkItemMetadata(true)
                 .createNote(true)
                 .adminWorkItemLink(true)

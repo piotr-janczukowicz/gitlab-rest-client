@@ -12,6 +12,17 @@ import org.junit.jupiter.api.Test;
 class GitLabProjectPublishCatalogPayloadTest {
 
     @Test
+    void constructor_shouldRefuseNull_whenVersionIsNull() {
+        final GitLabProjectPublishCatalogPayloadBuilder builder = GitLabProjectPublishCatalogPayloadBuilder.builder(
+                        ProjectsCatalogFixtures.projectPublishCatalogPayload())
+                .version(null);
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("version");
+    }
+
+    @Test
     void constructor_shouldRefuseNull_whenMetadataIsNull() {
         final GitLabProjectPublishCatalogPayloadBuilder builder = GitLabProjectPublishCatalogPayloadBuilder.builder(
                         ProjectsCatalogFixtures.projectPublishCatalogPayload())

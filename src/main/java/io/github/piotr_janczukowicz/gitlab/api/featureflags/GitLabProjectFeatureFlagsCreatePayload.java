@@ -12,6 +12,7 @@ public record GitLabProjectFeatureFlagsCreatePayload(
         String name,
         @Nullable String description,
         @Nullable Boolean active,
+        @Nullable String version,
         @Nullable List<GitLabProjectFeatureFlagsCreateStrategy> strategies) {
     public GitLabProjectFeatureFlagsCreatePayload {
         requireNonNull(name, "name");

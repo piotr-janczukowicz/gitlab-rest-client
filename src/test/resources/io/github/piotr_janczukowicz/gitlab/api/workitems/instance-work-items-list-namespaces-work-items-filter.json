@@ -115,9 +115,7 @@
   "iteration_cadence_id": [
     3000000000
   ],
-  "health_status_filter": [
-    "none"
-  ],
+  "health_status_filter": "none",
   "weight": "weight",
   "weight_wildcard_id": "None",
   "custom_field[][custom_field_id]": 3000000000,

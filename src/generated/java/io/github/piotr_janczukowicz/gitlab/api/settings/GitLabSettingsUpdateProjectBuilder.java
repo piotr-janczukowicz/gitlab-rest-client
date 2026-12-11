@@ -29,6 +29,7 @@ public final class GitLabSettingsUpdateProjectBuilder {
     private String projectRepositoryCommitsApiLimit;
     private String projectRepositoriesCompareLimit;
     private String projectRepositoriesCompareUnauthenticatedLimit;
+    private Integer projectValueStreamAnalyticsLimit;
 
     private GitLabSettingsUpdateProjectBuilder() {}
 
@@ -61,7 +62,8 @@ public final class GitLabSettingsUpdateProjectBuilder {
                 .projectRepositoriesArchiveUnauthenticatedLimit(from.projectRepositoriesArchiveUnauthenticatedLimit())
                 .projectRepositoryCommitsApiLimit(from.projectRepositoryCommitsApiLimit())
                 .projectRepositoriesCompareLimit(from.projectRepositoriesCompareLimit())
-                .projectRepositoriesCompareUnauthenticatedLimit(from.projectRepositoriesCompareUnauthenticatedLimit());
+                .projectRepositoriesCompareUnauthenticatedLimit(from.projectRepositoriesCompareUnauthenticatedLimit())
+                .projectValueStreamAnalyticsLimit(from.projectValueStreamAnalyticsLimit());
     }
 
     public GitLabSettingsUpdateProjectBuilder projectExportEnabled(final Boolean projectExportEnabled) {
@@ -184,7 +186,12 @@ public final class GitLabSettingsUpdateProjectBuilder {
         return this;
     }
 
+    public GitLabSettingsUpdateProjectBuilder projectValueStreamAnalyticsLimit(final Integer projectValueStreamAnalyticsLimit) {
+        this.projectValueStreamAnalyticsLimit = projectValueStreamAnalyticsLimit;
+        return this;
+    }
+
     public GitLabSettingsUpdateProject build() {
-        return new GitLabSettingsUpdateProject(projectExportEnabled, projectRunnerTokenExpirationInterval, projectExportLimitPerRootNamespace, projectRelationsExportLimit, projectRelationsExportDownloadLimit, projectJobsApiRateLimit, projectApiLimit, projectCreateLimit, projectHooksCreateLimit, projectDownloadExportLimit, projectExportLimit, projectImportLimit, projectInvitedGroupsApiLimit, projectMembersApiLimit, projectRepositoriesBlameLimit, projectRepositoriesBlameUnauthenticatedLimit, projectRepositoriesBlobsBatchLimit, projectAuditEventsApiLimit, projectSecretsLimit, projectRepositoriesArchiveLimit, projectRepositoriesArchiveUnauthenticatedLimit, projectRepositoryCommitsApiLimit, projectRepositoriesCompareLimit, projectRepositoriesCompareUnauthenticatedLimit);
+        return new GitLabSettingsUpdateProject(projectExportEnabled, projectRunnerTokenExpirationInterval, projectExportLimitPerRootNamespace, projectRelationsExportLimit, projectRelationsExportDownloadLimit, projectJobsApiRateLimit, projectApiLimit, projectCreateLimit, projectHooksCreateLimit, projectDownloadExportLimit, projectExportLimit, projectImportLimit, projectInvitedGroupsApiLimit, projectMembersApiLimit, projectRepositoriesBlameLimit, projectRepositoriesBlameUnauthenticatedLimit, projectRepositoriesBlobsBatchLimit, projectAuditEventsApiLimit, projectSecretsLimit, projectRepositoriesArchiveLimit, projectRepositoriesArchiveUnauthenticatedLimit, projectRepositoryCommitsApiLimit, projectRepositoriesCompareLimit, projectRepositoriesCompareUnauthenticatedLimit, projectValueStreamAnalyticsLimit);
     }
 }

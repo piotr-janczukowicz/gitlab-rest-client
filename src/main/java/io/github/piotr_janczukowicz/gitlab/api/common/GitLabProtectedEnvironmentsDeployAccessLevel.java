@@ -8,9 +8,6 @@ public record GitLabProtectedEnvironmentsDeployAccessLevel(
         @Nullable Long id,
         @Nullable Integer accessLevel,
         @Nullable String accessLevelDescription,
-        @Nullable Long deployKeyId,
         @Nullable Long userId,
         @Nullable Long groupId,
-        @Nullable Long memberRoleId,
-        @Nullable String memberRoleName,
         @Nullable Integer groupInheritanceType) {}
