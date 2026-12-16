@@ -23,6 +23,7 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     exports io.github.piotr_janczukowicz.gitlab.api.batchedbackgroundmigrations;
     exports io.github.piotr_janczukowicz.gitlab.api.branches;
     exports io.github.piotr_janczukowicz.gitlab.api.broadcastmessages;
+    exports io.github.piotr_janczukowicz.gitlab.api.cargopackages;
     exports io.github.piotr_janczukowicz.gitlab.api.cicatalog;
     exports io.github.piotr_janczukowicz.gitlab.api.clusterdiscoverycertificatebaseddeprecated;
     exports io.github.piotr_janczukowicz.gitlab.api.codereviewanalytics;

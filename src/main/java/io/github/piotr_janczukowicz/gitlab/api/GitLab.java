@@ -18,6 +18,7 @@ import io.github.piotr_janczukowicz.gitlab.api.avatar.GitLabAvatarApi;
 import io.github.piotr_janczukowicz.gitlab.api.batchedbackgroundmigrations.GitLabBatchedBackgroundMigrationsApi;
 import io.github.piotr_janczukowicz.gitlab.api.branches.GitLabProjectBranchesApi;
 import io.github.piotr_janczukowicz.gitlab.api.broadcastmessages.GitLabBroadcastMessagesApi;
+import io.github.piotr_janczukowicz.gitlab.api.cargopackages.GitLabProjectCargoPackagesApi;
 import io.github.piotr_janczukowicz.gitlab.api.cicatalog.GitLabCiCatalogApi;
 import io.github.piotr_janczukowicz.gitlab.api.clusterdiscoverycertificatebaseddeprecated.GitLabClusterDiscoveryCertificateBasedDeprecatedApi;
 import io.github.piotr_janczukowicz.gitlab.api.codereviewanalytics.GitLabCodeReviewAnalyticsApi;
@@ -256,6 +257,7 @@ public final class GitLab {
     private final LazyValue<GitLabBatchedBackgroundMigrationsApi> batchedBackgroundMigrations;
     private final LazyValue<GitLabProjectBranchesApi> branches;
     private final LazyValue<GitLabBroadcastMessagesApi> broadcastMessages;
+    private final LazyValue<GitLabProjectCargoPackagesApi> cargoPackages;
     private final LazyValue<GitLabCiCatalogApi> ciCatalog;
     private final LazyValue<GitLabClusterDiscoveryCertificateBasedDeprecatedApi>
             clusterDiscoveryCertificateBasedDeprecated;
@@ -493,6 +495,7 @@ public final class GitLab {
         this.batchedBackgroundMigrations = new LazyValue<>(() -> new GitLabBatchedBackgroundMigrationsApi(caller));
         this.branches = new LazyValue<>(() -> new GitLabProjectBranchesApi(caller));
         this.broadcastMessages = new LazyValue<>(() -> new GitLabBroadcastMessagesApi(caller));
+        this.cargoPackages = new LazyValue<>(() -> new GitLabProjectCargoPackagesApi(caller));
         this.ciCatalog = new LazyValue<>(() -> new GitLabCiCatalogApi(caller));
         this.clusterDiscoveryCertificateBasedDeprecated =
                 new LazyValue<>(() -> new GitLabClusterDiscoveryCertificateBasedDeprecatedApi(caller));
@@ -783,6 +786,10 @@ public final class GitLab {
 
     public GitLabBroadcastMessagesApi broadcastMessages() {
         return broadcastMessages.get();
+    }
+
+    public GitLabProjectCargoPackagesApi cargoPackages() {
+        return cargoPackages.get();
     }
 
     public GitLabCiCatalogApi ciCatalog() {
