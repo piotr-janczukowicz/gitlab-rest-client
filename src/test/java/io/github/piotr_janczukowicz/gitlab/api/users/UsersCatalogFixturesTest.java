@@ -123,6 +123,13 @@ class UsersCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenUsersCreatePayloadIsCopied() {
+        final GitLabUsersCreatePayload fixture = UsersCatalogFixtures.usersCreatePayload();
+
+        assertThat(GitLabUsersCreatePayloadBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenUsersCreateRunnerPayloadIsCopied() {
         final GitLabUsersCreateRunnerPayload fixture = UsersCatalogFixtures.usersCreateRunnerPayload();
 
@@ -192,6 +199,13 @@ class UsersCatalogFixturesTest {
 
         assertThat(GitLabUsersPatchStatusPayloadBuilder.builder(fixture).build())
                 .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenUsersUpdatePayloadIsCopied() {
+        final GitLabUsersUpdatePayload fixture = UsersCatalogFixtures.usersUpdatePayload();
+
+        assertThat(GitLabUsersUpdatePayloadBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 
     @Test

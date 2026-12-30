@@ -22,8 +22,9 @@ public final class GitLabApiStubSupport {
     }
 
     public static GitLabClient client(final StubHttpServer server) {
-        final GitLabClientConfiguration configuration =
-                GitLabClientConfiguration.builder().baseUri(server.baseUri()).build();
+        final GitLabClientConfiguration configuration = GitLabClientConfiguration.builder()
+                .settings(s -> s.baseUri(server.baseUri()))
+                .build();
         return GitLabClients.create(AuthenticationProviders.bearer("token"), "gitlab-test/1.0", configuration);
     }
 

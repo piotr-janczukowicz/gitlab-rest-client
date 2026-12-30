@@ -7,6 +7,7 @@ public final class GitLabProjectBranchesCreatePayloadBuilder {
 
     private String branch;
     private String ref;
+    private Boolean skipCi;
 
     private GitLabProjectBranchesCreatePayloadBuilder() {}
 
@@ -17,7 +18,8 @@ public final class GitLabProjectBranchesCreatePayloadBuilder {
     public static GitLabProjectBranchesCreatePayloadBuilder builder(final GitLabProjectBranchesCreatePayload from) {
         return new GitLabProjectBranchesCreatePayloadBuilder()
                 .branch(from.branch())
-                .ref(from.ref());
+                .ref(from.ref())
+                .skipCi(from.skipCi());
     }
 
     public GitLabProjectBranchesCreatePayloadBuilder branch(final String branch) {
@@ -30,7 +32,12 @@ public final class GitLabProjectBranchesCreatePayloadBuilder {
         return this;
     }
 
+    public GitLabProjectBranchesCreatePayloadBuilder skipCi(final Boolean skipCi) {
+        this.skipCi = skipCi;
+        return this;
+    }
+
     public GitLabProjectBranchesCreatePayload build() {
-        return new GitLabProjectBranchesCreatePayload(branch, ref);
+        return new GitLabProjectBranchesCreatePayload(branch, ref, skipCi);
     }
 }

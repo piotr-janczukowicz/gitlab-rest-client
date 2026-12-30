@@ -23,6 +23,14 @@ class OrganizationsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenOrganizationsCreatePayloadIsCopied() {
+        final GitLabOrganizationsCreatePayload fixture = OrganizationsCatalogFixtures.organizationsCreatePayload();
+
+        assertThat(GitLabOrganizationsCreatePayloadBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenOrganizationsCreateTransferUserPayloadIsCopied() {
         final GitLabOrganizationsCreateTransferUserPayload fixture =
                 OrganizationsCatalogFixtures.organizationsCreateTransferUserPayload();

@@ -285,14 +285,13 @@ class GitLabProjectIssueBoardsApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabBoard.class, "board.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabBoard> result = api().delete("group/sub/project", 3_000_000_000L);
+        api().delete("group/sub/project", 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.board());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -306,15 +305,6 @@ class GitLabProjectIssueBoardsApiTest {
         final Throwable thrown = catchThrowable(() -> api().delete("group/sub/project", 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabBoard> result = api().delete("group/sub/project", 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest
@@ -579,14 +569,13 @@ class GitLabProjectIssueBoardsApiTest {
     }
 
     @Test
-    void deleteList_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabList.class, "list.json")));
+    void deleteList_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabList> result = api().deleteList("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+        api().deleteList("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.list());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/boards/3000000000/lists/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -601,15 +590,6 @@ class GitLabProjectIssueBoardsApiTest {
                 catchThrowable(() -> api().deleteList("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteList_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabList> result = api().deleteList("group/sub/project", 3_000_000_000L, 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest

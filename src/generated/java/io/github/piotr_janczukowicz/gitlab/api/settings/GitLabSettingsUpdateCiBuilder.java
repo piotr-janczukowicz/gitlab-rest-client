@@ -19,8 +19,8 @@ public final class GitLabSettingsUpdateCiBuilder {
     private Integer ciJobTraceUpdateInterval;
     private Integer ciJobTraceUpdateIntervalWhenBeingWatched;
     private String ciDeletePipelinesInSecondsLimitHumanReadable;
-    private String ciMaxTotalYamlSizeBytes;
-    private String ciPartitionsInSecondsLimit;
+    private Long ciMaxTotalYamlSizeBytes;
+    private Integer ciPartitionsInSecondsLimit;
     private String ciPartitionsInSecondsLimitHumanReadable;
     private Integer ciMinutesUsageProjectsPerMinuteLimit;
     private Integer ciMinutesUsageProjectsPerHourLimit;
@@ -134,12 +134,12 @@ public final class GitLabSettingsUpdateCiBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateCiBuilder ciMaxTotalYamlSizeBytes(final String ciMaxTotalYamlSizeBytes) {
+    public GitLabSettingsUpdateCiBuilder ciMaxTotalYamlSizeBytes(final Long ciMaxTotalYamlSizeBytes) {
         this.ciMaxTotalYamlSizeBytes = ciMaxTotalYamlSizeBytes;
         return this;
     }
 
-    public GitLabSettingsUpdateCiBuilder ciPartitionsInSecondsLimit(final String ciPartitionsInSecondsLimit) {
+    public GitLabSettingsUpdateCiBuilder ciPartitionsInSecondsLimit(final Integer ciPartitionsInSecondsLimit) {
         this.ciPartitionsInSecondsLimit = ciPartitionsInSecondsLimit;
         return this;
     }

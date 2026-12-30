@@ -14,6 +14,8 @@ import java.io.OutputStream;
 import java.nio.file.Path;
 
 public final class GitLabGroupImportAndExportApi extends GitLabResourceApi {
+    private static final String PARAM_ACCEPT = "Accept";
+    private static final String ACCEPT_APPLICATION_OCTET_STREAM = "application/octet-stream, */*;q=0.1";
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_ID = "id";
     private static final PathTemplate AUTHORIZE = PathTemplate.of("/groups/import/authorize");
@@ -67,7 +69,7 @@ public final class GitLabGroupImportAndExportApi extends GitLabResourceApi {
     public long getDownload(final String id, final OutputStream out) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(out, "out");
-        return caller.download(get(GET_DOWNLOAD, id), out);
+        return caller.download(get(GET_DOWNLOAD, id).withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM), out);
     }
 
     /**
@@ -84,7 +86,7 @@ public final class GitLabGroupImportAndExportApi extends GitLabResourceApi {
     public Path getDownload(final String id, final Path target) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(target, "target");
-        return caller.download(get(GET_DOWNLOAD, id), target);
+        return caller.download(get(GET_DOWNLOAD, id).withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM), target);
     }
 
     /**
@@ -150,7 +152,11 @@ public final class GitLabGroupImportAndExportApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(out, "out");
-        return caller.download(get(GET_EXPORT_RELATIONS_DOWNLOAD, id).withQuery(filter.toQueryParameters()), out);
+        return caller.download(
+                get(GET_EXPORT_RELATIONS_DOWNLOAD, id)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                out);
     }
 
     /**
@@ -171,7 +177,11 @@ public final class GitLabGroupImportAndExportApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(target, "target");
-        return caller.download(get(GET_EXPORT_RELATIONS_DOWNLOAD, id).withQuery(filter.toQueryParameters()), target);
+        return caller.download(
+                get(GET_EXPORT_RELATIONS_DOWNLOAD, id)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                target);
     }
 
     /**

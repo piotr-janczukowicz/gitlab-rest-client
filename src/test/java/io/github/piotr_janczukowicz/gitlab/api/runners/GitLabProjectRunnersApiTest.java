@@ -9,7 +9,6 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiResetTokenResult;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunner;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerWithUuid;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
@@ -22,7 +21,6 @@ import io.github.piotr_janczukowicz.http.transport.HttpTransport;
 import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -222,15 +220,13 @@ class GitLabProjectRunnersApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabCiRunner.class, "ci-runner.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabCiRunner> result = api().delete("group/sub/project", 3_000_000_000L);
+        api().delete("group/sub/project", 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.ciRunner());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/runners/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -244,15 +240,6 @@ class GitLabProjectRunnersApiTest {
         final Throwable thrown = catchThrowable(() -> api().delete("group/sub/project", 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabCiRunner> result = api().delete("group/sub/project", 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest

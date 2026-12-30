@@ -9,23 +9,6 @@ import org.junit.jupiter.api.Test;
 class GitLabSettingsUpdateAllowTest {
 
     @Test
-    void toString_shouldMaskTheValue_whenAllowApplicationDefaultCredentialsForOfflineTransferIsACredential() {
-        final GitLabSettingsUpdateAllow value = GitLabSettingsUpdateAllowBuilder.builder(
-                        SettingsCatalogFixtures.settingsUpdateAllow())
-                .allowApplicationDefaultCredentialsForOfflineTransfer("s3cr3t-pr0be")
-                .build();
-
-        final String text = value.toString();
-
-        assertSoftly(softly -> {
-            softly.assertThat(text).contains("allowApplicationDefaultCredentialsForOfflineTransfer=<redacted>");
-            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
-            softly.assertThat(value.allowApplicationDefaultCredentialsForOfflineTransfer())
-                    .isEqualTo("s3cr3t-pr0be");
-        });
-    }
-
-    @Test
     void toString_shouldMaskTheValue_whenAllowDeployTokensAndKeysWithExternalAuthnIsACredential() {
         final GitLabSettingsUpdateAllow value = GitLabSettingsUpdateAllowBuilder.builder(
                         SettingsCatalogFixtures.settingsUpdateAllow())

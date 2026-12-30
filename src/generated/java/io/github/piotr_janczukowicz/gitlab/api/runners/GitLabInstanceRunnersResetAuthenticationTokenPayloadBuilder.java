@@ -6,6 +6,7 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 public final class GitLabInstanceRunnersResetAuthenticationTokenPayloadBuilder {
 
     private String token;
+    private GitLabInstanceRunnersResetAuthenticationTokenInfo info;
 
     private GitLabInstanceRunnersResetAuthenticationTokenPayloadBuilder() {}
 
@@ -15,7 +16,8 @@ public final class GitLabInstanceRunnersResetAuthenticationTokenPayloadBuilder {
 
     public static GitLabInstanceRunnersResetAuthenticationTokenPayloadBuilder builder(final GitLabInstanceRunnersResetAuthenticationTokenPayload from) {
         return new GitLabInstanceRunnersResetAuthenticationTokenPayloadBuilder()
-                .token(from.token());
+                .token(from.token())
+                .info(from.info());
     }
 
     public GitLabInstanceRunnersResetAuthenticationTokenPayloadBuilder token(final String token) {
@@ -23,7 +25,12 @@ public final class GitLabInstanceRunnersResetAuthenticationTokenPayloadBuilder {
         return this;
     }
 
+    public GitLabInstanceRunnersResetAuthenticationTokenPayloadBuilder info(final GitLabInstanceRunnersResetAuthenticationTokenInfo info) {
+        this.info = info;
+        return this;
+    }
+
     public GitLabInstanceRunnersResetAuthenticationTokenPayload build() {
-        return new GitLabInstanceRunnersResetAuthenticationTokenPayload(token);
+        return new GitLabInstanceRunnersResetAuthenticationTokenPayload(token, info);
     }
 }

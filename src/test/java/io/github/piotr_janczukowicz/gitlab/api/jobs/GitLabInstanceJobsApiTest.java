@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
@@ -24,6 +25,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
 
 @SuppressWarnings("PMD.GuardLogStatement")
 @UnitTest
@@ -317,9 +319,14 @@ class GitLabInstanceJobsApiTest {
 
         final long written = api().getArtifacts(3_000_000_000L, out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
         });
     }
 
@@ -330,7 +337,14 @@ class GitLabInstanceJobsApiTest {
 
         final Path written = api().getArtifacts(3_000_000_000L, target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
+        });
     }
 
     @Test

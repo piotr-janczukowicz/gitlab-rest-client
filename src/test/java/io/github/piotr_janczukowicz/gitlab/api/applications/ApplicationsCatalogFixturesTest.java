@@ -24,4 +24,21 @@ class ApplicationsCatalogFixturesTest {
         assertThat(GitLabApplicationsCreatePayloadBuilder.builder(fixture).build())
                 .isEqualTo(fixture);
     }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenApplicationsUpdateGranularScopeIsCopied() {
+        final GitLabApplicationsUpdateGranularScope fixture =
+                ApplicationsCatalogFixtures.applicationsUpdateGranularScope();
+
+        assertThat(GitLabApplicationsUpdateGranularScopeBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenApplicationsUpdatePayloadIsCopied() {
+        final GitLabApplicationsUpdatePayload fixture = ApplicationsCatalogFixtures.applicationsUpdatePayload();
+
+        assertThat(GitLabApplicationsUpdatePayloadBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
 }

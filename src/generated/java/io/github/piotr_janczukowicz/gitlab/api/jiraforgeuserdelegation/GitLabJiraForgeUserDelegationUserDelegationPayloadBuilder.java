@@ -7,6 +7,7 @@ public final class GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder {
 
     private String accountId;
     private String cloudId;
+    private String appId;
 
     private GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder() {}
 
@@ -17,7 +18,8 @@ public final class GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder {
     public static GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder builder(final GitLabJiraForgeUserDelegationUserDelegationPayload from) {
         return new GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder()
                 .accountId(from.accountId())
-                .cloudId(from.cloudId());
+                .cloudId(from.cloudId())
+                .appId(from.appId());
     }
 
     public GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder accountId(final String accountId) {
@@ -30,7 +32,12 @@ public final class GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder {
         return this;
     }
 
+    public GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder appId(final String appId) {
+        this.appId = appId;
+        return this;
+    }
+
     public GitLabJiraForgeUserDelegationUserDelegationPayload build() {
-        return new GitLabJiraForgeUserDelegationUserDelegationPayload(accountId, cloudId);
+        return new GitLabJiraForgeUserDelegationUserDelegationPayload(accountId, cloudId, appId);
     }
 }

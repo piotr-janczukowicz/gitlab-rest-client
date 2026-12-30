@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.Optional;
 
 public final class GitLabVulnerabilitiesApi extends GitLabResourceApi {
+    private static final String PARAM_ACCEPT = "Accept";
+    private static final String ACCEPT_APPLICATION_OCTET_STREAM = "application/octet-stream, */*;q=0.1";
     private static final String PARAM_ID = "id";
     private static final String PARAM_PAYLOAD = "payload";
     private static final PathTemplate CREATE_SECURITY_PROJECTS_VULNERABILITY_E =
@@ -198,7 +200,10 @@ public final class GitLabVulnerabilitiesApi extends GitLabResourceApi {
     public long getSecurityVulnerabilityExportsDownload(final long id, final OutputStream out) throws IOException {
         requireTier(GitLabTier.ULTIMATE, "getApiV4SecurityVulnerabilityExportsIdDownload");
         requireNonNull(out, "out");
-        return caller.download(get(GET_SECURITY_VULNERABILITY_EXPORTS_DOWNL, id), out);
+        return caller.download(
+                get(GET_SECURITY_VULNERABILITY_EXPORTS_DOWNL, id)
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                out);
     }
 
     /**
@@ -216,7 +221,10 @@ public final class GitLabVulnerabilitiesApi extends GitLabResourceApi {
     public Path getSecurityVulnerabilityExportsDownload(final long id, final Path target) throws IOException {
         requireTier(GitLabTier.ULTIMATE, "getApiV4SecurityVulnerabilityExportsIdDownload");
         requireNonNull(target, "target");
-        return caller.download(get(GET_SECURITY_VULNERABILITY_EXPORTS_DOWNL, id), target);
+        return caller.download(
+                get(GET_SECURITY_VULNERABILITY_EXPORTS_DOWNL, id)
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                target);
     }
 
     /**
@@ -276,7 +284,10 @@ public final class GitLabVulnerabilitiesApi extends GitLabResourceApi {
             throws IOException {
         requireTier(GitLabTier.ULTIMATE, "getApiV4SecurityVulnerabilityArchiveExportsIdDownload");
         requireNonNull(out, "out");
-        return caller.download(get(GET_SECURITY_VULNERABILITY_ARCHIVE_EXP_2, id), out);
+        return caller.download(
+                get(GET_SECURITY_VULNERABILITY_ARCHIVE_EXP_2, id)
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                out);
     }
 
     /**
@@ -295,7 +306,10 @@ public final class GitLabVulnerabilitiesApi extends GitLabResourceApi {
     public Path getSecurityVulnerabilityArchiveExportsDownload(final long id, final Path target) throws IOException {
         requireTier(GitLabTier.ULTIMATE, "getApiV4SecurityVulnerabilityArchiveExportsIdDownload");
         requireNonNull(target, "target");
-        return caller.download(get(GET_SECURITY_VULNERABILITY_ARCHIVE_EXP_2, id), target);
+        return caller.download(
+                get(GET_SECURITY_VULNERABILITY_ARCHIVE_EXP_2, id)
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                target);
     }
 
     /**

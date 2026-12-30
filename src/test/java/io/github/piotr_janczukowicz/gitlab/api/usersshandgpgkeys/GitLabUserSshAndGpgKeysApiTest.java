@@ -155,15 +155,13 @@ class GitLabUserSshAndGpgKeysApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabSshKey.class, "ssh-key.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabSshKey> result = api().delete(3_000_000_000L);
+        api().delete(3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.sshKey());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/user/keys/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
@@ -176,14 +174,5 @@ class GitLabUserSshAndGpgKeysApiTest {
         final Throwable thrown = catchThrowable(() -> api().delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabSshKey> result = api().delete(3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 }

@@ -12,6 +12,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAwardEmoji;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDiscussion;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNote;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabResourceLabelEvent;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
@@ -1963,6 +1964,194 @@ class GitLabInstanceWorkItemsApiTest {
 
         final Throwable thrown =
                 catchThrowable(() -> api.listNamespacesWorkItemsClosingMergeRequests(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listNamespacesWorkItemsResourceLabelEvents_shouldReturnTheFirstPage_whenCalledWithTheDefaults()
+            throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "[" + FileUtils.readString(GitLabResourceLabelEvent.class, "resource-label-event.json") + "]"));
+
+        final GitLabPage<GitLabResourceLabelEvent> page =
+                api().listNamespacesWorkItemsResourceLabelEvents("group/sub/project", 3_000_000_000L);
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.resourceLabelEvent());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/namespaces/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+        });
+    }
+
+    @Test
+    void listNamespacesWorkItemsResourceLabelEvents_shouldReturnTheFirstPage_whenAFilterIsGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "[" + FileUtils.readString(GitLabResourceLabelEvent.class, "resource-label-event.json") + "]"));
+
+        final GitLabPage<GitLabResourceLabelEvent> page = api().listNamespacesWorkItemsResourceLabelEvents(
+                        "group/sub/project",
+                        3_000_000_000L,
+                        WorkItemsCatalogFixtures.instanceWorkItemsListNamespacesWorkItemsResourceLabelEventsFilter());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.resourceLabelEvent());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/namespaces/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+            softly.assertThat(request.uri()).hasParameter("cursor", "cursor");
+        });
+    }
+
+    @Test
+    void listNamespacesWorkItemsResourceLabelEvents_shouldReturnTheFirstPage_whenAPageRequestIsGiven()
+            throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "[" + FileUtils.readString(GitLabResourceLabelEvent.class, "resource-label-event.json") + "]"));
+
+        final GitLabPage<GitLabResourceLabelEvent> page = api().listNamespacesWorkItemsResourceLabelEvents(
+                        "group/sub/project", 3_000_000_000L, GitLabPageNumberRequest.of(2));
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.resourceLabelEvent());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/namespaces/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+            softly.assertThat(request.uri()).hasParameter("page", "2");
+        });
+    }
+
+    @Test
+    void listNamespacesWorkItemsResourceLabelEvents_shouldReturnTheFirstPage_whenAFilterAndAPageRequestAreGiven()
+            throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "[" + FileUtils.readString(GitLabResourceLabelEvent.class, "resource-label-event.json") + "]"));
+
+        final GitLabPage<GitLabResourceLabelEvent> page = api().listNamespacesWorkItemsResourceLabelEvents(
+                        "group/sub/project",
+                        3_000_000_000L,
+                        WorkItemsCatalogFixtures.instanceWorkItemsListNamespacesWorkItemsResourceLabelEventsFilter(),
+                        GitLabPageNumberRequest.of(2));
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.resourceLabelEvent());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/namespaces/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+            softly.assertThat(request.uri()).hasParameter("page", "2");
+            softly.assertThat(request.uri()).hasParameter("cursor", "cursor");
+        });
+    }
+
+    @Test
+    void listNamespacesWorkItemsResourceLabelEvents_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabInstanceWorkItemsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listNamespacesWorkItemsResourceLabelEvents(
+                "group/sub/project",
+                3_000_000_000L,
+                (GitLabInstanceWorkItemsListNamespacesWorkItemsResourceLabelEventsFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listNamespacesWorkItemsResourceLabelEvents_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabInstanceWorkItemsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listNamespacesWorkItemsResourceLabelEvents(
+                "group/sub/project", 3_000_000_000L, (GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listNamespacesWorkItemsResourceLabelEvents_shouldRefuse_whenThePageRequestKindIsUnsupported()
+            throws Exception {
+        final GitLabInstanceWorkItemsApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(
+                () -> api.listNamespacesWorkItemsResourceLabelEvents("group/sub/project", 3_000_000_000L, request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listNamespacesWorkItemsResourceLabelEvents_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabInstanceWorkItemsApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.listNamespacesWorkItemsResourceLabelEvents(value, 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void getNamespacesWorkItemsResourceLabelEvent_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200, FileUtils.readString(GitLabResourceLabelEvent.class, "resource-label-event.json")));
+
+        final Optional<GitLabResourceLabelEvent> result =
+                api().getNamespacesWorkItemsResourceLabelEvent("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).contains(CommonCatalogFixtures.resourceLabelEvent());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo(
+                            "GET /api/v4/namespaces/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void getNamespacesWorkItemsResourceLabelEvent_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Optional<GitLabResourceLabelEvent> result =
+                api().getNamespacesWorkItemsResourceLabelEvent("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+
+        assertThat(result).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getNamespacesWorkItemsResourceLabelEvent_shouldRefuse_whenAPathVariableIsBlank(final String value)
+            throws Exception {
+        final GitLabInstanceWorkItemsApi api = api();
+
+        final Throwable thrown = catchThrowable(
+                () -> api.getNamespacesWorkItemsResourceLabelEvent(value, 3_000_000_000L, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
         GitLabApiTestClients.verifyNoRequest(transport);

@@ -7,6 +7,7 @@ public final class GitLabInstanceRunnersVerifyPayloadBuilder {
 
     private String token;
     private String systemId;
+    private GitLabInstanceRunnersVerifyInfo info;
 
     private GitLabInstanceRunnersVerifyPayloadBuilder() {}
 
@@ -17,7 +18,8 @@ public final class GitLabInstanceRunnersVerifyPayloadBuilder {
     public static GitLabInstanceRunnersVerifyPayloadBuilder builder(final GitLabInstanceRunnersVerifyPayload from) {
         return new GitLabInstanceRunnersVerifyPayloadBuilder()
                 .token(from.token())
-                .systemId(from.systemId());
+                .systemId(from.systemId())
+                .info(from.info());
     }
 
     public GitLabInstanceRunnersVerifyPayloadBuilder token(final String token) {
@@ -30,7 +32,12 @@ public final class GitLabInstanceRunnersVerifyPayloadBuilder {
         return this;
     }
 
+    public GitLabInstanceRunnersVerifyPayloadBuilder info(final GitLabInstanceRunnersVerifyInfo info) {
+        this.info = info;
+        return this;
+    }
+
     public GitLabInstanceRunnersVerifyPayload build() {
-        return new GitLabInstanceRunnersVerifyPayload(token, systemId);
+        return new GitLabInstanceRunnersVerifyPayload(token, systemId, info);
     }
 }

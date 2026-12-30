@@ -10,6 +10,7 @@ public final class JiraForgeUserDelegationCatalogFixtures {
         return GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder.builder()
                 .accountId("account_id")
                 .cloudId("cloud_id")
+                .appId("app_id")
                 .build();
     }
 }

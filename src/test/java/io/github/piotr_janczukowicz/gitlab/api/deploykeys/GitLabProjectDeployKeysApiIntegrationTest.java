@@ -130,12 +130,13 @@ class GitLabProjectDeployKeysApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/deploy_keys/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabDeployKey.class, "deploy-key.json")));
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabDeployKeysProject.class, "deploy-keys-project.json")));
 
-        final GitLabDeployKey result = call(api -> api.update(
+        final GitLabDeployKeysProject result = call(api -> api.update(
                 "group/sub/project", 3_000_000_000L, DeployKeysCatalogFixtures.projectDeployKeysUpdatePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.deployKey());
+        assertThat(result).isEqualTo(DeployKeysCatalogFixtures.deployKeysProject());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/deploy_keys/3000000000");
         HTTP.verifyBody(
                 PUT,
@@ -166,11 +167,12 @@ class GitLabProjectDeployKeysApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/deploy_keys/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabDeployKey.class, "deploy-key.json")));
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabDeployKeysProject.class, "deploy-keys-project.json")));
 
-        final GitLabDeployKey result = call(api -> api.update("group/sub/project", 3_000_000_000L));
+        final GitLabDeployKeysProject result = call(api -> api.update("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.deployKey());
+        assertThat(result).isEqualTo(DeployKeysCatalogFixtures.deployKeysProject());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/deploy_keys/3000000000");
         HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/deploy_keys/3000000000");
     }

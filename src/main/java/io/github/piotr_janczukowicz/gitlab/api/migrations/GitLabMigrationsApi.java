@@ -9,10 +9,41 @@ import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 
 public final class GitLabMigrationsApi extends GitLabResourceApi {
+    private static final PathTemplate GET_ADMIN_CLICKHOUSE_MIGRATIONS_PENDING =
+            PathTemplate.of("/admin/clickhouse/migrations/pending");
     private static final PathTemplate CALL_PENDING = PathTemplate.of("/admin/migrations/pending");
 
     public GitLabMigrationsApi(final GitLabCaller caller) {
         super(caller);
+    }
+
+    /**
+     * Get admin clickhouse migrations pending ({@code GET /admin/clickhouse/migrations/pending}).
+     *
+     * @return the resource
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabClickHouseMigrationSupportApiEntitiesPendingMigrations getAdminClickhouseMigrationsPending()
+            throws IOException {
+        return getAdminClickhouseMigrationsPending(GitLabMigrationsGetAdminClickhouseMigrationsPendingFilter.empty());
+    }
+
+    /**
+     * Get admin clickhouse migrations pending ({@code GET /admin/clickhouse/migrations/pending}).
+     *
+     * @param filter the optional query parameters
+     * @return the resource
+     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabClickHouseMigrationSupportApiEntitiesPendingMigrations getAdminClickhouseMigrationsPending(
+            final GitLabMigrationsGetAdminClickhouseMigrationsPendingFilter filter) throws IOException {
+        requireNonNull(filter, "filter");
+        return caller.fetch(
+                get(GET_ADMIN_CLICKHOUSE_MIGRATIONS_PENDING).withQuery(filter.toQueryParameters()),
+                GitLabClickHouseMigrationSupportApiEntitiesPendingMigrations.class);
     }
 
     /**

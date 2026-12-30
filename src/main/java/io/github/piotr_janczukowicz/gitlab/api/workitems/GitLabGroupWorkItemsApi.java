@@ -7,6 +7,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAwardEmoji;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDiscussion;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNote;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabResourceLabelEvent;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
@@ -54,6 +55,10 @@ public final class GitLabGroupWorkItemsApi extends GitLabResourceApi {
             PathTemplate.of("/groups/{id}/-/work_items/{work_item_iid}/related_branches");
     private static final PathTemplate LIST_WORK_ITEMS_CLOSING_MERGE_REQUESTS =
             PathTemplate.of("/groups/{id}/-/work_items/{work_item_iid}/closing_merge_requests");
+    private static final PathTemplate LIST_WORK_ITEMS_RESOURCE_LABEL_EVENTS =
+            PathTemplate.of("/groups/{id}/-/work_items/{work_item_iid}/resource_label_events");
+    private static final PathTemplate GET_WORK_ITEMS_RESOURCE_LABEL_EVENT =
+            PathTemplate.of("/groups/{id}/-/work_items/{work_item_iid}/resource_label_events/{event_id}");
     private static final PathTemplate LIST_WORK_ITEMS_AWARD_EMOJI =
             PathTemplate.of("/groups/{id}/-/work_items/{work_item_iid}/award_emoji");
     private static final PathTemplate LIST_WORK_ITEMS_LINKED_RESOURCES =
@@ -81,6 +86,8 @@ public final class GitLabGroupWorkItemsApi extends GitLabResourceApi {
     private static final JsonType<List<GitLabWorkItemsFeaturesClosingMergeRequest>>
             WORK_ITEMS_FEATURES_CLOSING_MERGE_REQUEST_LIST_TYPE =
                     JsonTypes.listOf(GitLabWorkItemsFeaturesClosingMergeRequest.class);
+    private static final JsonType<List<GitLabResourceLabelEvent>> RESOURCE_LABEL_EVENT_LIST_TYPE =
+            JsonTypes.listOf(GitLabResourceLabelEvent.class);
     private static final JsonType<List<GitLabAwardEmoji>> AWARD_EMOJI_LIST_TYPE =
             JsonTypes.listOf(GitLabAwardEmoji.class);
     private static final JsonType<List<GitLabWorkItemsLinkedResource>> WORK_ITEMS_LINKED_RESOURCE_LIST_TYPE =
@@ -103,6 +110,8 @@ public final class GitLabGroupWorkItemsApi extends GitLabResourceApi {
     private static final GitLabListSpec<GitLabWorkItemsFeaturesClosingMergeRequest>
             WORK_ITEMS_FEATURES_CLOSING_MERGE_REQUEST_SPEC =
                     GitLabListSpec.pages(WORK_ITEMS_FEATURES_CLOSING_MERGE_REQUEST_LIST_TYPE);
+    private static final GitLabListSpec<GitLabResourceLabelEvent> RESOURCE_LABEL_EVENT_SPEC =
+            GitLabListSpec.pages(RESOURCE_LABEL_EVENT_LIST_TYPE);
     private static final GitLabListSpec<GitLabAwardEmoji> AWARD_EMOJI_SPEC =
             GitLabListSpec.pages(AWARD_EMOJI_LIST_TYPE);
     private static final GitLabListSpec<GitLabWorkItemsLinkedResource> WORK_ITEMS_LINKED_RESOURCE_SPEC =
@@ -1174,6 +1183,117 @@ public final class GitLabGroupWorkItemsApi extends GitLabResourceApi {
                 WORK_ITEMS_FEATURES_CLOSING_MERGE_REQUEST_SPEC,
                 id,
                 workItemIid);
+    }
+
+    /**
+     * List work items resource label events ({@code GET
+     * /groups/{id}/-/work_items/{work_item_iid}/resource_label_events}).
+     *
+     * @param id the id
+     * @param workItemIid the work item iid
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPage<GitLabResourceLabelEvent> listWorkItemsResourceLabelEvents(
+            final String id, final long workItemIid) throws IOException {
+        return listWorkItemsResourceLabelEvents(
+                id,
+                workItemIid,
+                GitLabGroupWorkItemsListWorkItemsResourceLabelEventsFilter.empty(),
+                GitLabPageRequest.byPage());
+    }
+
+    /**
+     * List work items resource label events ({@code GET
+     * /groups/{id}/-/work_items/{work_item_iid}/resource_label_events}).
+     *
+     * @param id the id
+     * @param workItemIid the work item iid
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code request} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPage<GitLabResourceLabelEvent> listWorkItemsResourceLabelEvents(
+            final String id, final long workItemIid, final GitLabPageRequest request) throws IOException {
+        return listWorkItemsResourceLabelEvents(
+                id, workItemIid, GitLabGroupWorkItemsListWorkItemsResourceLabelEventsFilter.empty(), request);
+    }
+
+    /**
+     * List work items resource label events ({@code GET
+     * /groups/{id}/-/work_items/{work_item_iid}/resource_label_events}).
+     *
+     * @param id the id
+     * @param workItemIid the work item iid
+     * @param filter the optional query parameters
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPage<GitLabResourceLabelEvent> listWorkItemsResourceLabelEvents(
+            final String id,
+            final long workItemIid,
+            final GitLabGroupWorkItemsListWorkItemsResourceLabelEventsFilter filter)
+            throws IOException {
+        return listWorkItemsResourceLabelEvents(id, workItemIid, filter, GitLabPageRequest.byPage());
+    }
+
+    /**
+     * List work items resource label events ({@code GET
+     * /groups/{id}/-/work_items/{work_item_iid}/resource_label_events}).
+     *
+     * @param id the id
+     * @param workItemIid the work item iid
+     * @param filter the optional query parameters
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code filter} or {@code request} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabPage<GitLabResourceLabelEvent> listWorkItemsResourceLabelEvents(
+            final String id,
+            final long workItemIid,
+            final GitLabGroupWorkItemsListWorkItemsResourceLabelEventsFilter filter,
+            final GitLabPageRequest request)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNonNull(filter, PARAM_FILTER);
+        requireNonNull(request, PARAM_REQUEST);
+        return list(
+                LIST_WORK_ITEMS_RESOURCE_LABEL_EVENTS,
+                filter.toQueryParameters(),
+                request,
+                RESOURCE_LABEL_EVENT_SPEC,
+                id,
+                workItemIid);
+    }
+
+    /**
+     * Get work items resource label event ({@code GET
+     * /groups/{id}/-/work_items/{work_item_iid}/resource_label_events/{event_id}}).
+     *
+     * @param id the id
+     * @param workItemIid the work item iid
+     * @param eventId the event id
+     * @return the resource, or empty when GitLab answers 404
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public Optional<GitLabResourceLabelEvent> getWorkItemsResourceLabelEvent(
+            final String id, final long workItemIid, final long eventId) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.find(
+                get(GET_WORK_ITEMS_RESOURCE_LABEL_EVENT, id, workItemIid, eventId), GitLabResourceLabelEvent.class);
     }
 
     /**

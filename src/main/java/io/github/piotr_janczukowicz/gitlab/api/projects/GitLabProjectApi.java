@@ -7,6 +7,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAuditEvent;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipeline;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequest;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNamespaceTransferStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProject;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectImportStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectRepositoryStorageMove;
@@ -32,6 +33,8 @@ import java.util.Map;
 import java.util.Optional;
 
 public final class GitLabProjectApi extends GitLabResourceApi {
+    private static final String PARAM_ACCEPT = "Accept";
+    private static final String ACCEPT_APPLICATION_OCTET_STREAM = "application/octet-stream, */*;q=0.1";
     private static final String PARAM_FILENAME = "fileName";
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_FORM = "form";
@@ -48,7 +51,9 @@ public final class GitLabProjectApi extends GitLabResourceApi {
     private static final PathTemplate LIST_AI_AGENT_SESSIONS = PathTemplate.of("/projects/{id}/ai_agent/sessions");
     private static final PathTemplate UPDATE_AI_AGENT_SESSION =
             PathTemplate.of("/projects/{id}/ai_agent/sessions/{session_id}");
-    private static final PathTemplate CREATE_AI_AGENT_IDENTITY = PathTemplate.of("/projects/{id}/ai_agent/identities");
+    private static final PathTemplate LIST_AI_AGENT_IDENTITIES = PathTemplate.of("/projects/{id}/ai_agent/identities");
+    private static final PathTemplate DELETE_AI_AGENT_IDENTITY =
+            PathTemplate.of("/projects/{id}/ai_agent/identities/{identity_id}");
     private static final PathTemplate CREATE_AI_AGENT_AUDIT_EVENT =
             PathTemplate.of("/projects/{id}/ai_agent/audit_events");
     private static final PathTemplate CREATE_DEPENDENCY_LIST_EXPORT =
@@ -152,7 +157,7 @@ public final class GitLabProjectApi extends GitLabResourceApi {
     private static final PathTemplate LIST_INVITED_GROUPS = PathTemplate.of("/projects/{id}/invited_groups");
     private static final PathTemplate HOUSEKEEPING = PathTemplate.of("/projects/{id}/housekeeping");
     private static final PathTemplate REPOSITORY_SIZE = PathTemplate.of("/projects/{id}/repository_size");
-    private static final PathTemplate TRANSFER = PathTemplate.of("/projects/{id}/transfer");
+    private static final PathTemplate GET_TRANSFER = PathTemplate.of("/projects/{id}/transfer");
     private static final PathTemplate LIST_TRANSFER_LOCATIONS = PathTemplate.of("/projects/{id}/transfer_locations");
     private static final PathTemplate GET_STORAGE = PathTemplate.of("/projects/{id}/storage");
     private static final PathTemplate LIST_AUDIT_EVENTS = PathTemplate.of("/projects/{id}/audit_events");
@@ -174,6 +179,8 @@ public final class GitLabProjectApi extends GitLabResourceApi {
     private static final PathTemplate PUBLISH_CATALOG = PathTemplate.of("/projects/{id}/catalog/publish");
     private static final JsonType<List<GitLabAiExternalAgentsSession>> AI_EXTERNAL_AGENTS_SESSION_LIST_TYPE =
             JsonTypes.listOf(GitLabAiExternalAgentsSession.class);
+    private static final JsonType<List<GitLabAiExternalAgentsIdentity>> AI_EXTERNAL_AGENTS_IDENTITY_LIST_TYPE =
+            JsonTypes.listOf(GitLabAiExternalAgentsIdentity.class);
     private static final JsonType<List<GitLabAnalyticsDeploymentFrequency>> ANALYTICS_DEPLOYMENT_FREQUENCY_LIST_TYPE =
             JsonTypes.listOf(GitLabAnalyticsDeploymentFrequency.class);
     private static final JsonType<List<GitLabManagedLicense>> MANAGED_LICENSE_LIST_TYPE =
@@ -194,6 +201,8 @@ public final class GitLabProjectApi extends GitLabResourceApi {
             JsonTypes.listOf(GitLabRelationImportTracker.class);
     private static final GitLabListSpec<GitLabAiExternalAgentsSession> AI_EXTERNAL_AGENTS_SESSION_SPEC =
             GitLabListSpec.pages(AI_EXTERNAL_AGENTS_SESSION_LIST_TYPE);
+    private static final GitLabListSpec<GitLabAiExternalAgentsIdentity> AI_EXTERNAL_AGENTS_IDENTITY_SPEC =
+            GitLabListSpec.pages(AI_EXTERNAL_AGENTS_IDENTITY_LIST_TYPE);
     private static final GitLabListSpec<GitLabManagedLicense> MANAGED_LICENSE_SPEC =
             GitLabListSpec.pages(MANAGED_LICENSE_LIST_TYPE);
     private static final GitLabListSpec<GitLabProjectApprovalRule> PROJECT_APPROVAL_RULE_SPEC =
@@ -378,6 +387,82 @@ public final class GitLabProjectApi extends GitLabResourceApi {
     }
 
     /**
+     * List ai agent identities ({@code GET /projects/{id}/ai_agent/identities}).
+     *
+     * @param id the id
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public GitLabPage<GitLabAiExternalAgentsIdentity> listAiAgentIdentities(final String id) throws IOException {
+        return listAiAgentIdentities(id, GitLabProjectListAiAgentIdentitiesFilter.empty(), GitLabPageRequest.byPage());
+    }
+
+    /**
+     * List ai agent identities ({@code GET /projects/{id}/ai_agent/identities}).
+     *
+     * @param id the id
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code request} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public GitLabPage<GitLabAiExternalAgentsIdentity> listAiAgentIdentities(
+            final String id, final GitLabPageRequest request) throws IOException {
+        return listAiAgentIdentities(id, GitLabProjectListAiAgentIdentitiesFilter.empty(), request);
+    }
+
+    /**
+     * List ai agent identities ({@code GET /projects/{id}/ai_agent/identities}).
+     *
+     * @param id the id
+     * @param filter the optional query parameters
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code filter} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public GitLabPage<GitLabAiExternalAgentsIdentity> listAiAgentIdentities(
+            final String id, final GitLabProjectListAiAgentIdentitiesFilter filter) throws IOException {
+        return listAiAgentIdentities(id, filter, GitLabPageRequest.byPage());
+    }
+
+    /**
+     * List ai agent identities ({@code GET /projects/{id}/ai_agent/identities}).
+     *
+     * @param id the id
+     * @param filter the optional query parameters
+     * @param request the page to start at
+     * @return the first page; the others are requested when they are asked for
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code filter} or {@code request} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public GitLabPage<GitLabAiExternalAgentsIdentity> listAiAgentIdentities(
+            final String id, final GitLabProjectListAiAgentIdentitiesFilter filter, final GitLabPageRequest request)
+            throws IOException {
+        requireTier(GitLabTier.PREMIUM, "getApiV4ProjectsIdAiAgentIdentities");
+        requireNotBlank(id, PARAM_ID);
+        requireNonNull(filter, PARAM_FILTER);
+        requireNonNull(request, PARAM_REQUEST);
+        return list(
+                LIST_AI_AGENT_IDENTITIES, filter.toQueryParameters(), request, AI_EXTERNAL_AGENTS_IDENTITY_SPEC, id);
+    }
+
+    /**
      * Create ai agent identity ({@code POST /projects/{id}/ai_agent/identities}).
      *
      * @param id the id
@@ -396,7 +481,24 @@ public final class GitLabProjectApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
-                caller.json(post(CREATE_AI_AGENT_IDENTITY, id), payload), GitLabAiExternalAgentsIdentity.class);
+                caller.json(post(LIST_AI_AGENT_IDENTITIES, id), payload), GitLabAiExternalAgentsIdentity.class);
+    }
+
+    /**
+     * Delete ai agent identity ({@code DELETE /projects/{id}/ai_agent/identities/{identity_id}}).
+     *
+     * @param id the id
+     * @param identityId the identity id
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     * @throws GitLabTierException if the configured tier is lower than premium
+     */
+    @RequiresTier(GitLabTier.PREMIUM)
+    public void deleteAiAgentIdentity(final String id, final long identityId) throws IOException {
+        requireTier(GitLabTier.PREMIUM, "deleteApiV4ProjectsIdAiAgentIdentitiesIdentityId");
+        requireNotBlank(id, PARAM_ID);
+        caller.send(delete(DELETE_AI_AGENT_IDENTITY, id, identityId));
     }
 
     /**
@@ -649,7 +751,10 @@ public final class GitLabProjectApi extends GitLabResourceApi {
         requireNotBlank(path, "path");
         requireNotBlank(fileName, PARAM_FILENAME);
         requireNonNull(out, PARAM_OUT);
-        return caller.download(get(GET_DEPENDENCY_PROXY_PACKAGES_MAVEN, id, path, fileName), out);
+        return caller.download(
+                get(GET_DEPENDENCY_PROXY_PACKAGES_MAVEN, id, path, fileName)
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                out);
     }
 
     /**
@@ -675,7 +780,10 @@ public final class GitLabProjectApi extends GitLabResourceApi {
         requireNotBlank(path, "path");
         requireNotBlank(fileName, PARAM_FILENAME);
         requireNonNull(target, PARAM_TARGET);
-        return caller.download(get(GET_DEPENDENCY_PROXY_PACKAGES_MAVEN, id, path, fileName), target);
+        return caller.download(
+                get(GET_DEPENDENCY_PROXY_PACKAGES_MAVEN, id, path, fileName)
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                target);
     }
 
     /**
@@ -1251,11 +1359,12 @@ public final class GitLabProjectApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabMlMlflowRun createMlMlflowApiMlflowRun(
+    public GitLabMlMlflowGetRun createMlMlflowApiMlflowRun(
             final String id, final GitLabProjectCreateMlMlflowApiMlflowRunPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(post(CREATE_ML_MLFLOW_API_MLFLOW_RUN, id), payload), GitLabMlMlflowRun.class);
+        return caller.fetch(
+                caller.json(post(CREATE_ML_MLFLOW_API_MLFLOW_RUN, id), payload), GitLabMlMlflowGetRun.class);
     }
 
     /**
@@ -1269,13 +1378,13 @@ public final class GitLabProjectApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabMlMlflowRun getMlMlflowApiMlflowRunsGet(
+    public GitLabMlMlflowGetRun getMlMlflowApiMlflowRunsGet(
             final String id, final GitLabProjectGetMlMlflowApiMlflowRunsGetFilter filter) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         return caller.fetch(
                 get(GET_ML_MLFLOW_API_MLFLOW_RUNS_GET, id).withQuery(filter.toQueryParameters()),
-                GitLabMlMlflowRun.class);
+                GitLabMlMlflowGetRun.class);
     }
 
     /**
@@ -1289,11 +1398,12 @@ public final class GitLabProjectApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabMlMlflowRun searchMlMlflowApiMlflowRun(
+    public GitLabMlMlflowSearchRuns searchMlMlflowApiMlflowRun(
             final String id, final GitLabProjectSearchMlMlflowApiMlflowRunPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(post(SEARCH_ML_MLFLOW_API_MLFLOW_RUN, id), payload), GitLabMlMlflowRun.class);
+        return caller.fetch(
+                caller.json(post(SEARCH_ML_MLFLOW_API_MLFLOW_RUN, id), payload), GitLabMlMlflowSearchRuns.class);
     }
 
     /**
@@ -1650,13 +1760,13 @@ public final class GitLabProjectApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabMlMlflowListExperiment searchMlMlflowApiMlflowExperiment(
+    public GitLabMlMlflowSearchExperiments searchMlMlflowApiMlflowExperiment(
             final String id, final GitLabProjectSearchMlMlflowApiMlflowExperimentPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
                 caller.json(post(SEARCH_ML_MLFLOW_API_MLFLOW_EXPERIMENT, id), payload),
-                GitLabMlMlflowListExperiment.class);
+                GitLabMlMlflowSearchExperiments.class);
     }
 
     /**
@@ -1668,9 +1778,9 @@ public final class GitLabProjectApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabMlMlflowListExperiment searchMlMlflowApiMlflowExperiment(final String id) throws IOException {
+    public GitLabMlMlflowSearchExperiments searchMlMlflowApiMlflowExperiment(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(post(SEARCH_ML_MLFLOW_API_MLFLOW_EXPERIMENT, id), GitLabMlMlflowListExperiment.class);
+        return caller.fetch(post(SEARCH_ML_MLFLOW_API_MLFLOW_EXPERIMENT, id), GitLabMlMlflowSearchExperiments.class);
     }
 
     /**
@@ -1884,6 +1994,20 @@ public final class GitLabProjectApi extends GitLabResourceApi {
     /**
      * Create ({@code POST /projects}).
      *
+     * @param payload the request body
+     * @return the resource
+     * @throws NullPointerException if {@code payload} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabProject create(final GitLabProjectCreatePayload payload) throws IOException {
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(post(LIST), payload), GitLabProject.class);
+    }
+
+    /**
+     * Create ({@code POST /projects}).
+     *
      * @param form the form to send
      * @return the resource
      * @throws NullPointerException if {@code form} is {@code null}
@@ -1904,6 +2028,22 @@ public final class GitLabProjectApi extends GitLabResourceApi {
      */
     public GitLabProject create() throws IOException {
         return caller.fetch(post(LIST), GitLabProject.class);
+    }
+
+    /**
+     * Create user ({@code POST /projects/user/{user_id}}).
+     *
+     * @param userId the user id
+     * @param payload the request body
+     * @return the resource
+     * @throws NullPointerException if {@code payload} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabProject createUser(final long userId, final GitLabProjectCreateUserPayload payload)
+            throws IOException {
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(post(CREATE_USER, userId), payload), GitLabProject.class);
     }
 
     /**
@@ -1979,6 +2119,24 @@ public final class GitLabProjectApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         return caller.find(get(GET, id).withQuery(filter.toQueryParameters()), GitLabProjectWithAccessAndCatalog.class);
+    }
+
+    /**
+     * Update ({@code PUT /projects/{id}}).
+     *
+     * @param id the id
+     * @param payload the request body
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code payload} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabProjectWithCatalog update(final String id, final GitLabProjectUpdatePayload payload)
+            throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(put(GET, id), payload), GitLabProjectWithCatalog.class);
     }
 
     /**
@@ -2365,6 +2523,20 @@ public final class GitLabProjectApi extends GitLabResourceApi {
     }
 
     /**
+     * Get transfer ({@code GET /projects/{id}/transfer}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabNamespaceTransferStatus getTransfer(final String id) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(get(GET_TRANSFER, id), GitLabNamespaceTransferStatus.class);
+    }
+
+    /**
      * Transfer ({@code PUT /projects/{id}/transfer}).
      *
      * @param id the id
@@ -2378,7 +2550,7 @@ public final class GitLabProjectApi extends GitLabResourceApi {
     public GitLabProject transfer(final String id, final GitLabProjectTransferPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(TRANSFER, id), payload), GitLabProject.class);
+        return caller.fetch(caller.json(put(GET_TRANSFER, id), payload), GitLabProject.class);
     }
 
     /**
@@ -2601,7 +2773,11 @@ public final class GitLabProjectApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(out, PARAM_OUT);
-        return caller.download(get(GET_SNAPSHOT, id).withQuery(filter.toQueryParameters()), out);
+        return caller.download(
+                get(GET_SNAPSHOT, id)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader(PARAM_ACCEPT, "application/x-tar, */*;q=0.1"),
+                out);
     }
 
     /**
@@ -2621,7 +2797,11 @@ public final class GitLabProjectApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(target, PARAM_TARGET);
-        return caller.download(get(GET_SNAPSHOT, id).withQuery(filter.toQueryParameters()), target);
+        return caller.download(
+                get(GET_SNAPSHOT, id)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader(PARAM_ACCEPT, "application/x-tar, */*;q=0.1"),
+                target);
     }
 
     /**
@@ -2704,7 +2884,7 @@ public final class GitLabProjectApi extends GitLabResourceApi {
     public long getAvatar(final String id, final OutputStream out) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(out, PARAM_OUT);
-        return caller.download(get(GET_AVATAR, id), out);
+        return caller.download(get(GET_AVATAR, id).withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM), out);
     }
 
     /**
@@ -2721,7 +2901,7 @@ public final class GitLabProjectApi extends GitLabResourceApi {
     public Path getAvatar(final String id, final Path target) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(target, PARAM_TARGET);
-        return caller.download(get(GET_AVATAR, id), target);
+        return caller.download(get(GET_AVATAR, id).withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM), target);
     }
 
     /**

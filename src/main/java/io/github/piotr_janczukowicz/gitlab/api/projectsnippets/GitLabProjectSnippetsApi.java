@@ -160,7 +160,7 @@ public final class GitLabProjectSnippetsApi extends GitLabResourceApi {
      */
     public String getRaw(final String id, final long snippetId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return fetchText(get(GET_RAW, id, snippetId));
+        return fetchText(get(GET_RAW, id, snippetId).withHeader("Accept", "text/plain, */*;q=0.1"));
     }
 
     /**
@@ -180,7 +180,8 @@ public final class GitLabProjectSnippetsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(ref, "ref");
         requireNotBlank(filePath, "filePath");
-        return fetchText(get(GET_FILES_RAW, id, snippetId, ref, filePath));
+        return fetchText(
+                get(GET_FILES_RAW, id, snippetId, ref, filePath).withHeader("Accept", "text/plain, */*;q=0.1"));
     }
 
     /**

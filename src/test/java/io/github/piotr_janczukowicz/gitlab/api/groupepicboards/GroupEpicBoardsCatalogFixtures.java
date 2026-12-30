@@ -29,4 +29,14 @@ public final class GroupEpicBoardsCatalogFixtures {
                 .listType("backlog")
                 .build();
     }
+
+    public static GitLabEpicBoardsListDetails epicBoardsListDetails() {
+        return GitLabEpicBoardsListDetailsBuilder.builder()
+                .id(3_000_000_000L)
+                .label(CommonCatalogFixtures.labelBasic())
+                .position(1)
+                .listType("backlog")
+                .collapsed(true)
+                .build();
+    }
 }

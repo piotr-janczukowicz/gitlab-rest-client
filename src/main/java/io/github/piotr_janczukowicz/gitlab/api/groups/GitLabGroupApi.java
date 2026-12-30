@@ -12,7 +12,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroup;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroupRepositoryStorageMove;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIdentityDetail;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMember;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNamespaceTransferStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNugetPackageMetadata;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNugetPackagesMetadata;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNugetSearchResults;
@@ -126,7 +126,7 @@ public final class GitLabGroupApi extends GitLabResourceApi {
     private static final PathTemplate LIST_DESCENDANT_GROUPS = PathTemplate.of("/groups/{id}/descendant_groups");
     private static final PathTemplate CREATE_PROJECT = PathTemplate.of("/groups/{id}/projects/{project_id}");
     private static final PathTemplate LIST_TRANSFER_LOCATIONS = PathTemplate.of("/groups/{id}/transfer_locations");
-    private static final PathTemplate TRANSFER = PathTemplate.of("/groups/{id}/transfer");
+    private static final PathTemplate GET_TRANSFER = PathTemplate.of("/groups/{id}/transfer");
     private static final PathTemplate TRANSFER_TO_ORGANIZATION =
             PathTemplate.of("/groups/{id}/transfer_to_organization");
     private static final PathTemplate SHARE = PathTemplate.of("/groups/{id}/share");
@@ -148,7 +148,8 @@ public final class GitLabGroupApi extends GitLabResourceApi {
             JsonTypes.listOf(GitLabSshKeyWithUserId.class);
     private static final JsonType<List<GitLabGroupApprovalRule>> GROUP_APPROVAL_RULE_LIST_TYPE =
             JsonTypes.listOf(GitLabGroupApprovalRule.class);
-    private static final JsonType<List<GitLabMember>> MEMBER_LIST_TYPE = JsonTypes.listOf(GitLabMember.class);
+    private static final JsonType<List<GitLabBillableMember>> BILLABLE_MEMBER_LIST_TYPE =
+            JsonTypes.listOf(GitLabBillableMember.class);
     private static final JsonType<List<GitLabPackage>> PACKAGE_LIST_TYPE = JsonTypes.listOf(GitLabPackage.class);
     private static final JsonType<List<GitLabPackageDebianDistribution>> PACKAGE_DEBIAN_DISTRIBUTION_LIST_TYPE =
             JsonTypes.listOf(GitLabPackageDebianDistribution.class);
@@ -173,7 +174,8 @@ public final class GitLabGroupApi extends GitLabResourceApi {
             GitLabListSpec.pages(SSH_KEY_WITH_USER_ID_LIST_TYPE);
     private static final GitLabListSpec<GitLabGroupApprovalRule> GROUP_APPROVAL_RULE_SPEC =
             GitLabListSpec.pages(GROUP_APPROVAL_RULE_LIST_TYPE);
-    private static final GitLabListSpec<GitLabMember> MEMBER_SPEC = GitLabListSpec.pages(MEMBER_LIST_TYPE);
+    private static final GitLabListSpec<GitLabBillableMember> BILLABLE_MEMBER_SPEC =
+            GitLabListSpec.pages(BILLABLE_MEMBER_LIST_TYPE);
     private static final GitLabListSpec<GitLabPackage> PACKAGE_SPEC = GitLabListSpec.pages(PACKAGE_LIST_TYPE);
     private static final GitLabListSpec<GitLabPackageDebianDistribution> PACKAGE_DEBIAN_DISTRIBUTION_SPEC =
             GitLabListSpec.pages(PACKAGE_DEBIAN_DISTRIBUTION_LIST_TYPE);
@@ -771,18 +773,17 @@ public final class GitLabGroupApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param uid the uid
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code uid} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public Optional<GitLabIdentityDetail> deleteSaml(final String id, final String uid) throws IOException {
+    public void deleteSaml(final String id, final String uid) throws IOException {
         requireTier(GitLabTier.PREMIUM, "deleteApiV4GroupsIdSamlUid");
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(uid, PARAM_UID);
-        return caller.fetchOptional(delete(GET_SAML, id, uid), GitLabIdentityDetail.class);
+        caller.send(delete(GET_SAML, id, uid));
     }
 
     /**
@@ -832,18 +833,17 @@ public final class GitLabGroupApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param uid the uid
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code uid} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public Optional<GitLabIdentityDetail> deleteScim(final String id, final String uid) throws IOException {
+    public void deleteScim(final String id, final String uid) throws IOException {
         requireTier(GitLabTier.PREMIUM, "deleteApiV4GroupsIdScimUid");
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(uid, PARAM_UID);
-        return caller.fetchOptional(delete(GET_SCIM, id, uid), GitLabIdentityDetail.class);
+        caller.send(delete(GET_SCIM, id, uid));
     }
 
     /**
@@ -1134,7 +1134,7 @@ public final class GitLabGroupApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabMember> listBillableMembers(final String id) throws IOException {
+    public GitLabPage<GitLabBillableMember> listBillableMembers(final String id) throws IOException {
         return listBillableMembers(id, GitLabGroupListBillableMembersFilter.empty(), GitLabPageRequest.byPage());
     }
 
@@ -1149,7 +1149,7 @@ public final class GitLabGroupApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabMember> listBillableMembers(final String id, final GitLabPageRequest request)
+    public GitLabPage<GitLabBillableMember> listBillableMembers(final String id, final GitLabPageRequest request)
             throws IOException {
         return listBillableMembers(id, GitLabGroupListBillableMembersFilter.empty(), request);
     }
@@ -1165,7 +1165,7 @@ public final class GitLabGroupApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabMember> listBillableMembers(
+    public GitLabPage<GitLabBillableMember> listBillableMembers(
             final String id, final GitLabGroupListBillableMembersFilter filter) throws IOException {
         return listBillableMembers(id, filter, GitLabPageRequest.byPage());
     }
@@ -1182,13 +1182,13 @@ public final class GitLabGroupApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabMember> listBillableMembers(
+    public GitLabPage<GitLabBillableMember> listBillableMembers(
             final String id, final GitLabGroupListBillableMembersFilter filter, final GitLabPageRequest request)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        return list(LIST_BILLABLE_MEMBERS, filter.toQueryParameters(), request, MEMBER_SPEC, id);
+        return list(LIST_BILLABLE_MEMBERS, filter.toQueryParameters(), request, BILLABLE_MEMBER_SPEC, id);
     }
 
     /**
@@ -1582,14 +1582,13 @@ public final class GitLabGroupApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param clusterId the cluster id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabClusterGroup> deleteCluster(final String id, final long clusterId) throws IOException {
+    public void deleteCluster(final String id, final long clusterId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(delete(GET_CLUSTER, id, clusterId), GitLabClusterGroup.class);
+        caller.send(delete(GET_CLUSTER, id, clusterId));
     }
 
     /**
@@ -1624,7 +1623,7 @@ public final class GitLabGroupApi extends GitLabResourceApi {
     public long getAvatar(final String id, final OutputStream out) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(out, "out");
-        return caller.download(get(GET_AVATAR, id), out);
+        return caller.download(get(GET_AVATAR, id).withHeader("Accept", "application/octet-stream, */*;q=0.1"), out);
     }
 
     /**
@@ -1641,7 +1640,7 @@ public final class GitLabGroupApi extends GitLabResourceApi {
     public Path getAvatar(final String id, final Path target) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(target, "target");
-        return caller.download(get(GET_AVATAR, id), target);
+        return caller.download(get(GET_AVATAR, id).withHeader("Accept", "application/octet-stream, */*;q=0.1"), target);
     }
 
     /**
@@ -1781,15 +1780,29 @@ public final class GitLabGroupApi extends GitLabResourceApi {
     /**
      * Create ({@code POST /groups}).
      *
+     * @param payload the request body
+     * @return the resource
+     * @throws NullPointerException if {@code payload} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabGroupDetail create(final GitLabGroupCreatePayload payload) throws IOException {
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(post(LIST), payload), GitLabGroupDetail.class);
+    }
+
+    /**
+     * Create ({@code POST /groups}).
+     *
      * @param form the form to send
      * @return the resource
      * @throws NullPointerException if {@code form} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabGroup create(final MultipartFormData form) throws IOException {
+    public GitLabGroupDetail create(final MultipartFormData form) throws IOException {
         requireNonNull(form, "form");
-        return caller.fetch(caller.multipart(post(LIST), form), GitLabGroup.class);
+        return caller.fetch(caller.multipart(post(LIST), form), GitLabGroupDetail.class);
     }
 
     /**
@@ -1820,6 +1833,23 @@ public final class GitLabGroupApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         return caller.find(get(GET, id).withQuery(filter.toQueryParameters()), GitLabGroupDetail.class);
+    }
+
+    /**
+     * Update ({@code PUT /groups/{id}}).
+     *
+     * @param id the id
+     * @param payload the request body
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws NullPointerException if {@code payload} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabGroupDetail update(final String id, final GitLabGroupUpdatePayload payload) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(put(GET, id), payload), GitLabGroupDetail.class);
     }
 
     /**
@@ -2384,6 +2414,20 @@ public final class GitLabGroupApi extends GitLabResourceApi {
     }
 
     /**
+     * Get transfer ({@code GET /groups/{id}/transfer}).
+     *
+     * @param id the id
+     * @return the resource
+     * @throws IllegalArgumentException if {@code id} is blank
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabNamespaceTransferStatus getTransfer(final String id) throws IOException {
+        requireNotBlank(id, PARAM_ID);
+        return caller.fetch(get(GET_TRANSFER, id), GitLabNamespaceTransferStatus.class);
+    }
+
+    /**
      * Transfer ({@code POST /groups/{id}/transfer}).
      *
      * @param id the id
@@ -2397,7 +2441,7 @@ public final class GitLabGroupApi extends GitLabResourceApi {
     public GitLabGroupDetail transfer(final String id, final GitLabGroupTransferPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(post(TRANSFER, id), payload), GitLabGroupDetail.class);
+        return caller.fetch(caller.json(post(GET_TRANSFER, id), payload), GitLabGroupDetail.class);
     }
 
     /**
@@ -2411,7 +2455,7 @@ public final class GitLabGroupApi extends GitLabResourceApi {
      */
     public GitLabGroupDetail transfer(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(post(TRANSFER, id), GitLabGroupDetail.class);
+        return caller.fetch(post(GET_TRANSFER, id), GitLabGroupDetail.class);
     }
 
     /**

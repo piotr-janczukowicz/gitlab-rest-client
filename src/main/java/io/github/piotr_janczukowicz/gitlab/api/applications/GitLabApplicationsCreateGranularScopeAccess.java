@@ -5,11 +5,10 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
 public enum GitLabApplicationsCreateGranularScopeAccess {
-    PERSONAL_PROJECTS("personal_projects"),
-    ALL_MEMBERSHIPS("all_memberships"),
-    SELECTED_MEMBERSHIPS("selected_memberships"),
     USER("user"),
-    INSTANCE("instance");
+    INSTANCE("instance"),
+    ALL_MEMBERSHIPS("all_memberships"),
+    SELECTED_MEMBERSHIPS("selected_memberships");
 
     private static final EnumUtils.ValueIndex<GitLabApplicationsCreateGranularScopeAccess> VALUE_INDEX =
             EnumUtils.index(

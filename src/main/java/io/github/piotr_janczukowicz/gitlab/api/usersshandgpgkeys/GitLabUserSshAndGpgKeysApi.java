@@ -82,11 +82,10 @@ public final class GitLabUserSshAndGpgKeysApi extends GitLabResourceApi {
      * Delete ({@code DELETE /user/keys/{key_id}}).
      *
      * @param keyId the key id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabSshKey> delete(final long keyId) throws IOException {
-        return caller.fetchOptional(delete(GET, keyId), GitLabSshKey.class);
+    public void delete(final long keyId) throws IOException {
+        caller.send(delete(GET, keyId));
     }
 }

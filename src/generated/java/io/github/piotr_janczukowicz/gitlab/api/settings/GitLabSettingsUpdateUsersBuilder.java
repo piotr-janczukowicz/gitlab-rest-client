@@ -6,13 +6,13 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 public final class GitLabSettingsUpdateUsersBuilder {
 
     private Integer usersGetByIdLimit;
-    private String usersApiLimitFollowers;
-    private String usersApiLimitFollowing;
-    private String usersApiLimitGpgKey;
-    private String usersApiLimitGpgKeys;
-    private String usersApiLimitSshKey;
-    private String usersApiLimitSshKeys;
-    private String usersApiLimitStatus;
+    private Integer usersApiLimitFollowers;
+    private Integer usersApiLimitFollowing;
+    private Integer usersApiLimitGpgKey;
+    private Integer usersApiLimitGpgKeys;
+    private Integer usersApiLimitSshKey;
+    private Integer usersApiLimitSshKeys;
+    private Integer usersApiLimitStatus;
     private String usersGetByIdLimitAllowlistRaw;
 
     private GitLabSettingsUpdateUsersBuilder() {}
@@ -39,37 +39,37 @@ public final class GitLabSettingsUpdateUsersBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateUsersBuilder usersApiLimitFollowers(final String usersApiLimitFollowers) {
+    public GitLabSettingsUpdateUsersBuilder usersApiLimitFollowers(final Integer usersApiLimitFollowers) {
         this.usersApiLimitFollowers = usersApiLimitFollowers;
         return this;
     }
 
-    public GitLabSettingsUpdateUsersBuilder usersApiLimitFollowing(final String usersApiLimitFollowing) {
+    public GitLabSettingsUpdateUsersBuilder usersApiLimitFollowing(final Integer usersApiLimitFollowing) {
         this.usersApiLimitFollowing = usersApiLimitFollowing;
         return this;
     }
 
-    public GitLabSettingsUpdateUsersBuilder usersApiLimitGpgKey(final String usersApiLimitGpgKey) {
+    public GitLabSettingsUpdateUsersBuilder usersApiLimitGpgKey(final Integer usersApiLimitGpgKey) {
         this.usersApiLimitGpgKey = usersApiLimitGpgKey;
         return this;
     }
 
-    public GitLabSettingsUpdateUsersBuilder usersApiLimitGpgKeys(final String usersApiLimitGpgKeys) {
+    public GitLabSettingsUpdateUsersBuilder usersApiLimitGpgKeys(final Integer usersApiLimitGpgKeys) {
         this.usersApiLimitGpgKeys = usersApiLimitGpgKeys;
         return this;
     }
 
-    public GitLabSettingsUpdateUsersBuilder usersApiLimitSshKey(final String usersApiLimitSshKey) {
+    public GitLabSettingsUpdateUsersBuilder usersApiLimitSshKey(final Integer usersApiLimitSshKey) {
         this.usersApiLimitSshKey = usersApiLimitSshKey;
         return this;
     }
 
-    public GitLabSettingsUpdateUsersBuilder usersApiLimitSshKeys(final String usersApiLimitSshKeys) {
+    public GitLabSettingsUpdateUsersBuilder usersApiLimitSshKeys(final Integer usersApiLimitSshKeys) {
         this.usersApiLimitSshKeys = usersApiLimitSshKeys;
         return this;
     }
 
-    public GitLabSettingsUpdateUsersBuilder usersApiLimitStatus(final String usersApiLimitStatus) {
+    public GitLabSettingsUpdateUsersBuilder usersApiLimitStatus(final Integer usersApiLimitStatus) {
         this.usersApiLimitStatus = usersApiLimitStatus;
         return this;
     }

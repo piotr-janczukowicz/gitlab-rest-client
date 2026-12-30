@@ -8,7 +8,6 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiResetTokenResult;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunner;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerWithUuid;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
@@ -16,11 +15,11 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -33,6 +32,12 @@ class GitLabProjectRunnersApiIntegrationTest {
     private static <R> R call(final IoFunction<GitLabProjectRunnersApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
             return request.apply(new GitLabProjectRunnersApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectRunnersApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectRunnersApi(GitLabCaller.of(client)));
         }
     }
 
@@ -91,15 +96,12 @@ class GitLabProjectRunnersApiIntegrationTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/runners/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiRunner.class, "ci-runner.json")));
+                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/runners/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabCiRunner> result = call(api -> api.delete("group/sub/project", 3_000_000_000L));
+        run(api -> api.delete("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.ciRunner());
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/runners/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/runners/3000000000");
     }
@@ -107,25 +109,12 @@ class GitLabProjectRunnersApiIntegrationTest {
     @Test
     void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/runners/3000000000", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabProjectRunnersApi, Object> request =
-                api -> api.delete("group/sub/project", 3_000_000_000L);
+        final IoConsumer<GitLabProjectRunnersApi> request = api -> api.delete("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/runners/3000000000");
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/runners/3000000000", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabCiRunner> result = call(api -> api.delete("group/sub/project", 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/runners/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/runners/3000000000");
     }
 
     @Test

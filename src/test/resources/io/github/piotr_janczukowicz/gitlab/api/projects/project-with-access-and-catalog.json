@@ -301,5 +301,6 @@
     }
   },
   "cicd_catalog_enabled": true,
-  "ai_governance_enabled": true
+  "ai_governance_enabled": true,
+  "ai_governance_external_agents_enabled": true
 }

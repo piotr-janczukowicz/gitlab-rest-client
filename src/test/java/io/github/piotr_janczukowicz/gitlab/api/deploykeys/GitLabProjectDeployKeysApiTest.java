@@ -204,16 +204,17 @@ class GitLabProjectDeployKeysApiTest {
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabDeployKey.class, "deploy-key.json")));
+                .thenReturn(
+                        response(200, FileUtils.readString(GitLabDeployKeysProject.class, "deploy-keys-project.json")));
 
-        final GitLabDeployKey result = api().update(
+        final GitLabDeployKeysProject result = api().update(
                         "group/sub/project",
                         3_000_000_000L,
                         DeployKeysCatalogFixtures.projectDeployKeysUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.deployKey());
+            softly.assertThat(result).isEqualTo(DeployKeysCatalogFixtures.deployKeysProject());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/deploy_keys/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"title\":");
@@ -258,13 +259,14 @@ class GitLabProjectDeployKeysApiTest {
     @Test
     void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabDeployKey.class, "deploy-key.json")));
+                .thenReturn(
+                        response(200, FileUtils.readString(GitLabDeployKeysProject.class, "deploy-keys-project.json")));
 
-        final GitLabDeployKey result = api().update("group/sub/project", 3_000_000_000L);
+        final GitLabDeployKeysProject result = api().update("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.deployKey());
+            softly.assertThat(result).isEqualTo(DeployKeysCatalogFixtures.deployKeysProject());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/deploy_keys/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();

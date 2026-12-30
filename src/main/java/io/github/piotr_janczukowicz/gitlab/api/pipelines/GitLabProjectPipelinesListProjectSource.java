@@ -24,7 +24,8 @@ public enum GitLabProjectPipelinesListProjectSource {
     CONTAINER_REGISTRY_PUSH("container_registry_push"),
     DUO_WORKFLOW("duo_workflow"),
     PIPELINE_EXECUTION_POLICY_SCHEDULE("pipeline_execution_policy_schedule"),
-    DEPENDENCY_MANAGEMENT_SECURITY_UPDATE("dependency_management_security_update");
+    DEPENDENCY_MANAGEMENT_SECURITY_UPDATE("dependency_management_security_update"),
+    ENVIRONMENT_SERVICE("environment_service");
 
     private static final EnumUtils.ValueIndex<GitLabProjectPipelinesListProjectSource> VALUE_INDEX = EnumUtils.index(
             GitLabProjectPipelinesListProjectSource.class, GitLabProjectPipelinesListProjectSource::value);

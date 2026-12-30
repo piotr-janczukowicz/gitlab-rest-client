@@ -1,0 +1,88 @@
+{
+  "name": "name",
+  "path": "path",
+  "parent_id": 3000000000,
+  "organization_id": 3000000000,
+  "description": "description",
+  "visibility": "private",
+  "share_with_group_lock": true,
+  "require_two_factor_authentication": true,
+  "two_factor_grace_period": 1,
+  "project_creation_level": "noone",
+  "auto_devops_enabled": true,
+  "subgroup_creation_level": "owner",
+  "emails_disabled": true,
+  "emails_enabled": true,
+  "show_diff_preview_in_email": true,
+  "mentions_disabled": true,
+  "lfs_enabled": true,
+  "request_access_enabled": true,
+  "default_branch": "main",
+  "default_branch_protection": 0,
+  "default_branch_protection_defaults": {
+    "allowed_to_push": [
+      {
+        "access_level": 30
+      }
+    ],
+    "allow_force_push": true,
+    "allowed_to_merge": [
+      {
+        "access_level": 30
+      }
+    ],
+    "code_owner_approval_required": true,
+    "developer_can_initial_push": true
+  },
+  "enabled_git_access_protocol": "ssh",
+  "crm_enabled": true,
+  "resource_access_token_notify_inherited": true,
+  "lock_resource_access_token_notify_inherited": true,
+  "membership_lock": true,
+  "ldap_cn": "ldap_cn",
+  "ldap_access": 1,
+  "shared_runners_minutes_limit": 1,
+  "extra_shared_runners_minutes_limit": 1,
+  "wiki_access_level": "disabled",
+  "duo_availability": "always_on",
+  "duo_remote_flows_availability": true,
+  "duo_foundational_flows_availability": true,
+  "duo_scheduled_automations_availability": true,
+  "duo_code_suggestions_availability": true,
+  "duo_custom_agents_availability": true,
+  "duo_custom_flows_availability": true,
+  "duo_external_agents_availability": true,
+  "tool_approval_for_session_availability": "default_on",
+  "duo_auto_mode_availability": "default_on",
+  "amazon_q_auto_review_enabled": true,
+  "experiment_features_enabled": true,
+  "model_prompt_cache_enabled": true,
+  "foundational_agents_statuses": [
+    {
+      "reference": "reference",
+      "enabled": true
+    }
+  ],
+  "ai_settings_attributes": {
+    "duo_agent_platform_enabled": true,
+    "duo_project_memory_enabled": true,
+    "duo_workflow_mcp_enabled": true,
+    "ai_usage_data_collection_enabled": true,
+    "ai_catalog_restricted_to_group_hierarchy": true,
+    "web_search_enabled": true,
+    "duo_workflow_file_attachments_enabled": true,
+    "external_agent_audit_event_content_enabled": true,
+    "foundational_agents_default_enabled": true,
+    "prompt_injection_protection_level": "no_checks",
+    "include_recommended_allowed": true,
+    "allow_all_unix_sockets": true,
+    "allow_project_extension": true,
+    "require_sandbox": true,
+    "auto_model_routing_enabled": true,
+    "auto_mode_classifier_enabled": true,
+    "minimum_access_level_execute": 10,
+    "minimum_access_level_execute_async": 30,
+    "minimum_access_level_manage": 30,
+    "minimum_access_level_enable_on_projects": 30
+  }
+}

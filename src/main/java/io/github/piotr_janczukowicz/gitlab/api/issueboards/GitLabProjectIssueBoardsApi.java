@@ -136,14 +136,13 @@ public final class GitLabProjectIssueBoardsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param boardId the board id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabBoard> delete(final String id, final long boardId) throws IOException {
+    public void delete(final String id, final long boardId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(delete(GET, id, boardId), GitLabBoard.class);
+        caller.send(delete(GET, id, boardId));
     }
 
     /**
@@ -260,13 +259,12 @@ public final class GitLabProjectIssueBoardsApi extends GitLabResourceApi {
      * @param id the id
      * @param boardId the board id
      * @param listId the list id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabList> deleteList(final String id, final long boardId, final long listId) throws IOException {
+    public void deleteList(final String id, final long boardId, final long listId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(delete(GET_LIST, id, boardId, listId), GitLabList.class);
+        caller.send(delete(GET_LIST, id, boardId, listId));
     }
 }

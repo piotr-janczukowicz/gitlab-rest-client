@@ -33,7 +33,11 @@ public record GitLabSettingsUpdateOtherAdditional(
         @Nullable Integer vulnerabilityBulkDismissPerHourLimit,
         @Nullable Integer vulnerabilitySeverityOverridePerMinuteLimit,
         @Nullable Integer vulnerabilitySeverityOverridePerHourLimit,
-        @Nullable Integer thirdPartyAgentsDirectAccessLimit) {
+        @Nullable Integer thirdPartyAgentsDirectAccessLimit,
+        @Nullable Integer workItemLinkCreateLimit,
+        @Nullable GitLabSettingsUpdateMldsa44Ed25519KeyRestriction mldsa44Ed25519KeyRestriction,
+        @Nullable Integer dependencyFirewallCacheEvaluationLimit,
+        @Nullable Integer dependencyFirewallEvaluationLimit) {
     /**
      * Describes this record without its secret.
      *
@@ -64,6 +68,9 @@ public record GitLabSettingsUpdateOtherAdditional(
                 + vulnerabilityBulkDismissPerHourLimit + ", vulnerabilitySeverityOverridePerMinuteLimit="
                 + vulnerabilitySeverityOverridePerMinuteLimit + ", vulnerabilitySeverityOverridePerHourLimit="
                 + vulnerabilitySeverityOverridePerHourLimit + ", thirdPartyAgentsDirectAccessLimit="
-                + thirdPartyAgentsDirectAccessLimit + "]";
+                + thirdPartyAgentsDirectAccessLimit + ", workItemLinkCreateLimit=" + workItemLinkCreateLimit
+                + ", mldsa44Ed25519KeyRestriction=" + mldsa44Ed25519KeyRestriction
+                + ", dependencyFirewallCacheEvaluationLimit=" + dependencyFirewallCacheEvaluationLimit
+                + ", dependencyFirewallEvaluationLimit=" + dependencyFirewallEvaluationLimit + "]";
     }
 }

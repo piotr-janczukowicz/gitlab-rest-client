@@ -2,7 +2,7 @@ package io.github.piotr_janczukowicz.gitlab.rest.json;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpic;
+import io.github.piotr_janczukowicz.gitlab.api.linkedepics.GitLabRelatedEpic;
 import io.github.piotr_janczukowicz.gitlab.test.BaseMappingTest;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;

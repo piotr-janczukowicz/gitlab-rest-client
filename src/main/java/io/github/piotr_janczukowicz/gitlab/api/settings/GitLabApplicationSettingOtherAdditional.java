@@ -21,4 +21,8 @@ public record GitLabApplicationSettingOtherAdditional(
         @Nullable String vulnerabilityBulkDismissPerHourLimit,
         @Nullable String vulnerabilitySeverityOverridePerMinuteLimit,
         @Nullable String vulnerabilitySeverityOverridePerHourLimit,
-        @Nullable String thirdPartyAgentsDirectAccessLimit) {}
+        @Nullable String thirdPartyAgentsDirectAccessLimit,
+        @Nullable String mldsa44Ed25519KeyRestriction,
+        @Nullable String workItemLinkCreateLimit,
+        @Nullable String dependencyFirewallCacheEvaluationLimit,
+        @Nullable String dependencyFirewallEvaluationLimit) {}

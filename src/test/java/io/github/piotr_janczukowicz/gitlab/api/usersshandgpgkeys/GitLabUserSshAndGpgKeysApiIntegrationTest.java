@@ -14,6 +14,7 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
@@ -31,6 +32,12 @@ class GitLabUserSshAndGpgKeysApiIntegrationTest {
     private static <R> R call(final IoFunction<GitLabUserSshAndGpgKeysApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
             return request.apply(new GitLabUserSshAndGpgKeysApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabUserSshAndGpgKeysApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabUserSshAndGpgKeysApi(GitLabCaller.of(client)));
         }
     }
 
@@ -106,15 +113,11 @@ class GitLabUserSshAndGpgKeysApiIntegrationTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/user/keys/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabSshKey.class, "ssh-key.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/user/keys/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabSshKey> result = call(api -> api.delete(3_000_000_000L));
+        run(api -> api.delete(3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.sshKey());
         HTTP.verifyRequested(DELETE, "/api/v4/user/keys/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/user/keys/3000000000");
     }
@@ -122,22 +125,11 @@ class GitLabUserSshAndGpgKeysApiIntegrationTest {
     @Test
     void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/user/keys/3000000000", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabUserSshAndGpgKeysApi, Object> request = api -> api.delete(3_000_000_000L);
+        final IoConsumer<GitLabUserSshAndGpgKeysApi> request = api -> api.delete(3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/user/keys/3000000000");
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/user/keys/3000000000", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabSshKey> result = call(api -> api.delete(3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/user/keys/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/user/keys/3000000000");
     }
 }

@@ -66,6 +66,33 @@ class GitLabTopicsApiIntegrationTest {
                 "/api/v4/topics",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
 
+        final GitLabProjectTopic result = call(api -> api.create(TopicsCatalogFixtures.topicsCreatePayload()));
+
+        assertThat(result).isEqualTo(TopicsCatalogFixtures.projectTopic());
+        HTTP.verifyRequested(POST, "/api/v4/topics");
+        HTTP.verifyBody(POST, "/api/v4/topics", GitLabApiStubSupport.json(TopicsCatalogFixtures.topicsCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/topics", "Content-Type", "application/json");
+    }
+
+    @Test
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/topics", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabTopicsApi, Object> request =
+                api -> api.create(TopicsCatalogFixtures.topicsCreatePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/topics");
+    }
+
+    @Test
+    void createWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/topics",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
+
         final GitLabProjectTopic result = call(api ->
                 api.create(MultipartFormData.builder().text("field", "value").build()));
 
@@ -74,7 +101,7 @@ class GitLabTopicsApiIntegrationTest {
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void createWithForm_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/topics", GitLabApiStubSupport.notFound());
         final IoFunction<GitLabTopicsApi, Object> request = api ->
                 api.create(MultipartFormData.builder().text("field", "value").build());
@@ -116,6 +143,37 @@ class GitLabTopicsApiIntegrationTest {
                 "/api/v4/topics/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
 
+        final GitLabProjectTopic result =
+                call(api -> api.update(3_000_000_000L, TopicsCatalogFixtures.topicsUpdatePayload()));
+
+        assertThat(result).isEqualTo(TopicsCatalogFixtures.projectTopic());
+        HTTP.verifyRequested(PUT, "/api/v4/topics/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/topics/3000000000",
+                GitLabApiStubSupport.json(TopicsCatalogFixtures.topicsUpdatePayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/topics/3000000000", "Content-Type", "application/json");
+    }
+
+    @Test
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/topics/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabTopicsApi, Object> request =
+                api -> api.update(3_000_000_000L, TopicsCatalogFixtures.topicsUpdatePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/topics/3000000000");
+    }
+
+    @Test
+    void updateWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/topics/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
+
         final GitLabProjectTopic result = call(api -> api.update(
                 3_000_000_000L,
                 MultipartFormData.builder().text("field", "value").build()));
@@ -125,7 +183,7 @@ class GitLabTopicsApiIntegrationTest {
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void updateWithForm_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(PUT, "/api/v4/topics/3000000000", GitLabApiStubSupport.notFound());
         final IoFunction<GitLabTopicsApi, Object> request = api -> api.update(
                 3_000_000_000L,

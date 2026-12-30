@@ -275,17 +275,15 @@ public final class GitLabProjectVulnerabilitiesApi extends GitLabResourceApi {
      * @param id the id
      * @param noteableId the noteable id
      * @param noteId the note id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public Optional<GitLabNote> deleteNote(final String id, final long noteableId, final long noteId)
-            throws IOException {
+    public void deleteNote(final String id, final long noteableId, final long noteId) throws IOException {
         requireTier(GitLabTier.ULTIMATE, "deleteApiV4ProjectsIdVulnerabilitiesNoteableIdNotesNoteId");
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(delete(GET_NOTE, id, noteableId, noteId), GitLabNote.class);
+        caller.send(delete(GET_NOTE, id, noteableId, noteId));
     }
 }

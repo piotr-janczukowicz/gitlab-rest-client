@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
@@ -29,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 
 @UnitTest
 class GitLabProjectReleasesApiTest {
@@ -420,9 +422,13 @@ class GitLabProjectReleasesApiTest {
 
         final long written = api().getDownload("group/sub/project", "tag_name", "direct_asset_path", out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept")).contains("*/*");
         });
     }
 
@@ -433,7 +439,13 @@ class GitLabProjectReleasesApiTest {
 
         final Path written = api().getDownload("group/sub/project", "tag_name", "direct_asset_path", target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept")).contains("*/*");
+        });
     }
 
     @ParameterizedTest
@@ -464,9 +476,13 @@ class GitLabProjectReleasesApiTest {
 
         final long written = api().getPermalinkLatest("group/sub/project", out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept")).contains("*/*");
         });
     }
 
@@ -477,7 +493,13 @@ class GitLabProjectReleasesApiTest {
 
         final Path written = api().getPermalinkLatest("group/sub/project", target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept")).contains("*/*");
+        });
     }
 
     @ParameterizedTest
@@ -508,9 +530,13 @@ class GitLabProjectReleasesApiTest {
 
         final long written = api().getPermalinkLatestBySuffixPath("group/sub/project", "suffix_path", out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept")).contains("*/*");
         });
     }
 
@@ -522,7 +548,13 @@ class GitLabProjectReleasesApiTest {
 
         final Path written = api().getPermalinkLatestBySuffixPath("group/sub/project", "suffix_path", target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept")).contains("*/*");
+        });
     }
 
     @ParameterizedTest

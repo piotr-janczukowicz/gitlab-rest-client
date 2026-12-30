@@ -7,15 +7,15 @@ import org.jspecify.annotations.Nullable;
 public record GitLabSettingsUpdateAllow(
         @Deprecated @Nullable Boolean allowLocalRequestsFromHooksAndServices,
         @Nullable Boolean allowRunnerRegistrationToken,
-        @Nullable String allowAccountDeletion,
-        @Nullable String allowApplicationDefaultCredentialsForOfflineTransfer,
-        @Nullable String allowBypassPlaceholderConfirmation,
-        @Nullable String allowLocalRequestsFromSystemHooks,
-        @Nullable String allowLocalRequestsFromWebHooksAndServices,
-        @Nullable String allowProjectCreationForGuestAndBelow,
-        @Nullable String allowS3CompatibleStorageForOfflineTransfer,
-        @Nullable String allowAllIntegrations,
-        @Nullable String allowGroupOwnersToManageLdap,
+        @Nullable Boolean allowAccountDeletion,
+        @Nullable Boolean allowApplicationDefaultCredentialsForOfflineTransfer,
+        @Nullable Boolean allowBypassPlaceholderConfirmation,
+        @Nullable Boolean allowLocalRequestsFromSystemHooks,
+        @Nullable Boolean allowLocalRequestsFromWebHooksAndServices,
+        @Nullable Boolean allowProjectCreationForGuestAndBelow,
+        @Nullable Boolean allowS3CompatibleStorageForOfflineTransfer,
+        @Nullable Boolean allowAllIntegrations,
+        @Nullable Boolean allowGroupOwnersToManageLdap,
         @Nullable String allowPossibleSpam,
         @Nullable String allowContributionMappingToAdmins,
         @Nullable String allowDeployTokensAndKeysWithExternalAuthn,
@@ -23,15 +23,15 @@ public record GitLabSettingsUpdateAllow(
     /**
      * Describes this record without its secret.
      *
-     * @return text with {@code allowApplicationDefaultCredentialsForOfflineTransfer},
-     *     {@code allowDeployTokensAndKeysWithExternalAuthn} redacted
+     * @return text with {@code allowDeployTokensAndKeysWithExternalAuthn} redacted
      */
     @Override
     public String toString() {
         return "GitLabSettingsUpdateAllow[allowLocalRequestsFromHooksAndServices="
                 + allowLocalRequestsFromHooksAndServices + ", allowRunnerRegistrationToken="
                 + allowRunnerRegistrationToken + ", allowAccountDeletion=" + allowAccountDeletion
-                + ", allowApplicationDefaultCredentialsForOfflineTransfer=<redacted>, allowBypassPlaceholderConfirmation="
+                + ", allowApplicationDefaultCredentialsForOfflineTransfer="
+                + allowApplicationDefaultCredentialsForOfflineTransfer + ", allowBypassPlaceholderConfirmation="
                 + allowBypassPlaceholderConfirmation + ", allowLocalRequestsFromSystemHooks="
                 + allowLocalRequestsFromSystemHooks + ", allowLocalRequestsFromWebHooksAndServices="
                 + allowLocalRequestsFromWebHooksAndServices + ", allowProjectCreationForGuestAndBelow="

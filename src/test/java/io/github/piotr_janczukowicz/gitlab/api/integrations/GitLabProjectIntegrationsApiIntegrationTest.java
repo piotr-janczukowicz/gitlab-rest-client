@@ -153,13 +153,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/apple-app-store",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.appleAppStoreService(
+        final GitLabIntegration result = call(api -> api.appleAppStoreService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/apple-app-store");
         HTTP.verifyBody(
                 PUT,
@@ -193,13 +192,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/asana",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.asanaService(
+        final GitLabIntegration result = call(api -> api.asanaService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsAsanaServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/asana");
         HTTP.verifyBody(
                 PUT,
@@ -226,13 +224,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/assembla",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.assemblaService(
+        final GitLabIntegration result = call(api -> api.assemblaService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsAssemblaServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/assembla");
         HTTP.verifyBody(
                 PUT,
@@ -259,13 +256,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/bamboo",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.bambooService(
+        final GitLabIntegration result = call(api -> api.bambooService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsBambooServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/bamboo");
         HTTP.verifyBody(
                 PUT,
@@ -292,13 +288,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/bugzilla",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.bugzillaService(
+        final GitLabIntegration result = call(api -> api.bugzillaService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsBugzillaServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/bugzilla");
         HTTP.verifyBody(
                 PUT,
@@ -325,13 +320,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/buildkite",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.buildkiteService(
+        final GitLabIntegration result = call(api -> api.buildkiteService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsBuildkiteServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/buildkite");
         HTTP.verifyBody(
                 PUT,
@@ -358,13 +352,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/campfire",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.campfireService(
+        final GitLabIntegration result = call(api -> api.campfireService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsCampfireServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/campfire");
         HTTP.verifyBody(
                 PUT,
@@ -391,13 +384,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/confluence",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.confluenceService(
+        final GitLabIntegration result = call(api -> api.confluenceService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsConfluenceServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/confluence");
         HTTP.verifyBody(
                 PUT,
@@ -424,14 +416,13 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/custom-issue-tracker",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.customIssueTrackerService(
+        final GitLabIntegration result = call(api -> api.customIssueTrackerService(
                 "group/sub/project",
                 IntegrationsCatalogFixtures.projectIntegrationsCustomIssueTrackerServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/custom-issue-tracker");
         HTTP.verifyBody(
                 PUT,
@@ -465,13 +456,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/datadog",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.datadogService(
+        final GitLabIntegration result = call(api -> api.datadogService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDatadogServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/datadog");
         HTTP.verifyBody(
                 PUT,
@@ -498,13 +488,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/diffblue-cover",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.diffblueCoverService(
+        final GitLabIntegration result = call(api -> api.diffblueCoverService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDiffblueCoverServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/diffblue-cover");
         HTTP.verifyBody(
                 PUT,
@@ -536,13 +525,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/discord",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.discordService(
+        final GitLabIntegration result = call(api -> api.discordService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDiscordServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/discord");
         HTTP.verifyBody(
                 PUT,
@@ -569,13 +557,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/drone-ci",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.droneCiService(
+        final GitLabIntegration result = call(api -> api.droneCiService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDroneCiServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/drone-ci");
         HTTP.verifyBody(
                 PUT,
@@ -602,13 +589,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/emails-on-push",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.emailsOnPushService(
+        final GitLabIntegration result = call(api -> api.emailsOnPushService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsEmailsOnPushServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/emails-on-push");
         HTTP.verifyBody(
                 PUT,
@@ -639,13 +625,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/external-wiki",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.externalWikiService(
+        final GitLabIntegration result = call(api -> api.externalWikiService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsExternalWikiServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/external-wiki");
         HTTP.verifyBody(
                 PUT,
@@ -676,14 +661,13 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/gitlab-slack-application",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.gitlabSlackApplicationService(
+        final GitLabIntegration result = call(api -> api.gitlabSlackApplicationService(
                 "group/sub/project",
                 IntegrationsCatalogFixtures.projectIntegrationsGitlabSlackApplicationServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/gitlab-slack-application");
         HTTP.verifyBody(
                 PUT,
@@ -718,12 +702,11 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/gitlab-slack-application",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.gitlabSlackApplicationService("group/sub/project"));
+        final GitLabIntegration result = call(api -> api.gitlabSlackApplicationService("group/sub/project"));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/gitlab-slack-application");
         HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/gitlab-slack-application");
     }
@@ -748,13 +731,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/google-play",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.googlePlayService(
+        final GitLabIntegration result = call(api -> api.googlePlayService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsGooglePlayServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/google-play");
         HTTP.verifyBody(
                 PUT,
@@ -781,13 +763,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/hangouts-chat",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.hangoutsChatService(
+        final GitLabIntegration result = call(api -> api.hangoutsChatService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsHangoutsChatServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/hangouts-chat");
         HTTP.verifyBody(
                 PUT,
@@ -818,13 +799,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/harbor",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.harborService(
+        final GitLabIntegration result = call(api -> api.harborService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsHarborServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/harbor");
         HTTP.verifyBody(
                 PUT,
@@ -851,13 +831,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/irker",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.irkerService(
+        final GitLabIntegration result = call(api -> api.irkerService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsIrkerServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/irker");
         HTTP.verifyBody(
                 PUT,
@@ -884,13 +863,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/jenkins",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.jenkinsService(
+        final GitLabIntegration result = call(api -> api.jenkinsService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsJenkinsServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/jenkins");
         HTTP.verifyBody(
                 PUT,
@@ -917,13 +895,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/jira",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.jiraService(
+        final GitLabIntegration result = call(api -> api.jiraService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsJiraServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/jira");
         HTTP.verifyBody(
                 PUT,
@@ -950,13 +927,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/jira-cloud-app",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.jiraCloudAppService(
+        final GitLabIntegration result = call(api -> api.jiraCloudAppService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsJiraCloudAppServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/jira-cloud-app");
         HTTP.verifyBody(
                 PUT,
@@ -987,12 +963,11 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/jira-cloud-app",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.jiraCloudAppService("group/sub/project"));
+        final GitLabIntegration result = call(api -> api.jiraCloudAppService("group/sub/project"));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/jira-cloud-app");
         HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/jira-cloud-app");
     }
@@ -1015,13 +990,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/linear",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.linearService(
+        final GitLabIntegration result = call(api -> api.linearService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsLinearServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/linear");
         HTTP.verifyBody(
                 PUT,
@@ -1048,13 +1022,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/matrix",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.matrixService(
+        final GitLabIntegration result = call(api -> api.matrixService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMatrixServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/matrix");
         HTTP.verifyBody(
                 PUT,
@@ -1081,14 +1054,13 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/mattermost-slash-commands",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.mattermostSlashCommandsService(
+        final GitLabIntegration result = call(api -> api.mattermostSlashCommandsService(
                 "group/sub/project",
                 IntegrationsCatalogFixtures.projectIntegrationsMattermostSlashCommandsServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/mattermost-slash-commands");
         HTTP.verifyBody(
                 PUT,
@@ -1123,13 +1095,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/packagist",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.packagistService(
+        final GitLabIntegration result = call(api -> api.packagistService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPackagistServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/packagist");
         HTTP.verifyBody(
                 PUT,
@@ -1156,13 +1127,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/phorge",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.phorgeService(
+        final GitLabIntegration result = call(api -> api.phorgeService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPhorgeServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/phorge");
         HTTP.verifyBody(
                 PUT,
@@ -1189,13 +1159,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/pipelines-email",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.pipelinesEmailService(
+        final GitLabIntegration result = call(api -> api.pipelinesEmailService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPipelinesEmailServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/pipelines-email");
         HTTP.verifyBody(
                 PUT,
@@ -1229,13 +1198,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/pivotaltracker",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.pivotaltrackerService(
+        final GitLabIntegration result = call(api -> api.pivotaltrackerService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPivotaltrackerServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/pivotaltracker");
         HTTP.verifyBody(
                 PUT,
@@ -1267,13 +1235,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/pumble",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.pumbleService(
+        final GitLabIntegration result = call(api -> api.pumbleService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPumbleServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/pumble");
         HTTP.verifyBody(
                 PUT,
@@ -1300,13 +1267,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/pushover",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.pushoverService(
+        final GitLabIntegration result = call(api -> api.pushoverService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPushoverServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/pushover");
         HTTP.verifyBody(
                 PUT,
@@ -1333,13 +1299,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/redmine",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.redmineService(
+        final GitLabIntegration result = call(api -> api.redmineService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsRedmineServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/redmine");
         HTTP.verifyBody(
                 PUT,
@@ -1366,13 +1331,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/ewm",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.ewmService(
+        final GitLabIntegration result = call(api -> api.ewmService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsEwmServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/ewm");
         HTTP.verifyBody(
                 PUT,
@@ -1399,13 +1363,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/youtrack",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.youtrackService(
+        final GitLabIntegration result = call(api -> api.youtrackService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsYoutrackServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/youtrack");
         HTTP.verifyBody(
                 PUT,
@@ -1432,13 +1395,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/clickup",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.clickupService(
+        final GitLabIntegration result = call(api -> api.clickupService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsClickupServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/clickup");
         HTTP.verifyBody(
                 PUT,
@@ -1465,13 +1427,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/slack",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.slackService(
+        final GitLabIntegration result = call(api -> api.slackService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsSlackServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/slack");
         HTTP.verifyBody(
                 PUT,
@@ -1498,13 +1459,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/microsoft-teams",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.microsoftTeamsService(
+        final GitLabIntegration result = call(api -> api.microsoftTeamsService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMicrosoftTeamsServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/microsoft-teams");
         HTTP.verifyBody(
                 PUT,
@@ -1538,13 +1498,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/mattermost",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.mattermostService(
+        final GitLabIntegration result = call(api -> api.mattermostService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMattermostServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/mattermost");
         HTTP.verifyBody(
                 PUT,
@@ -1571,13 +1530,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/teamcity",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.teamcityService(
+        final GitLabIntegration result = call(api -> api.teamcityService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsTeamcityServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/teamcity");
         HTTP.verifyBody(
                 PUT,
@@ -1604,13 +1562,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/telegram",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.telegramService(
+        final GitLabIntegration result = call(api -> api.telegramService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsTelegramServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/telegram");
         HTTP.verifyBody(
                 PUT,
@@ -1637,13 +1594,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/unify-circuit",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.unifyCircuitService(
+        final GitLabIntegration result = call(api -> api.unifyCircuitService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsUnifyCircuitServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/unify-circuit");
         HTTP.verifyBody(
                 PUT,
@@ -1674,13 +1630,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/webex-teams",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.webexTeamsService(
+        final GitLabIntegration result = call(api -> api.webexTeamsService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsWebexTeamsServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/webex-teams");
         HTTP.verifyBody(
                 PUT,
@@ -1707,13 +1662,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/zentao",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.zentaoService(
+        final GitLabIntegration result = call(api -> api.zentaoService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsZentaoServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/zentao");
         HTTP.verifyBody(
                 PUT,
@@ -1740,13 +1694,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/squash-tm",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.squashTmService(
+        final GitLabIntegration result = call(api -> api.squashTmService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsSquashTmServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/squash-tm");
         HTTP.verifyBody(
                 PUT,
@@ -1773,13 +1726,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/github",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.githubService(
+        final GitLabIntegration result = call(api -> api.githubService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsGithubServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/github");
         HTTP.verifyBody(
                 PUT,
@@ -1806,13 +1758,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/git-guardian",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.gitGuardianService(
+        final GitLabIntegration result = call(api -> api.gitGuardianService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsGitGuardianServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/git-guardian");
         HTTP.verifyBody(
                 PUT,
@@ -1842,13 +1793,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/google-cloud-platform-artifact-registry",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.googleCloudPlatformArtifactRegistryService(
+        final GitLabIntegration result = call(api -> api.googleCloudPlatformArtifactRegistryService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectServiceGoogleCloudArtifactRegistryPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(
                 PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/google-cloud-platform-artifact-registry");
         HTTP.verifyBody(
@@ -1887,14 +1837,13 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/google-cloud-platform-workload-identity-federation",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.googleCloudPlatformWorkloadIdentityFederationService(
+        final GitLabIntegration result = call(api -> api.googleCloudPlatformWorkloadIdentityFederationService(
                 "group/sub/project",
                 IntegrationsCatalogFixtures.projectServiceGoogleCloudWorkloadIdentityFederationPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/google-cloud-platform-workload-identity-federation");
@@ -1934,13 +1883,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/workday",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.workdayService(
+        final GitLabIntegration result = call(api -> api.workdayService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsWorkdayServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/workday");
         HTTP.verifyBody(
                 PUT,
@@ -1967,13 +1915,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/mock-ci",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.mockCiService(
+        final GitLabIntegration result = call(api -> api.mockCiService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMockCiServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/mock-ci");
         HTTP.verifyBody(
                 PUT,
@@ -2000,13 +1947,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/mock-monitoring",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.mockMonitoringService(
+        final GitLabIntegration result = call(api -> api.mockMonitoringService(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMockMonitoringServicePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/mock-monitoring");
         HTTP.verifyBody(
                 PUT,
@@ -2040,12 +1986,11 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/services/mock-monitoring",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.mockMonitoringService("group/sub/project"));
+        final GitLabIntegration result = call(api -> api.mockMonitoringService("group/sub/project"));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/mock-monitoring");
         HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/services/mock-monitoring");
     }
@@ -2182,13 +2127,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/apple-app-store",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.appleAppStore(
+        final GitLabIntegration result = call(api -> api.appleAppStore(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsAppleAppStorePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/apple-app-store");
         HTTP.verifyBody(
                 PUT,
@@ -2221,13 +2165,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/asana",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.asana("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsAsanaPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/asana");
         HTTP.verifyBody(
                 PUT,
@@ -2254,13 +2197,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/assembla",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.assembla("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsAssemblaPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/assembla");
         HTTP.verifyBody(
                 PUT,
@@ -2290,13 +2232,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/bamboo",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.bamboo("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsBambooPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/bamboo");
         HTTP.verifyBody(
                 PUT,
@@ -2323,13 +2264,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/bugzilla",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.bugzilla("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsBugzillaPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/bugzilla");
         HTTP.verifyBody(
                 PUT,
@@ -2359,13 +2299,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/buildkite",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.buildkite("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsBuildkitePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/buildkite");
         HTTP.verifyBody(
                 PUT,
@@ -2396,13 +2335,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/campfire",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.campfire("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsCampfirePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/campfire");
         HTTP.verifyBody(
                 PUT,
@@ -2432,13 +2370,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/confluence",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.confluence(
+        final GitLabIntegration result = call(api -> api.confluence(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsConfluencePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/confluence");
         HTTP.verifyBody(
                 PUT,
@@ -2469,13 +2406,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/custom-issue-tracker",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.customIssueTracker(
+        final GitLabIntegration result = call(api -> api.customIssueTracker(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsCustomIssueTrackerPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/custom-issue-tracker");
         HTTP.verifyBody(
                 PUT,
@@ -2508,13 +2444,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/datadog",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.datadog("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDatadogPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/datadog");
         HTTP.verifyBody(
                 PUT,
@@ -2541,13 +2476,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/diffblue-cover",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.diffblueCover(
+        final GitLabIntegration result = call(api -> api.diffblueCover(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDiffblueCoverPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/diffblue-cover");
         HTTP.verifyBody(
                 PUT,
@@ -2580,13 +2514,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/discord",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.discord("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDiscordPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/discord");
         HTTP.verifyBody(
                 PUT,
@@ -2613,13 +2546,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/drone-ci",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.droneCi("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDroneCiPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/drone-ci");
         HTTP.verifyBody(
                 PUT,
@@ -2649,13 +2581,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/emails-on-push",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.emailsOnPush(
+        final GitLabIntegration result = call(api -> api.emailsOnPush(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsEmailsOnPushPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/emails-on-push");
         HTTP.verifyBody(
                 PUT,
@@ -2688,13 +2619,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/external-wiki",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.externalWiki(
+        final GitLabIntegration result = call(api -> api.externalWiki(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsExternalWikiPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/external-wiki");
         HTTP.verifyBody(
                 PUT,
@@ -2727,13 +2657,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/gitlab-slack-application",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.gitlabSlackApplication(
+        final GitLabIntegration result = call(api -> api.gitlabSlackApplication(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsGitlabSlackApplicationPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/gitlab-slack-application");
         HTTP.verifyBody(
                 PUT,
@@ -2767,12 +2696,11 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/gitlab-slack-application",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.gitlabSlackApplication("group/sub/project"));
+        final GitLabIntegration result = call(api -> api.gitlabSlackApplication("group/sub/project"));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/gitlab-slack-application");
         HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/gitlab-slack-application");
     }
@@ -2797,13 +2725,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/google-play",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.googlePlay(
+        final GitLabIntegration result = call(api -> api.googlePlay(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsGooglePlayPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/google-play");
         HTTP.verifyBody(
                 PUT,
@@ -2836,13 +2763,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/hangouts-chat",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.hangoutsChat(
+        final GitLabIntegration result = call(api -> api.hangoutsChat(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsHangoutsChatPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/hangouts-chat");
         HTTP.verifyBody(
                 PUT,
@@ -2875,13 +2801,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/harbor",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.harbor("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsHarborPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/harbor");
         HTTP.verifyBody(
                 PUT,
@@ -2908,13 +2833,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/irker",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.irker("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsIrkerPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/irker");
         HTTP.verifyBody(
                 PUT,
@@ -2941,13 +2865,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/jenkins",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.jenkins("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsJenkinsPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/jenkins");
         HTTP.verifyBody(
                 PUT,
@@ -2974,13 +2897,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/jira",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.jira("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsJiraPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/jira");
         HTTP.verifyBody(
                 PUT,
@@ -3007,13 +2929,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/jira-cloud-app",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.jiraCloudApp(
+        final GitLabIntegration result = call(api -> api.jiraCloudApp(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsJiraCloudAppPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/jira-cloud-app");
         HTTP.verifyBody(
                 PUT,
@@ -3046,12 +2967,11 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/jira-cloud-app",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.jiraCloudApp("group/sub/project"));
+        final GitLabIntegration result = call(api -> api.jiraCloudApp("group/sub/project"));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/jira-cloud-app");
         HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/jira-cloud-app");
     }
@@ -3075,13 +2995,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/linear",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.linear("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsLinearPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/linear");
         HTTP.verifyBody(
                 PUT,
@@ -3108,13 +3027,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/matrix",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.matrix("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMatrixPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/matrix");
         HTTP.verifyBody(
                 PUT,
@@ -3141,13 +3059,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/mattermost-slash-commands",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.mattermostSlashCommands(
+        final GitLabIntegration result = call(api -> api.mattermostSlashCommands(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMattermostSlashCommandsPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/mattermost-slash-commands");
         HTTP.verifyBody(
                 PUT,
@@ -3181,13 +3098,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/packagist",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.packagist("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPackagistPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/packagist");
         HTTP.verifyBody(
                 PUT,
@@ -3218,13 +3134,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/phorge",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.phorge("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPhorgePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/phorge");
         HTTP.verifyBody(
                 PUT,
@@ -3251,13 +3166,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/pipelines-email",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.pipelinesEmail(
+        final GitLabIntegration result = call(api -> api.pipelinesEmail(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPipelinesEmailPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/pipelines-email");
         HTTP.verifyBody(
                 PUT,
@@ -3290,13 +3204,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/pivotaltracker",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.pivotaltracker(
+        final GitLabIntegration result = call(api -> api.pivotaltracker(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPivotaltrackerPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/pivotaltracker");
         HTTP.verifyBody(
                 PUT,
@@ -3329,13 +3242,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/pumble",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.pumble("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPumblePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/pumble");
         HTTP.verifyBody(
                 PUT,
@@ -3362,13 +3274,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/pushover",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.pushover("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPushoverPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/pushover");
         HTTP.verifyBody(
                 PUT,
@@ -3398,13 +3309,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/redmine",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.redmine("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsRedminePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/redmine");
         HTTP.verifyBody(
                 PUT,
@@ -3431,13 +3341,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/ewm",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 call(api -> api.ewm("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsEwmPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/ewm");
         HTTP.verifyBody(
                 PUT,
@@ -3464,13 +3373,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/youtrack",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.youtrack("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsYoutrackPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/youtrack");
         HTTP.verifyBody(
                 PUT,
@@ -3500,13 +3408,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/clickup",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.clickup("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsClickupPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/clickup");
         HTTP.verifyBody(
                 PUT,
@@ -3533,13 +3440,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/slack",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.slack("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsSlackPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/slack");
         HTTP.verifyBody(
                 PUT,
@@ -3566,13 +3472,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/microsoft-teams",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.microsoftTeams(
+        final GitLabIntegration result = call(api -> api.microsoftTeams(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMicrosoftTeamsPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/microsoft-teams");
         HTTP.verifyBody(
                 PUT,
@@ -3605,13 +3510,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/mattermost",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.mattermost(
+        final GitLabIntegration result = call(api -> api.mattermost(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMattermostPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/mattermost");
         HTTP.verifyBody(
                 PUT,
@@ -3642,13 +3546,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/teamcity",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.teamcity("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsTeamcityPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/teamcity");
         HTTP.verifyBody(
                 PUT,
@@ -3678,13 +3581,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/telegram",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.telegram("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsTelegramPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/telegram");
         HTTP.verifyBody(
                 PUT,
@@ -3714,13 +3616,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/unify-circuit",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.unifyCircuit(
+        final GitLabIntegration result = call(api -> api.unifyCircuit(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsUnifyCircuitPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/unify-circuit");
         HTTP.verifyBody(
                 PUT,
@@ -3753,13 +3654,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/webex-teams",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.webexTeams(
+        final GitLabIntegration result = call(api -> api.webexTeams(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsWebexTeamsPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/webex-teams");
         HTTP.verifyBody(
                 PUT,
@@ -3792,13 +3692,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/zentao",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.zentao("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsZentaoPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/zentao");
         HTTP.verifyBody(
                 PUT,
@@ -3825,13 +3724,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/squash-tm",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.squashTm("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsSquashTmPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/squash-tm");
         HTTP.verifyBody(
                 PUT,
@@ -3862,13 +3760,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/github",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.github("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsGithubPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/github");
         HTTP.verifyBody(
                 PUT,
@@ -3895,13 +3792,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/git-guardian",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.gitGuardian(
+        final GitLabIntegration result = call(api -> api.gitGuardian(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsGitGuardianPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/git-guardian");
         HTTP.verifyBody(
                 PUT,
@@ -3934,13 +3830,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/google-cloud-platform-artifact-registry",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.googleCloudPlatformArtifactRegistry(
+        final GitLabIntegration result = call(api -> api.googleCloudPlatformArtifactRegistry(
                 "group/sub/project", IntegrationsCatalogFixtures.projectGoogleCloudArtifactRegistryPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(
                 PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/google-cloud-platform-artifact-registry");
         HTTP.verifyBody(
@@ -3975,14 +3870,13 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/google-cloud-platform-workload-identity-federation",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.googleCloudPlatformWorkloadIdentityFederation(
+        final GitLabIntegration result = call(api -> api.googleCloudPlatformWorkloadIdentityFederation(
                 "group/sub/project",
                 IntegrationsCatalogFixtures.projectGoogleCloudWorkloadIdentityFederationPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/google-cloud-platform-workload-identity-federation");
@@ -4022,13 +3916,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/workday",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api ->
+        final GitLabIntegration result = call(api ->
                 api.workday("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsWorkdayPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/workday");
         HTTP.verifyBody(
                 PUT,
@@ -4055,13 +3948,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/mock-ci",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(
+        final GitLabIntegration result = call(
                 api -> api.mockCi("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMockCiPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/mock-ci");
         HTTP.verifyBody(
                 PUT,
@@ -4088,13 +3980,12 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/mock-monitoring",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.mockMonitoring(
+        final GitLabIntegration result = call(api -> api.mockMonitoring(
                 "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMockMonitoringPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/mock-monitoring");
         HTTP.verifyBody(
                 PUT,
@@ -4127,12 +4018,11 @@ class GitLabProjectIntegrationsApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/integrations/mock-monitoring",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = call(api -> api.mockMonitoring("group/sub/project"));
+        final GitLabIntegration result = call(api -> api.mockMonitoring("group/sub/project"));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
         HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/mock-monitoring");
         HTTP.verifyAbsentBody(PUT, "/api/v4/projects/group%2Fsub%2Fproject/integrations/mock-monitoring");
     }

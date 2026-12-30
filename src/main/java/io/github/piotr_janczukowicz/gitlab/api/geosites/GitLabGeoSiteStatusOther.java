@@ -42,4 +42,10 @@ public record GitLabGeoSiteStatusOther(
         @Nullable Instant updatedAt,
         @Nullable List<GitLabStorageShardEntity> storageShards,
         @Nullable Boolean storageShardsMatch,
-        @JsonProperty("_links") @Nullable GitLabGeoSiteStatusLinks links) {}
+        @JsonProperty("_links") @Nullable GitLabGeoSiteStatusLinks links,
+        @Nullable Boolean logicalReplicationEnabled,
+        @Nullable Integer logicalReplicationSubscriptionsCount,
+        @Nullable Integer logicalReplicationSubscriptionsDownCount,
+        @Nullable Integer logicalReplicationSubscriptionsDisabledCount,
+        @Nullable Integer logicalReplicationSubscriptionErrorsCount,
+        @Nullable Integer logicalReplicationRelationsNotReadyCount) {}

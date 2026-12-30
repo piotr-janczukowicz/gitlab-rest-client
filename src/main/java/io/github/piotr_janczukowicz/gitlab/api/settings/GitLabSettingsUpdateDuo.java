@@ -20,10 +20,10 @@ public record GitLabSettingsUpdateDuo(
         @Nullable String duoWorkflowsDefaultImageRegistry,
         @Nullable List<GitLabSettingsUpdateDuoNamespaceAccessRule> duoNamespaceAccessRules,
         @Nullable Long duoTemplateProjectId,
-        @Nullable String duoAgentPlatformEnabled,
+        @Nullable Boolean duoAgentPlatformEnabled,
         @Nullable String duoAvailability,
-        @Nullable String duoTokenUsageTrackingEnabled,
-        @Nullable String duoWorkflowFileAttachmentsEnabled,
+        @Nullable Boolean duoTokenUsageTrackingEnabled,
+        @Nullable Boolean duoWorkflowFileAttachmentsEnabled,
         @Nullable String duoChatExpirationColumn,
         @Nullable String duoChatExpirationDays,
         @Nullable String duoCliEnabled,
@@ -38,7 +38,8 @@ public record GitLabSettingsUpdateDuo(
         @Nullable String duoAutoModeEnabled,
         @Nullable String duoAutoModeAvailability,
         @Nullable String duoWorkflowOauthApplicationId,
-        @Nullable Integer duoAgentPlatformConcurrentSessionsLimit) {
+        @Nullable Integer duoAgentPlatformConcurrentSessionsLimit,
+        @Nullable Boolean duoProjectMemoryEnabled) {
     public GitLabSettingsUpdateDuo {
         duoNamespaceAccessRules = ListUtils.copy(duoNamespaceAccessRules);
     }

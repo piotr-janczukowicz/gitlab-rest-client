@@ -17,9 +17,16 @@ class LinkedEpicsCatalogFixturesTest {
     }
 
     @Test
-    void builder_shouldEqualTheFixture_whenRelatedEpicLinkIsCopied() {
-        final GitLabRelatedEpicLink fixture = LinkedEpicsCatalogFixtures.relatedEpicLink();
+    void builder_shouldEqualTheFixture_whenRelatedEpicIsCopied() {
+        final GitLabRelatedEpic fixture = LinkedEpicsCatalogFixtures.relatedEpic();
 
-        assertThat(GitLabRelatedEpicLinkBuilder.builder(fixture).build()).isEqualTo(fixture);
+        assertThat(GitLabRelatedEpicBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenRelatedEpicLinksIsCopied() {
+        final GitLabRelatedEpicLinks fixture = LinkedEpicsCatalogFixtures.relatedEpicLinks();
+
+        assertThat(GitLabRelatedEpicLinksBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 }

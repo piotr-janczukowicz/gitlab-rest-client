@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.gitlab.api.linkedepics;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpic;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpicLink;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;

@@ -13,7 +13,6 @@ import org.jspecify.annotations.Nullable;
 public record GitLabClusterGroup(
         @Nullable Long id,
         @Nullable String name,
-
         @Nullable Instant createdAt,
         @Nullable String domain,
         @Nullable Boolean enabled,

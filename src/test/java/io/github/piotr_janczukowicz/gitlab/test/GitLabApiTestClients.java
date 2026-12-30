@@ -33,7 +33,7 @@ public final class GitLabApiTestClients {
 
     public static GitLabCaller caller(final HttpTransport transport, final @Nullable GitLabTier tier) {
         final GitLabClientConfiguration configuration = GitLabClientConfiguration.builder()
-                .baseUri(BASE)
+                .settings(s -> s.baseUri(BASE))
                 .flavor(GitLabFlavor.SELF_MANAGED)
                 .tier(tier)
                 .build();

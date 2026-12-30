@@ -124,6 +124,13 @@ class ProjectsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenMlMlflowGetRunIsCopied() {
+        final GitLabMlMlflowGetRun fixture = ProjectsCatalogFixtures.mlMlflowGetRun();
+
+        assertThat(GitLabMlMlflowGetRunBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenMlMlflowKeyValueIsCopied() {
         final GitLabMlMlflowKeyValue fixture = ProjectsCatalogFixtures.mlMlflowKeyValue();
 
@@ -193,6 +200,21 @@ class ProjectsCatalogFixturesTest {
         final GitLabMlMlflowRunInfo fixture = ProjectsCatalogFixtures.mlMlflowRunInfo();
 
         assertThat(GitLabMlMlflowRunInfoBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenMlMlflowSearchExperimentsIsCopied() {
+        final GitLabMlMlflowSearchExperiments fixture = ProjectsCatalogFixtures.mlMlflowSearchExperiments();
+
+        assertThat(GitLabMlMlflowSearchExperimentsBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenMlMlflowSearchRunsIsCopied() {
+        final GitLabMlMlflowSearchRuns fixture = ProjectsCatalogFixtures.mlMlflowSearchRuns();
+
+        assertThat(GitLabMlMlflowSearchRunsBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 
     @Test
@@ -286,6 +308,16 @@ class ProjectsCatalogFixturesTest {
                 ProjectsCatalogFixtures.projectCreateApprovalSettingsRulePayload();
 
         assertThat(GitLabProjectCreateApprovalSettingsRulePayloadBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenProjectCreateContainerExpirationPolicyAttributesIsCopied() {
+        final GitLabProjectCreateContainerExpirationPolicyAttributes fixture =
+                ProjectsCatalogFixtures.projectCreateContainerExpirationPolicyAttributes();
+
+        assertThat(GitLabProjectCreateContainerExpirationPolicyAttributesBuilder.builder(fixture)
                         .build())
                 .isEqualTo(fixture);
     }
@@ -391,6 +423,13 @@ class ProjectsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenProjectCreatePayloadIsCopied() {
+        final GitLabProjectCreatePayload fixture = ProjectsCatalogFixtures.projectCreatePayload();
+
+        assertThat(GitLabProjectCreatePayloadBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenProjectCreateRepositoryStorageMovePayloadIsCopied() {
         final GitLabProjectCreateRepositoryStorageMovePayload fixture =
                 ProjectsCatalogFixtures.projectCreateRepositoryStorageMovePayload();
@@ -407,6 +446,24 @@ class ProjectsCatalogFixturesTest {
 
         assertThat(GitLabProjectCreateSecurityScansSastPayloadBuilder.builder(fixture)
                         .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenProjectCreateUserContainerExpirationPolicyAttributesIsCopied() {
+        final GitLabProjectCreateUserContainerExpirationPolicyAttributes fixture =
+                ProjectsCatalogFixtures.projectCreateUserContainerExpirationPolicyAttributes();
+
+        assertThat(GitLabProjectCreateUserContainerExpirationPolicyAttributesBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenProjectCreateUserPayloadIsCopied() {
+        final GitLabProjectCreateUserPayload fixture = ProjectsCatalogFixtures.projectCreateUserPayload();
+
+        assertThat(GitLabProjectCreateUserPayloadBuilder.builder(fixture).build())
                 .isEqualTo(fixture);
     }
 
@@ -587,6 +644,16 @@ class ProjectsCatalogFixturesTest {
         final GitLabProjectHousekeepingPayload fixture = ProjectsCatalogFixtures.projectHousekeepingPayload();
 
         assertThat(GitLabProjectHousekeepingPayloadBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenProjectListAiAgentIdentitiesFilterIsCopied() {
+        final GitLabProjectListAiAgentIdentitiesFilter fixture =
+                ProjectsCatalogFixtures.projectListAiAgentIdentitiesFilter();
+
+        assertThat(GitLabProjectListAiAgentIdentitiesFilterBuilder.builder(fixture)
+                        .build())
                 .isEqualTo(fixture);
     }
 
@@ -865,6 +932,16 @@ class ProjectsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenProjectUpdateContainerExpirationPolicyAttributesIsCopied() {
+        final GitLabProjectUpdateContainerExpirationPolicyAttributes fixture =
+                ProjectsCatalogFixtures.projectUpdateContainerExpirationPolicyAttributes();
+
+        assertThat(GitLabProjectUpdateContainerExpirationPolicyAttributesBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenProjectUpdateManagedLicensePayloadIsCopied() {
         final GitLabProjectUpdateManagedLicensePayload fixture =
                 ProjectsCatalogFixtures.projectUpdateManagedLicensePayload();
@@ -902,6 +979,13 @@ class ProjectsCatalogFixturesTest {
         assertThat(GitLabProjectUpdateMlMlflowApiMlflowRunPayloadBuilder.builder(fixture)
                         .build())
                 .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenProjectUpdatePayloadIsCopied() {
+        final GitLabProjectUpdatePayload fixture = ProjectsCatalogFixtures.projectUpdatePayload();
+
+        assertThat(GitLabProjectUpdatePayloadBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 
     @Test

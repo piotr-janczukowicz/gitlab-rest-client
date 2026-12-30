@@ -8,7 +8,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUser;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserBasic;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
@@ -36,13 +36,14 @@ class GitLabUserFollowAndUnfollowApiTest {
 
     @Test
     void createFollow_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabUser.class, "user.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabUserBasic.class, "user-basic.json")));
 
-        final GitLabUser result = api().createFollow(3_000_000_000L);
+        final GitLabUserBasic result = api().createFollow(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.user());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.userBasic());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/3000000000/follow");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
@@ -59,13 +60,14 @@ class GitLabUserFollowAndUnfollowApiTest {
 
     @Test
     void createUnfollow_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabUser.class, "user.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabUserBasic.class, "user-basic.json")));
 
-        final GitLabUser result = api().createUnfollow(3_000_000_000L);
+        final GitLabUserBasic result = api().createUnfollow(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.user());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.userBasic());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users/3000000000/unfollow");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });

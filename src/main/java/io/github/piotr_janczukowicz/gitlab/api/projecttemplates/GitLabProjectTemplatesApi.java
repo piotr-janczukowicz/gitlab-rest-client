@@ -3,7 +3,7 @@ package io.github.piotr_janczukowicz.gitlab.api.projecttemplates;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTemplate;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectTemplatesGetVariants;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTemplateList;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
@@ -78,8 +78,8 @@ public final class GitLabProjectTemplatesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabTemplate> get(final String id, final GitLabTemplateType type, final String name)
-            throws IOException {
+    public Optional<GitLabProjectTemplatesGetVariants> get(
+            final String id, final GitLabTemplateType type, final String name) throws IOException {
         return get(id, type, name, GitLabProjectTemplatesGetFilter.empty());
     }
 
@@ -96,7 +96,7 @@ public final class GitLabProjectTemplatesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabTemplate> get(
+    public Optional<GitLabProjectTemplatesGetVariants> get(
             final String id,
             final GitLabTemplateType type,
             final String name,
@@ -107,6 +107,7 @@ public final class GitLabProjectTemplatesApi extends GitLabResourceApi {
         requireNotBlank(name, "name");
         requireNonNull(filter, "filter");
         return caller.find(
-                get(GET, id, type.value(), name).withQuery(filter.toQueryParameters()), GitLabTemplate.class);
+                get(GET, id, type.value(), name).withQuery(filter.toQueryParameters()),
+                GitLabProjectTemplatesGetVariants.class);
     }
 }

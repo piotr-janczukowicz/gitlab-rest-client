@@ -4,7 +4,6 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabBasicProjectDetails;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiResetTokenResult;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunner;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerController;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerManager;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerRegistrationDetails;
@@ -296,12 +295,11 @@ public final class GitLabInstanceRunnersApi extends GitLabResourceApi {
      * Delete by id ({@code DELETE /runners/{id}}).
      *
      * @param id the id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabCiRunner> deleteById(final long id) throws IOException {
-        return caller.fetchOptional(delete(GET, id), GitLabCiRunner.class);
+    public void deleteById(final long id) throws IOException {
+        caller.send(delete(GET, id));
     }
 
     /**

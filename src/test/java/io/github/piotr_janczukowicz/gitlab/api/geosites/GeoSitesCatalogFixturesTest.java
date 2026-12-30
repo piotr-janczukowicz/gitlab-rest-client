@@ -103,6 +103,13 @@ class GeoSitesCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenGeoSiteStatusDuoIsCopied() {
+        final GitLabGeoSiteStatusDuo fixture = GeoSitesCatalogFixtures.geoSiteStatusDuo();
+
+        assertThat(GitLabGeoSiteStatusDuoBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenGeoSiteStatusGroupIsCopied() {
         final GitLabGeoSiteStatusGroup fixture = GeoSitesCatalogFixtures.geoSiteStatusGroup();
 

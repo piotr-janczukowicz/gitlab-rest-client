@@ -35,15 +35,15 @@ Places where the published API description is wrong or ambiguous, and what this 
   - **This library:** `visibility` is `GitLabVisibility`, the enum the requests use.
   - **You see:** An enum where the reference shows text; a value GitLab adds later reads as `UNRECOGNIZED`.
 
-- **Where:** `GitLabCiJob` (`status`), `GitLabCiJobBasic` (`status`)
-  - **The API description:** `status` of a job is described as free text, while the list filters of the same resources name the 13 values.
-  - **This library:** `status` is a `GitLabJobStatus`.
-  - **You see:** An enum where the reference shows text; a value GitLab adds later reads as `UNRECOGNIZED`.
-
-- **Where:** `GitLabCiJobProject` (`ci_job_token_scope_enabled`)
+- **Where:** `GitLabCiBridgeProject` (`ci_job_token_scope_enabled`), `GitLabCiJobProject` (`ci_job_token_scope_enabled`)
   - **The API description:** `ci_job_token_scope_enabled` of the project of a CI job and of a CI bridge is described as a string, but GitLab sends a flag.
   - **This library:** It is read as a `Boolean`.
   - **You see:** A `Boolean` where the reference shows a string.
+
+- **Where:** `GitLabCiJob` (`status`)
+  - **The API description:** `status` of a job is described as free text, while the list filters of the same resources name the 13 values.
+  - **This library:** `status` is a `GitLabJobStatus`.
+  - **You see:** An enum where the reference shows text; a value GitLab adds later reads as `UNRECOGNIZED`.
 
 - **Where:** `GitLabCiPipeline` (`status`), `GitLabCiPipelineBasic` (`status`), `GitLabPackagePipeline` (`status`)
   - **The API description:** `status` of a pipeline is described as free text, while the list filters of the same resources name the 13 values.
@@ -60,12 +60,12 @@ Places where the published API description is wrong or ambiguous, and what this 
   - **This library:** `status` is a `GitLabDeploymentStatus`.
   - **You see:** An enum where the reference shows text; a value GitLab adds later reads as `UNRECOGNIZED`.
 
-- **Where:** `GitLabEpic` (`due_date`, `due_date_fixed`, `end_date`, `start_date`, `start_date_fixed`), `GitLabRelatedEpic` (`due_date`, `due_date_fixed`, `end_date`, `start_date`, `start_date_fixed`)
+- **Where:** `GitLabEpic` (`due_date`, `due_date_fixed`, `end_date`, `start_date`, `start_date_fixed`)
   - **The API description:** These epic dates are described as a date and time, but GitLab sends a plain date such as `2024-03-01`.
   - **This library:** Each is read as a date.
   - **You see:** A `LocalDate` where the reference shows a date and time.
 
-- **Where:** `GitLabEpic` (`references`), `GitLabRelatedEpic` (`references`)
+- **Where:** `GitLabEpic` (`references`)
   - **The API description:** `references` of an epic is described as an array of objects, but GitLab sends one object with the short, relative and full reference.
   - **This library:** It is one `GitLabIssuableReferences`, the type that issues and merge requests use.
   - **You see:** Read the references from one record, not from a list.
@@ -169,13 +169,6 @@ Places where the published API description is wrong or ambiguous, and what this 
   - **This library:** `status` is a `GitLabDeploymentStatus`.
   - **You see:** An enum where the reference shows text; a value GitLab adds later reads as `UNRECOGNIZED`.
 
-## `draftnotes`
-
-- **Where:** `GitLabProjectDraftNotesApi` (`delete()`)
-  - **The API description:** Deleting a note or a draft note is described as answering the deleted note, but GitLab answers 204 with no body.
-  - **This library:** Each delete returns `void`.
-  - **You see:** Nothing comes back; keep the note's data first if you need it.
-
 ## `environments`
 
 - **Where:** `GitLabEnvironment` (`tier`)
@@ -242,12 +235,17 @@ Places where the published API description is wrong or ambiguous, and what this 
   - **This library:** `getTrace` returns the log as a `String`.
   - **You see:** The log text; a job without a log gives an empty string.
 
-## `labels`
+## `linkedepics`
 
-- **Where:** `GitLabProjectLabelsApi` (`delete()`, `deleteByName()`)
-  - **The API description:** Deleting a project label is described as answering the label, but GitLab answers 204 with no body.
-  - **This library:** `delete` and `deleteByName` return `void`.
-  - **You see:** Nothing comes back; keep the label's data first if you need it.
+- **Where:** `GitLabRelatedEpic` (`due_date`, `due_date_fixed`, `end_date`, `start_date`, `start_date_fixed`)
+  - **The API description:** These epic dates are described as a date and time, but GitLab sends a plain date such as `2024-03-01`.
+  - **This library:** Each is read as a date.
+  - **You see:** A `LocalDate` where the reference shows a date and time.
+
+- **Where:** `GitLabRelatedEpic` (`references`)
+  - **The API description:** `references` of an epic is described as an array of objects, but GitLab sends one object with the short, relative and full reference.
+  - **This library:** It is one `GitLabIssuableReferences`, the type that issues and merge requests use.
+  - **You see:** Read the references from one record, not from a list.
 
 ## `members`
 
@@ -275,19 +273,7 @@ Places where the published API description is wrong or ambiguous, and what this 
   - **This library:** `state` is a `GitLabMergeRequestState`.
   - **You see:** An enum where the reference shows text; a value GitLab adds later reads as `UNRECOGNIZED`.
 
-## `notes`
-
-- **Where:** `GitLabProjectNotesApi` (`deleteIssuesDiscussionsNotes()`, `deleteIssuesNotes()`, `deleteRequestsNotes()`, `deleteSnippetsNotes()`)
-  - **The API description:** Deleting a note or a draft note is described as answering the deleted note, but GitLab answers 204 with no body.
-  - **This library:** Each delete returns `void`.
-  - **You see:** Nothing comes back; keep the note's data first if you need it.
-
 ## `pipelines`
-
-- **Where:** `GitLabCiBridgeProject` (`ci_job_token_scope_enabled`)
-  - **The API description:** `ci_job_token_scope_enabled` of the project of a CI job and of a CI bridge is described as a string, but GitLab sends a flag.
-  - **This library:** It is read as a `Boolean`.
-  - **You see:** A `Boolean` where the reference shows a string.
 
 - **Where:** `GitLabCiPipelineWithMetadata` (`coverage`)
   - **The API description:** `coverage` of a pipeline is described as a number, but GitLab sends text such as `98.29`.
@@ -350,13 +336,6 @@ Places where the published API description is wrong or ambiguous, and what this 
   - **This library:** Each returns the content as a `String`.
   - **You see:** You get the text itself, not a snippet record.
 
-## `projecttemplates`
-
-- **Where:** `GitLabProjectTemplatesApi` (`get()`)
-  - **The API description:** Reading one template of a project is described as answering a license for every kind, but only the `licenses` kind does; the other kinds answer only `name` and `content`.
-  - **This library:** `get` returns an `Optional<GitLabTemplate>` with `name` and `content`.
-  - **You see:** For the license-only fields, call `GitLabOpenSourceLicenseTemplatesApi.get`.
-
 ## `remotemirrors`
 
 - **Where:** `GitLabProjectRemoteMirrorsUpdatePayload` (`auth_method`), `GitLabRemoteMirror` (`auth_method`)
@@ -375,6 +354,13 @@ Places where the published API description is wrong or ambiguous, and what this 
   - **The API description:** Checking a repository file with HEAD, also in its blame form, is described with `ref` as a request body, but a HEAD request has no body and GitLab reads `ref` from the query.
   - **This library:** `head` and `headBlame` take a filter with a required `ref`, sent as a query parameter, and return a `boolean`.
   - **You see:** Pass the ref in the filter, such as `GitLabProjectRepositoryFilesHeadFilter.of(ref)`; there is no payload.
+
+## `resourcegroup`
+
+- **Where:** `GitLabCiJobBasic` (`status`)
+  - **The API description:** `status` of a job is described as free text, while the list filters of the same resources name the 13 values.
+  - **This library:** `status` is a `GitLabJobStatus`.
+  - **You see:** An enum where the reference shows text; a value GitLab adds later reads as `UNRECOGNIZED`.
 
 ## `runners`
 

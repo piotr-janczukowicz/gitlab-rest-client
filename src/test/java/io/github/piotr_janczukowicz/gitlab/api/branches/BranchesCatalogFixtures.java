@@ -26,6 +26,7 @@ public final class BranchesCatalogFixtures {
         return GitLabProjectBranchesCreatePayloadBuilder.builder()
                 .branch("branch")
                 .ref("ref")
+                .skipCi(true)
                 .build();
     }
 

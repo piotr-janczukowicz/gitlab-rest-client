@@ -287,14 +287,15 @@ public final class GitLabGroupDebianDistributionsApi extends GitLabResourceApi {
         requireNonNull(out, "out");
         return caller.download(
                 get(
-                        GET_PACKAGES_DEBIAN_POOL,
-                        id,
-                        distribution,
-                        projectId,
-                        letter,
-                        packageName,
-                        packageVersion,
-                        fileName),
+                                GET_PACKAGES_DEBIAN_POOL,
+                                id,
+                                distribution,
+                                projectId,
+                                letter,
+                                packageName,
+                                packageVersion,
+                                fileName)
+                        .withHeader("Accept", "application/octet-stream, */*;q=0.1"),
                 out);
     }
 
@@ -336,14 +337,15 @@ public final class GitLabGroupDebianDistributionsApi extends GitLabResourceApi {
         requireNonNull(target, "target");
         return caller.download(
                 get(
-                        GET_PACKAGES_DEBIAN_POOL,
-                        id,
-                        distribution,
-                        projectId,
-                        letter,
-                        packageName,
-                        packageVersion,
-                        fileName),
+                                GET_PACKAGES_DEBIAN_POOL,
+                                id,
+                                distribution,
+                                projectId,
+                                letter,
+                                packageName,
+                                packageVersion,
+                                fileName)
+                        .withHeader("Accept", "application/octet-stream, */*;q=0.1"),
                 target);
     }
 }

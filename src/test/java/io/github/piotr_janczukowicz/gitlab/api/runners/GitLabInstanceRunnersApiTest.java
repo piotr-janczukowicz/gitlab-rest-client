@@ -10,7 +10,6 @@ import static org.mockito.Mockito.when;
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabBasicProjectDetails;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiResetTokenResult;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunner;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerController;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerManager;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerRegistrationDetails;
@@ -535,15 +534,13 @@ class GitLabInstanceRunnersApiTest {
     }
 
     @Test
-    void deleteById_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabCiRunner.class, "ci-runner.json")));
+    void deleteById_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabCiRunner> result = api().deleteById(3_000_000_000L);
+        api().deleteById(3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.ciRunner());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/runners/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
@@ -556,15 +553,6 @@ class GitLabInstanceRunnersApiTest {
         final Throwable thrown = catchThrowable(() -> api().deleteById(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteById_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabCiRunner> result = api().deleteById(3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @Test

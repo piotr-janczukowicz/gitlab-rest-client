@@ -9,6 +9,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIssuableTimeStats;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequest;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserAgentDetail;
@@ -599,12 +600,12 @@ class GitLabProjectIssuesApiIntegrationTest {
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/related_merge_requests",
                 GitLabApiStubSupport.okJson(
-                        "[" + FileUtils.readString(GitLabMergeRequestBasic.class, "merge-request-basic.json") + "]"));
+                        "[" + FileUtils.readString(GitLabMergeRequest.class, "merge-request.json") + "]"));
 
-        final List<GitLabMergeRequestBasic> result =
+        final List<GitLabMergeRequest> result =
                 call(api -> api.listRelatedMergeRequests("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).containsExactly(CommonCatalogFixtures.mergeRequestBasic());
+        assertThat(result).containsExactly(CommonCatalogFixtures.mergeRequest());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/related_merge_requests");
         HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/related_merge_requests");
     }
@@ -824,17 +825,14 @@ class GitLabProjectIssuesApiIntegrationTest {
     }
 
     @Test
-    void deleteMetricImage_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void deleteMetricImage_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabIssuableMetricImage.class, "issuable-metric-image.json")));
+                GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabIssuableMetricImage> result =
-                call(api -> api.deleteMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+        run(api -> api.deleteMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(IssuesCatalogFixtures.issuableMetricImage());
         HTTP.verifyRequested(
                 DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
         HTTP.verifyAbsentBody(
@@ -847,30 +845,13 @@ class GitLabProjectIssuesApiIntegrationTest {
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabProjectIssuesApi, Object> request =
+        final IoConsumer<GitLabProjectIssuesApi> request =
                 api -> api.deleteMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
-    }
-
-    @Test
-    void deleteMetricImage_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000",
-                GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabIssuableMetricImage> result =
-                call(api -> api.deleteMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
-        HTTP.verifyAbsentBody(
                 DELETE, "/api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
     }
 }

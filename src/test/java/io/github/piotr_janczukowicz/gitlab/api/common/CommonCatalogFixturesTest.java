@@ -137,6 +137,20 @@ class CommonCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenCiBridgeIsCopied() {
+        final GitLabCiBridge fixture = CommonCatalogFixtures.ciBridge();
+
+        assertThat(GitLabCiBridgeBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenCiBridgeProjectIsCopied() {
+        final GitLabCiBridgeProject fixture = CommonCatalogFixtures.ciBridgeProject();
+
+        assertThat(GitLabCiBridgeProjectBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenCiJobIsCopied() {
         final GitLabCiJob fixture = CommonCatalogFixtures.ciJob();
 
@@ -155,20 +169,6 @@ class CommonCatalogFixturesTest {
         final GitLabCiJobArtifactFile fixture = CommonCatalogFixtures.ciJobArtifactFile();
 
         assertThat(GitLabCiJobArtifactFileBuilder.builder(fixture).build()).isEqualTo(fixture);
-    }
-
-    @Test
-    void builder_shouldEqualTheFixture_whenCiJobBasicIsCopied() {
-        final GitLabCiJobBasic fixture = CommonCatalogFixtures.ciJobBasic();
-
-        assertThat(GitLabCiJobBasicBuilder.builder(fixture).build()).isEqualTo(fixture);
-    }
-
-    @Test
-    void builder_shouldEqualTheFixture_whenCiJobBasicProjectIsCopied() {
-        final GitLabCiJobBasicProject fixture = CommonCatalogFixtures.ciJobBasicProject();
-
-        assertThat(GitLabCiJobBasicProjectBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 
     @Test
@@ -257,6 +257,13 @@ class CommonCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenClusterProjectIsCopied() {
+        final GitLabClusterProject fixture = CommonCatalogFixtures.clusterProject();
+
+        assertThat(GitLabClusterProjectBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenCommitIsCopied() {
         final GitLabCommit fixture = CommonCatalogFixtures.commit();
 
@@ -319,6 +326,13 @@ class CommonCatalogFixturesTest {
         final GitLabDeployKey fixture = CommonCatalogFixtures.deployKey();
 
         assertThat(GitLabDeployKeyBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenDeployKeyWithUserIsCopied() {
+        final GitLabDeployKeyWithUser fixture = CommonCatalogFixtures.deployKeyWithUser();
+
+        assertThat(GitLabDeployKeyWithUserBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 
     @Test
@@ -512,6 +526,13 @@ class CommonCatalogFixturesTest {
         final GitLabGeoNodeStatusDesign fixture = CommonCatalogFixtures.geoNodeStatusDesign();
 
         assertThat(GitLabGeoNodeStatusDesignBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGeoNodeStatusDuoIsCopied() {
+        final GitLabGeoNodeStatusDuo fixture = CommonCatalogFixtures.geoNodeStatusDuo();
+
+        assertThat(GitLabGeoNodeStatusDuoBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 
     @Test
@@ -822,6 +843,13 @@ class CommonCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenLicenseIsCopied() {
+        final GitLabLicense fixture = CommonCatalogFixtures.license();
+
+        assertThat(GitLabLicenseBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenLicenseBasicIsCopied() {
         final GitLabLicenseBasic fixture = CommonCatalogFixtures.licenseBasic();
 
@@ -935,6 +963,14 @@ class CommonCatalogFixturesTest {
         final GitLabNamespaceRootStorageStatistics fixture = CommonCatalogFixtures.namespaceRootStorageStatistics();
 
         assertThat(GitLabNamespaceRootStorageStatisticsBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenNamespaceTransferStatusIsCopied() {
+        final GitLabNamespaceTransferStatus fixture = CommonCatalogFixtures.namespaceTransferStatus();
+
+        assertThat(GitLabNamespaceTransferStatusBuilder.builder(fixture).build())
                 .isEqualTo(fixture);
     }
 
@@ -1205,17 +1241,10 @@ class CommonCatalogFixturesTest {
     }
 
     @Test
-    void builder_shouldEqualTheFixture_whenRelatedEpicIsCopied() {
-        final GitLabRelatedEpic fixture = CommonCatalogFixtures.relatedEpic();
+    void builder_shouldEqualTheFixture_whenRelatedEpicLinkIsCopied() {
+        final GitLabRelatedEpicLink fixture = CommonCatalogFixtures.relatedEpicLink();
 
-        assertThat(GitLabRelatedEpicBuilder.builder(fixture).build()).isEqualTo(fixture);
-    }
-
-    @Test
-    void builder_shouldEqualTheFixture_whenRelatedEpicLinksIsCopied() {
-        final GitLabRelatedEpicLinks fixture = CommonCatalogFixtures.relatedEpicLinks();
-
-        assertThat(GitLabRelatedEpicLinksBuilder.builder(fixture).build()).isEqualTo(fixture);
+        assertThat(GitLabRelatedEpicLinkBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 
     @Test
@@ -1268,6 +1297,13 @@ class CommonCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenResourceLabelEventIsCopied() {
+        final GitLabResourceLabelEvent fixture = CommonCatalogFixtures.resourceLabelEvent();
+
+        assertThat(GitLabResourceLabelEventBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenSamlGroupLinkIsCopied() {
         final GitLabSamlGroupLink fixture = CommonCatalogFixtures.samlGroupLink();
 
@@ -1301,6 +1337,13 @@ class CommonCatalogFixturesTest {
         final GitLabSshKey fixture = CommonCatalogFixtures.sshKey();
 
         assertThat(GitLabSshKeyBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenSshKeyWithUserIsCopied() {
+        final GitLabSshKeyWithUser fixture = CommonCatalogFixtures.sshKeyWithUser();
+
+        assertThat(GitLabSshKeyWithUserBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 
     @Test

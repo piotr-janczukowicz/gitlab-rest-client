@@ -284,6 +284,13 @@ class GitLabVulnerabilitiesApiIntegrationTest {
         run(api -> api.getSecurityVulnerabilityExportsDownload(3_000_000_000L, out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/security/vulnerability_exports/3000000000/download");
+        HTTP.verifyAbsentBody(GET, "/api/v4/security/vulnerability_exports/3000000000/download");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/security/vulnerability_exports/3000000000/download",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test
@@ -380,6 +387,13 @@ class GitLabVulnerabilitiesApiIntegrationTest {
         run(api -> api.getSecurityVulnerabilityArchiveExportsDownload(3_000_000_000L, out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/security/vulnerability_archive_exports/3000000000/download");
+        HTTP.verifyAbsentBody(GET, "/api/v4/security/vulnerability_archive_exports/3000000000/download");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/security/vulnerability_archive_exports/3000000000/download",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test

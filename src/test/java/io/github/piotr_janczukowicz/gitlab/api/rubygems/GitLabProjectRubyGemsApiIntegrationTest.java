@@ -50,6 +50,13 @@ class GitLabProjectRubyGemsApiIntegrationTest {
         run(api -> api.get("group/sub/project", GitLabProjectRubyGemsGetFileName.SPECS_4_8_GZ, out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/specs.4.8.gz");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/specs.4.8.gz");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/specs.4.8.gz",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test
@@ -77,6 +84,15 @@ class GitLabProjectRubyGemsApiIntegrationTest {
         run(api -> api.getQuickMarshal48("group/sub/project", "file_name", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/quick/Marshal.4.8/file_name");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/quick/Marshal.4.8/file_name");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/quick/Marshal.4.8/file_name",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test
@@ -103,6 +119,13 @@ class GitLabProjectRubyGemsApiIntegrationTest {
         run(api -> api.getGem("group/sub/project", "file_name", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/gems/file_name");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/gems/file_name");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/gems/file_name",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test
@@ -186,6 +209,15 @@ class GitLabProjectRubyGemsApiIntegrationTest {
         run(api -> api.getApiV1Dependencies("group/sub/project", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/api/v1/dependencies");
+        HTTP.verifyNoQueryParam(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/api/v1/dependencies", "gems");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/api/v1/dependencies");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/rubygems/api/v1/dependencies",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test

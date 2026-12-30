@@ -95,6 +95,13 @@ class GitLabGroupImportAndExportApiIntegrationTest {
         run(api -> api.getDownload("group/sub/project", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/export/download");
+        HTTP.verifyAbsentBody(GET, "/api/v4/groups/group%2Fsub%2Fproject/export/download");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/groups/group%2Fsub%2Fproject/export/download",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test
@@ -195,6 +202,17 @@ class GitLabGroupImportAndExportApiIntegrationTest {
                 "group/sub/project", GitLabGroupImportAndExportGetExportRelationsDownloadFilter.of("relation"), out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/export_relations/download");
+        HTTP.verifyQueryParam(
+                GET, "/api/v4/groups/group%2Fsub%2Fproject/export_relations/download", "relation", "relation");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/groups/group%2Fsub%2Fproject/export_relations/download", "batched");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/groups/group%2Fsub%2Fproject/export_relations/download", "batch_number");
+        HTTP.verifyAbsentBody(GET, "/api/v4/groups/group%2Fsub%2Fproject/export_relations/download");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/groups/group%2Fsub%2Fproject/export_relations/download",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test

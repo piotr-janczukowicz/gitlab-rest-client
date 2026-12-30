@@ -232,17 +232,13 @@ class GitLabBroadcastMessagesApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(
-                        200,
-                        FileUtils.readString(GitLabSystemBroadcastMessage.class, "system-broadcast-message.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabSystemBroadcastMessage> result = api().delete(3_000_000_000L);
+        api().delete(3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(BroadcastMessagesCatalogFixtures.systemBroadcastMessage());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/broadcast_messages/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -256,14 +252,5 @@ class GitLabBroadcastMessagesApiTest {
         final Throwable thrown = catchThrowable(() -> api().delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabSystemBroadcastMessage> result = api().delete(3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 }

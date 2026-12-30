@@ -60,12 +60,12 @@ public final class GitLabGroupEpicLinksApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public GitLabEpic create(final String id, final long epicIid, final GitLabGroupEpicLinksCreatePayload payload)
+    public GitLabLinkedEpic create(final String id, final long epicIid, final GitLabGroupEpicLinksCreatePayload payload)
             throws IOException {
         requireTier(GitLabTier.ULTIMATE, "postApiV4GroupsIdDashEpicsEpicIidEpics");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
-        return caller.fetch(caller.json(post(LIST, id, epicIid), payload), GitLabEpic.class);
+        return caller.fetch(caller.json(post(LIST, id, epicIid), payload), GitLabLinkedEpic.class);
     }
 
     /**

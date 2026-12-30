@@ -67,4 +67,4 @@ public record GitLabUserWithAdmin(
         @Nullable Boolean isAuditor,
         @Nullable Long provisionedByGroupId,
         @Nullable Long enterpriseGroupId,
-        @Nullable String enterpriseGroupAssociatedAt) {}
+        @Nullable Instant enterpriseGroupAssociatedAt) {}

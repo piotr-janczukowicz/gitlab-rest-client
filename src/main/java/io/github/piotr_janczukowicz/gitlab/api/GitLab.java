@@ -18,6 +18,7 @@ import io.github.piotr_janczukowicz.gitlab.api.avatar.GitLabAvatarApi;
 import io.github.piotr_janczukowicz.gitlab.api.batchedbackgroundmigrations.GitLabBatchedBackgroundMigrationsApi;
 import io.github.piotr_janczukowicz.gitlab.api.branches.GitLabProjectBranchesApi;
 import io.github.piotr_janczukowicz.gitlab.api.broadcastmessages.GitLabBroadcastMessagesApi;
+import io.github.piotr_janczukowicz.gitlab.api.cargopackages.GitLabProjectCargoPackagesApi;
 import io.github.piotr_janczukowicz.gitlab.api.cicatalog.GitLabCiCatalogApi;
 import io.github.piotr_janczukowicz.gitlab.api.clusterdiscoverycertificatebaseddeprecated.GitLabClusterDiscoveryCertificateBasedDeprecatedApi;
 import io.github.piotr_janczukowicz.gitlab.api.codereviewanalytics.GitLabCodeReviewAnalyticsApi;
@@ -49,6 +50,7 @@ import io.github.piotr_janczukowicz.gitlab.api.discussions.GitLabDiscussionsApi;
 import io.github.piotr_janczukowicz.gitlab.api.dockerfiletemplates.GitLabDockerfileTemplatesApi;
 import io.github.piotr_janczukowicz.gitlab.api.draftnotes.GitLabProjectDraftNotesApi;
 import io.github.piotr_janczukowicz.gitlab.api.emojireactions.GitLabProjectEmojiReactionsApi;
+import io.github.piotr_janczukowicz.gitlab.api.encryptionkeyrotations.GitLabEncryptionKeyRotationsApi;
 import io.github.piotr_janczukowicz.gitlab.api.environments.GitLabProjectEnvironmentsApi;
 import io.github.piotr_janczukowicz.gitlab.api.epicissues.GitLabGroupEpicIssuesApi;
 import io.github.piotr_janczukowicz.gitlab.api.epiclinks.GitLabGroupEpicLinksApi;
@@ -256,6 +258,7 @@ public final class GitLab {
     private final LazyValue<GitLabBatchedBackgroundMigrationsApi> batchedBackgroundMigrations;
     private final LazyValue<GitLabProjectBranchesApi> branches;
     private final LazyValue<GitLabBroadcastMessagesApi> broadcastMessages;
+    private final LazyValue<GitLabProjectCargoPackagesApi> cargoPackages;
     private final LazyValue<GitLabCiCatalogApi> ciCatalog;
     private final LazyValue<GitLabClusterDiscoveryCertificateBasedDeprecatedApi>
             clusterDiscoveryCertificateBasedDeprecated;
@@ -288,6 +291,7 @@ public final class GitLab {
     private final LazyValue<GitLabDockerfileTemplatesApi> dockerfileTemplates;
     private final LazyValue<GitLabProjectDraftNotesApi> draftNotes;
     private final LazyValue<GitLabProjectEmojiReactionsApi> emojiReactions;
+    private final LazyValue<GitLabEncryptionKeyRotationsApi> encryptionKeyRotations;
     private final LazyValue<GitLabProjectEnvironmentsApi> environments;
     private final LazyValue<GitLabGroupEpicIssuesApi> epicIssues;
     private final LazyValue<GitLabGroupEpicLinksApi> epicLinks;
@@ -493,6 +497,7 @@ public final class GitLab {
         this.batchedBackgroundMigrations = new LazyValue<>(() -> new GitLabBatchedBackgroundMigrationsApi(caller));
         this.branches = new LazyValue<>(() -> new GitLabProjectBranchesApi(caller));
         this.broadcastMessages = new LazyValue<>(() -> new GitLabBroadcastMessagesApi(caller));
+        this.cargoPackages = new LazyValue<>(() -> new GitLabProjectCargoPackagesApi(caller));
         this.ciCatalog = new LazyValue<>(() -> new GitLabCiCatalogApi(caller));
         this.clusterDiscoveryCertificateBasedDeprecated =
                 new LazyValue<>(() -> new GitLabClusterDiscoveryCertificateBasedDeprecatedApi(caller));
@@ -527,6 +532,7 @@ public final class GitLab {
         this.dockerfileTemplates = new LazyValue<>(() -> new GitLabDockerfileTemplatesApi(caller));
         this.draftNotes = new LazyValue<>(() -> new GitLabProjectDraftNotesApi(caller));
         this.emojiReactions = new LazyValue<>(() -> new GitLabProjectEmojiReactionsApi(caller));
+        this.encryptionKeyRotations = new LazyValue<>(() -> new GitLabEncryptionKeyRotationsApi(caller));
         this.environments = new LazyValue<>(() -> new GitLabProjectEnvironmentsApi(caller));
         this.epicIssues = new LazyValue<>(() -> new GitLabGroupEpicIssuesApi(caller));
         this.epicLinks = new LazyValue<>(() -> new GitLabGroupEpicLinksApi(caller));
@@ -785,6 +791,10 @@ public final class GitLab {
         return broadcastMessages.get();
     }
 
+    public GitLabProjectCargoPackagesApi cargoPackages() {
+        return cargoPackages.get();
+    }
+
     public GitLabCiCatalogApi ciCatalog() {
         return ciCatalog.get();
     }
@@ -907,6 +917,10 @@ public final class GitLab {
 
     public GitLabProjectEmojiReactionsApi emojiReactions() {
         return emojiReactions.get();
+    }
+
+    public GitLabEncryptionKeyRotationsApi encryptionKeyRotations() {
+        return encryptionKeyRotations.get();
     }
 
     public GitLabProjectEnvironmentsApi environments() {

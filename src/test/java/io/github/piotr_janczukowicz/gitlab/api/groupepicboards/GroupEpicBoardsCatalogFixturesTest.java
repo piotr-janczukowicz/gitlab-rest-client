@@ -21,4 +21,11 @@ class GroupEpicBoardsCatalogFixturesTest {
 
         assertThat(GitLabEpicBoardsListBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenEpicBoardsListDetailsIsCopied() {
+        final GitLabEpicBoardsListDetails fixture = GroupEpicBoardsCatalogFixtures.epicBoardsListDetails();
+
+        assertThat(GitLabEpicBoardsListDetailsBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
 }

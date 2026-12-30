@@ -10,7 +10,7 @@ public final class UserApplicationsCatalogFixtures {
 
     public static GitLabUserApplicationsCreateGranularScope userApplicationsCreateGranularScope() {
         return GitLabUserApplicationsCreateGranularScopeBuilder.builder()
-                .access(GitLabUserApplicationsCreateGranularScopeAccess.PERSONAL_PROJECTS)
+                .access(GitLabUserApplicationsCreateGranularScopeAccess.ALL_MEMBERSHIPS)
                 .permissions(List.of("permission"))
                 .projectIds(List.of(3_000_000_000L))
                 .groupIds(List.of(3_000_000_000L))
@@ -29,7 +29,7 @@ public final class UserApplicationsCatalogFixtures {
 
     public static GitLabUserApplicationsUpdateGranularScope userApplicationsUpdateGranularScope() {
         return GitLabUserApplicationsUpdateGranularScopeBuilder.builder()
-                .access(GitLabUserApplicationsUpdateGranularScopeAccess.PERSONAL_PROJECTS)
+                .access(GitLabUserApplicationsUpdateGranularScopeAccess.ALL_MEMBERSHIPS)
                 .permissions(List.of("permission"))
                 .projectIds(List.of(3_000_000_000L))
                 .groupIds(List.of(3_000_000_000L))

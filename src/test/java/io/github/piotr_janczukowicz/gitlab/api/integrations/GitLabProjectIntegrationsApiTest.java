@@ -172,16 +172,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void appleAppStoreService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().appleAppStoreService(
+        final GitLabIntegration result = api().appleAppStoreService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsAppleAppStoreServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/apple-app-store");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"app_store_issuer_id\":");
@@ -226,15 +225,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void asanaService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().asanaService(
+        final GitLabIntegration result = api().asanaService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsAsanaServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/asana");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"api_key\":");
@@ -278,15 +276,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void assemblaService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().assemblaService(
+        final GitLabIntegration result = api().assemblaService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsAssemblaServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/assembla");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
@@ -330,15 +327,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void bambooService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().bambooService(
+        final GitLabIntegration result = api().bambooService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsBambooServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/bamboo");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"enable_ssl_verification\":");
@@ -382,15 +378,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void bugzillaService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().bugzillaService(
+        final GitLabIntegration result = api().bugzillaService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsBugzillaServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/bugzilla");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -434,15 +429,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void buildkiteService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().buildkiteService(
+        final GitLabIntegration result = api().buildkiteService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsBuildkiteServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/buildkite");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -486,15 +480,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void campfireService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().campfireService(
+        final GitLabIntegration result = api().campfireService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsCampfireServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/campfire");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
@@ -538,15 +531,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void confluenceService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().confluenceService(
+        final GitLabIntegration result = api().confluenceService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsConfluenceServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/confluence");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"confluence_url\":");
@@ -591,16 +583,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void customIssueTrackerService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().customIssueTrackerService(
+        final GitLabIntegration result = api().customIssueTrackerService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsCustomIssueTrackerServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/custom-issue-tracker");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -645,15 +636,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void datadogService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().datadogService(
+        final GitLabIntegration result = api().datadogService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDatadogServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/datadog");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"datadog_site\":");
@@ -697,16 +687,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void diffblueCoverService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().diffblueCoverService(
+        final GitLabIntegration result = api().diffblueCoverService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsDiffblueCoverServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/diffblue-cover");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"diffblue_license_key\":");
@@ -751,15 +740,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void discordService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().discordService(
+        final GitLabIntegration result = api().discordService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDiscordServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/discord");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -803,15 +791,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void droneCiService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().droneCiService(
+        final GitLabIntegration result = api().droneCiService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDroneCiServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/drone-ci");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"enable_ssl_verification\":");
@@ -855,16 +842,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void emailsOnPushService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().emailsOnPushService(
+        final GitLabIntegration result = api().emailsOnPushService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsEmailsOnPushServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/emails-on-push");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"send_from_committer_email\":");
@@ -909,16 +895,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void externalWikiService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().externalWikiService(
+        final GitLabIntegration result = api().externalWikiService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsExternalWikiServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/external-wiki");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"external_wiki_url\":");
@@ -963,16 +948,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void gitlabSlackApplicationService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().gitlabSlackApplicationService(
+        final GitLabIntegration result = api().gitlabSlackApplicationService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsGitlabSlackApplicationServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/gitlab-slack-application");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"channel\":");
@@ -1017,14 +1001,13 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void gitlabSlackApplicationServiceWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().gitlabSlackApplicationService("group/sub/project");
+        final GitLabIntegration result = api().gitlabSlackApplicationService("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/gitlab-slack-application");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -1055,15 +1038,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void googlePlayService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().googlePlayService(
+        final GitLabIntegration result = api().googlePlayService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsGooglePlayServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/google-play");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"package_name\":");
@@ -1108,16 +1090,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void hangoutsChatService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().hangoutsChatService(
+        final GitLabIntegration result = api().hangoutsChatService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsHangoutsChatServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/hangouts-chat");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -1162,15 +1143,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void harborService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().harborService(
+        final GitLabIntegration result = api().harborService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsHarborServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/harbor");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"url\":");
@@ -1214,15 +1194,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void irkerService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().irkerService(
+        final GitLabIntegration result = api().irkerService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsIrkerServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/irker");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"server_host\":");
@@ -1266,15 +1245,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void jenkinsService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().jenkinsService(
+        final GitLabIntegration result = api().jenkinsService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsJenkinsServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/jenkins");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"enable_ssl_verification\":");
@@ -1318,15 +1296,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void jiraService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().jiraService(
+        final GitLabIntegration result = api().jiraService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsJiraServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/jira");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"url\":");
@@ -1370,16 +1347,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void jiraCloudAppService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().jiraCloudAppService(
+        final GitLabIntegration result = api().jiraCloudAppService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsJiraCloudAppServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/jira-cloud-app");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"jira_cloud_app_service_ids\":");
@@ -1424,14 +1400,13 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void jiraCloudAppServiceWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().jiraCloudAppService("group/sub/project");
+        final GitLabIntegration result = api().jiraCloudAppService("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/jira-cloud-app");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -1461,15 +1436,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void linearService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().linearService(
+        final GitLabIntegration result = api().linearService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsLinearServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/linear");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"workspace_url\":");
@@ -1513,15 +1487,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void matrixService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().matrixService(
+        final GitLabIntegration result = api().matrixService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMatrixServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/matrix");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"hostname\":");
@@ -1565,16 +1538,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void mattermostSlashCommandsService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().mattermostSlashCommandsService(
+        final GitLabIntegration result = api().mattermostSlashCommandsService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsMattermostSlashCommandsServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/mattermost-slash-commands");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
@@ -1619,15 +1591,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void packagistService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().packagistService(
+        final GitLabIntegration result = api().packagistService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPackagistServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/packagist");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"username\":");
@@ -1671,15 +1642,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void phorgeService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().phorgeService(
+        final GitLabIntegration result = api().phorgeService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPhorgeServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/phorge");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -1723,16 +1693,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void pipelinesEmailService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().pipelinesEmailService(
+        final GitLabIntegration result = api().pipelinesEmailService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsPipelinesEmailServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/pipelines-email");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"recipients\":");
@@ -1777,16 +1746,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void pivotaltrackerService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().pivotaltrackerService(
+        final GitLabIntegration result = api().pivotaltrackerService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsPivotaltrackerServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/pivotaltracker");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
@@ -1831,15 +1799,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void pumbleService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().pumbleService(
+        final GitLabIntegration result = api().pumbleService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPumbleServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/pumble");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -1883,15 +1850,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void pushoverService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().pushoverService(
+        final GitLabIntegration result = api().pushoverService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPushoverServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/pushover");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"api_key\":");
@@ -1935,15 +1901,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void redmineService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().redmineService(
+        final GitLabIntegration result = api().redmineService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsRedmineServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/redmine");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -1987,15 +1952,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void ewmService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().ewmService(
+        final GitLabIntegration result = api().ewmService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsEwmServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/ewm");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -2039,15 +2003,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void youtrackService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().youtrackService(
+        final GitLabIntegration result = api().youtrackService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsYoutrackServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/youtrack");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -2091,15 +2054,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void clickupService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().clickupService(
+        final GitLabIntegration result = api().clickupService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsClickupServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/clickup");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -2143,15 +2105,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void slackService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().slackService(
+        final GitLabIntegration result = api().slackService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsSlackServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/slack");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -2195,16 +2156,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void microsoftTeamsService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().microsoftTeamsService(
+        final GitLabIntegration result = api().microsoftTeamsService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsMicrosoftTeamsServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/microsoft-teams");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -2249,15 +2209,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void mattermostService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().mattermostService(
+        final GitLabIntegration result = api().mattermostService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMattermostServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/mattermost");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -2302,15 +2261,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void teamcityService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().teamcityService(
+        final GitLabIntegration result = api().teamcityService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsTeamcityServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/teamcity");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"enable_ssl_verification\":");
@@ -2354,15 +2312,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void telegramService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().telegramService(
+        final GitLabIntegration result = api().telegramService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsTelegramServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/telegram");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"hostname\":");
@@ -2406,16 +2363,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void unifyCircuitService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().unifyCircuitService(
+        final GitLabIntegration result = api().unifyCircuitService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsUnifyCircuitServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/unify-circuit");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -2460,15 +2416,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void webexTeamsService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().webexTeamsService(
+        final GitLabIntegration result = api().webexTeamsService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsWebexTeamsServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/webex-teams");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -2513,15 +2468,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void zentaoService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().zentaoService(
+        final GitLabIntegration result = api().zentaoService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsZentaoServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/zentao");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"url\":");
@@ -2565,15 +2519,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void squashTmService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().squashTmService(
+        final GitLabIntegration result = api().squashTmService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsSquashTmServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/squash-tm");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"url\":");
@@ -2640,15 +2593,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void githubService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().githubService(
+        final GitLabIntegration result = api().githubService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsGithubServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/github");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
@@ -2692,16 +2644,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void gitGuardianService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().gitGuardianService(
+        final GitLabIntegration result = api().gitGuardianService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsGitGuardianServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/git-guardian");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"api_url\":");
@@ -2746,16 +2697,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void googleCloudPlatformArtifactRegistryService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().googleCloudPlatformArtifactRegistryService(
+        final GitLabIntegration result = api().googleCloudPlatformArtifactRegistryService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectServiceGoogleCloudArtifactRegistryPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "PUT /api/v4/projects/group%2Fsub%2Fproject/services/google-cloud-platform-artifact-registry");
@@ -2804,16 +2754,15 @@ class GitLabProjectIntegrationsApiTest {
     void googleCloudPlatformWorkloadIdentityFederationService_shouldReturnTheResource_whenResponseIsOk()
             throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().googleCloudPlatformWorkloadIdentityFederationService(
+        final GitLabIntegration result = api().googleCloudPlatformWorkloadIdentityFederationService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectServiceGoogleCloudWorkloadIdentityFederationPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "PUT /api/v4/projects/group%2Fsub%2Fproject/services/google-cloud-platform-workload-identity-federation");
@@ -2887,15 +2836,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void workdayService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().workdayService(
+        final GitLabIntegration result = api().workdayService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsWorkdayServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/workday");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"people_report_url\":");
@@ -2939,15 +2887,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void mockCiService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().mockCiService(
+        final GitLabIntegration result = api().mockCiService(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMockCiServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/mock-ci");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"enable_ssl_verification\":");
@@ -2991,16 +2938,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void mockMonitoringService_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().mockMonitoringService(
+        final GitLabIntegration result = api().mockMonitoringService(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsMockMonitoringServicePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/mock-monitoring");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"use_inherited_settings\":");
@@ -3045,14 +2991,13 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void mockMonitoringServiceWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().mockMonitoringService("group/sub/project");
+        final GitLabIntegration result = api().mockMonitoringService("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/services/mock-monitoring");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -3238,15 +3183,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void appleAppStore_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().appleAppStore(
+        final GitLabIntegration result = api().appleAppStore(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsAppleAppStorePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/apple-app-store");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"app_store_issuer_id\":");
@@ -3290,15 +3234,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void asana_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().asana("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsAsanaPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/asana");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"api_key\":");
@@ -3342,15 +3285,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void assembla_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().assembla("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsAssemblaPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/assembla");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
@@ -3394,15 +3336,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void bamboo_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().bamboo("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsBambooPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/bamboo");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"enable_ssl_verification\":");
@@ -3446,15 +3387,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void bugzilla_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().bugzilla("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsBugzillaPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/bugzilla");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -3498,15 +3438,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void buildkite_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().buildkite("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsBuildkitePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/buildkite");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -3550,15 +3489,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void campfire_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().campfire("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsCampfirePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/campfire");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
@@ -3602,15 +3540,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void confluence_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().confluence(
+        final GitLabIntegration result = api().confluence(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsConfluencePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/confluence");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"confluence_url\":");
@@ -3654,16 +3591,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void customIssueTracker_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().customIssueTracker(
+        final GitLabIntegration result = api().customIssueTracker(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsCustomIssueTrackerPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/custom-issue-tracker");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -3708,15 +3644,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void datadog_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().datadog("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDatadogPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/datadog");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"datadog_site\":");
@@ -3760,15 +3695,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void diffblueCover_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().diffblueCover(
+        final GitLabIntegration result = api().diffblueCover(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDiffblueCoverPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/diffblue-cover");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"diffblue_license_key\":");
@@ -3812,15 +3746,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void discord_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().discord("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDiscordPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/discord");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -3864,15 +3797,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void droneCi_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().droneCi("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsDroneCiPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/drone-ci");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"enable_ssl_verification\":");
@@ -3916,15 +3848,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void emailsOnPush_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().emailsOnPush(
+        final GitLabIntegration result = api().emailsOnPush(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsEmailsOnPushPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/emails-on-push");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"send_from_committer_email\":");
@@ -3968,15 +3899,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void externalWiki_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().externalWiki(
+        final GitLabIntegration result = api().externalWiki(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsExternalWikiPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/external-wiki");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"external_wiki_url\":");
@@ -4020,16 +3950,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void gitlabSlackApplication_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().gitlabSlackApplication(
+        final GitLabIntegration result = api().gitlabSlackApplication(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsGitlabSlackApplicationPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/gitlab-slack-application");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"channel\":");
@@ -4074,14 +4003,13 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void gitlabSlackApplicationWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().gitlabSlackApplication("group/sub/project");
+        final GitLabIntegration result = api().gitlabSlackApplication("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/gitlab-slack-application");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -4111,15 +4039,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void googlePlay_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().googlePlay(
+        final GitLabIntegration result = api().googlePlay(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsGooglePlayPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/google-play");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"package_name\":");
@@ -4163,15 +4090,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void hangoutsChat_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().hangoutsChat(
+        final GitLabIntegration result = api().hangoutsChat(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsHangoutsChatPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/hangouts-chat");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -4215,15 +4141,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void harbor_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().harbor("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsHarborPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/harbor");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"url\":");
@@ -4267,15 +4192,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void irker_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().irker("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsIrkerPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/irker");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"server_host\":");
@@ -4319,15 +4243,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void jenkins_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().jenkins("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsJenkinsPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/jenkins");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"enable_ssl_verification\":");
@@ -4371,15 +4294,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void jira_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().jira("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsJiraPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/jira");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"url\":");
@@ -4423,15 +4345,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void jiraCloudApp_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().jiraCloudApp(
+        final GitLabIntegration result = api().jiraCloudApp(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsJiraCloudAppPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/jira-cloud-app");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"jira_cloud_app_service_ids\":");
@@ -4475,14 +4396,13 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void jiraCloudAppWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().jiraCloudApp("group/sub/project");
+        final GitLabIntegration result = api().jiraCloudApp("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/jira-cloud-app");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -4512,15 +4432,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void linear_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().linear("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsLinearPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/linear");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"workspace_url\":");
@@ -4564,15 +4483,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void matrix_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().matrix("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMatrixPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/matrix");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"hostname\":");
@@ -4616,16 +4534,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void mattermostSlashCommands_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().mattermostSlashCommands(
+        final GitLabIntegration result = api().mattermostSlashCommands(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectIntegrationsMattermostSlashCommandsPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/mattermost-slash-commands");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
@@ -4670,15 +4587,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void packagist_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().packagist("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPackagistPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/packagist");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"username\":");
@@ -4722,15 +4638,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void phorge_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().phorge("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPhorgePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/phorge");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -4774,15 +4689,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void pipelinesEmail_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().pipelinesEmail(
+        final GitLabIntegration result = api().pipelinesEmail(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPipelinesEmailPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/pipelines-email");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"recipients\":");
@@ -4826,15 +4740,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void pivotaltracker_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().pivotaltracker(
+        final GitLabIntegration result = api().pivotaltracker(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPivotaltrackerPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/pivotaltracker");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
@@ -4878,15 +4791,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void pumble_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().pumble("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPumblePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/pumble");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -4930,15 +4842,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void pushover_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().pushover("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsPushoverPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/pushover");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"api_key\":");
@@ -4982,15 +4893,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void redmine_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().redmine("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsRedminePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/redmine");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -5034,15 +4944,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void ewm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().ewm("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsEwmPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/ewm");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -5085,15 +4994,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void youtrack_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().youtrack("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsYoutrackPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/youtrack");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -5137,15 +5045,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void clickup_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().clickup("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsClickupPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/clickup");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"project_url\":");
@@ -5189,15 +5096,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void slack_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().slack("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsSlackPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/slack");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -5241,15 +5147,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void microsoftTeams_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().microsoftTeams(
+        final GitLabIntegration result = api().microsoftTeams(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMicrosoftTeamsPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/microsoft-teams");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -5293,15 +5198,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void mattermost_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().mattermost(
+        final GitLabIntegration result = api().mattermost(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMattermostPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/mattermost");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -5345,15 +5249,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void teamcity_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().teamcity("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsTeamcityPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/teamcity");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"enable_ssl_verification\":");
@@ -5397,15 +5300,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void telegram_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().telegram("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsTelegramPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/telegram");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"hostname\":");
@@ -5449,15 +5351,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void unifyCircuit_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().unifyCircuit(
+        final GitLabIntegration result = api().unifyCircuit(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsUnifyCircuitPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/unify-circuit");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -5501,15 +5402,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void webexTeams_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().webexTeams(
+        final GitLabIntegration result = api().webexTeams(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsWebexTeamsPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/webex-teams");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"webhook\":");
@@ -5553,15 +5453,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void zentao_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().zentao("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsZentaoPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/zentao");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"url\":");
@@ -5605,15 +5504,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void squashTm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().squashTm("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsSquashTmPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/squash-tm");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"url\":");
@@ -5680,15 +5578,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void github_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().github("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsGithubPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/github");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"token\":");
@@ -5732,15 +5629,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void gitGuardian_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().gitGuardian(
+        final GitLabIntegration result = api().gitGuardian(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsGitGuardianPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/git-guardian");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"api_url\":");
@@ -5784,15 +5680,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void googleCloudPlatformArtifactRegistry_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().googleCloudPlatformArtifactRegistry(
+        final GitLabIntegration result = api().googleCloudPlatformArtifactRegistry(
                         "group/sub/project", IntegrationsCatalogFixtures.projectGoogleCloudArtifactRegistryPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/google-cloud-platform-artifact-registry");
@@ -5839,16 +5734,15 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void googleCloudPlatformWorkloadIdentityFederation_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().googleCloudPlatformWorkloadIdentityFederation(
+        final GitLabIntegration result = api().googleCloudPlatformWorkloadIdentityFederation(
                         "group/sub/project",
                         IntegrationsCatalogFixtures.projectGoogleCloudWorkloadIdentityFederationPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/google-cloud-platform-workload-identity-federation");
@@ -5921,15 +5815,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void workday_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().workday("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsWorkdayPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/workday");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"people_report_url\":");
@@ -5973,15 +5866,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void mockCi_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result =
+        final GitLabIntegration result =
                 api().mockCi("group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMockCiPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/mock-ci");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"enable_ssl_verification\":");
@@ -6025,15 +5917,14 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void mockMonitoring_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().mockMonitoring(
+        final GitLabIntegration result = api().mockMonitoring(
                         "group/sub/project", IntegrationsCatalogFixtures.projectIntegrationsMockMonitoringPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/mock-monitoring");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"use_inherited_settings\":");
@@ -6077,14 +5968,13 @@ class GitLabProjectIntegrationsApiTest {
     @Test
     void mockMonitoringWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, FileUtils.readString(GitLabIntegrationBasic.class, "integration-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabIntegration.class, "integration.json")));
 
-        final GitLabIntegrationBasic result = api().mockMonitoring("group/sub/project");
+        final GitLabIntegration result = api().mockMonitoring("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integrationBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.integration());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/integrations/mock-monitoring");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();

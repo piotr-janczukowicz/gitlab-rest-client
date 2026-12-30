@@ -4,7 +4,6 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProject;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserBasic;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
@@ -22,8 +21,10 @@ public final class GitLabProjectStarringApi extends GitLabResourceApi {
     private static final PathTemplate CREATE_STAR = PathTemplate.of("/projects/{id}/star");
     private static final PathTemplate CREATE_UNSTAR = PathTemplate.of("/projects/{id}/unstar");
     private static final PathTemplate LIST = PathTemplate.of("/projects/{id}/starrers");
-    private static final JsonType<List<GitLabUserBasic>> USER_BASIC_LIST_TYPE = JsonTypes.listOf(GitLabUserBasic.class);
-    private static final GitLabListSpec<GitLabUserBasic> USER_BASIC_SPEC = GitLabListSpec.pages(USER_BASIC_LIST_TYPE);
+    private static final JsonType<List<GitLabUserStarsProject>> USER_STARS_PROJECT_LIST_TYPE =
+            JsonTypes.listOf(GitLabUserStarsProject.class);
+    private static final GitLabListSpec<GitLabUserStarsProject> USER_STARS_PROJECT_SPEC =
+            GitLabListSpec.pages(USER_STARS_PROJECT_LIST_TYPE);
 
     public GitLabProjectStarringApi(final GitLabCaller caller) {
         super(caller);
@@ -66,7 +67,7 @@ public final class GitLabProjectStarringApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabUserBasic> list(final String id) throws IOException {
+    public GitLabPage<GitLabUserStarsProject> list(final String id) throws IOException {
         return list(id, GitLabProjectStarringListFilter.empty(), GitLabPageRequest.byPage());
     }
 
@@ -81,7 +82,8 @@ public final class GitLabProjectStarringApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabUserBasic> list(final String id, final GitLabPageRequest request) throws IOException {
+    public GitLabPage<GitLabUserStarsProject> list(final String id, final GitLabPageRequest request)
+            throws IOException {
         return list(id, GitLabProjectStarringListFilter.empty(), request);
     }
 
@@ -96,7 +98,7 @@ public final class GitLabProjectStarringApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabUserBasic> list(final String id, final GitLabProjectStarringListFilter filter)
+    public GitLabPage<GitLabUserStarsProject> list(final String id, final GitLabProjectStarringListFilter filter)
             throws IOException {
         return list(id, filter, GitLabPageRequest.byPage());
     }
@@ -113,12 +115,12 @@ public final class GitLabProjectStarringApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabUserBasic> list(
+    public GitLabPage<GitLabUserStarsProject> list(
             final String id, final GitLabProjectStarringListFilter filter, final GitLabPageRequest request)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(request, "request");
-        return list(LIST, filter.toQueryParameters(), request, USER_BASIC_SPEC, id);
+        return list(LIST, filter.toQueryParameters(), request, USER_STARS_PROJECT_SPEC, id);
     }
 }

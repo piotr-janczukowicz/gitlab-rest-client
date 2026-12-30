@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpic;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpicLink;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
@@ -44,7 +44,7 @@ class GitLabGroupLinkedEpicsApiIntegrationTest {
 
         final List<GitLabRelatedEpic> result = call(api -> api.list("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).containsExactly(CommonCatalogFixtures.relatedEpic());
+        assertThat(result).containsExactly(LinkedEpicsCatalogFixtures.relatedEpic());
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/related_epics");
         HTTP.verifyAbsentBody(GET, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/related_epics");
     }
@@ -60,7 +60,7 @@ class GitLabGroupLinkedEpicsApiIntegrationTest {
         final GitLabRelatedEpicLink result = call(api -> api.create(
                 "group/sub/project", 3_000_000_000L, LinkedEpicsCatalogFixtures.groupLinkedEpicsCreatePayload()));
 
-        assertThat(result).isEqualTo(LinkedEpicsCatalogFixtures.relatedEpicLink());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.relatedEpicLink());
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/related_epics");
         HTTP.verifyBody(
                 POST,
@@ -99,7 +99,7 @@ class GitLabGroupLinkedEpicsApiIntegrationTest {
         final Optional<GitLabRelatedEpicLink> result =
                 call(api -> api.delete("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(LinkedEpicsCatalogFixtures.relatedEpicLink());
+        assertThat(result).contains(CommonCatalogFixtures.relatedEpicLink());
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/related_epics/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/related_epics/3000000000");
     }

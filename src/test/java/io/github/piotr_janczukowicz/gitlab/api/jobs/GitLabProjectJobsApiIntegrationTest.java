@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJob;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJobBasic;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectJobsPlayVariants;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
@@ -121,6 +121,8 @@ class GitLabProjectJobsApiIntegrationTest {
         HTTP.verifyNoQueryParam(GET, "/api/v4/projects/group%2Fsub%2Fproject/jobs/3000000000/trace", "byte_offset");
         HTTP.verifyNoQueryParam(GET, "/api/v4/projects/group%2Fsub%2Fproject/jobs/3000000000/trace", "byte_limit");
         HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/jobs/3000000000/trace");
+        HTTP.verifyHeader(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/jobs/3000000000/trace", "Accept", "text/plain, */*;q=0.1");
     }
 
     @Test
@@ -278,12 +280,12 @@ class GitLabProjectJobsApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/jobs/3000000000/play",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiJobBasic.class, "ci-job-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectJobsPlayVariants.class, "ci-job.json")));
 
-        final GitLabCiJobBasic result = call(
+        final GitLabProjectJobsPlayVariants result = call(
                 api -> api.play("group/sub/project", 3_000_000_000L, JobsCatalogFixtures.projectJobsPlayPayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.ciJobBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.ciJob());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/jobs/3000000000/play");
         HTTP.verifyBody(
                 POST,
@@ -313,11 +315,11 @@ class GitLabProjectJobsApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/jobs/3000000000/play",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiJobBasic.class, "ci-job-basic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProjectJobsPlayVariants.class, "ci-job.json")));
 
-        final GitLabCiJobBasic result = call(api -> api.play("group/sub/project", 3_000_000_000L));
+        final GitLabProjectJobsPlayVariants result = call(api -> api.play("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.ciJobBasic());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.ciJob());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/jobs/3000000000/play");
         HTTP.verifyAbsentBody(POST, "/api/v4/projects/group%2Fsub%2Fproject/jobs/3000000000/play");
     }
@@ -345,6 +347,23 @@ class GitLabProjectJobsApiIntegrationTest {
                 "group/sub/project", "ref_name", GitLabProjectJobsGetArtifactsDownloadFilter.of("job"), out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/jobs/artifacts/ref_name/download");
+        HTTP.verifyQueryParam(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/jobs/artifacts/ref_name/download", "job", "job");
+        HTTP.verifyNoQueryParam(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/jobs/artifacts/ref_name/download", "job_token");
+        HTTP.verifyNoQueryParam(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/jobs/artifacts/ref_name/download",
+                "search_recent_successful_pipelines");
+        HTTP.verifyNoQueryParam(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/jobs/artifacts/ref_name/download", "download_mode");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/jobs/artifacts/ref_name/download");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/jobs/artifacts/ref_name/download",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test

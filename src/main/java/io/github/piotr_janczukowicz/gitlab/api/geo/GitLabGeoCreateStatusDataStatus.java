@@ -5,8 +5,10 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabGeoCreateStatusDataStatus(
+        @Nullable Boolean logicalReplicationEnabled,
         @Nullable Integer logicalReplicationSubscriptionsCount,
         @Nullable Integer logicalReplicationSubscriptionsDownCount,
+        @Nullable Integer logicalReplicationSubscriptionsDisabledCount,
         @Nullable Integer logicalReplicationSubscriptionErrorsCount,
         @Nullable Integer logicalReplicationRelationsNotReadyCount,
         @Nullable Integer projectsCount,

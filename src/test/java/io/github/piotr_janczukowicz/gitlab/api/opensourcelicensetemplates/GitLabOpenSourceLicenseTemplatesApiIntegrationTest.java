@@ -3,6 +3,8 @@ package io.github.piotr_janczukowicz.gitlab.api.opensourcelicensetemplates;
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabLicense;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
@@ -40,10 +42,7 @@ class GitLabOpenSourceLicenseTemplatesApiIntegrationTest {
 
         final List<GitLabLicense> items = call(api -> api.list().all());
 
-        assertThat(items)
-                .containsExactly(
-                        OpenSourceLicenseTemplatesCatalogFixtures.license(),
-                        OpenSourceLicenseTemplatesCatalogFixtures.license());
+        assertThat(items).containsExactly(CommonCatalogFixtures.license(), CommonCatalogFixtures.license());
         HTTP.verifyRequested(GET, "/api/v4/templates/licenses", 2);
     }
 
@@ -56,7 +55,7 @@ class GitLabOpenSourceLicenseTemplatesApiIntegrationTest {
 
         final Optional<GitLabLicense> result = call(api -> api.get("name"));
 
-        assertThat(result).contains(OpenSourceLicenseTemplatesCatalogFixtures.license());
+        assertThat(result).contains(CommonCatalogFixtures.license());
         HTTP.verifyRequested(GET, "/api/v4/templates/licenses/name");
         HTTP.verifyNoQueryParam(GET, "/api/v4/templates/licenses/name", "project");
         HTTP.verifyNoQueryParam(GET, "/api/v4/templates/licenses/name", "fullname");

@@ -80,22 +80,25 @@ class GitLabGroupEpicBoardsApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/epic_boards/3000000000/lists",
-                GitLabApiStubSupport.okJson(
-                                "[" + FileUtils.readString(GitLabEpicBoardsList.class, "epic-boards-list.json") + "]")
+                GitLabApiStubSupport.okJson("["
+                                + FileUtils.readString(
+                                        GitLabEpicBoardsListDetails.class, "epic-boards-list-details.json")
+                                + "]")
                         .header(
                                 "Link",
                                 "<" + base
                                         + "/api/v4/groups/group%2Fsub%2Fproject/epic_boards/3000000000/lists?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson(
-                        "[" + FileUtils.readString(GitLabEpicBoardsList.class, "epic-boards-list.json") + "]"));
+                        "[" + FileUtils.readString(GitLabEpicBoardsListDetails.class, "epic-boards-list-details.json")
+                                + "]"));
 
-        final List<GitLabEpicBoardsList> items =
+        final List<GitLabEpicBoardsListDetails> items =
                 call(api -> api.listLists("group/sub/project", 3_000_000_000L).all());
 
         assertThat(items)
                 .containsExactly(
-                        GroupEpicBoardsCatalogFixtures.epicBoardsList(),
-                        GroupEpicBoardsCatalogFixtures.epicBoardsList());
+                        GroupEpicBoardsCatalogFixtures.epicBoardsListDetails(),
+                        GroupEpicBoardsCatalogFixtures.epicBoardsListDetails());
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/epic_boards/3000000000/lists", 2);
     }
 
@@ -104,12 +107,13 @@ class GitLabGroupEpicBoardsApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/epic_boards/3000000000/lists/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabEpicBoardsList.class, "epic-boards-list.json")));
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabEpicBoardsListDetails.class, "epic-boards-list-details.json")));
 
-        final Optional<GitLabEpicBoardsList> result =
+        final Optional<GitLabEpicBoardsListDetails> result =
                 call(api -> api.getList("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(GroupEpicBoardsCatalogFixtures.epicBoardsList());
+        assertThat(result).contains(GroupEpicBoardsCatalogFixtures.epicBoardsListDetails());
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/epic_boards/3000000000/lists/3000000000");
         HTTP.verifyAbsentBody(GET, "/api/v4/groups/group%2Fsub%2Fproject/epic_boards/3000000000/lists/3000000000");
     }
@@ -121,7 +125,7 @@ class GitLabGroupEpicBoardsApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject/epic_boards/3000000000/lists/3000000000",
                 GitLabApiStubSupport.notFound());
 
-        final Optional<GitLabEpicBoardsList> result =
+        final Optional<GitLabEpicBoardsListDetails> result =
                 call(api -> api.getList("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(result).isEmpty();

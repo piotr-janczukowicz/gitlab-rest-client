@@ -667,14 +667,13 @@ class GitLabProjectVulnerabilitiesApiTest {
     }
 
     @Test
-    void deleteNote_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabNote.class, "note.json")));
+    void deleteNote_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabNote> result = api().deleteNote("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+        api().deleteNote("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.note());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "DELETE /api/v4/projects/group%2Fsub%2Fproject/vulnerabilities/3000000000/notes/3000000000");
@@ -690,15 +689,6 @@ class GitLabProjectVulnerabilitiesApiTest {
                 catchThrowable(() -> api().deleteNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteNote_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabNote> result = api().deleteNote("group/sub/project", 3_000_000_000L, 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest

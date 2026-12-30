@@ -142,6 +142,7 @@ public final class UsersCatalogFixtures {
                 .isFollowed(true)
                 .localTime("local_time")
                 .bioHtml("My <em>bio</em>.")
+                .localTimeIso8601("local_time_iso8601")
                 .build();
     }
 
@@ -219,7 +220,7 @@ public final class UsersCatalogFixtures {
                 .isAuditor(true)
                 .provisionedByGroupId(3_000_000_000L)
                 .enterpriseGroupId(3_000_000_000L)
-                .enterpriseGroupAssociatedAt("enterprise_group_associated_at")
+                .enterpriseGroupAssociatedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
 
@@ -245,6 +246,44 @@ public final class UsersCatalogFixtures {
                 .description("description")
                 .expiresAt(LocalDate.parse("2026-01-01"))
                 .scopes(List.of("scope"))
+                .build();
+    }
+
+    public static GitLabUsersCreatePayload usersCreatePayload() {
+        return GitLabUsersCreatePayloadBuilder.builder()
+                .email("email")
+                .password("password")
+                .skipConfirmation(true)
+                .name("name")
+                .username("username")
+                .linkedin("linkedin")
+                .twitter("twitter")
+                .discord("discord")
+                .websiteUrl("website_url")
+                .github("github")
+                .organization("organization")
+                .projectsLimit(1)
+                .externUid("extern_uid")
+                .provider("provider")
+                .bio("bio")
+                .location("location")
+                .jobTitle("job_title")
+                .pronouns("pronouns")
+                .publicEmail("public_email")
+                .commitEmail("commit_email")
+                .admin(true)
+                .canCreateGroup(true)
+                .external(true)
+                .themeId(3_000_000_000L)
+                .colorSchemeId(3_000_000_000L)
+                .privateProfile(true)
+                .note("note")
+                .viewDiffsFileByFile(true)
+                .policyAdvancedEditor(true)
+                .sharedRunnersMinutesLimit(1)
+                .extraSharedRunnersMinutesLimit(1)
+                .groupIdForSaml(1)
+                .auditor(true)
                 .build();
     }
 
@@ -353,6 +392,44 @@ public final class UsersCatalogFixtures {
                 .message("message")
                 .availability("availability")
                 .clearStatusAfter(GitLabUsersPatchStatusClearStatusAfter.N_30_MINUTES)
+                .build();
+    }
+
+    public static GitLabUsersUpdatePayload usersUpdatePayload() {
+        return GitLabUsersUpdatePayloadBuilder.builder()
+                .email("email")
+                .password("password")
+                .skipReconfirmation(true)
+                .name("name")
+                .username("username")
+                .linkedin("linkedin")
+                .twitter("twitter")
+                .discord("discord")
+                .websiteUrl("website_url")
+                .github("github")
+                .organization("organization")
+                .projectsLimit(1)
+                .externUid("extern_uid")
+                .provider("provider")
+                .bio("bio")
+                .location("location")
+                .jobTitle("job_title")
+                .pronouns("pronouns")
+                .publicEmail("public_email")
+                .commitEmail("commit_email")
+                .admin(true)
+                .canCreateGroup(true)
+                .external(true)
+                .themeId(3_000_000_000L)
+                .colorSchemeId(3_000_000_000L)
+                .privateProfile(true)
+                .note("note")
+                .viewDiffsFileByFile(true)
+                .policyAdvancedEditor(true)
+                .sharedRunnersMinutesLimit(1)
+                .extraSharedRunnersMinutesLimit(1)
+                .groupIdForSaml(1)
+                .auditor(true)
                 .build();
     }
 

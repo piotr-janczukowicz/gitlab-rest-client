@@ -185,6 +185,41 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
 
+        final GitLabUserWithAdmin result = api().create(UsersCatalogFixtures.usersCreatePayload());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userWithAdmin());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/users");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"email\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
+        });
+    }
+
+    @Test
+    void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().create(UsersCatalogFixtures.usersCreatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create((GitLabUsersCreatePayload) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
+
         final GitLabUserWithAdmin result =
                 api().create(MultipartFormData.builder().text("field", "value").build());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
@@ -197,7 +232,7 @@ class GitLabUsersApiTest {
     }
 
     @Test
-    void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void createWithForm_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->
@@ -256,6 +291,42 @@ class GitLabUsersApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
 
+        final GitLabUserWithAdmin result = api().update(3_000_000_000L, UsersCatalogFixtures.usersUpdatePayload());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userWithAdmin());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/users/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"email\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
+        });
+    }
+
+    @Test
+    void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown =
+                catchThrowable(() -> api().update(3_000_000_000L, UsersCatalogFixtures.usersUpdatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabUsersApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(3_000_000_000L, (GitLabUsersUpdatePayload) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
+
         final GitLabUserWithAdmin result = api().update(
                         3_000_000_000L,
                         MultipartFormData.builder().text("field", "value").build());
@@ -269,7 +340,7 @@ class GitLabUsersApiTest {
     }
 
     @Test
-    void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void updateWithForm_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().update(
@@ -304,14 +375,13 @@ class GitLabUsersApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabEmail.class, "email.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabEmail> result = api().delete(3_000_000_000L);
+        api().delete(3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.email());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/users/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
@@ -327,21 +397,12 @@ class GitLabUsersApiTest {
     }
 
     @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
+    void delete_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabEmail> result = api().delete(3_000_000_000L);
-
-        assertThat(result).isEmpty();
-    }
-
-    @Test
-    void delete_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabEmail.class, "email.json")));
-
         api().delete(3_000_000_000L, UsersCatalogFixtures.usersDeleteFilter());
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertThat(request.uri()).hasParameter("hard_delete", "true");
     }
 
@@ -501,15 +562,13 @@ class GitLabUsersApiTest {
     }
 
     @Test
-    void disableTwoFactor_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
+    void disableTwoFactor_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final GitLabUserWithAdmin result = api().disableTwoFactor(3_000_000_000L);
+        api().disableTwoFactor(3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(UsersCatalogFixtures.userWithAdmin());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PATCH /api/v4/users/3000000000/disable_two_factor");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -526,15 +585,13 @@ class GitLabUsersApiTest {
     }
 
     @Test
-    void deleteIdentity_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
+    void deleteIdentity_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabUserWithAdmin> result = api().deleteIdentity(3_000_000_000L, "provider");
+        api().deleteIdentity(3_000_000_000L, "provider");
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(UsersCatalogFixtures.userWithAdmin());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/users/3000000000/identities/provider");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -548,15 +605,6 @@ class GitLabUsersApiTest {
         final Throwable thrown = catchThrowable(() -> api().deleteIdentity(3_000_000_000L, "provider"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteIdentity_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabUserWithAdmin> result = api().deleteIdentity(3_000_000_000L, "provider");
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest
@@ -729,14 +777,13 @@ class GitLabUsersApiTest {
     }
 
     @Test
-    void deleteEmail_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabEmail.class, "email.json")));
+    void deleteEmail_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabEmail> result = api().deleteEmail(3_000_000_000L, 3_000_000_000L);
+        api().deleteEmail(3_000_000_000L, 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.email());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/users/3000000000/emails/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -750,15 +797,6 @@ class GitLabUsersApiTest {
         final Throwable thrown = catchThrowable(() -> api().deleteEmail(3_000_000_000L, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteEmail_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabEmail> result = api().deleteEmail(3_000_000_000L, 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @Test

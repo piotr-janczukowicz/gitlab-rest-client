@@ -8,8 +8,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiBridge;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipeline;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipelineBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiVariable;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
@@ -151,13 +151,17 @@ class GitLabProjectPipelinesApiTest {
     void listProject_shouldReturnTheFirstPage_whenCalledWithTheDefaults() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(
-                        200, "[" + FileUtils.readString(GitLabCiPipelineBasic.class, "ci-pipeline-basic.json") + "]"));
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabCiPipelineBasicWithMetadata.class, "ci-pipeline-basic-with-metadata.json")
+                                + "]"));
 
-        final GitLabPage<GitLabCiPipelineBasic> page = api().listProject("group/sub/project");
+        final GitLabPage<GitLabCiPipelineBasicWithMetadata> page = api().listProject("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciPipelineBasic());
+            softly.assertThat(page.items()).containsExactly(PipelinesCatalogFixtures.ciPipelineBasicWithMetadata());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -169,14 +173,18 @@ class GitLabProjectPipelinesApiTest {
     void listProject_shouldReturnTheFirstPage_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(
-                        200, "[" + FileUtils.readString(GitLabCiPipelineBasic.class, "ci-pipeline-basic.json") + "]"));
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabCiPipelineBasicWithMetadata.class, "ci-pipeline-basic-with-metadata.json")
+                                + "]"));
 
-        final GitLabPage<GitLabCiPipelineBasic> page =
+        final GitLabPage<GitLabCiPipelineBasicWithMetadata> page =
                 api().listProject("group/sub/project", PipelinesCatalogFixtures.projectPipelinesListProjectFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciPipelineBasic());
+            softly.assertThat(page.items()).containsExactly(PipelinesCatalogFixtures.ciPipelineBasicWithMetadata());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -189,14 +197,18 @@ class GitLabProjectPipelinesApiTest {
     void listProject_shouldReturnTheFirstPage_whenAPageRequestIsGiven() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(
-                        200, "[" + FileUtils.readString(GitLabCiPipelineBasic.class, "ci-pipeline-basic.json") + "]"));
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabCiPipelineBasicWithMetadata.class, "ci-pipeline-basic-with-metadata.json")
+                                + "]"));
 
-        final GitLabPage<GitLabCiPipelineBasic> page =
+        final GitLabPage<GitLabCiPipelineBasicWithMetadata> page =
                 api().listProject("group/sub/project", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciPipelineBasic());
+            softly.assertThat(page.items()).containsExactly(PipelinesCatalogFixtures.ciPipelineBasicWithMetadata());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -208,16 +220,20 @@ class GitLabProjectPipelinesApiTest {
     void listProject_shouldReturnTheFirstPage_whenAFilterAndAPageRequestAreGiven() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(
-                        200, "[" + FileUtils.readString(GitLabCiPipelineBasic.class, "ci-pipeline-basic.json") + "]"));
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabCiPipelineBasicWithMetadata.class, "ci-pipeline-basic-with-metadata.json")
+                                + "]"));
 
-        final GitLabPage<GitLabCiPipelineBasic> page = api().listProject(
+        final GitLabPage<GitLabCiPipelineBasicWithMetadata> page = api().listProject(
                         "group/sub/project",
                         PipelinesCatalogFixtures.projectPipelinesListProjectFilter(),
                         GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciPipelineBasic());
+            softly.assertThat(page.items()).containsExactly(PipelinesCatalogFixtures.ciPipelineBasicWithMetadata());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -463,7 +479,7 @@ class GitLabProjectPipelinesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(PipelinesCatalogFixtures.ciBridge());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciBridge());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/bridges");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -483,7 +499,7 @@ class GitLabProjectPipelinesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(PipelinesCatalogFixtures.ciBridge());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciBridge());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/bridges");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -502,7 +518,7 @@ class GitLabProjectPipelinesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(PipelinesCatalogFixtures.ciBridge());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciBridge());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/bridges");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -523,7 +539,7 @@ class GitLabProjectPipelinesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(PipelinesCatalogFixtures.ciBridge());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciBridge());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/bridges");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -587,7 +603,7 @@ class GitLabProjectPipelinesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(PipelinesCatalogFixtures.ciBridge());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciBridge());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/trigger_jobs");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -607,7 +623,7 @@ class GitLabProjectPipelinesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(PipelinesCatalogFixtures.ciBridge());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciBridge());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/trigger_jobs");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -626,7 +642,7 @@ class GitLabProjectPipelinesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(PipelinesCatalogFixtures.ciBridge());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciBridge());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/trigger_jobs");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -647,7 +663,7 @@ class GitLabProjectPipelinesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(PipelinesCatalogFixtures.ciBridge());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciBridge());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/trigger_jobs");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");

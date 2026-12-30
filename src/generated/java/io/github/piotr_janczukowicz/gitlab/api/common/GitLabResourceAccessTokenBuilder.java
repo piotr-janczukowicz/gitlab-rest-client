@@ -21,6 +21,7 @@ public final class GitLabResourceAccessTokenBuilder {
     private Boolean granular;
     private Instant expiresAt;
     private GitLabAccessLevel accessLevel;
+    private String role;
     private GitLabResourceAccessTokenResourceType resourceType;
     private Long resourceId;
 
@@ -46,6 +47,7 @@ public final class GitLabResourceAccessTokenBuilder {
                 .granular(from.granular())
                 .expiresAt(from.expiresAt())
                 .accessLevel(from.accessLevel())
+                .role(from.role())
                 .resourceType(from.resourceType())
                 .resourceId(from.resourceId());
     }
@@ -120,6 +122,11 @@ public final class GitLabResourceAccessTokenBuilder {
         return this;
     }
 
+    public GitLabResourceAccessTokenBuilder role(final String role) {
+        this.role = role;
+        return this;
+    }
+
     public GitLabResourceAccessTokenBuilder resourceType(final GitLabResourceAccessTokenResourceType resourceType) {
         this.resourceType = resourceType;
         return this;
@@ -131,6 +138,6 @@ public final class GitLabResourceAccessTokenBuilder {
     }
 
     public GitLabResourceAccessToken build() {
-        return new GitLabResourceAccessToken(id, name, revoked, createdAt, description, scopes, userId, lastUsedAt, lastUsedIps, granularScopes, active, granular, expiresAt, accessLevel, resourceType, resourceId);
+        return new GitLabResourceAccessToken(id, name, revoked, createdAt, description, scopes, userId, lastUsedAt, lastUsedIps, granularScopes, active, granular, expiresAt, accessLevel, role, resourceType, resourceId);
     }
 }

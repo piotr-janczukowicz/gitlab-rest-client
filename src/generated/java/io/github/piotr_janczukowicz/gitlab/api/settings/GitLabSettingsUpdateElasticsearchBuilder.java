@@ -21,16 +21,16 @@ public final class GitLabSettingsUpdateElasticsearchBuilder {
     private List<Long> elasticsearchNamespaceIds;
     private List<Long> elasticsearchProjectIds;
     private String elasticsearchClientAdapter;
-    private String elasticsearchIndexedFieldLengthLimit;
-    private String elasticsearchIndexedFileSizeLimitKb;
-    private String elasticsearchMaxBulkConcurrency;
-    private String elasticsearchMaxBulkSizeMb;
-    private String elasticsearchMaxCodeIndexingConcurrency;
-    private String elasticsearchReplicas;
-    private String elasticsearchRequeueWorkers;
-    private String elasticsearchRetryOnFailure;
-    private String elasticsearchShards;
-    private String elasticsearchWorkerNumberOfShards;
+    private Integer elasticsearchIndexedFieldLengthLimit;
+    private Integer elasticsearchIndexedFileSizeLimitKb;
+    private Integer elasticsearchMaxBulkConcurrency;
+    private Integer elasticsearchMaxBulkSizeMb;
+    private Integer elasticsearchMaxCodeIndexingConcurrency;
+    private GitLabSettingsUpdateElasticsearchReplicas elasticsearchReplicas;
+    private Boolean elasticsearchRequeueWorkers;
+    private Integer elasticsearchRetryOnFailure;
+    private GitLabSettingsUpdateElasticsearchShards elasticsearchShards;
+    private Integer elasticsearchWorkerNumberOfShards;
     private String elasticsearchAwsRoleArn;
     private String elasticsearchClientRequestTimeout;
     private String elasticsearchIndexingTimeoutMinutes;
@@ -158,52 +158,52 @@ public final class GitLabSettingsUpdateElasticsearchBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchIndexedFieldLengthLimit(final String elasticsearchIndexedFieldLengthLimit) {
+    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchIndexedFieldLengthLimit(final Integer elasticsearchIndexedFieldLengthLimit) {
         this.elasticsearchIndexedFieldLengthLimit = elasticsearchIndexedFieldLengthLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchIndexedFileSizeLimitKb(final String elasticsearchIndexedFileSizeLimitKb) {
+    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchIndexedFileSizeLimitKb(final Integer elasticsearchIndexedFileSizeLimitKb) {
         this.elasticsearchIndexedFileSizeLimitKb = elasticsearchIndexedFileSizeLimitKb;
         return this;
     }
 
-    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchMaxBulkConcurrency(final String elasticsearchMaxBulkConcurrency) {
+    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchMaxBulkConcurrency(final Integer elasticsearchMaxBulkConcurrency) {
         this.elasticsearchMaxBulkConcurrency = elasticsearchMaxBulkConcurrency;
         return this;
     }
 
-    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchMaxBulkSizeMb(final String elasticsearchMaxBulkSizeMb) {
+    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchMaxBulkSizeMb(final Integer elasticsearchMaxBulkSizeMb) {
         this.elasticsearchMaxBulkSizeMb = elasticsearchMaxBulkSizeMb;
         return this;
     }
 
-    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchMaxCodeIndexingConcurrency(final String elasticsearchMaxCodeIndexingConcurrency) {
+    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchMaxCodeIndexingConcurrency(final Integer elasticsearchMaxCodeIndexingConcurrency) {
         this.elasticsearchMaxCodeIndexingConcurrency = elasticsearchMaxCodeIndexingConcurrency;
         return this;
     }
 
-    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchReplicas(final String elasticsearchReplicas) {
+    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchReplicas(final GitLabSettingsUpdateElasticsearchReplicas elasticsearchReplicas) {
         this.elasticsearchReplicas = elasticsearchReplicas;
         return this;
     }
 
-    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchRequeueWorkers(final String elasticsearchRequeueWorkers) {
+    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchRequeueWorkers(final Boolean elasticsearchRequeueWorkers) {
         this.elasticsearchRequeueWorkers = elasticsearchRequeueWorkers;
         return this;
     }
 
-    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchRetryOnFailure(final String elasticsearchRetryOnFailure) {
+    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchRetryOnFailure(final Integer elasticsearchRetryOnFailure) {
         this.elasticsearchRetryOnFailure = elasticsearchRetryOnFailure;
         return this;
     }
 
-    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchShards(final String elasticsearchShards) {
+    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchShards(final GitLabSettingsUpdateElasticsearchShards elasticsearchShards) {
         this.elasticsearchShards = elasticsearchShards;
         return this;
     }
 
-    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchWorkerNumberOfShards(final String elasticsearchWorkerNumberOfShards) {
+    public GitLabSettingsUpdateElasticsearchBuilder elasticsearchWorkerNumberOfShards(final Integer elasticsearchWorkerNumberOfShards) {
         this.elasticsearchWorkerNumberOfShards = elasticsearchWorkerNumberOfShards;
         return this;
     }

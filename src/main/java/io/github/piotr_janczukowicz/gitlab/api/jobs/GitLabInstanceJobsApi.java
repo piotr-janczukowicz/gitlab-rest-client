@@ -194,7 +194,11 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(out, "out");
-        return caller.download(get(GET_ARTIFACTS, id).withQuery(filter.toQueryParameters()), out);
+        return caller.download(
+                get(GET_ARTIFACTS, id)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader("Accept", "application/octet-stream, */*;q=0.1"),
+                out);
     }
 
     /**
@@ -212,7 +216,11 @@ public final class GitLabInstanceJobsApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(target, "target");
-        return caller.download(get(GET_ARTIFACTS, id).withQuery(filter.toQueryParameters()), target);
+        return caller.download(
+                get(GET_ARTIFACTS, id)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader("Accept", "application/octet-stream, */*;q=0.1"),
+                target);
     }
 
     /**

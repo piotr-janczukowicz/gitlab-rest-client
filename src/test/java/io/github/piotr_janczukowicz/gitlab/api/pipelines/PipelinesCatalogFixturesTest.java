@@ -9,17 +9,11 @@ import org.junit.jupiter.api.Test;
 class PipelinesCatalogFixturesTest {
 
     @Test
-    void builder_shouldEqualTheFixture_whenCiBridgeIsCopied() {
-        final GitLabCiBridge fixture = PipelinesCatalogFixtures.ciBridge();
+    void builder_shouldEqualTheFixture_whenCiPipelineBasicWithMetadataIsCopied() {
+        final GitLabCiPipelineBasicWithMetadata fixture = PipelinesCatalogFixtures.ciPipelineBasicWithMetadata();
 
-        assertThat(GitLabCiBridgeBuilder.builder(fixture).build()).isEqualTo(fixture);
-    }
-
-    @Test
-    void builder_shouldEqualTheFixture_whenCiBridgeProjectIsCopied() {
-        final GitLabCiBridgeProject fixture = PipelinesCatalogFixtures.ciBridgeProject();
-
-        assertThat(GitLabCiBridgeProjectBuilder.builder(fixture).build()).isEqualTo(fixture);
+        assertThat(GitLabCiPipelineBasicWithMetadataBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
     }
 
     @Test

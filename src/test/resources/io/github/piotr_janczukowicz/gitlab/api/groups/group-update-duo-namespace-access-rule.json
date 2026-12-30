@@ -1,0 +1,10 @@
+{
+  "through_namespace": {
+    "id": 3000000000,
+    "name": "name",
+    "full_path": "full_path"
+  },
+  "features": [
+    "feature"
+  ]
+}

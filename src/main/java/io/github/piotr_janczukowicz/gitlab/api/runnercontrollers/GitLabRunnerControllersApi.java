@@ -185,14 +185,13 @@ public final class GitLabRunnerControllersApi extends GitLabResourceApi {
      * Delete ({@code DELETE /runner_controllers/{id}}).
      *
      * @param id the id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public Optional<GitLabCiRunnerController> delete(final long id) throws IOException {
+    public void delete(final long id) throws IOException {
         requireTier(GitLabTier.ULTIMATE, "deleteApiV4RunnerControllersId");
-        return caller.fetchOptional(delete(GET, id), GitLabCiRunnerController.class);
+        caller.send(delete(GET, id));
     }
 }

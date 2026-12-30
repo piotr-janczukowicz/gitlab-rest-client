@@ -12,7 +12,7 @@ public final class GitLabSettingsUpdatePipelineBuilder {
     private Integer pipelineScheduleManagementLimitPerUser;
     private Integer pipelineTriggerManagementLimitPerUser;
     private Integer pipelineDeleteLimitPerUserProject;
-    private String pipelineExecutionPoliciesPerConfigurationLimit;
+    private Integer pipelineExecutionPoliciesPerConfigurationLimit;
 
     private GitLabSettingsUpdatePipelineBuilder() {}
 
@@ -67,7 +67,7 @@ public final class GitLabSettingsUpdatePipelineBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdatePipelineBuilder pipelineExecutionPoliciesPerConfigurationLimit(final String pipelineExecutionPoliciesPerConfigurationLimit) {
+    public GitLabSettingsUpdatePipelineBuilder pipelineExecutionPoliciesPerConfigurationLimit(final Integer pipelineExecutionPoliciesPerConfigurationLimit) {
         this.pipelineExecutionPoliciesPerConfigurationLimit = pipelineExecutionPoliciesPerConfigurationLimit;
         return this;
     }

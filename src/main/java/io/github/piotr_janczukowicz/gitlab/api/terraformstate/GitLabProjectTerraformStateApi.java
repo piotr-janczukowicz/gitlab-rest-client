@@ -54,7 +54,9 @@ public final class GitLabProjectTerraformStateApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(name, PARAM_NAME);
         requireNonNull(out, "out");
-        return caller.download(get(GET_STATE_VERSION, id, name, serial), out);
+        return caller.download(
+                get(GET_STATE_VERSION, id, name, serial).withHeader("Accept", "application/octet-stream, */*;q=0.1"),
+                out);
     }
 
     /**
@@ -75,7 +77,9 @@ public final class GitLabProjectTerraformStateApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(name, PARAM_NAME);
         requireNonNull(target, "target");
-        return caller.download(get(GET_STATE_VERSION, id, name, serial), target);
+        return caller.download(
+                get(GET_STATE_VERSION, id, name, serial).withHeader("Accept", "application/octet-stream, */*;q=0.1"),
+                target);
     }
 
     /**

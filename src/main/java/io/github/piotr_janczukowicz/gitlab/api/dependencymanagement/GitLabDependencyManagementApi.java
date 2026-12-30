@@ -65,7 +65,8 @@ public final class GitLabDependencyManagementApi extends GitLabResourceApi {
         requireTier(GitLabTier.ULTIMATE, "getApiV4DependencyListExportsExportIdDownload");
         requireNotBlank(exportId, PARAM_EXPORTID);
         requireNonNull(out, "out");
-        return caller.download(get(GET_DOWNLOAD, exportId), out);
+        return caller.download(
+                get(GET_DOWNLOAD, exportId).withHeader("Accept", "application/octet-stream, */*;q=0.1"), out);
     }
 
     /**
@@ -85,7 +86,8 @@ public final class GitLabDependencyManagementApi extends GitLabResourceApi {
         requireTier(GitLabTier.ULTIMATE, "getApiV4DependencyListExportsExportIdDownload");
         requireNotBlank(exportId, PARAM_EXPORTID);
         requireNonNull(target, "target");
-        return caller.download(get(GET_DOWNLOAD, exportId), target);
+        return caller.download(
+                get(GET_DOWNLOAD, exportId).withHeader("Accept", "application/octet-stream, */*;q=0.1"), target);
     }
 
     /**

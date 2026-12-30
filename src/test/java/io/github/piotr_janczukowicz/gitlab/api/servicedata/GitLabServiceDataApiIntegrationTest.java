@@ -166,6 +166,7 @@ class GitLabServiceDataApiIntegrationTest {
         HTTP.verifyRequested(GET, "/api/v4/usage_data/metric_definitions");
         HTTP.verifyNoQueryParam(GET, "/api/v4/usage_data/metric_definitions", "include_paths");
         HTTP.verifyAbsentBody(GET, "/api/v4/usage_data/metric_definitions");
+        HTTP.verifyHeader(GET, "/api/v4/usage_data/metric_definitions", "Accept", "application/yaml, */*;q=0.1");
     }
 
     @Test

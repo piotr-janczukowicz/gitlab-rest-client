@@ -26,23 +26,23 @@ public record GitLabSettingsUpdateOther(
         @Nullable List<String> assetProxyAllowlist,
         @Nullable Boolean authnDataRetentionCleanupEnabled,
         @Nullable Integer containerRegistryTokenExpireDelay,
-        @Nullable String containerExpirationPoliciesEnableHistoricEntries,
-        @Nullable String containerRegistryCleanupTagsServiceMaxListSize,
-        @Nullable String containerRegistryDeleteTagsServiceTimeout,
-        @Nullable String containerRegistryExpirationPoliciesCaching,
-        @Nullable String containerRegistryExpirationPoliciesWorkerCapacity,
+        @Nullable Boolean containerExpirationPoliciesEnableHistoricEntries,
+        @Nullable Long containerRegistryCleanupTagsServiceMaxListSize,
+        @Nullable Integer containerRegistryDeleteTagsServiceTimeout,
+        @Nullable Boolean containerRegistryExpirationPoliciesCaching,
+        @Nullable Integer containerRegistryExpirationPoliciesWorkerCapacity,
         @Nullable OptionalNull<Integer> oauthAccessTokenExpiresIn,
         @Nullable Integer decompressArchiveFileTimeout,
         @Nullable GitLabSettingsUpdateDependencyManagementSettings dependencyManagementSettings,
-        @Nullable String dependencyFirewallPoliciesPerConfigurationLimit,
-        @Nullable String dependencyScanningSbomScanApiDownloadLimit,
-        @Nullable String dependencyScanningSbomScanApiUploadLimit,
+        @Nullable Integer dependencyFirewallPoliciesPerConfigurationLimit,
+        @Nullable Integer dependencyScanningSbomScanApiDownloadLimit,
+        @Nullable Integer dependencyScanningSbomScanApiUploadLimit,
         @Nullable Boolean disableAdminOauthScopes,
         @Nullable Boolean disableFeedToken,
-        @Nullable String disablePasswordAuthenticationForUsersWithSsoIdentities,
+        @Nullable Boolean disablePasswordAuthenticationForUsersWithSsoIdentities,
         @Nullable Boolean disablePersonalAccessTokens,
         @Nullable Boolean disableOverridingApproversPerMergeRequest,
-        @Nullable String disableInviteMembers,
+        @Nullable Boolean disableInviteMembers,
         @Nullable List<String> disabledOauthSignInSources,
         @Nullable Boolean disabledDirectCodeSuggestions,
         @Nullable Integer discussionsResolveLimit,
@@ -58,7 +58,7 @@ public record GitLabSettingsUpdateOther(
         @Nullable Boolean emailAuthorInBody,
         @Nullable GitLabSettingsUpdateEmailConfirmationSetting emailConfirmationSetting,
         @Nullable String emailRestrictions,
-        @Nullable String emailRestrictionsEnabled,
+        @Nullable Boolean emailRestrictionsEnabled,
         @Nullable String emailAdditionalText,
         @Nullable Integer environmentDeleteRowsLimitPerUser,
         @Nullable Boolean iframeRenderingEnabled,
@@ -91,27 +91,27 @@ public record GitLabSettingsUpdateOther(
         @Nullable Integer housekeepingOptimizeRepositoryPeriod,
         @Nullable Boolean htmlEmailsEnabled,
         @Nullable List<GitLabSettingsUpdateImportSource> importSources,
-        @Nullable String importJobsConcurrencyLimit,
+        @Nullable Integer importJobsConcurrencyLimit,
         @Nullable Boolean invisibleCaptchaEnabled,
         @Nullable Integer metricsMethodCallThreshold,
         @Nullable Integer notesUpdateLimit,
-        @Nullable String notesCreateLimit,
+        @Nullable Integer notesCreateLimit,
         @Nullable String notesCreateLimitAllowlistRaw,
         @Nullable String o11yProvisionerApiKey,
         @Nullable String o11yProvisionerUrl,
         @Nullable Integer pagesDomainCreateLimit,
         @Nullable Integer pagesDomainVerifyLimit,
-        @Nullable String pagesDeploymentsApiLimit,
-        @Nullable String pagesDomainVerificationEnabled,
-        @Nullable String pagesUniqueDomainDefaultEnabled,
+        @Nullable Integer pagesDeploymentsApiLimit,
+        @Nullable Boolean pagesDomainVerificationEnabled,
+        @Nullable Boolean pagesUniqueDomainDefaultEnabled,
         @Nullable String pagesExtraDeploymentsDefaultExpirySeconds,
         @Nullable Boolean passwordAuthenticationEnabled,
         @Nullable Boolean passwordAuthenticationEnabledForWeb,
         @Nullable Boolean passwordAuthenticationEnabledForGit,
-        @Nullable String passwordLowercaseRequired,
-        @Nullable String passwordNumberRequired,
-        @Nullable String passwordSymbolRequired,
-        @Nullable String passwordUppercaseRequired,
+        @Nullable Boolean passwordLowercaseRequired,
+        @Nullable Boolean passwordNumberRequired,
+        @Nullable Boolean passwordSymbolRequired,
+        @Nullable Boolean passwordUppercaseRequired,
         @Deprecated @Nullable Boolean signinEnabled,
         @Deprecated @Nullable String performanceBarAllowedGroupId,
         @Nullable String performanceBarAllowedGroupPath,
@@ -120,16 +120,17 @@ public record GitLabSettingsUpdateOther(
         @Nullable Boolean requirePersonalAccessTokenExpiry,
         @Nullable Boolean requireTwoFactorAuthentication,
         @Nullable Boolean requireAdminApprovalAfterUserSignup,
-        @Nullable String requireAdminTwoFactorAuthentication,
-        @Nullable String requireEmailVerificationOnAccountLocked,
-        @Nullable String requireShaForMerge,
+        @Nullable Boolean requireAdminTwoFactorAuthentication,
+        @Nullable Boolean requireEmailVerificationOnAccountLocked,
+        @Nullable Boolean requireShaForMerge,
         @Nullable Boolean krokiEnabled,
         @Nullable String krokiUrl,
-        @Nullable String krokiDiagramProxyEnabled,
-        @Nullable String krokiFormats,
+        @Nullable Boolean krokiDiagramProxyEnabled,
+
+        @Nullable Map<String, Object> krokiFormats,
         @Nullable Boolean plantumlEnabled,
         @Nullable String plantumlUrl,
-        @Nullable String plantumlDiagramProxyEnabled,
+        @Nullable Boolean plantumlDiagramProxyEnabled,
         @Nullable Boolean diagramsnetEnabled,
         @Nullable String diagramsnetUrl,
         @Nullable Double pollingIntervalMultiplier,
@@ -149,7 +150,7 @@ public record GitLabSettingsUpdateOther(
         @Nullable Boolean sessionExpireFromInit,
         @Nullable Boolean sharedRunnersEnabled,
         @Nullable String sharedRunnersText,
-        @Nullable String sharedRunnersMinutes,
+        @Nullable Integer sharedRunnersMinutes,
         @Nullable List<String> validRunnerRegistrars,
         @Nullable Boolean signupEnabled,
         @Nullable Boolean sourcegraphEnabled,
@@ -173,6 +174,7 @@ public record GitLabSettingsUpdateOther(
         importSources = ListUtils.copy(importSources);
         requireMaxLength(o11yProvisionerApiKey, 510, "o11yProvisionerApiKey");
         requireMaxLength(o11yProvisionerUrl, 255, "o11yProvisionerUrl");
+        krokiFormats = MapUtils.deepCopy(krokiFormats);
         repositoryStoragesWeighted = MapUtils.copy(repositoryStoragesWeighted);
         restrictedVisibilityLevels = ListUtils.copy(restrictedVisibilityLevels);
         validRunnerRegistrars = ListUtils.copy(validRunnerRegistrars);
@@ -181,11 +183,9 @@ public record GitLabSettingsUpdateOther(
     /**
      * Describes this record without its secret.
      *
-     * @return text with {@code akismetApiKey}, {@code assetProxySecretKey},
-     *     {@code disablePasswordAuthenticationForUsersWithSsoIdentities}, {@code eksSecretAccessKey},
-     *     {@code o11yProvisionerApiKey}, {@code passwordLowercaseRequired}, {@code passwordNumberRequired},
-     *     {@code passwordSymbolRequired}, {@code passwordUppercaseRequired}, {@code personalAccessTokenPrefix},
-     *     {@code recaptchaPrivateKey}, {@code spamCheckApiKey} redacted
+     * @return text with {@code akismetApiKey}, {@code assetProxySecretKey}, {@code eksSecretAccessKey},
+     *     {@code o11yProvisionerApiKey}, {@code personalAccessTokenPrefix}, {@code recaptchaPrivateKey},
+     *     {@code spamCheckApiKey} redacted
      */
     @Override
     public String toString() {
@@ -208,7 +208,8 @@ public record GitLabSettingsUpdateOther(
                 + ", dependencyScanningSbomScanApiDownloadLimit=" + dependencyScanningSbomScanApiDownloadLimit
                 + ", dependencyScanningSbomScanApiUploadLimit=" + dependencyScanningSbomScanApiUploadLimit
                 + ", disableAdminOauthScopes=" + disableAdminOauthScopes + ", disableFeedToken=" + disableFeedToken
-                + ", disablePasswordAuthenticationForUsersWithSsoIdentities=<redacted>, disablePersonalAccessTokens="
+                + ", disablePasswordAuthenticationForUsersWithSsoIdentities="
+                + disablePasswordAuthenticationForUsersWithSsoIdentities + ", disablePersonalAccessTokens="
                 + disablePersonalAccessTokens + ", disableOverridingApproversPerMergeRequest="
                 + disableOverridingApproversPerMergeRequest + ", disableInviteMembers=" + disableInviteMembers
                 + ", disabledOauthSignInSources=" + disabledOauthSignInSources + ", disabledDirectCodeSuggestions="
@@ -252,10 +253,12 @@ public record GitLabSettingsUpdateOther(
                 + ", passwordAuthenticationEnabled=" + passwordAuthenticationEnabled
                 + ", passwordAuthenticationEnabledForWeb=" + passwordAuthenticationEnabledForWeb
                 + ", passwordAuthenticationEnabledForGit=" + passwordAuthenticationEnabledForGit
-                + ", passwordLowercaseRequired=<redacted>, passwordNumberRequired=<redacted>, passwordSymbolRequired=<redacted>, passwordUppercaseRequired=<redacted>, signinEnabled="
-                + signinEnabled + ", performanceBarAllowedGroupId=" + performanceBarAllowedGroupId
-                + ", performanceBarAllowedGroupPath=" + performanceBarAllowedGroupPath + ", performanceBarEnabled="
-                + performanceBarEnabled + ", personalAccessTokenPrefix=<redacted>, requirePersonalAccessTokenExpiry="
+                + ", passwordLowercaseRequired=" + passwordLowercaseRequired + ", passwordNumberRequired="
+                + passwordNumberRequired + ", passwordSymbolRequired=" + passwordSymbolRequired
+                + ", passwordUppercaseRequired=" + passwordUppercaseRequired + ", signinEnabled=" + signinEnabled
+                + ", performanceBarAllowedGroupId=" + performanceBarAllowedGroupId + ", performanceBarAllowedGroupPath="
+                + performanceBarAllowedGroupPath + ", performanceBarEnabled=" + performanceBarEnabled
+                + ", personalAccessTokenPrefix=<redacted>, requirePersonalAccessTokenExpiry="
                 + requirePersonalAccessTokenExpiry + ", requireTwoFactorAuthentication="
                 + requireTwoFactorAuthentication + ", requireAdminApprovalAfterUserSignup="
                 + requireAdminApprovalAfterUserSignup + ", requireAdminTwoFactorAuthentication="

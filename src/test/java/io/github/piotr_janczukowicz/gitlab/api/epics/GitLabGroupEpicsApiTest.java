@@ -11,7 +11,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAwardEmoji;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEpic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEpicIssue;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpic;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpicLink;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
@@ -71,14 +71,14 @@ class GitLabGroupEpicsApiTest {
     @Test
     void listRelatedEpicLinks_shouldReturnTheFirstPage_whenCalledWithTheDefaults() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, "[" + FileUtils.readString(GitLabRelatedEpic.class, "related-epic.json") + "]"));
+                .thenReturn(response(
+                        200, "[" + FileUtils.readString(GitLabRelatedEpicLink.class, "related-epic-link.json") + "]"));
 
-        final GitLabPage<GitLabRelatedEpic> page = api().listRelatedEpicLinks("group/sub/project");
+        final GitLabPage<GitLabRelatedEpicLink> page = api().listRelatedEpicLinks("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.relatedEpic());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.relatedEpicLink());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/related_epic_links");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -89,15 +89,15 @@ class GitLabGroupEpicsApiTest {
     @Test
     void listRelatedEpicLinks_shouldReturnTheFirstPage_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, "[" + FileUtils.readString(GitLabRelatedEpic.class, "related-epic.json") + "]"));
+                .thenReturn(response(
+                        200, "[" + FileUtils.readString(GitLabRelatedEpicLink.class, "related-epic-link.json") + "]"));
 
-        final GitLabPage<GitLabRelatedEpic> page = api().listRelatedEpicLinks(
+        final GitLabPage<GitLabRelatedEpicLink> page = api().listRelatedEpicLinks(
                         "group/sub/project", EpicsCatalogFixtures.groupEpicsListRelatedEpicLinksFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.relatedEpic());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.relatedEpicLink());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/related_epic_links");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -109,15 +109,15 @@ class GitLabGroupEpicsApiTest {
     @Test
     void listRelatedEpicLinks_shouldReturnTheFirstPage_whenAPageRequestIsGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, "[" + FileUtils.readString(GitLabRelatedEpic.class, "related-epic.json") + "]"));
+                .thenReturn(response(
+                        200, "[" + FileUtils.readString(GitLabRelatedEpicLink.class, "related-epic-link.json") + "]"));
 
-        final GitLabPage<GitLabRelatedEpic> page =
+        final GitLabPage<GitLabRelatedEpicLink> page =
                 api().listRelatedEpicLinks("group/sub/project", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.relatedEpic());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.relatedEpicLink());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/related_epic_links");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -128,17 +128,17 @@ class GitLabGroupEpicsApiTest {
     @Test
     void listRelatedEpicLinks_shouldReturnTheFirstPage_whenAFilterAndAPageRequestAreGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(
-                        response(200, "[" + FileUtils.readString(GitLabRelatedEpic.class, "related-epic.json") + "]"));
+                .thenReturn(response(
+                        200, "[" + FileUtils.readString(GitLabRelatedEpicLink.class, "related-epic-link.json") + "]"));
 
-        final GitLabPage<GitLabRelatedEpic> page = api().listRelatedEpicLinks(
+        final GitLabPage<GitLabRelatedEpicLink> page = api().listRelatedEpicLinks(
                         "group/sub/project",
                         EpicsCatalogFixtures.groupEpicsListRelatedEpicLinksFilter(),
                         GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.relatedEpic());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.relatedEpicLink());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/related_epic_links");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");

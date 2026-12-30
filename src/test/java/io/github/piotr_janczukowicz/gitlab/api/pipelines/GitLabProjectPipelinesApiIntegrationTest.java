@@ -8,8 +8,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiBridge;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipeline;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipelineBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiVariable;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
@@ -69,19 +69,25 @@ class GitLabProjectPipelinesApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/pipelines",
-                GitLabApiStubSupport.okJson(
-                                "[" + FileUtils.readString(GitLabCiPipelineBasic.class, "ci-pipeline-basic.json") + "]")
+                GitLabApiStubSupport.okJson("["
+                                + FileUtils.readString(
+                                        GitLabCiPipelineBasicWithMetadata.class, "ci-pipeline-basic-with-metadata.json")
+                                + "]")
                         .header(
                                 "Link",
                                 "<" + base + "/api/v4/projects/group%2Fsub%2Fproject/pipelines?page=2>; rel=\"next\""),
-                GitLabApiStubSupport.okJson(
-                        "[" + FileUtils.readString(GitLabCiPipelineBasic.class, "ci-pipeline-basic.json") + "]"));
+                GitLabApiStubSupport.okJson("["
+                        + FileUtils.readString(
+                                GitLabCiPipelineBasicWithMetadata.class, "ci-pipeline-basic-with-metadata.json")
+                        + "]"));
 
-        final List<GitLabCiPipelineBasic> items =
+        final List<GitLabCiPipelineBasicWithMetadata> items =
                 call(api -> api.listProject("group/sub/project").all());
 
         assertThat(items)
-                .containsExactly(CommonCatalogFixtures.ciPipelineBasic(), CommonCatalogFixtures.ciPipelineBasic());
+                .containsExactly(
+                        PipelinesCatalogFixtures.ciPipelineBasicWithMetadata(),
+                        PipelinesCatalogFixtures.ciPipelineBasicWithMetadata());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines", 2);
     }
 
@@ -209,7 +215,7 @@ class GitLabProjectPipelinesApiIntegrationTest {
         final List<GitLabCiBridge> items =
                 call(api -> api.listBridges("group/sub/project", 3_000_000_000L).all());
 
-        assertThat(items).containsExactly(PipelinesCatalogFixtures.ciBridge(), PipelinesCatalogFixtures.ciBridge());
+        assertThat(items).containsExactly(CommonCatalogFixtures.ciBridge(), CommonCatalogFixtures.ciBridge());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/bridges", 2);
     }
 
@@ -229,7 +235,7 @@ class GitLabProjectPipelinesApiIntegrationTest {
         final List<GitLabCiBridge> items = call(
                 api -> api.listTriggerJobs("group/sub/project", 3_000_000_000L).all());
 
-        assertThat(items).containsExactly(PipelinesCatalogFixtures.ciBridge(), PipelinesCatalogFixtures.ciBridge());
+        assertThat(items).containsExactly(CommonCatalogFixtures.ciBridge(), CommonCatalogFixtures.ciBridge());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/pipelines/3000000000/trigger_jobs", 2);
     }
 

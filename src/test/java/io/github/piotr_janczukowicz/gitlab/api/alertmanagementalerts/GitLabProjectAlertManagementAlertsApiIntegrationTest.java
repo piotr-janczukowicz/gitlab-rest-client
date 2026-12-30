@@ -19,7 +19,6 @@ import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -202,16 +201,14 @@ class GitLabProjectAlertManagementAlertsApiIntegrationTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/alert_management_alerts/3000000000/metric_images/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMetricImage.class, "metric-image.json")));
+                GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabMetricImage> result =
-                call(api -> api.delete("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+        run(api -> api.delete("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(AlertManagementAlertsCatalogFixtures.metricImage());
         HTTP.verifyRequested(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/alert_management_alerts/3000000000/metric_images/3000000000");
@@ -226,32 +223,13 @@ class GitLabProjectAlertManagementAlertsApiIntegrationTest {
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/alert_management_alerts/3000000000/metric_images/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabProjectAlertManagementAlertsApi, Object> request =
+        final IoConsumer<GitLabProjectAlertManagementAlertsApi> request =
                 api -> api.delete("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/alert_management_alerts/3000000000/metric_images/3000000000");
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/alert_management_alerts/3000000000/metric_images/3000000000",
-                GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabMetricImage> result =
-                call(api -> api.delete("group/sub/project", 3_000_000_000L, 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/alert_management_alerts/3000000000/metric_images/3000000000");
-        HTTP.verifyAbsentBody(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/alert_management_alerts/3000000000/metric_images/3000000000");
     }

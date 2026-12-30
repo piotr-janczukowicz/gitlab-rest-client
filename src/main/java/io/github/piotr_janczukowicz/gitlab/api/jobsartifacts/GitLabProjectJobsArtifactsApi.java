@@ -85,7 +85,11 @@ public final class GitLabProjectJobsArtifactsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(out, "out");
-        return caller.download(get(GET, id, jobId).withQuery(filter.toQueryParameters()), out);
+        return caller.download(
+                get(GET, id, jobId)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader("Accept", "application/octet-stream, */*;q=0.1"),
+                out);
     }
 
     /**
@@ -107,7 +111,11 @@ public final class GitLabProjectJobsArtifactsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(target, "target");
-        return caller.download(get(GET, id, jobId).withQuery(filter.toQueryParameters()), target);
+        return caller.download(
+                get(GET, id, jobId)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader("Accept", "application/octet-stream, */*;q=0.1"),
+                target);
     }
 
     /**

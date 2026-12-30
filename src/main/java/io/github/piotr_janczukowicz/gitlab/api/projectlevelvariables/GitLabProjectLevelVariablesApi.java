@@ -156,13 +156,12 @@ public final class GitLabProjectLevelVariablesApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param key the key
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code key} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabCiVariable> delete(final String id, final String key) throws IOException {
-        return delete(id, key, GitLabProjectLevelVariablesDeleteFilter.empty());
+    public void delete(final String id, final String key) throws IOException {
+        delete(id, key, GitLabProjectLevelVariablesDeleteFilter.empty());
     }
 
     /**
@@ -171,18 +170,16 @@ public final class GitLabProjectLevelVariablesApi extends GitLabResourceApi {
      * @param id the id
      * @param key the key
      * @param filter the optional query parameters
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code key} is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabCiVariable> delete(
-            final String id, final String key, final GitLabProjectLevelVariablesDeleteFilter filter)
+    public void delete(final String id, final String key, final GitLabProjectLevelVariablesDeleteFilter filter)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(key, PARAM_KEY);
         requireNonNull(filter, "filter");
-        return caller.fetchOptional(delete(GET, id, key).withQuery(filter.toQueryParameters()), GitLabCiVariable.class);
+        caller.send(delete(GET, id, key).withQuery(filter.toQueryParameters()));
     }
 }

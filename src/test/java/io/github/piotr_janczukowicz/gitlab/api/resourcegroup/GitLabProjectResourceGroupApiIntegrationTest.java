@@ -5,8 +5,6 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
-import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJobBasic;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
@@ -150,7 +148,7 @@ class GitLabProjectResourceGroupApiIntegrationTest {
 
         final Optional<GitLabCiJobBasic> result = call(api -> api.getCurrentJob("group/sub/project", "key"));
 
-        assertThat(result).contains(CommonCatalogFixtures.ciJobBasic());
+        assertThat(result).contains(ResourceGroupCatalogFixtures.ciJobBasic());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/resource_groups/key/current_job");
         HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/resource_groups/key/current_job");
     }
@@ -186,7 +184,8 @@ class GitLabProjectResourceGroupApiIntegrationTest {
         final List<GitLabCiJobBasic> items =
                 call(api -> api.listUpcomingJobs("group/sub/project", "key").all());
 
-        assertThat(items).containsExactly(CommonCatalogFixtures.ciJobBasic(), CommonCatalogFixtures.ciJobBasic());
+        assertThat(items)
+                .containsExactly(ResourceGroupCatalogFixtures.ciJobBasic(), ResourceGroupCatalogFixtures.ciJobBasic());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/resource_groups/key/upcoming_jobs", 2);
     }
 }

@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIssuableTimeStats;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequest;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserAgentDetail;
@@ -862,15 +863,13 @@ class GitLabProjectIssuesApiTest {
     void listRelatedMergeRequests_shouldReturnTheItems_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(
-                        200,
-                        "[" + FileUtils.readString(GitLabMergeRequestBasic.class, "merge-request-basic.json") + "]"));
+                        200, "[" + FileUtils.readString(GitLabMergeRequest.class, "merge-request.json") + "]"));
 
-        final List<GitLabMergeRequestBasic> result =
-                api().listRelatedMergeRequests("group/sub/project", 3_000_000_000L);
+        final List<GitLabMergeRequest> result = api().listRelatedMergeRequests("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).containsExactly(CommonCatalogFixtures.mergeRequestBasic());
+            softly.assertThat(result).containsExactly(CommonCatalogFixtures.mergeRequest());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/related_merge_requests");
         });
@@ -1185,17 +1184,13 @@ class GitLabProjectIssuesApiTest {
     }
 
     @Test
-    void deleteMetricImage_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(
-                        200, FileUtils.readString(GitLabIssuableMetricImage.class, "issuable-metric-image.json")));
+    void deleteMetricImage_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabIssuableMetricImage> result =
-                api().deleteMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+        api().deleteMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(IssuesCatalogFixtures.issuableMetricImage());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "DELETE /api/v4/projects/group%2Fsub%2Fproject/issues/3000000000/metric_images/3000000000");
@@ -1211,16 +1206,6 @@ class GitLabProjectIssuesApiTest {
                 catchThrowable(() -> api().deleteMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteMetricImage_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabIssuableMetricImage> result =
-                api().deleteMetricImage("group/sub/project", 3_000_000_000L, 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest

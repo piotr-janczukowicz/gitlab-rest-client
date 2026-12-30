@@ -1,0 +1,5 @@
+{
+  "status": "scheduled",
+  "scheduled_at": "2026-01-01T00:00:00Z",
+  "error": "Project with same name or path in target namespace already exists"
+}

@@ -1,6 +1,8 @@
 {
+  "ai_project_memories_per_user": 1,
   "cargo_max_file_size": 3000000000,
   "ci_instance_level_variables": 1,
+  "ci_pipeline_inputs_count": 1,
   "ci_pipeline_size": 3000000000,
   "ci_pipeline_variables_count": 1,
   "ci_variable_value_size": 3000000000,
@@ -16,11 +18,14 @@
   "ci_registered_group_runners": 1,
   "ci_registered_project_runners": 1,
   "conan_max_file_size": 3000000000,
+  "dap_concurrent_sessions": 1,
   "dotenv_variables": 1,
   "dotenv_size": 3000000000,
   "draft_notes_per_merge_request": 1,
   "enforcement_limit": 1,
   "generic_packages_max_file_size": 3000000000,
+  "git_egress_bytes_per_month": 1,
+  "git_egress_limit_mode": "log",
   "helm_max_file_size": 3000000000,
   "limits_history": {
     "key": "value"

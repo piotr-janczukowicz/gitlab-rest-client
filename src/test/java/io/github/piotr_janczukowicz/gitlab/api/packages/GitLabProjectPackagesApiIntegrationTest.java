@@ -330,6 +330,19 @@ class GitLabProjectPackagesApiIntegrationTest {
         run(api -> api.getPackageFilesDownload("group/sub/project", 3_000_000_000L, 3_000_000_000L, out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/3000000000/package_files/3000000000/download");
+        HTTP.verifyNoQueryParam(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/3000000000/package_files/3000000000/download",
+                "download_mode");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/3000000000/package_files/3000000000/download");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/3000000000/package_files/3000000000/download",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test
@@ -407,6 +420,13 @@ class GitLabProjectPackagesApiIntegrationTest {
         run(api -> api.getHelmChartsFileNameTgz("group/sub/project", "channel", "file_name", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/helm/channel/charts/file_name.tgz");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/helm/channel/charts/file_name.tgz");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/helm/channel/charts/file_name.tgz",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test
@@ -805,147 +825,5 @@ class GitLabProjectPackagesApiIntegrationTest {
         HTTP.verifyRequested(
                 PUT,
                 "/api/v4/projects/group%2Fsub%2Fproject/packages/generic/package_name/package_version/path/file_name");
-    }
-
-    @Test
-    void callCargoConfigJson_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/config.json",
-                GitLabApiStubSupport.noContent());
-
-        run(api -> api.callCargoConfigJson("group/sub/project"));
-
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/config.json");
-        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/config.json");
-    }
-
-    @Test
-    void callCargoConfigJson_shouldAnswerNotFound_whenResponseIsNotFound() {
-        HTTP.stub(
-                GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/config.json",
-                GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabProjectPackagesApi> request = api -> api.callCargoConfigJson("group/sub/project");
-
-        final Throwable thrown = catchThrowable(() -> run(request));
-
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/config.json");
-    }
-
-    @Test
-    void getCargoV1_shouldReturnTheText_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/1/package_name",
-                GitLabApiStubSupport.okJson("echo hi"));
-
-        final String text = call(api -> api.getCargoV1("group/sub/project", "package_name"));
-
-        assertThat(text).isEqualTo("echo hi");
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/1/package_name");
-        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/1/package_name");
-    }
-
-    @Test
-    void getCargoV2_shouldReturnTheText_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/2/package_name",
-                GitLabApiStubSupport.okJson("echo hi"));
-
-        final String text = call(api -> api.getCargoV2("group/sub/project", "package_name"));
-
-        assertThat(text).isEqualTo("echo hi");
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/2/package_name");
-        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/2/package_name");
-    }
-
-    @Test
-    void getCargoV3_shouldReturnTheText_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/3/first_char/package_name",
-                GitLabApiStubSupport.okJson("echo hi"));
-
-        final String text = call(api -> api.getCargoV3("group/sub/project", "first_char", "package_name"));
-
-        assertThat(text).isEqualTo("echo hi");
-        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/3/first_char/package_name");
-        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/3/first_char/package_name");
-    }
-
-    @Test
-    void getCargo_shouldReturnTheText_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/prefix_1/prefix_2/package_name",
-                GitLabApiStubSupport.okJson("echo hi"));
-
-        final String text = call(api -> api.getCargo("group/sub/project", "prefix_1", "prefix_2", "package_name"));
-
-        assertThat(text).isEqualTo("echo hi");
-        HTTP.verifyRequested(
-                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/prefix_1/prefix_2/package_name");
-        HTTP.verifyAbsentBody(
-                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/prefix_1/prefix_2/package_name");
-    }
-
-    @Test
-    void getCargoDownload_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/package_name/package_version/download",
-                StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
-        final ByteArrayOutputStream out = new ByteArrayOutputStream();
-
-        run(api -> api.getCargoDownload("group/sub/project", "package_name", "package_version", out));
-
-        assertThat(out.toByteArray()).containsExactly(1, 2, 3);
-    }
-
-    @Test
-    void getCargoDownload_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory) throws Exception {
-        HTTP.stub(
-                GET,
-                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/package_name/package_version/download",
-                StubHttpServer.status(200).body(new byte[] {1, 2, 3}));
-        final Path target = directory.resolve("download.bin");
-
-        final Path written =
-                call(api -> api.getCargoDownload("group/sub/project", "package_name", "package_version", target));
-
-        assertThat(written).hasBinaryContent(new byte[] {1, 2, 3});
-    }
-
-    @Test
-    void newCargoApiV1Crate_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/api/v1/crates/new",
-                GitLabApiStubSupport.noContent());
-
-        run(api -> api.newCargoApiV1Crate(
-                "group/sub/project",
-                MultipartFormData.builder().text("field", "value").build()));
-
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/api/v1/crates/new");
-    }
-
-    @Test
-    void newCargoApiV1Crate_shouldAnswerNotFound_whenResponseIsNotFound() {
-        HTTP.stub(
-                PUT,
-                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/api/v1/crates/new",
-                GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabProjectPackagesApi> request = api -> api.newCargoApiV1Crate(
-                "group/sub/project",
-                MultipartFormData.builder().text("field", "value").build());
-
-        final Throwable thrown = catchThrowable(() -> run(request));
-
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/api/v1/crates/new");
     }
 }

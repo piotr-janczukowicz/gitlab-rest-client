@@ -39,6 +39,7 @@ public final class GitLabApplicationSettingDuoBuilder {
     private Boolean duoCodeReviewLevelAllowed;
     private String duoCodeReviewDefaultLevel;
     private String duoAgentPlatformConcurrentSessionsLimit;
+    private Boolean duoProjectMemoryEnabled;
 
     private GitLabApplicationSettingDuoBuilder() {}
 
@@ -79,7 +80,8 @@ public final class GitLabApplicationSettingDuoBuilder {
                 .duoCodeReviewDecisionsEnabled(from.duoCodeReviewDecisionsEnabled())
                 .duoCodeReviewLevelAllowed(from.duoCodeReviewLevelAllowed())
                 .duoCodeReviewDefaultLevel(from.duoCodeReviewDefaultLevel())
-                .duoAgentPlatformConcurrentSessionsLimit(from.duoAgentPlatformConcurrentSessionsLimit());
+                .duoAgentPlatformConcurrentSessionsLimit(from.duoAgentPlatformConcurrentSessionsLimit())
+                .duoProjectMemoryEnabled(from.duoProjectMemoryEnabled());
     }
 
     public GitLabApplicationSettingDuoBuilder duoChatExpirationColumn(final String duoChatExpirationColumn) {
@@ -242,7 +244,12 @@ public final class GitLabApplicationSettingDuoBuilder {
         return this;
     }
 
+    public GitLabApplicationSettingDuoBuilder duoProjectMemoryEnabled(final Boolean duoProjectMemoryEnabled) {
+        this.duoProjectMemoryEnabled = duoProjectMemoryEnabled;
+        return this;
+    }
+
     public GitLabApplicationSettingDuo build() {
-        return new GitLabApplicationSettingDuo(duoChatExpirationColumn, duoChatExpirationDays, duoFeaturesEnabled, duoAvailability, duoAgentPlatformEnabled, duoCliEnabled, duoTokenUsageTrackingEnabled, duoWorkflowFileAttachmentsEnabled, duoNamespaceAccessRules, duoRemoteFlowsEnabled, duoRemoteFlowsAvailability, duoFoundationalFlowsEnabled, duoFoundationalFlowsAvailability, duoScheduledAutomationsEnabled, duoScheduledAutomationsAvailability, duoCodeSuggestionsEnabled, duoCodeSuggestionsAvailability, duoCustomAgentsEnabled, duoCustomAgentsAvailability, duoCustomFlowsEnabled, duoCustomFlowsAvailability, duoExternalAgentsEnabled, duoExternalAgentsAvailability, duoAutoModeEnabled, duoAutoModeAvailability, duoWorkflowOauthApplicationId, duoWorkflowsDefaultImageRegistry, duoTemplateProjectId, duoCodeReviewDecisionsEnabled, duoCodeReviewLevelAllowed, duoCodeReviewDefaultLevel, duoAgentPlatformConcurrentSessionsLimit);
+        return new GitLabApplicationSettingDuo(duoChatExpirationColumn, duoChatExpirationDays, duoFeaturesEnabled, duoAvailability, duoAgentPlatformEnabled, duoCliEnabled, duoTokenUsageTrackingEnabled, duoWorkflowFileAttachmentsEnabled, duoNamespaceAccessRules, duoRemoteFlowsEnabled, duoRemoteFlowsAvailability, duoFoundationalFlowsEnabled, duoFoundationalFlowsAvailability, duoScheduledAutomationsEnabled, duoScheduledAutomationsAvailability, duoCodeSuggestionsEnabled, duoCodeSuggestionsAvailability, duoCustomAgentsEnabled, duoCustomAgentsAvailability, duoCustomFlowsEnabled, duoCustomFlowsAvailability, duoExternalAgentsEnabled, duoExternalAgentsAvailability, duoAutoModeEnabled, duoAutoModeAvailability, duoWorkflowOauthApplicationId, duoWorkflowsDefaultImageRegistry, duoTemplateProjectId, duoCodeReviewDecisionsEnabled, duoCodeReviewLevelAllowed, duoCodeReviewDefaultLevel, duoAgentPlatformConcurrentSessionsLimit, duoProjectMemoryEnabled);
     }
 }

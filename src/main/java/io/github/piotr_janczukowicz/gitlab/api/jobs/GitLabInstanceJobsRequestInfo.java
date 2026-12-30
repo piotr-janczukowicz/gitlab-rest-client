@@ -1,5 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.jobs;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireMaxLength;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.github.piotr_janczukowicz.util.MapUtils;
 import java.util.Map;
@@ -19,6 +21,10 @@ public record GitLabInstanceJobsRequestInfo(
 
         @Nullable Map<String, Object> labels) {
     public GitLabInstanceJobsRequestInfo {
+        requireMaxLength(version, 2048, "version");
+        requireMaxLength(revision, 255, "revision");
+        requireMaxLength(platform, 255, "platform");
+        requireMaxLength(architecture, 255, "architecture");
         features = MapUtils.deepCopy(features);
         labels = MapUtils.deepCopy(labels);
     }

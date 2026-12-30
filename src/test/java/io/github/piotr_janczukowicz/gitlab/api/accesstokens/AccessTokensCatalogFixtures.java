@@ -102,6 +102,7 @@ public final class AccessTokensCatalogFixtures {
                 .granular(true)
                 .expiresAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .accessLevel(GitLabAccessLevel.GUEST)
+                .role("Maintainer")
                 .resourceType(GitLabResourceAccessTokenWithTokenResourceType.PROJECT)
                 .resourceId(3_000_000_000L)
                 .token("glpat-<example-token>")

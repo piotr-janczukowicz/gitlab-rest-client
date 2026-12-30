@@ -162,6 +162,7 @@
   "project_secrets_limit": "project_secrets_limit",
   "project_audit_events_api_limit": "project_audit_events_api_limit",
   "project_value_stream_analytics_limit": "project_value_stream_analytics_limit",
+  "project_topics_require_authentication": "project_topics_require_authentication",
   "throttle_authenticated_api_enabled": "throttle_authenticated_api_enabled",
   "throttle_authenticated_api_period_in_seconds": "throttle_authenticated_api_period_in_seconds",
   "throttle_authenticated_api_requests_per_period": "throttle_authenticated_api_requests_per_period",
@@ -326,6 +327,7 @@
   "duo_code_review_level_allowed": true,
   "duo_code_review_default_level": "lite",
   "duo_agent_platform_concurrent_sessions_limit": "duo_agent_platform_concurrent_sessions_limit",
+  "duo_project_memory_enabled": true,
   "elasticsearch_aws_access_key": "elasticsearch_aws_access_key",
   "elasticsearch_aws_region": "elasticsearch_aws_region",
   "elasticsearch_aws_role_arn": "elasticsearch_aws_role_arn",
@@ -907,5 +909,9 @@
   "vulnerability_bulk_dismiss_per_hour_limit": "vulnerability_bulk_dismiss_per_hour_limit",
   "vulnerability_severity_override_per_minute_limit": "vulnerability_severity_override_per_minute_limit",
   "vulnerability_severity_override_per_hour_limit": "vulnerability_severity_override_per_hour_limit",
-  "third_party_agents_direct_access_limit": "third_party_agents_direct_access_limit"
+  "third_party_agents_direct_access_limit": "third_party_agents_direct_access_limit",
+  "mldsa44_ed25519_key_restriction": "mldsa44_ed25519_key_restriction",
+  "work_item_link_create_limit": "work_item_link_create_limit",
+  "dependency_firewall_cache_evaluation_limit": "dependency_firewall_cache_evaluation_limit",
+  "dependency_firewall_evaluation_limit": "dependency_firewall_evaluation_limit"
 }

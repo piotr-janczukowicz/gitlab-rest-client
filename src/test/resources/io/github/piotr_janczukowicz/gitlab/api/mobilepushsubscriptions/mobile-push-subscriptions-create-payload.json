@@ -7,5 +7,6 @@
   "app_version": "app_version",
   "locale": "locale",
   "payload_mode": "full",
+  "kind": "alert",
   "content_key": "content_key"
 }

@@ -8,7 +8,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTemplate;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectTemplatesGetVariants;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTemplateList;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
@@ -117,13 +117,15 @@ class GitLabProjectTemplatesApiTest {
     @Test
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabTemplate.class, "template.json")));
+                .thenReturn(
+                        response(200, FileUtils.readString(GitLabProjectTemplatesGetVariants.class, "license.json")));
 
-        final Optional<GitLabTemplate> result = api().get("group/sub/project", GitLabTemplateType.DOCKERFILES, "name");
+        final Optional<GitLabProjectTemplatesGetVariants> result =
+                api().get("group/sub/project", GitLabTemplateType.DOCKERFILES, "name");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.template());
+            softly.assertThat(result).contains(CommonCatalogFixtures.license());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/templates/dockerfiles/name");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -134,7 +136,8 @@ class GitLabProjectTemplatesApiTest {
     void get_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabTemplate> result = api().get("group/sub/project", GitLabTemplateType.DOCKERFILES, "name");
+        final Optional<GitLabProjectTemplatesGetVariants> result =
+                api().get("group/sub/project", GitLabTemplateType.DOCKERFILES, "name");
 
         assertThat(result).isEmpty();
     }
@@ -142,7 +145,8 @@ class GitLabProjectTemplatesApiTest {
     @Test
     void get_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabTemplate.class, "template.json")));
+                .thenReturn(
+                        response(200, FileUtils.readString(GitLabProjectTemplatesGetVariants.class, "license.json")));
 
         api().get(
                         "group/sub/project",

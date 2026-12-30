@@ -1,4 +1,5 @@
 {
   "branch": "branch",
-  "ref": "ref"
+  "ref": "ref",
+  "skip_ci": true
 }

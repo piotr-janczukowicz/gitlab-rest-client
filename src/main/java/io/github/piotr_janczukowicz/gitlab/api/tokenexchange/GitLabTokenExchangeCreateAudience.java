@@ -8,7 +8,8 @@ public enum GitLabTokenExchangeCreateAudience {
     GITLAB_ARTIFACT_REGISTRY("gitlab-artifact-registry"),
     GITLAB_AUTOFLOW("gitlab-autoflow"),
     GITLAB_REPOSITORIES("gitlab-repositories"),
-    GITLAB_GITREGISTER("gitlab-gitregister");
+    GITLAB_GITREGISTER("gitlab-gitregister"),
+    GITLAB_BENCH_DEV("gitlab-bench-dev");
 
     private static final EnumUtils.ValueIndex<GitLabTokenExchangeCreateAudience> VALUE_INDEX =
             EnumUtils.index(GitLabTokenExchangeCreateAudience.class, GitLabTokenExchangeCreateAudience::value);

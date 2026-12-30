@@ -89,6 +89,15 @@ class GitLabProjectRepositoryFilesApiIntegrationTest {
         run(api -> api.getRaw("group/sub/project", "file_path", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path/raw");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path/raw", "ref");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path/raw", "lfs");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path/raw");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/repository/files/file_path/raw",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test

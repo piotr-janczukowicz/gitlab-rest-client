@@ -67,7 +67,7 @@ public final class GitLabUserWithAdminBuilder {
     private Boolean isAuditor;
     private Long provisionedByGroupId;
     private Long enterpriseGroupId;
-    private String enterpriseGroupAssociatedAt;
+    private Instant enterpriseGroupAssociatedAt;
 
     private GitLabUserWithAdminBuilder() {}
 
@@ -410,7 +410,7 @@ public final class GitLabUserWithAdminBuilder {
         return this;
     }
 
-    public GitLabUserWithAdminBuilder enterpriseGroupAssociatedAt(final String enterpriseGroupAssociatedAt) {
+    public GitLabUserWithAdminBuilder enterpriseGroupAssociatedAt(final Instant enterpriseGroupAssociatedAt) {
         this.enterpriseGroupAssociatedAt = enterpriseGroupAssociatedAt;
         return this;
     }

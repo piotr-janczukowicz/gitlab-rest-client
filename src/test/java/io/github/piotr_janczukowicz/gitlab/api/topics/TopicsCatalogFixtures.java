@@ -18,6 +18,15 @@ public final class TopicsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabTopicsCreatePayload topicsCreatePayload() {
+        return GitLabTopicsCreatePayloadBuilder.builder()
+                .name("name")
+                .title("title")
+                .description("description")
+                .organizationId(3_000_000_000L)
+                .build();
+    }
+
     public static GitLabTopicsListFilter topicsListFilter() {
         return GitLabTopicsListFilterBuilder.builder()
                 .search("search")
@@ -30,6 +39,14 @@ public final class TopicsCatalogFixtures {
         return GitLabTopicsMergePayloadBuilder.builder()
                 .sourceTopicId(3_000_000_000L)
                 .targetTopicId(3_000_000_000L)
+                .build();
+    }
+
+    public static GitLabTopicsUpdatePayload topicsUpdatePayload() {
+        return GitLabTopicsUpdatePayloadBuilder.builder()
+                .name("name")
+                .title("title")
+                .description("description")
                 .build();
     }
 }

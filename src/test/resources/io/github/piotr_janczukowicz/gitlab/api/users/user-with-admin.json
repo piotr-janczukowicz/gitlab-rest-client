@@ -87,5 +87,5 @@
   "is_auditor": true,
   "provisioned_by_group_id": 3000000000,
   "enterprise_group_id": 3000000000,
-  "enterprise_group_associated_at": "enterprise_group_associated_at"
+  "enterprise_group_associated_at": "2026-01-01T00:00:00Z"
 }

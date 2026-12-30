@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
@@ -17,7 +18,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroup;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroupRepositoryStorageMove;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIdentityDetail;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMember;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNamespaceTransferStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNugetPackageMetadata;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNugetPackagesMetadata;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNugetSearchResults;
@@ -52,6 +53,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 
 @UnitTest
 class GitLabGroupApiTest {
@@ -1569,15 +1571,13 @@ class GitLabGroupApiTest {
     }
 
     @Test
-    void deleteSaml_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabIdentityDetail.class, "identity-detail.json")));
+    void deleteSaml_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabIdentityDetail> result = api().deleteSaml("group/sub/project", "uid");
+        api().deleteSaml("group/sub/project", "uid");
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.identityDetail());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/groups/group%2Fsub%2Fproject/saml/uid");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -1591,15 +1591,6 @@ class GitLabGroupApiTest {
         final Throwable thrown = catchThrowable(() -> api().deleteSaml("group/sub/project", "uid"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteSaml_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabIdentityDetail> result = api().deleteSaml("group/sub/project", "uid");
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest
@@ -1759,15 +1750,13 @@ class GitLabGroupApiTest {
     }
 
     @Test
-    void deleteScim_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabIdentityDetail.class, "identity-detail.json")));
+    void deleteScim_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabIdentityDetail> result = api().deleteScim("group/sub/project", "uid");
+        api().deleteScim("group/sub/project", "uid");
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.identityDetail());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/groups/group%2Fsub%2Fproject/scim/uid");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -1781,15 +1770,6 @@ class GitLabGroupApiTest {
         final Throwable thrown = catchThrowable(() -> api().deleteScim("group/sub/project", "uid"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteScim_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabIdentityDetail> result = api().deleteScim("group/sub/project", "uid");
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest
@@ -2485,13 +2465,14 @@ class GitLabGroupApiTest {
     @Test
     void listBillableMembers_shouldReturnTheFirstPage_whenCalledWithTheDefaults() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, "[" + FileUtils.readString(GitLabMember.class, "member.json") + "]"));
+                .thenReturn(response(
+                        200, "[" + FileUtils.readString(GitLabBillableMember.class, "billable-member.json") + "]"));
 
-        final GitLabPage<GitLabMember> page = api().listBillableMembers("group/sub/project");
+        final GitLabPage<GitLabBillableMember> page = api().listBillableMembers("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.member());
+            softly.assertThat(page.items()).containsExactly(GroupsCatalogFixtures.billableMember());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/billable_members");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -2502,14 +2483,15 @@ class GitLabGroupApiTest {
     @Test
     void listBillableMembers_shouldReturnTheFirstPage_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, "[" + FileUtils.readString(GitLabMember.class, "member.json") + "]"));
+                .thenReturn(response(
+                        200, "[" + FileUtils.readString(GitLabBillableMember.class, "billable-member.json") + "]"));
 
-        final GitLabPage<GitLabMember> page =
+        final GitLabPage<GitLabBillableMember> page =
                 api().listBillableMembers("group/sub/project", GroupsCatalogFixtures.groupListBillableMembersFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.member());
+            softly.assertThat(page.items()).containsExactly(GroupsCatalogFixtures.billableMember());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/billable_members");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -2521,14 +2503,15 @@ class GitLabGroupApiTest {
     @Test
     void listBillableMembers_shouldReturnTheFirstPage_whenAPageRequestIsGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, "[" + FileUtils.readString(GitLabMember.class, "member.json") + "]"));
+                .thenReturn(response(
+                        200, "[" + FileUtils.readString(GitLabBillableMember.class, "billable-member.json") + "]"));
 
-        final GitLabPage<GitLabMember> page =
+        final GitLabPage<GitLabBillableMember> page =
                 api().listBillableMembers("group/sub/project", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.member());
+            softly.assertThat(page.items()).containsExactly(GroupsCatalogFixtures.billableMember());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/billable_members");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -2539,16 +2522,17 @@ class GitLabGroupApiTest {
     @Test
     void listBillableMembers_shouldReturnTheFirstPage_whenAFilterAndAPageRequestAreGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, "[" + FileUtils.readString(GitLabMember.class, "member.json") + "]"));
+                .thenReturn(response(
+                        200, "[" + FileUtils.readString(GitLabBillableMember.class, "billable-member.json") + "]"));
 
-        final GitLabPage<GitLabMember> page = api().listBillableMembers(
+        final GitLabPage<GitLabBillableMember> page = api().listBillableMembers(
                         "group/sub/project",
                         GroupsCatalogFixtures.groupListBillableMembersFilter(),
                         GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.member());
+            softly.assertThat(page.items()).containsExactly(GroupsCatalogFixtures.billableMember());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/billable_members");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -3455,15 +3439,13 @@ class GitLabGroupApiTest {
     }
 
     @Test
-    void deleteCluster_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabClusterGroup.class, "cluster-group.json")));
+    void deleteCluster_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabClusterGroup> result = api().deleteCluster("group/sub/project", 3_000_000_000L);
+        api().deleteCluster("group/sub/project", 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(GroupsCatalogFixtures.clusterGroup());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/groups/group%2Fsub%2Fproject/clusters/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -3477,15 +3459,6 @@ class GitLabGroupApiTest {
         final Throwable thrown = catchThrowable(() -> api().deleteCluster("group/sub/project", 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteCluster_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabClusterGroup> result = api().deleteCluster("group/sub/project", 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest
@@ -3556,9 +3529,14 @@ class GitLabGroupApiTest {
 
         final long written = api().getAvatar("group/sub/project", out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
         });
     }
 
@@ -3569,7 +3547,14 @@ class GitLabGroupApiTest {
 
         final Path written = api().getAvatar("group/sub/project", target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
+        });
     }
 
     @ParameterizedTest
@@ -3838,21 +3823,57 @@ class GitLabGroupApiTest {
 
     @Test
     void create_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabGroup.class, "group.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
 
-        final GitLabGroup result =
+        final GitLabGroupDetail result = api().create(GroupsCatalogFixtures.groupCreatePayload());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(GroupsCatalogFixtures.groupDetail());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/groups");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
+        });
+    }
+
+    @Test
+    void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().create(GroupsCatalogFixtures.groupCreatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabGroupApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create((GitLabGroupCreatePayload) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
+
+        final GitLabGroupDetail result =
                 api().create(MultipartFormData.builder().text("field", "value").build());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.group());
+            softly.assertThat(result).isEqualTo(GroupsCatalogFixtures.groupDetail());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/groups");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
         });
     }
 
     @Test
-    void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void createWithForm_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->
@@ -3922,6 +3943,54 @@ class GitLabGroupApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
 
+        final GitLabGroupDetail result = api().update("group/sub/project", GroupsCatalogFixtures.groupUpdatePayload());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(GroupsCatalogFixtures.groupDetail());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/groups/group%2Fsub%2Fproject");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
+        });
+    }
+
+    @Test
+    void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown =
+                catchThrowable(() -> api().update("group/sub/project", GroupsCatalogFixtures.groupUpdatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabGroupApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update("group/sub/project", (GitLabGroupUpdatePayload) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupApi api = api();
+        final GitLabGroupUpdatePayload payload = GroupsCatalogFixtures.groupUpdatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
+
         final GitLabGroupDetail result = api().update(
                         "group/sub/project",
                         MultipartFormData.builder().text("field", "value").build());
@@ -3935,7 +4004,7 @@ class GitLabGroupApiTest {
     }
 
     @Test
-    void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void updateWithForm_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().update(
@@ -3947,7 +4016,7 @@ class GitLabGroupApiTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", " "})
-    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+    void updateWithForm_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
         final GitLabGroupApi api = api();
         final MultipartFormData form =
                 MultipartFormData.builder().text("field", "value").build();
@@ -5005,6 +5074,44 @@ class GitLabGroupApiTest {
         final GitLabGroupApi api = api();
 
         final Throwable thrown = catchThrowable(() -> api.listTransferLocations(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void getTransfer_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(GitLabNamespaceTransferStatus.class, "namespace-transfer-status.json")));
+
+        final GitLabNamespaceTransferStatus result = api().getTransfer("group/sub/project");
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.namespaceTransferStatus());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/transfer");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void getTransfer_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().getTransfer("group/sub/project"));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getTransfer_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabGroupApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getTransfer(value));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
         GitLabApiTestClients.verifyNoRequest(transport);

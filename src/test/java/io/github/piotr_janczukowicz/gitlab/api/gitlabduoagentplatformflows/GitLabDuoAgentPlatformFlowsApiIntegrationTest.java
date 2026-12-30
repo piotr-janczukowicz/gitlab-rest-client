@@ -307,6 +307,13 @@ class GitLabDuoAgentPlatformFlowsApiIntegrationTest {
         run(api -> api.getWorkflowsCapsulesDownload(3_000_000_000L, "capsule_id", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/capsules/capsule_id/download");
+        HTTP.verifyAbsentBody(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/capsules/capsule_id/download");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/ai/duo_workflows/workflows/3000000000/capsules/capsule_id/download",
+                "Accept",
+                "application/x-tar, */*;q=0.1");
     }
 
     @Test
@@ -785,6 +792,15 @@ class GitLabDuoAgentPlatformFlowsApiIntegrationTest {
         run(api -> api.getWorkflowsTraceJsonl(3_000_000_000L, out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/trace.jsonl");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/trace.jsonl", "full");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/trace.jsonl", "thread");
+        HTTP.verifyAbsentBody(GET, "/api/v4/ai/duo_workflows/workflows/3000000000/trace.jsonl");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/ai/duo_workflows/workflows/3000000000/trace.jsonl",
+                "Accept",
+                "application/x-ndjson, */*;q=0.1");
     }
 
     @Test

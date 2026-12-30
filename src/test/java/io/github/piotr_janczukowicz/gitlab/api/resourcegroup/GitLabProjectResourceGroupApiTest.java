@@ -7,8 +7,6 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJobBasic;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
@@ -243,7 +241,7 @@ class GitLabProjectResourceGroupApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.ciJobBasic());
+            softly.assertThat(result).contains(ResourceGroupCatalogFixtures.ciJobBasic());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/resource_groups/key/current_job");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -280,7 +278,7 @@ class GitLabProjectResourceGroupApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciJobBasic());
+            softly.assertThat(page.items()).containsExactly(ResourceGroupCatalogFixtures.ciJobBasic());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/resource_groups/key/upcoming_jobs");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -299,7 +297,7 @@ class GitLabProjectResourceGroupApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.ciJobBasic());
+            softly.assertThat(page.items()).containsExactly(ResourceGroupCatalogFixtures.ciJobBasic());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/resource_groups/key/upcoming_jobs");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");

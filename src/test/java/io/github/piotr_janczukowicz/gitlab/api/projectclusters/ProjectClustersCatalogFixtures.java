@@ -1,33 +1,9 @@
 package io.github.piotr_janczukowicz.gitlab.api.projectclusters;
 
-import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
-import java.time.Instant;
-
 public final class ProjectClustersCatalogFixtures {
 
     private ProjectClustersCatalogFixtures() {
         throw new UnsupportedOperationException("Utility class");
-    }
-
-    public static GitLabClusterProject clusterProject() {
-        return GitLabClusterProjectBuilder.builder()
-                .id(3_000_000_000L)
-                .name("name")
-                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .domain("domain")
-                .enabled(true)
-                .managed(true)
-                .providerType("provider_type")
-                .platformType("platform_type")
-                .environmentScope("environment_scope")
-                .clusterType("cluster_type")
-                .namespacePerEnvironment(true)
-                .user(CommonCatalogFixtures.userBasic())
-                .platformKubernetes(CommonCatalogFixtures.platformKubernetes())
-                .providerGcp(CommonCatalogFixtures.providerGcp())
-                .managementProject(CommonCatalogFixtures.projectIdentity())
-                .project(CommonCatalogFixtures.basicProjectDetails())
-                .build();
     }
 
     public static GitLabProjectClusterUserCreatePayload projectClusterUserCreatePayload() {

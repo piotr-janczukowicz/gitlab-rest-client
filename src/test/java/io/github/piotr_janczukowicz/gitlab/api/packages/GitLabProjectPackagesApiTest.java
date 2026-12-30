@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
@@ -31,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 
 @UnitTest
 class GitLabProjectPackagesApiTest {
@@ -695,9 +697,14 @@ class GitLabProjectPackagesApiTest {
 
         final long written = api().getPackageFilesDownload("group/sub/project", 3_000_000_000L, 3_000_000_000L, out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
         });
     }
 
@@ -709,7 +716,14 @@ class GitLabProjectPackagesApiTest {
 
         final Path written = api().getPackageFilesDownload("group/sub/project", 3_000_000_000L, 3_000_000_000L, target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
+        });
     }
 
     @Test
@@ -812,9 +826,14 @@ class GitLabProjectPackagesApiTest {
 
         final long written = api().getHelmChartsFileNameTgz("group/sub/project", "channel", "file_name", out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
         });
     }
 
@@ -826,7 +845,14 @@ class GitLabProjectPackagesApiTest {
 
         final Path written = api().getHelmChartsFileNameTgz("group/sub/project", "channel", "file_name", target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
+        });
     }
 
     @ParameterizedTest
@@ -1334,221 +1360,6 @@ class GitLabProjectPackagesApiTest {
 
         final Throwable thrown = catchThrowable(
                 () -> api.updateGenericByPath(value, "package_name", "package_version", "path", "file_name", form));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
-        GitLabApiTestClients.verifyNoRequest(transport);
-    }
-
-    @Test
-    void callCargoConfigJson_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        api().callCargoConfigJson("group/sub/project");
-
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertSoftly(softly -> {
-            softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/cargo/config.json");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
-        });
-    }
-
-    @Test
-    void callCargoConfigJson_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
-        when(transport.execute(any())).thenReturn(response(404, null));
-
-        final Throwable thrown = catchThrowable(() -> api().callCargoConfigJson("group/sub/project"));
-
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", " "})
-    void callCargoConfigJson_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
-        final GitLabProjectPackagesApi api = api();
-
-        final Throwable thrown = catchThrowable(() -> api.callCargoConfigJson(value));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
-        GitLabApiTestClients.verifyNoRequest(transport);
-    }
-
-    @Test
-    void getCargoV1_shouldReturnTheText_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, "echo hi"));
-
-        final String text = api().getCargoV1("group/sub/project", "package_name");
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
-        assertSoftly(softly -> {
-            softly.assertThat(text).isEqualTo("echo hi");
-            softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/cargo/1/package_name");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
-        });
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", " "})
-    void getCargoV1_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
-        final GitLabProjectPackagesApi api = api();
-
-        final Throwable thrown = catchThrowable(() -> api.getCargoV1(value, "package_name"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
-        GitLabApiTestClients.verifyNoRequest(transport);
-    }
-
-    @Test
-    void getCargoV2_shouldReturnTheText_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, "echo hi"));
-
-        final String text = api().getCargoV2("group/sub/project", "package_name");
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
-        assertSoftly(softly -> {
-            softly.assertThat(text).isEqualTo("echo hi");
-            softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/cargo/2/package_name");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
-        });
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", " "})
-    void getCargoV2_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
-        final GitLabProjectPackagesApi api = api();
-
-        final Throwable thrown = catchThrowable(() -> api.getCargoV2(value, "package_name"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
-        GitLabApiTestClients.verifyNoRequest(transport);
-    }
-
-    @Test
-    void getCargoV3_shouldReturnTheText_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, "echo hi"));
-
-        final String text = api().getCargoV3("group/sub/project", "first_char", "package_name");
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
-        assertSoftly(softly -> {
-            softly.assertThat(text).isEqualTo("echo hi");
-            softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/cargo/3/first_char/package_name");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
-        });
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", " "})
-    void getCargoV3_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
-        final GitLabProjectPackagesApi api = api();
-
-        final Throwable thrown = catchThrowable(() -> api.getCargoV3(value, "first_char", "package_name"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
-        GitLabApiTestClients.verifyNoRequest(transport);
-    }
-
-    @Test
-    void getCargo_shouldReturnTheText_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, "echo hi"));
-
-        final String text = api().getCargo("group/sub/project", "prefix_1", "prefix_2", "package_name");
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
-        assertSoftly(softly -> {
-            softly.assertThat(text).isEqualTo("echo hi");
-            softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo(
-                            "GET /api/v4/projects/group%2Fsub%2Fproject/packages/cargo/prefix_1/prefix_2/package_name");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
-        });
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", " "})
-    void getCargo_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
-        final GitLabProjectPackagesApi api = api();
-
-        final Throwable thrown = catchThrowable(() -> api.getCargo(value, "prefix_1", "prefix_2", "package_name"));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
-        GitLabApiTestClients.verifyNoRequest(transport);
-    }
-
-    @Test
-    void getCargoDownload_shouldWriteTheBytes_whenResponseIsOk() throws Exception {
-        when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
-        final ByteArrayOutputStream out = new ByteArrayOutputStream();
-
-        final long written = api().getCargoDownload("group/sub/project", "package_name", "package_version", out);
-
-        assertSoftly(softly -> {
-            softly.assertThat(written).isEqualTo(3L);
-            softly.assertThat(out).hasToString("abc");
-        });
-    }
-
-    @Test
-    void getCargoDownload_shouldWriteTheFile_whenTheTargetIsAPath(@TempDir final Path directory) throws Exception {
-        when(transport.stream(any())).thenReturn(HttpStreamResponse.buffered(response(200, "abc")));
-        final Path target = directory.resolve("download.bin");
-
-        final Path written = api().getCargoDownload("group/sub/project", "package_name", "package_version", target);
-
-        assertThat(written).hasContent("abc");
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", " "})
-    void getCargoDownload_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
-        final GitLabProjectPackagesApi api = api();
-        final OutputStream out = OutputStream.nullOutputStream();
-
-        final Throwable thrown =
-                catchThrowable(() -> api.getCargoDownload(value, "package_name", "package_version", out));
-
-        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
-        GitLabApiTestClients.verifyNoRequest(transport);
-    }
-
-    @Test
-    void newCargoApiV1Crate_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        api().newCargoApiV1Crate(
-                        "group/sub/project",
-                        MultipartFormData.builder().text("field", "value").build());
-
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-        assertSoftly(softly -> {
-            softly.assertThat(GitLabApiTestClients.line(request))
-                    .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/packages/cargo/api/v1/crates/new");
-            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("name=\"field\"");
-        });
-    }
-
-    @Test
-    void newCargoApiV1Crate_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
-        when(transport.execute(any())).thenReturn(response(404, null));
-
-        final Throwable thrown = catchThrowable(() -> api().newCargoApiV1Crate(
-                        "group/sub/project",
-                        MultipartFormData.builder().text("field", "value").build()));
-
-        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"", " "})
-    void newCargoApiV1Crate_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
-        final GitLabProjectPackagesApi api = api();
-        final MultipartFormData form =
-                MultipartFormData.builder().text("field", "value").build();
-
-        final Throwable thrown = catchThrowable(() -> api.newCargoApiV1Crate(value, form));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
         GitLabApiTestClients.verifyNoRequest(transport);

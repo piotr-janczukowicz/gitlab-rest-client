@@ -8,7 +8,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabKeysGetVariants;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabSshKey;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabSshKeyWithUser;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
@@ -170,15 +172,13 @@ class GitLabKeysApiTest {
     }
 
     @Test
-    void deleteUsersKey_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabSshKey.class, "ssh-key.json")));
+    void deleteUsersKey_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabSshKey> result = api().deleteUsersKey(3_000_000_000L, 3_000_000_000L);
+        api().deleteUsersKey(3_000_000_000L, 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.sshKey());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/users/3000000000/keys/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -192,15 +192,6 @@ class GitLabKeysApiTest {
         final Throwable thrown = catchThrowable(() -> api().deleteUsersKey(3_000_000_000L, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteUsersKey_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabSshKey> result = api().deleteUsersKey(3_000_000_000L, 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @Test
@@ -535,7 +526,7 @@ class GitLabKeysApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(KeysCatalogFixtures.sshKeyWithUser());
+            softly.assertThat(result).contains(CommonCatalogFixtures.sshKeyWithUser());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/keys/group%2Fsub%2Fproject");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
@@ -564,13 +555,13 @@ class GitLabKeysApiTest {
     @Test
     void get_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabSshKeyWithUser.class, "ssh-key-with-user.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabKeysGetVariants.class, "ssh-key-with-user.json")));
 
-        final GitLabSshKeyWithUser result = api().get(GitLabKeysGetFilter.of("fingerprint"));
+        final GitLabKeysGetVariants result = api().get(GitLabKeysGetFilter.of("fingerprint"));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(KeysCatalogFixtures.sshKeyWithUser());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.sshKeyWithUser());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/keys");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
             softly.assertThat(request.uri()).hasParameter("fingerprint", "fingerprint");
@@ -589,7 +580,7 @@ class GitLabKeysApiTest {
     @Test
     void get_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabSshKeyWithUser.class, "ssh-key-with-user.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabKeysGetVariants.class, "ssh-key-with-user.json")));
 
         api().get(KeysCatalogFixtures.keysGetFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);

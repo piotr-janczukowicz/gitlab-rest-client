@@ -12,6 +12,7 @@ public final class GitLabAiSettingsBuilder {
     private Boolean aiUsageDataCollectionEnabled;
     private GitLabAiSettingsPromptInjectionProtectionLevel promptInjectionProtectionLevel;
     private Boolean webSearchEnabled;
+    private Boolean duoProjectMemoryEnabled;
     private Boolean duoWorkflowFileAttachmentsEnabled;
     private Boolean externalAgentAuditEventContentEnabled;
     private Boolean includeRecommendedAllowed;
@@ -38,6 +39,7 @@ public final class GitLabAiSettingsBuilder {
                 .aiUsageDataCollectionEnabled(from.aiUsageDataCollectionEnabled())
                 .promptInjectionProtectionLevel(from.promptInjectionProtectionLevel())
                 .webSearchEnabled(from.webSearchEnabled())
+                .duoProjectMemoryEnabled(from.duoProjectMemoryEnabled())
                 .duoWorkflowFileAttachmentsEnabled(from.duoWorkflowFileAttachmentsEnabled())
                 .externalAgentAuditEventContentEnabled(from.externalAgentAuditEventContentEnabled())
                 .includeRecommendedAllowed(from.includeRecommendedAllowed())
@@ -82,6 +84,11 @@ public final class GitLabAiSettingsBuilder {
 
     public GitLabAiSettingsBuilder webSearchEnabled(final Boolean webSearchEnabled) {
         this.webSearchEnabled = webSearchEnabled;
+        return this;
+    }
+
+    public GitLabAiSettingsBuilder duoProjectMemoryEnabled(final Boolean duoProjectMemoryEnabled) {
+        this.duoProjectMemoryEnabled = duoProjectMemoryEnabled;
         return this;
     }
 
@@ -136,6 +143,6 @@ public final class GitLabAiSettingsBuilder {
     }
 
     public GitLabAiSettings build() {
-        return new GitLabAiSettings(duoAgentPlatformEnabled, duoWorkflowMcpEnabled, foundationalAgentsDefaultEnabled, aiCatalogRestrictedToGroupHierarchy, aiUsageDataCollectionEnabled, promptInjectionProtectionLevel, webSearchEnabled, duoWorkflowFileAttachmentsEnabled, externalAgentAuditEventContentEnabled, includeRecommendedAllowed, allowAllUnixSockets, allowProjectExtension, requireSandbox, minimumAccessLevelExecute, minimumAccessLevelExecuteAsync, minimumAccessLevelManage, minimumAccessLevelEnableOnProjects);
+        return new GitLabAiSettings(duoAgentPlatformEnabled, duoWorkflowMcpEnabled, foundationalAgentsDefaultEnabled, aiCatalogRestrictedToGroupHierarchy, aiUsageDataCollectionEnabled, promptInjectionProtectionLevel, webSearchEnabled, duoProjectMemoryEnabled, duoWorkflowFileAttachmentsEnabled, externalAgentAuditEventContentEnabled, includeRecommendedAllowed, allowAllUnixSockets, allowProjectExtension, requireSandbox, minimumAccessLevelExecute, minimumAccessLevelExecuteAsync, minimumAccessLevelManage, minimumAccessLevelEnableOnProjects);
     }
 }

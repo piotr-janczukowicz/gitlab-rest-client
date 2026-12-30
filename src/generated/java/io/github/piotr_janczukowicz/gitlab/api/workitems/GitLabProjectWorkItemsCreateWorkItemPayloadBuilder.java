@@ -7,7 +7,7 @@ import java.time.Instant;
 public final class GitLabProjectWorkItemsCreateWorkItemPayloadBuilder {
 
     private String title;
-    private GitLabProjectWorkItemsCreateWorkItemTypeName workItemTypeName;
+    private String workItemTypeName;
     private Long workItemTypeId;
     private Boolean confidential;
     private Instant createdAt;
@@ -36,7 +36,7 @@ public final class GitLabProjectWorkItemsCreateWorkItemPayloadBuilder {
         return this;
     }
 
-    public GitLabProjectWorkItemsCreateWorkItemPayloadBuilder workItemTypeName(final GitLabProjectWorkItemsCreateWorkItemTypeName workItemTypeName) {
+    public GitLabProjectWorkItemsCreateWorkItemPayloadBuilder workItemTypeName(final String workItemTypeName) {
         this.workItemTypeName = workItemTypeName;
         return this;
     }

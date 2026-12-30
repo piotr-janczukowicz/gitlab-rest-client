@@ -5,6 +5,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabJobStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRunnerType;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 public final class RunnersCatalogFixtures {
 
@@ -148,10 +149,32 @@ public final class RunnersCatalogFixtures {
                 .build();
     }
 
+    public static GitLabInstanceRunnersResetAuthenticationTokenInfo instanceRunnersResetAuthenticationTokenInfo() {
+        return GitLabInstanceRunnersResetAuthenticationTokenInfoBuilder.builder()
+                .name("name")
+                .version("version")
+                .revision("revision")
+                .platform("platform")
+                .architecture("architecture")
+                .executor("executor")
+                .features(Map.of("key", "value"))
+                .config(instanceRunnersResetAuthenticationTokenInfoConfig())
+                .labels(Map.of("key", "value"))
+                .build();
+    }
+
+    public static GitLabInstanceRunnersResetAuthenticationTokenInfoConfig
+            instanceRunnersResetAuthenticationTokenInfoConfig() {
+        return GitLabInstanceRunnersResetAuthenticationTokenInfoConfigBuilder.builder()
+                .gpus("gpus")
+                .build();
+    }
+
     public static GitLabInstanceRunnersResetAuthenticationTokenPayload
             instanceRunnersResetAuthenticationTokenPayload() {
         return GitLabInstanceRunnersResetAuthenticationTokenPayloadBuilder.builder()
                 .token("token")
+                .info(instanceRunnersResetAuthenticationTokenInfo())
                 .build();
     }
 
@@ -161,10 +184,31 @@ public final class RunnersCatalogFixtures {
                 .build();
     }
 
+    public static GitLabInstanceRunnersVerifyInfo instanceRunnersVerifyInfo() {
+        return GitLabInstanceRunnersVerifyInfoBuilder.builder()
+                .name("name")
+                .version("version")
+                .revision("revision")
+                .platform("platform")
+                .architecture("architecture")
+                .executor("executor")
+                .features(Map.of("key", "value"))
+                .config(instanceRunnersVerifyInfoConfig())
+                .labels(Map.of("key", "value"))
+                .build();
+    }
+
+    public static GitLabInstanceRunnersVerifyInfoConfig instanceRunnersVerifyInfoConfig() {
+        return GitLabInstanceRunnersVerifyInfoConfigBuilder.builder()
+                .gpus("gpus")
+                .build();
+    }
+
     public static GitLabInstanceRunnersVerifyPayload instanceRunnersVerifyPayload() {
         return GitLabInstanceRunnersVerifyPayloadBuilder.builder()
                 .token("token")
                 .systemId("system_id")
+                .info(instanceRunnersVerifyInfo())
                 .build();
     }
 

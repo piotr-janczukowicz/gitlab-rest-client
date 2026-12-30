@@ -290,15 +290,13 @@ class GitLabGroupLevelVariablesApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabCiVariable.class, "ci-variable.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabCiVariable> result = api().delete("group/sub/project", "key");
+        api().delete("group/sub/project", "key");
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.ciVariable());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/groups/group%2Fsub%2Fproject/variables/key");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -312,15 +310,6 @@ class GitLabGroupLevelVariablesApiTest {
         final Throwable thrown = catchThrowable(() -> api().delete("group/sub/project", "key"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabCiVariable> result = api().delete("group/sub/project", "key");
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest

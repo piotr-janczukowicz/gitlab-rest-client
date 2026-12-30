@@ -15,4 +15,11 @@ class ProjectStarringCatalogFixturesTest {
         assertThat(GitLabProjectStarringListFilterBuilder.builder(fixture).build())
                 .isEqualTo(fixture);
     }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenUserStarsProjectIsCopied() {
+        final GitLabUserStarsProject fixture = ProjectStarringCatalogFixtures.userStarsProject();
+
+        assertThat(GitLabUserStarsProjectBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
 }

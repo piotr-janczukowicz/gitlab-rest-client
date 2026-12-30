@@ -274,6 +274,12 @@ class GitLabInstanceJobsApiIntegrationTest {
         run(api -> api.getArtifacts(3_000_000_000L, out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/jobs/3000000000/artifacts");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/jobs/3000000000/artifacts", "token");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/jobs/3000000000/artifacts", "direct_download");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/jobs/3000000000/artifacts", "download_mode");
+        HTTP.verifyAbsentBody(GET, "/api/v4/jobs/3000000000/artifacts");
+        HTTP.verifyHeader(GET, "/api/v4/jobs/3000000000/artifacts", "Accept", "application/octet-stream, */*;q=0.1");
     }
 
     @Test

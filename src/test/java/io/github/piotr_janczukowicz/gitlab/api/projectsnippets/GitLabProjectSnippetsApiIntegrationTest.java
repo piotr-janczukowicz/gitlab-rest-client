@@ -214,6 +214,11 @@ class GitLabProjectSnippetsApiIntegrationTest {
         assertThat(text).isEqualTo("echo hi");
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/raw");
         HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/raw");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/raw",
+                "Accept",
+                "text/plain, */*;q=0.1");
     }
 
     @Test
@@ -229,6 +234,11 @@ class GitLabProjectSnippetsApiIntegrationTest {
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/files/ref/file_path/raw");
         HTTP.verifyAbsentBody(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/files/ref/file_path/raw");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/files/ref/file_path/raw",
+                "Accept",
+                "text/plain, */*;q=0.1");
     }
 
     @Test

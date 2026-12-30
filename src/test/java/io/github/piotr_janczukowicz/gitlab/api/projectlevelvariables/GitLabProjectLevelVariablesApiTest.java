@@ -312,15 +312,13 @@ class GitLabProjectLevelVariablesApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabCiVariable.class, "ci-variable.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabCiVariable> result = api().delete("group/sub/project", "key");
+        api().delete("group/sub/project", "key");
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.ciVariable());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/variables/key");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -337,25 +335,15 @@ class GitLabProjectLevelVariablesApiTest {
     }
 
     @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabCiVariable> result = api().delete("group/sub/project", "key");
-
-        assertThat(result).isEmpty();
-    }
-
-    @Test
     void delete_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabCiVariable.class, "ci-variable.json")));
+        when(transport.execute(any())).thenReturn(response(204, null));
 
         api().delete(
                         "group/sub/project",
                         "key",
                         ProjectLevelVariablesCatalogFixtures.projectLevelVariablesDeleteFilter());
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertThat(request.uri()).hasParameter("filter[environment_scope]", "filter[environment_scope]");
     }
 

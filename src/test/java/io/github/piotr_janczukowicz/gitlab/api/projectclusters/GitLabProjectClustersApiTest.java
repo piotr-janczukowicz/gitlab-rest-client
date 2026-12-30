@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCluster;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabClusterProject;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
@@ -118,7 +119,7 @@ class GitLabProjectClustersApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(ProjectClustersCatalogFixtures.clusterProject());
+            softly.assertThat(result).contains(CommonCatalogFixtures.clusterProject());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/clusters/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -157,7 +158,7 @@ class GitLabProjectClustersApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ProjectClustersCatalogFixtures.clusterProject());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.clusterProject());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/clusters/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
@@ -209,7 +210,7 @@ class GitLabProjectClustersApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ProjectClustersCatalogFixtures.clusterProject());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.clusterProject());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject/clusters/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -237,15 +238,13 @@ class GitLabProjectClustersApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabClusterProject.class, "cluster-project.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabClusterProject> result = api().delete("group/sub/project", 3_000_000_000L);
+        api().delete("group/sub/project", 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(ProjectClustersCatalogFixtures.clusterProject());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/clusters/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -259,15 +258,6 @@ class GitLabProjectClustersApiTest {
         final Throwable thrown = catchThrowable(() -> api().delete("group/sub/project", 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabClusterProject> result = api().delete("group/sub/project", 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest
@@ -291,7 +281,7 @@ class GitLabProjectClustersApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ProjectClustersCatalogFixtures.clusterProject());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.clusterProject());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/clusters/user");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");

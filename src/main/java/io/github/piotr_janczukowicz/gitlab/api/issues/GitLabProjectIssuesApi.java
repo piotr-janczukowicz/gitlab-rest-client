@@ -4,6 +4,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIssuableTimeStats;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequest;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserAgentDetail;
@@ -57,6 +58,8 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
     private static final PathTemplate UPDATE_METRIC_IMAGE =
             PathTemplate.of("/projects/{id}/issues/{issue_iid}/metric_images/{metric_image_id}");
     private static final JsonType<List<GitLabIssue>> ISSUE_LIST_TYPE = JsonTypes.listOf(GitLabIssue.class);
+    private static final JsonType<List<GitLabMergeRequest>> MERGE_REQUEST_LIST_TYPE =
+            JsonTypes.listOf(GitLabMergeRequest.class);
     private static final JsonType<List<GitLabMergeRequestBasic>> MERGE_REQUEST_BASIC_LIST_TYPE =
             JsonTypes.listOf(GitLabMergeRequestBasic.class);
     private static final JsonType<List<GitLabUserBasic>> USER_BASIC_LIST_TYPE = JsonTypes.listOf(GitLabUserBasic.class);
@@ -428,10 +431,9 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public List<GitLabMergeRequestBasic> listRelatedMergeRequests(final String id, final long issueIid)
-            throws IOException {
+    public List<GitLabMergeRequest> listRelatedMergeRequests(final String id, final long issueIid) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(get(LIST_RELATED_MERGE_REQUESTS, id, issueIid), MERGE_REQUEST_BASIC_LIST_TYPE);
+        return caller.fetch(get(LIST_RELATED_MERGE_REQUESTS, id, issueIid), MERGE_REQUEST_LIST_TYPE);
     }
 
     /**
@@ -577,15 +579,12 @@ public final class GitLabProjectIssuesApi extends GitLabResourceApi {
      * @param id the id
      * @param issueIid the issue iid
      * @param metricImageId the metric image id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabIssuableMetricImage> deleteMetricImage(
-            final String id, final long issueIid, final long metricImageId) throws IOException {
+    public void deleteMetricImage(final String id, final long issueIid, final long metricImageId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(
-                delete(UPDATE_METRIC_IMAGE, id, issueIid, metricImageId), GitLabIssuableMetricImage.class);
+        caller.send(delete(UPDATE_METRIC_IMAGE, id, issueIid, metricImageId));
     }
 }

@@ -26,6 +26,7 @@ public final class MobilePushSubscriptionsCatalogFixtures {
                 .appVersion("app_version")
                 .locale("locale")
                 .payloadMode(GitLabMobilePushSubscriptionsCreatePayloadMode.FULL)
+                .kind(GitLabMobilePushSubscriptionsCreateKind.ALERT)
                 .contentKey("content_key")
                 .build();
     }

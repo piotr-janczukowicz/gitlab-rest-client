@@ -22,6 +22,10 @@ public final class GitLabApplicationSettingOtherAdditionalBuilder {
     private String vulnerabilitySeverityOverridePerMinuteLimit;
     private String vulnerabilitySeverityOverridePerHourLimit;
     private String thirdPartyAgentsDirectAccessLimit;
+    private String mldsa44Ed25519KeyRestriction;
+    private String workItemLinkCreateLimit;
+    private String dependencyFirewallCacheEvaluationLimit;
+    private String dependencyFirewallEvaluationLimit;
 
     private GitLabApplicationSettingOtherAdditionalBuilder() {}
 
@@ -47,7 +51,11 @@ public final class GitLabApplicationSettingOtherAdditionalBuilder {
                 .vulnerabilityBulkDismissPerHourLimit(from.vulnerabilityBulkDismissPerHourLimit())
                 .vulnerabilitySeverityOverridePerMinuteLimit(from.vulnerabilitySeverityOverridePerMinuteLimit())
                 .vulnerabilitySeverityOverridePerHourLimit(from.vulnerabilitySeverityOverridePerHourLimit())
-                .thirdPartyAgentsDirectAccessLimit(from.thirdPartyAgentsDirectAccessLimit());
+                .thirdPartyAgentsDirectAccessLimit(from.thirdPartyAgentsDirectAccessLimit())
+                .mldsa44Ed25519KeyRestriction(from.mldsa44Ed25519KeyRestriction())
+                .workItemLinkCreateLimit(from.workItemLinkCreateLimit())
+                .dependencyFirewallCacheEvaluationLimit(from.dependencyFirewallCacheEvaluationLimit())
+                .dependencyFirewallEvaluationLimit(from.dependencyFirewallEvaluationLimit());
     }
 
     public GitLabApplicationSettingOtherAdditionalBuilder repositoryReadRequestLimit(final Integer repositoryReadRequestLimit) {
@@ -135,7 +143,27 @@ public final class GitLabApplicationSettingOtherAdditionalBuilder {
         return this;
     }
 
+    public GitLabApplicationSettingOtherAdditionalBuilder mldsa44Ed25519KeyRestriction(final String mldsa44Ed25519KeyRestriction) {
+        this.mldsa44Ed25519KeyRestriction = mldsa44Ed25519KeyRestriction;
+        return this;
+    }
+
+    public GitLabApplicationSettingOtherAdditionalBuilder workItemLinkCreateLimit(final String workItemLinkCreateLimit) {
+        this.workItemLinkCreateLimit = workItemLinkCreateLimit;
+        return this;
+    }
+
+    public GitLabApplicationSettingOtherAdditionalBuilder dependencyFirewallCacheEvaluationLimit(final String dependencyFirewallCacheEvaluationLimit) {
+        this.dependencyFirewallCacheEvaluationLimit = dependencyFirewallCacheEvaluationLimit;
+        return this;
+    }
+
+    public GitLabApplicationSettingOtherAdditionalBuilder dependencyFirewallEvaluationLimit(final String dependencyFirewallEvaluationLimit) {
+        this.dependencyFirewallEvaluationLimit = dependencyFirewallEvaluationLimit;
+        return this;
+    }
+
     public GitLabApplicationSettingOtherAdditional build() {
-        return new GitLabApplicationSettingOtherAdditional(repositoryReadRequestLimit, repositoryReadRequestLimitUnauthenticated, repositoryReadRequestLimitUnauthenticatedPerNamespace, participantWalkSecondsLimit, aiGovernanceEnabled, aiAuditEventsStorageEnabled, aiGovernanceDapDashboardEnabled, aiGovernanceExternalAgentsDashboardEnabled, aiGovernanceMcpAuditingEnabled, valueStreamStageMetricsLimit, bitbucketServerImportLimit, giteaImportLimit, vulnerabilityBulkDismissPerMinuteLimit, vulnerabilityBulkDismissPerHourLimit, vulnerabilitySeverityOverridePerMinuteLimit, vulnerabilitySeverityOverridePerHourLimit, thirdPartyAgentsDirectAccessLimit);
+        return new GitLabApplicationSettingOtherAdditional(repositoryReadRequestLimit, repositoryReadRequestLimitUnauthenticated, repositoryReadRequestLimitUnauthenticatedPerNamespace, participantWalkSecondsLimit, aiGovernanceEnabled, aiAuditEventsStorageEnabled, aiGovernanceDapDashboardEnabled, aiGovernanceExternalAgentsDashboardEnabled, aiGovernanceMcpAuditingEnabled, valueStreamStageMetricsLimit, bitbucketServerImportLimit, giteaImportLimit, vulnerabilityBulkDismissPerMinuteLimit, vulnerabilityBulkDismissPerHourLimit, vulnerabilitySeverityOverridePerMinuteLimit, vulnerabilitySeverityOverridePerHourLimit, thirdPartyAgentsDirectAccessLimit, mldsa44Ed25519KeyRestriction, workItemLinkCreateLimit, dependencyFirewallCacheEvaluationLimit, dependencyFirewallEvaluationLimit);
     }
 }

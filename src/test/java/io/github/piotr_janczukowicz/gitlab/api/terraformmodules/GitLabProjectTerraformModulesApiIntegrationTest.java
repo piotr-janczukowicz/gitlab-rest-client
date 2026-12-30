@@ -199,6 +199,7 @@ class GitLabProjectTerraformModulesApiIntegrationTest {
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
         HTTP.verifyRequested(GET, "/redirected.bin");
+        HTTP.verifyHeader(GET, "/redirected.bin", "Accept", "*/*");
     }
 
     @Test
@@ -255,6 +256,17 @@ class GitLabProjectTerraformModulesApiIntegrationTest {
         run(api -> api.getV1File("module_namespace", "module_name", "module_system", "module_version", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(
+                GET,
+                "/api/v4/packages/terraform/modules/v1/module_namespace/module_name/module_system/module_version/file");
+        HTTP.verifyAbsentBody(
+                GET,
+                "/api/v4/packages/terraform/modules/v1/module_namespace/module_name/module_system/module_version/file");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/packages/terraform/modules/v1/module_namespace/module_name/module_system/module_version/file",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test

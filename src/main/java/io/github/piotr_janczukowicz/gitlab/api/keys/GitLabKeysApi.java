@@ -3,7 +3,9 @@ package io.github.piotr_janczukowicz.gitlab.api.keys;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabKeysGetVariants;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabSshKey;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabSshKeyWithUser;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
@@ -105,12 +107,11 @@ public final class GitLabKeysApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param keyId the key id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabSshKey> deleteUsersKey(final long id, final long keyId) throws IOException {
-        return caller.fetchOptional(delete(GET_USERS_KEY, id, keyId), GitLabSshKey.class);
+    public void deleteUsersKey(final long id, final long keyId) throws IOException {
+        caller.send(delete(GET_USERS_KEY, id, keyId));
     }
 
     /**
@@ -290,8 +291,8 @@ public final class GitLabKeysApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabSshKeyWithUser get(final GitLabKeysGetFilter filter) throws IOException {
+    public GitLabKeysGetVariants get(final GitLabKeysGetFilter filter) throws IOException {
         requireNonNull(filter, "filter");
-        return caller.fetch(get(GET).withQuery(filter.toQueryParameters()), GitLabSshKeyWithUser.class);
+        return caller.fetch(get(GET).withQuery(filter.toQueryParameters()), GitLabKeysGetVariants.class);
     }
 }

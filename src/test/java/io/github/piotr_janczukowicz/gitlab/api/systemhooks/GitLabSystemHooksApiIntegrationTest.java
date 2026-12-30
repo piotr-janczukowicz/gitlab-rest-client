@@ -287,15 +287,11 @@ class GitLabSystemHooksApiIntegrationTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/hooks/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabSystemHook.class, "system-hook.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/hooks/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabSystemHook> result = call(api -> api.delete(3_000_000_000L));
+        run(api -> api.delete(3_000_000_000L));
 
-        assertThat(result).contains(SystemHooksCatalogFixtures.systemHook());
         HTTP.verifyRequested(DELETE, "/api/v4/hooks/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/hooks/3000000000");
     }
@@ -303,22 +299,11 @@ class GitLabSystemHooksApiIntegrationTest {
     @Test
     void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/hooks/3000000000", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabSystemHooksApi, Object> request = api -> api.delete(3_000_000_000L);
+        final IoConsumer<GitLabSystemHooksApi> request = api -> api.delete(3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/hooks/3000000000");
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/hooks/3000000000", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabSystemHook> result = call(api -> api.delete(3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/hooks/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/hooks/3000000000");
     }
 }

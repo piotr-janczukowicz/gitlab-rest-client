@@ -35,4 +35,5 @@ public record GitLabUserProfile(
         @Nullable Integer following,
         @Nullable Boolean isFollowed,
         @Nullable String localTime,
-        @Nullable String bioHtml) {}
+        @Nullable String bioHtml,
+        @Nullable String localTimeIso8601) {}

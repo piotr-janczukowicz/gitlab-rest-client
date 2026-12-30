@@ -48,6 +48,8 @@ class GitLabGroupPlaceholderReassignmentsApiIntegrationTest {
         assertThat(text).isEqualTo("echo hi");
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/placeholder_reassignments");
         HTTP.verifyAbsentBody(GET, "/api/v4/groups/group%2Fsub%2Fproject/placeholder_reassignments");
+        HTTP.verifyHeader(
+                GET, "/api/v4/groups/group%2Fsub%2Fproject/placeholder_reassignments", "Accept", "text/csv, */*;q=0.1");
     }
 
     @Test

@@ -9,10 +9,10 @@ public record GitLabSettingsUpdateExternal(
         @Nullable String externalAuthClientKey,
         @Nullable String externalAuthClientKeyPass,
         @Nullable String externalAuthorizationServiceDefaultLabel,
-        @Nullable String externalAuthorizationServiceEnabled,
-        @Nullable String externalAuthorizationServiceTimeout,
+        @Nullable Boolean externalAuthorizationServiceEnabled,
+        @Nullable Double externalAuthorizationServiceTimeout,
         @Nullable String externalAuthorizationServiceUrl,
-        @Nullable String externalPipelineValidationServiceTimeout,
+        @Nullable Integer externalPipelineValidationServiceTimeout,
         @Nullable String externalPipelineValidationServiceToken,
         @Nullable String externalPipelineValidationServiceUrl) {
     /**

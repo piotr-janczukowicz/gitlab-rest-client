@@ -13,6 +13,8 @@ import java.io.OutputStream;
 import java.nio.file.Path;
 
 public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
+    private static final String PARAM_ACCEPT = "Accept";
+    private static final String ACCEPT_APPLICATION_OCTET_STREAM = "application/octet-stream, */*;q=0.1";
     private static final String PARAM_FILENAME = "fileName";
     private static final String PARAM_ID = "id";
     private static final String PARAM_OUT = "out";
@@ -49,7 +51,8 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(fileName, PARAM_FILENAME);
         requireNonNull(out, PARAM_OUT);
-        return caller.download(get(GET, id, fileName.value()), out);
+        return caller.download(
+                get(GET, id, fileName.value()).withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM), out);
     }
 
     /**
@@ -69,7 +72,8 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(fileName, PARAM_FILENAME);
         requireNonNull(target, PARAM_TARGET);
-        return caller.download(get(GET, id, fileName.value()), target);
+        return caller.download(
+                get(GET, id, fileName.value()).withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM), target);
     }
 
     /**
@@ -88,7 +92,8 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(fileName, PARAM_FILENAME);
         requireNonNull(out, PARAM_OUT);
-        return caller.download(get(GET_QUICK_MARSHAL48, id, fileName), out);
+        return caller.download(
+                get(GET_QUICK_MARSHAL48, id, fileName).withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM), out);
     }
 
     /**
@@ -107,7 +112,9 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(fileName, PARAM_FILENAME);
         requireNonNull(target, PARAM_TARGET);
-        return caller.download(get(GET_QUICK_MARSHAL48, id, fileName), target);
+        return caller.download(
+                get(GET_QUICK_MARSHAL48, id, fileName).withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                target);
     }
 
     /**
@@ -126,7 +133,8 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(fileName, PARAM_FILENAME);
         requireNonNull(out, PARAM_OUT);
-        return caller.download(get(GET_GEM, id, fileName), out);
+        return caller.download(
+                get(GET_GEM, id, fileName).withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM), out);
     }
 
     /**
@@ -145,7 +153,8 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(fileName, PARAM_FILENAME);
         requireNonNull(target, PARAM_TARGET);
-        return caller.download(get(GET_GEM, id, fileName), target);
+        return caller.download(
+                get(GET_GEM, id, fileName).withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM), target);
     }
 
     /**
@@ -225,7 +234,11 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(out, PARAM_OUT);
-        return caller.download(get(GET_API_V1_DEPENDENCIES, id).withQuery(filter.toQueryParameters()), out);
+        return caller.download(
+                get(GET_API_V1_DEPENDENCIES, id)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                out);
     }
 
     /**
@@ -246,6 +259,10 @@ public final class GitLabProjectRubyGemsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, "filter");
         requireNonNull(target, PARAM_TARGET);
-        return caller.download(get(GET_API_V1_DEPENDENCIES, id).withQuery(filter.toQueryParameters()), target);
+        return caller.download(
+                get(GET_API_V1_DEPENDENCIES, id)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                target);
     }
 }

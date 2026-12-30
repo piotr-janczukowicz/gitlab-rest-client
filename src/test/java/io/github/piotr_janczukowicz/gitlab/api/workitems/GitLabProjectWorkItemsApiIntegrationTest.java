@@ -13,6 +13,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAwardEmoji;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDiscussion;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNote;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabResourceLabelEvent;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
@@ -752,6 +753,66 @@ class GitLabProjectWorkItemsApiIntegrationTest {
                         WorkItemsCatalogFixtures.workItemsFeaturesClosingMergeRequest());
         HTTP.verifyRequested(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/-/work_items/3000000000/closing_merge_requests", 2);
+    }
+
+    @Test
+    void listWorkItemsResourceLabelEvents_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events",
+                GitLabApiStubSupport.okJson(
+                                "[" + FileUtils.readString(GitLabResourceLabelEvent.class, "resource-label-event.json")
+                                        + "]")
+                        .header(
+                                "Link",
+                                "<" + base
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events?page=2>; rel=\"next\""),
+                GitLabApiStubSupport.okJson(
+                        "[" + FileUtils.readString(GitLabResourceLabelEvent.class, "resource-label-event.json") + "]"));
+
+        final List<GitLabResourceLabelEvent> items =
+                call(api -> api.listWorkItemsResourceLabelEvents("group/sub/project", 3_000_000_000L)
+                        .all());
+
+        assertThat(items)
+                .containsExactly(
+                        CommonCatalogFixtures.resourceLabelEvent(), CommonCatalogFixtures.resourceLabelEvent());
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events", 2);
+    }
+
+    @Test
+    void getWorkItemsResourceLabelEvent_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events/3000000000",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabResourceLabelEvent.class, "resource-label-event.json")));
+
+        final Optional<GitLabResourceLabelEvent> result =
+                call(api -> api.getWorkItemsResourceLabelEvent("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+
+        assertThat(result).contains(CommonCatalogFixtures.resourceLabelEvent());
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events/3000000000");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events/3000000000");
+    }
+
+    @Test
+    void getWorkItemsResourceLabelEvent_shouldAnswerNotFound_whenResponseIsNotFound() throws Exception {
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events/3000000000",
+                GitLabApiStubSupport.notFound());
+
+        final Optional<GitLabResourceLabelEvent> result =
+                call(api -> api.getWorkItemsResourceLabelEvent("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+
+        assertThat(result).isEmpty();
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/-/work_items/3000000000/resource_label_events/3000000000");
     }
 
     @Test

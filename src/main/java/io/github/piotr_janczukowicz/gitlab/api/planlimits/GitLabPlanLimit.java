@@ -6,8 +6,10 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabPlanLimit(
+        @Nullable Integer aiProjectMemoriesPerUser,
         @Nullable Long cargoMaxFileSize,
         @Nullable Integer ciInstanceLevelVariables,
+        @Nullable Integer ciPipelineInputsCount,
         @Nullable Long ciPipelineSize,
         @Nullable Integer ciPipelineVariablesCount,
         @Nullable Long ciVariableValueSize,
@@ -23,11 +25,14 @@ public record GitLabPlanLimit(
         @Nullable Integer ciRegisteredGroupRunners,
         @Nullable Integer ciRegisteredProjectRunners,
         @Nullable Long conanMaxFileSize,
+        @Nullable Integer dapConcurrentSessions,
         @Nullable Integer dotenvVariables,
         @Nullable Long dotenvSize,
         @Nullable Integer draftNotesPerMergeRequest,
         @Nullable Integer enforcementLimit,
         @Nullable Long genericPackagesMaxFileSize,
+        @Nullable Integer gitEgressBytesPerMonth,
+        @Nullable GitLabPlanLimitGitEgressLimitMode gitEgressLimitMode,
         @Nullable Long helmMaxFileSize,
 
         @Nullable Map<String, Object> limitsHistory,

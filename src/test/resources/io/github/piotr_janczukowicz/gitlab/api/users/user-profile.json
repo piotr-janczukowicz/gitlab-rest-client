@@ -31,5 +31,6 @@
   "following": 1,
   "is_followed": true,
   "local_time": "local_time",
-  "bio_html": "My <em>bio</em>."
+  "bio_html": "My <em>bio</em>.",
+  "local_time_iso8601": "local_time_iso8601"
 }

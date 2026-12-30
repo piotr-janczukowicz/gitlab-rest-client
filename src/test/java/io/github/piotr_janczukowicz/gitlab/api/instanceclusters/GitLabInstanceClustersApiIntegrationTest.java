@@ -9,12 +9,14 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCluster;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabClusterProject;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
@@ -32,6 +34,12 @@ class GitLabInstanceClustersApiIntegrationTest {
     private static <R> R call(final IoFunction<GitLabInstanceClustersApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
             return request.apply(new GitLabInstanceClustersApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabInstanceClustersApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabInstanceClustersApi(GitLabCaller.of(client)));
         }
     }
 
@@ -78,12 +86,12 @@ class GitLabInstanceClustersApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/admin/clusters/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCluster.class, "cluster.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabClusterProject.class, "cluster-project.json")));
 
-        final GitLabCluster result = call(
+        final GitLabClusterProject result = call(
                 api -> api.update(3_000_000_000L, InstanceClustersCatalogFixtures.instanceClustersUpdatePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.cluster());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.clusterProject());
         HTTP.verifyRequested(PUT, "/api/v4/admin/clusters/3000000000");
         HTTP.verifyBody(
                 PUT,
@@ -109,11 +117,11 @@ class GitLabInstanceClustersApiIntegrationTest {
         HTTP.stub(
                 PUT,
                 "/api/v4/admin/clusters/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCluster.class, "cluster.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabClusterProject.class, "cluster-project.json")));
 
-        final GitLabCluster result = call(api -> api.update(3_000_000_000L));
+        final GitLabClusterProject result = call(api -> api.update(3_000_000_000L));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.cluster());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.clusterProject());
         HTTP.verifyRequested(PUT, "/api/v4/admin/clusters/3000000000");
         HTTP.verifyAbsentBody(PUT, "/api/v4/admin/clusters/3000000000");
     }
@@ -130,15 +138,11 @@ class GitLabInstanceClustersApiIntegrationTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/admin/clusters/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCluster.class, "cluster.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/admin/clusters/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabCluster> result = call(api -> api.delete(3_000_000_000L));
+        run(api -> api.delete(3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.cluster());
         HTTP.verifyRequested(DELETE, "/api/v4/admin/clusters/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/admin/clusters/3000000000");
     }
@@ -146,23 +150,12 @@ class GitLabInstanceClustersApiIntegrationTest {
     @Test
     void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/admin/clusters/3000000000", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabInstanceClustersApi, Object> request = api -> api.delete(3_000_000_000L);
+        final IoConsumer<GitLabInstanceClustersApi> request = api -> api.delete(3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/admin/clusters/3000000000");
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/admin/clusters/3000000000", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabCluster> result = call(api -> api.delete(3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/admin/clusters/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/admin/clusters/3000000000");
     }
 
     @Test

@@ -5,11 +5,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJob;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJobBasic;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectJobsPlayVariants;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
@@ -30,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 
 @UnitTest
 class GitLabProjectJobsApiTest {
@@ -324,6 +326,7 @@ class GitLabProjectJobsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/jobs/3000000000/trace");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(request.headers().get("Accept")).contains("text/plain, */*;q=0.1");
         });
     }
 
@@ -559,14 +562,14 @@ class GitLabProjectJobsApiTest {
     @Test
     void play_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabCiJobBasic.class, "ci-job-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabProjectJobsPlayVariants.class, "ci-job.json")));
 
-        final GitLabCiJobBasic result =
+        final GitLabProjectJobsPlayVariants result =
                 api().play("group/sub/project", 3_000_000_000L, JobsCatalogFixtures.projectJobsPlayPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.ciJobBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.ciJob());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/jobs/3000000000/play");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"job_variables_attributes\":");
@@ -609,13 +612,13 @@ class GitLabProjectJobsApiTest {
     @Test
     void playWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabCiJobBasic.class, "ci-job-basic.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabProjectJobsPlayVariants.class, "ci-job.json")));
 
-        final GitLabCiJobBasic result = api().play("group/sub/project", 3_000_000_000L);
+        final GitLabProjectJobsPlayVariants result = api().play("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.ciJobBasic());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.ciJob());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/jobs/3000000000/play");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -650,9 +653,14 @@ class GitLabProjectJobsApiTest {
         final long written = api().getArtifactsDownload(
                         "group/sub/project", "ref_name", GitLabProjectJobsGetArtifactsDownloadFilter.of("job"), out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
         });
     }
 
@@ -664,7 +672,14 @@ class GitLabProjectJobsApiTest {
         final Path written = api().getArtifactsDownload(
                         "group/sub/project", "ref_name", GitLabProjectJobsGetArtifactsDownloadFilter.of("job"), target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
+        });
     }
 
     @Test

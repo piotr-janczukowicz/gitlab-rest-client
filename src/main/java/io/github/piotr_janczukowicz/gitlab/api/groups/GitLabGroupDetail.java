@@ -45,7 +45,6 @@ public record GitLabGroupDetail(
         @Nullable Boolean requestAccessEnabled,
         @Nullable String fullName,
         @Nullable String fullPath,
-
         @Nullable Instant createdAt,
         @Nullable Long parentId,
         @Nullable Long organizationId,
@@ -53,7 +52,6 @@ public record GitLabGroupDetail(
         @Nullable Long maxArtifactsSize,
         @Nullable List<GitLabCustomAttribute> customAttributes,
         @Nullable GitLabGroupDetailStatistics statistics,
-
         @Nullable LocalDate markedForDeletionOn,
         @Nullable GitLabNamespaceRootStorageStatistics rootStorageStatistics,
         @Nullable String ldapCn,
@@ -98,6 +96,14 @@ public record GitLabGroupDetail(
         @Nullable GitLabAiSettings aiSettings,
         @Nullable Boolean duoRemoteFlowsEnabled,
         @Nullable Boolean lockDuoRemoteFlowsEnabled,
+        @Nullable Boolean aiGovernanceEnabled,
+        @Nullable Boolean lockAiGovernanceEnabled,
+        @Nullable Boolean aiGovernanceDapDashboardEnabled,
+        @Nullable Boolean lockAiGovernanceDapDashboardEnabled,
+        @Nullable Boolean aiGovernanceExternalAgentsDashboardEnabled,
+        @Nullable Boolean lockAiGovernanceExternalAgentsDashboardEnabled,
+        @Nullable Boolean aiGovernanceMcpAuditingEnabled,
+        @Nullable Boolean lockAiGovernanceMcpAuditingEnabled,
         @Nullable Boolean membershipLock,
         @Nullable String ipRestrictionRanges,
         @Nullable String allowedEmailDomainsList,
@@ -158,8 +164,15 @@ public record GitLabGroupDetail(
                 + preventForkingOutsideGroup + ", serviceAccessTokensExpirationEnforced="
                 + serviceAccessTokensExpirationEnforced + ", experimentFeaturesEnabled=" + experimentFeaturesEnabled
                 + ", aiSettings=" + aiSettings + ", duoRemoteFlowsEnabled=" + duoRemoteFlowsEnabled
-                + ", lockDuoRemoteFlowsEnabled=" + lockDuoRemoteFlowsEnabled + ", membershipLock=" + membershipLock
-                + ", ipRestrictionRanges=" + ipRestrictionRanges + ", allowedEmailDomainsList="
+                + ", lockDuoRemoteFlowsEnabled=" + lockDuoRemoteFlowsEnabled + ", aiGovernanceEnabled="
+                + aiGovernanceEnabled + ", lockAiGovernanceEnabled=" + lockAiGovernanceEnabled
+                + ", aiGovernanceDapDashboardEnabled=" + aiGovernanceDapDashboardEnabled
+                + ", lockAiGovernanceDapDashboardEnabled=" + lockAiGovernanceDapDashboardEnabled
+                + ", aiGovernanceExternalAgentsDashboardEnabled=" + aiGovernanceExternalAgentsDashboardEnabled
+                + ", lockAiGovernanceExternalAgentsDashboardEnabled=" + lockAiGovernanceExternalAgentsDashboardEnabled
+                + ", aiGovernanceMcpAuditingEnabled=" + aiGovernanceMcpAuditingEnabled
+                + ", lockAiGovernanceMcpAuditingEnabled=" + lockAiGovernanceMcpAuditingEnabled + ", membershipLock="
+                + membershipLock + ", ipRestrictionRanges=" + ipRestrictionRanges + ", allowedEmailDomainsList="
                 + allowedEmailDomainsList + ", onlyAllowMergeIfPipelineSucceeds=" + onlyAllowMergeIfPipelineSucceeds
                 + ", allowMergeOnSkippedPipeline=" + allowMergeOnSkippedPipeline
                 + ", onlyAllowMergeIfAllDiscussionsAreResolved=" + onlyAllowMergeIfAllDiscussionsAreResolved

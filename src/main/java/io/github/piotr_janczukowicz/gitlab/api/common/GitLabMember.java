@@ -19,10 +19,8 @@ public record GitLabMember(
         @Nullable List<GitLabCustomAttribute> customAttributes,
         @Nullable String webUrl,
         @Nullable GitLabAccessLevel accessLevel,
-
         @Nullable Instant createdAt,
         @Nullable GitLabUserBasic createdBy,
-
         @Nullable LocalDate expiresAt,
         @Nullable Boolean twoFactorEnabled,
         @Nullable GitLabIdentity groupSamlIdentity,

@@ -287,7 +287,10 @@ public final class GitLabProjectDebianPackagesApi extends GitLabResourceApi {
         requireNotBlank(packageVersion, "packageVersion");
         requireNotBlank(fileName, PARAM_FILENAME);
         requireNonNull(out, "out");
-        return caller.download(get(GET_POOL, id, distribution, letter, packageName, packageVersion, fileName), out);
+        return caller.download(
+                get(GET_POOL, id, distribution, letter, packageName, packageVersion, fileName)
+                        .withHeader("Accept", "application/octet-stream, */*;q=0.1"),
+                out);
     }
 
     /**
@@ -324,7 +327,10 @@ public final class GitLabProjectDebianPackagesApi extends GitLabResourceApi {
         requireNotBlank(packageVersion, "packageVersion");
         requireNotBlank(fileName, PARAM_FILENAME);
         requireNonNull(target, "target");
-        return caller.download(get(GET_POOL, id, distribution, letter, packageName, packageVersion, fileName), target);
+        return caller.download(
+                get(GET_POOL, id, distribution, letter, packageName, packageVersion, fileName)
+                        .withHeader("Accept", "application/octet-stream, */*;q=0.1"),
+                target);
     }
 
     /**

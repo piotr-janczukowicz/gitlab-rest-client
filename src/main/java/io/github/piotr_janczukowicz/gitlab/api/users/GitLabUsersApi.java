@@ -167,6 +167,20 @@ public final class GitLabUsersApi extends GitLabResourceApi {
     /**
      * Create ({@code POST /users}).
      *
+     * @param payload the request body
+     * @return the resource
+     * @throws NullPointerException if {@code payload} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabUserWithAdmin create(final GitLabUsersCreatePayload payload) throws IOException {
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(post(LIST), payload), GitLabUserWithAdmin.class);
+    }
+
+    /**
+     * Create ({@code POST /users}).
+     *
      * @param form the form to send
      * @return the resource
      * @throws NullPointerException if {@code form} is {@code null}
@@ -209,6 +223,21 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      * Update ({@code PUT /users/{id}}).
      *
      * @param id the id
+     * @param payload the request body
+     * @return the resource
+     * @throws NullPointerException if {@code payload} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabUserWithAdmin update(final long id, final GitLabUsersUpdatePayload payload) throws IOException {
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(put(GET, id), payload), GitLabUserWithAdmin.class);
+    }
+
+    /**
+     * Update ({@code PUT /users/{id}}).
+     *
+     * @param id the id
      * @param form the form to send
      * @return the resource
      * @throws NullPointerException if {@code form} is {@code null}
@@ -236,12 +265,11 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      * Delete ({@code DELETE /users/{id}}).
      *
      * @param id the id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabEmail> delete(final long id) throws IOException {
-        return delete(id, GitLabUsersDeleteFilter.empty());
+    public void delete(final long id) throws IOException {
+        delete(id, GitLabUsersDeleteFilter.empty());
     }
 
     /**
@@ -249,14 +277,13 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param filter the optional query parameters
-     * @return the resource, or empty when GitLab answers with no body
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabEmail> delete(final long id, final GitLabUsersDeleteFilter filter) throws IOException {
+    public void delete(final long id, final GitLabUsersDeleteFilter filter) throws IOException {
         requireNonNull(filter, PARAM_FILTER);
-        return caller.fetchOptional(delete(GET, id).withQuery(filter.toQueryParameters()), GitLabEmail.class);
+        caller.send(delete(GET, id).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -333,12 +360,11 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      * Disable two factor ({@code PATCH /users/{id}/disable_two_factor}).
      *
      * @param id the id
-     * @return the resource
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabUserWithAdmin disableTwoFactor(final long id) throws IOException {
-        return caller.fetch(patch(DISABLE_TWO_FACTOR, id), GitLabUserWithAdmin.class);
+    public void disableTwoFactor(final long id) throws IOException {
+        caller.send(patch(DISABLE_TWO_FACTOR, id));
     }
 
     /**
@@ -346,14 +372,13 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param provider the provider
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code provider} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabUserWithAdmin> deleteIdentity(final long id, final String provider) throws IOException {
+    public void deleteIdentity(final long id, final String provider) throws IOException {
         requireNotBlank(provider, "provider");
-        return caller.fetchOptional(delete(DELETE_IDENTITY, id, provider), GitLabUserWithAdmin.class);
+        caller.send(delete(DELETE_IDENTITY, id, provider));
     }
 
     /**
@@ -434,12 +459,11 @@ public final class GitLabUsersApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param emailId the email id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabEmail> deleteEmail(final long id, final long emailId) throws IOException {
-        return caller.fetchOptional(delete(DELETE_EMAIL, id, emailId), GitLabEmail.class);
+    public void deleteEmail(final long id, final long emailId) throws IOException {
+        caller.send(delete(DELETE_EMAIL, id, emailId));
     }
 
     /**
