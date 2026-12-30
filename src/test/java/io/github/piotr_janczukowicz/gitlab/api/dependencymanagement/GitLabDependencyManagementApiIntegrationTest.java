@@ -76,6 +76,13 @@ class GitLabDependencyManagementApiIntegrationTest {
         run(api -> api.getDownload("export_id", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/dependency_list_exports/export_id/download");
+        HTTP.verifyAbsentBody(GET, "/api/v4/dependency_list_exports/export_id/download");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/dependency_list_exports/export_id/download",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test

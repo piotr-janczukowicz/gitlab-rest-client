@@ -13,6 +13,7 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
@@ -30,6 +31,12 @@ class GitLabProjectFreezePeriodsApiIntegrationTest {
     private static <R> R call(final IoFunction<GitLabProjectFreezePeriodsApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
             return request.apply(new GitLabProjectFreezePeriodsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectFreezePeriodsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectFreezePeriodsApi(GitLabCaller.of(client)));
         }
     }
 
@@ -184,15 +191,14 @@ class GitLabProjectFreezePeriodsApiIntegrationTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/freeze_periods/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabFreezePeriod.class, "freeze-period.json")));
+                GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabFreezePeriod> result = call(api -> api.delete("group/sub/project", 3_000_000_000L));
+        run(api -> api.delete("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).contains(FreezePeriodsCatalogFixtures.freezePeriod());
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/freeze_periods/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/freeze_periods/3000000000");
     }
@@ -203,26 +209,12 @@ class GitLabProjectFreezePeriodsApiIntegrationTest {
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/freeze_periods/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabProjectFreezePeriodsApi, Object> request =
+        final IoConsumer<GitLabProjectFreezePeriodsApi> request =
                 api -> api.delete("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/freeze_periods/3000000000");
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/freeze_periods/3000000000",
-                GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabFreezePeriod> result = call(api -> api.delete("group/sub/project", 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/freeze_periods/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/freeze_periods/3000000000");
     }
 }

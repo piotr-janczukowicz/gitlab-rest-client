@@ -120,13 +120,12 @@ public final class GitLabInstanceLevelCiCdVariablesApi extends GitLabResourceApi
      * Delete ({@code DELETE /admin/ci/variables/{key}}).
      *
      * @param key the key
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code key} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabCiVariable> delete(final String key) throws IOException {
+    public void delete(final String key) throws IOException {
         requireNotBlank(key, PARAM_KEY);
-        return caller.fetchOptional(delete(GET, key), GitLabCiVariable.class);
+        caller.send(delete(GET, key));
     }
 }

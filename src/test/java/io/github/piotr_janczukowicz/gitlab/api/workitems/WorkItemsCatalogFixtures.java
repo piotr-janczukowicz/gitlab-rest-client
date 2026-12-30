@@ -126,6 +126,7 @@ public final class WorkItemsCatalogFixtures {
     public static GitLabGroupWorkItemsCreateWorkItemFeaturesStatus groupWorkItemsCreateWorkItemFeaturesStatus() {
         return GitLabGroupWorkItemsCreateWorkItemFeaturesStatusBuilder.builder()
                 .statusId(3_000_000_000L)
+                .name("name")
                 .build();
     }
 
@@ -138,7 +139,7 @@ public final class WorkItemsCatalogFixtures {
     public static GitLabGroupWorkItemsCreateWorkItemPayload groupWorkItemsCreateWorkItemPayload() {
         return GitLabGroupWorkItemsCreateWorkItemPayloadBuilder.builder()
                 .title("title")
-                .workItemTypeName(GitLabGroupWorkItemsCreateWorkItemTypeName.ISSUE)
+                .workItemTypeName("work_item_type_name")
                 .confidential(true)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .features(groupWorkItemsCreateWorkItemFeatures())
@@ -374,6 +375,13 @@ public final class WorkItemsCatalogFixtures {
     public static GitLabGroupWorkItemsListWorkItemsRelatedMergeRequestsFilter
             groupWorkItemsListWorkItemsRelatedMergeRequestsFilter() {
         return GitLabGroupWorkItemsListWorkItemsRelatedMergeRequestsFilterBuilder.builder()
+                .cursor("cursor")
+                .build();
+    }
+
+    public static GitLabGroupWorkItemsListWorkItemsResourceLabelEventsFilter
+            groupWorkItemsListWorkItemsResourceLabelEventsFilter() {
+        return GitLabGroupWorkItemsListWorkItemsResourceLabelEventsFilterBuilder.builder()
                 .cursor("cursor")
                 .build();
     }
@@ -728,6 +736,7 @@ public final class WorkItemsCatalogFixtures {
             instanceWorkItemsCreateNamespacesWorkItemFeaturesStatus() {
         return GitLabInstanceWorkItemsCreateNamespacesWorkItemFeaturesStatusBuilder.builder()
                 .statusId(3_000_000_000L)
+                .name("name")
                 .build();
     }
 
@@ -742,7 +751,7 @@ public final class WorkItemsCatalogFixtures {
             instanceWorkItemsCreateNamespacesWorkItemPayload() {
         return GitLabInstanceWorkItemsCreateNamespacesWorkItemPayloadBuilder.builder()
                 .title("title")
-                .workItemTypeName(GitLabInstanceWorkItemsCreateNamespacesWorkItemTypeName.ISSUE)
+                .workItemTypeName("work_item_type_name")
                 .confidential(true)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .features(instanceWorkItemsCreateNamespacesWorkItemFeatures())
@@ -984,6 +993,13 @@ public final class WorkItemsCatalogFixtures {
     public static GitLabInstanceWorkItemsListNamespacesWorkItemsRelatedMergeRequestsFilter
             instanceWorkItemsListNamespacesWorkItemsRelatedMergeRequestsFilter() {
         return GitLabInstanceWorkItemsListNamespacesWorkItemsRelatedMergeRequestsFilterBuilder.builder()
+                .cursor("cursor")
+                .build();
+    }
+
+    public static GitLabInstanceWorkItemsListNamespacesWorkItemsResourceLabelEventsFilter
+            instanceWorkItemsListNamespacesWorkItemsResourceLabelEventsFilter() {
+        return GitLabInstanceWorkItemsListNamespacesWorkItemsResourceLabelEventsFilterBuilder.builder()
                 .cursor("cursor")
                 .build();
     }
@@ -1348,6 +1364,7 @@ public final class WorkItemsCatalogFixtures {
     public static GitLabProjectWorkItemsCreateWorkItemFeaturesStatus projectWorkItemsCreateWorkItemFeaturesStatus() {
         return GitLabProjectWorkItemsCreateWorkItemFeaturesStatusBuilder.builder()
                 .statusId(3_000_000_000L)
+                .name("name")
                 .build();
     }
 
@@ -1360,7 +1377,7 @@ public final class WorkItemsCatalogFixtures {
     public static GitLabProjectWorkItemsCreateWorkItemPayload projectWorkItemsCreateWorkItemPayload() {
         return GitLabProjectWorkItemsCreateWorkItemPayloadBuilder.builder()
                 .title("title")
-                .workItemTypeName(GitLabProjectWorkItemsCreateWorkItemTypeName.ISSUE)
+                .workItemTypeName("work_item_type_name")
                 .confidential(true)
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .features(projectWorkItemsCreateWorkItemFeatures())
@@ -1597,6 +1614,13 @@ public final class WorkItemsCatalogFixtures {
     public static GitLabProjectWorkItemsListWorkItemsRelatedMergeRequestsFilter
             projectWorkItemsListWorkItemsRelatedMergeRequestsFilter() {
         return GitLabProjectWorkItemsListWorkItemsRelatedMergeRequestsFilterBuilder.builder()
+                .cursor("cursor")
+                .build();
+    }
+
+    public static GitLabProjectWorkItemsListWorkItemsResourceLabelEventsFilter
+            projectWorkItemsListWorkItemsResourceLabelEventsFilter() {
+        return GitLabProjectWorkItemsListWorkItemsResourceLabelEventsFilterBuilder.builder()
                 .cursor("cursor")
                 .build();
     }
@@ -1901,6 +1925,26 @@ public final class WorkItemsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabWorkItemsFeaturesAgentPresence workItemsFeaturesAgentPresence() {
+        return GitLabWorkItemsFeaturesAgentPresenceBuilder.builder()
+                .sessionId("gid://gitlab/Ai::DuoWorkflows::Workflow/1")
+                .sessionWebPath("/gitlab-org/gitlab/-/automate/agent-sessions/1")
+                .agentName("Developer Agent")
+                .agentCatalogWebPath("/explore/ai-catalog/agents/1")
+                .sourceType("slack")
+                .sourceLink("https://slack.com/archives/C123/p456")
+                .triggerSource(GitLabWorkItemsFeaturesAgentPresenceTriggerSource.HUMAN)
+                .user(CommonCatalogFixtures.userBasic())
+                .userPermissions(workItemsFeaturesAgentPresenceUserPermissions())
+                .build();
+    }
+
+    public static GitLabWorkItemsFeaturesAgentPresenceUserPermissions workItemsFeaturesAgentPresenceUserPermissions() {
+        return GitLabWorkItemsFeaturesAgentPresenceUserPermissionsBuilder.builder()
+                .readDuoWorkflow(true)
+                .build();
+    }
+
     public static GitLabWorkItemsFeaturesAwardEmoji workItemsFeaturesAwardEmoji() {
         return GitLabWorkItemsFeaturesAwardEmojiBuilder.builder()
                 .upvotes(1)
@@ -2013,6 +2057,7 @@ public final class WorkItemsCatalogFixtures {
                 .status(workItemsFeaturesStatus())
                 .verificationStatus(workItemsFeaturesVerificationStatus())
                 .linkedItems(workItemsFeaturesLinkedItems())
+                .agentPresence(workItemsFeaturesAgentPresence())
                 .agentPlan(workItemsFeaturesAgentPlan())
                 .customFields(workItemsFeaturesCustomFields())
                 .build();

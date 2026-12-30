@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 public final class GitLabTopicsApi extends GitLabResourceApi {
+    private static final String PARAM_PAYLOAD = "payload";
     private static final PathTemplate LIST = PathTemplate.of("/topics");
     private static final PathTemplate GET = PathTemplate.of("/topics/{id}");
     private static final PathTemplate MERGE = PathTemplate.of("/topics/merge");
@@ -86,6 +87,20 @@ public final class GitLabTopicsApi extends GitLabResourceApi {
     /**
      * Create ({@code POST /topics}).
      *
+     * @param payload the request body
+     * @return the resource
+     * @throws NullPointerException if {@code payload} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabProjectTopic create(final GitLabTopicsCreatePayload payload) throws IOException {
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(post(LIST), payload), GitLabProjectTopic.class);
+    }
+
+    /**
+     * Create ({@code POST /topics}).
+     *
      * @param form the form to send
      * @return the resource
      * @throws NullPointerException if {@code form} is {@code null}
@@ -107,6 +122,21 @@ public final class GitLabTopicsApi extends GitLabResourceApi {
      */
     public Optional<GitLabProjectTopic> get(final long id) throws IOException {
         return caller.find(get(GET, id), GitLabProjectTopic.class);
+    }
+
+    /**
+     * Update ({@code PUT /topics/{id}}).
+     *
+     * @param id the id
+     * @param payload the request body
+     * @return the resource
+     * @throws NullPointerException if {@code payload} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabProjectTopic update(final long id, final GitLabTopicsUpdatePayload payload) throws IOException {
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(put(GET, id), payload), GitLabProjectTopic.class);
     }
 
     /**
@@ -157,7 +187,7 @@ public final class GitLabTopicsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public GitLabProjectTopic merge(final GitLabTopicsMergePayload payload) throws IOException {
-        requireNonNull(payload, "payload");
+        requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(caller.json(post(MERGE), payload), GitLabProjectTopic.class);
     }
 }

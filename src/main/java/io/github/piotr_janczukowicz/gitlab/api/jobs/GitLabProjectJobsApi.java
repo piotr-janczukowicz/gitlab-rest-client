@@ -4,7 +4,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJob;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiJobBasic;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectJobsPlayVariants;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Optional;
 
 public final class GitLabProjectJobsApi extends GitLabResourceApi {
+    private static final String PARAM_ACCEPT = "Accept";
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_ID = "id";
     private static final String PARAM_PAYLOAD = "payload";
@@ -232,7 +233,9 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
-        return fetchText(get(GET_TRACE, id, jobId).withQuery(filter.toQueryParameters()));
+        return fetchText(get(GET_TRACE, id, jobId)
+                .withQuery(filter.toQueryParameters())
+                .withHeader(PARAM_ACCEPT, "text/plain, */*;q=0.1"));
     }
 
     /**
@@ -330,11 +333,11 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabCiJobBasic play(final String id, final long jobId, final GitLabProjectJobsPlayPayload payload)
-            throws IOException {
+    public GitLabProjectJobsPlayVariants play(
+            final String id, final long jobId, final GitLabProjectJobsPlayPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(post(PLAY, id, jobId), payload), GitLabCiJobBasic.class);
+        return caller.fetch(caller.json(post(PLAY, id, jobId), payload), GitLabProjectJobsPlayVariants.class);
     }
 
     /**
@@ -347,9 +350,9 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabCiJobBasic play(final String id, final long jobId) throws IOException {
+    public GitLabProjectJobsPlayVariants play(final String id, final long jobId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(post(PLAY, id, jobId), GitLabCiJobBasic.class);
+        return caller.fetch(post(PLAY, id, jobId), GitLabProjectJobsPlayVariants.class);
     }
 
     /**
@@ -375,7 +378,11 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
         requireNotBlank(refName, PARAM_REFNAME);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(out, "out");
-        return caller.download(get(GET_ARTIFACTS_DOWNLOAD, id, refName).withQuery(filter.toQueryParameters()), out);
+        return caller.download(
+                get(GET_ARTIFACTS_DOWNLOAD, id, refName)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader(PARAM_ACCEPT, "application/octet-stream, */*;q=0.1"),
+                out);
     }
 
     /**
@@ -401,7 +408,11 @@ public final class GitLabProjectJobsApi extends GitLabResourceApi {
         requireNotBlank(refName, PARAM_REFNAME);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(target, "target");
-        return caller.download(get(GET_ARTIFACTS_DOWNLOAD, id, refName).withQuery(filter.toQueryParameters()), target);
+        return caller.download(
+                get(GET_ARTIFACTS_DOWNLOAD, id, refName)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader(PARAM_ACCEPT, "application/octet-stream, */*;q=0.1"),
+                target);
     }
 
     /**

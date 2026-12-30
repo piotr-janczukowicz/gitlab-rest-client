@@ -10,7 +10,6 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabBasicProjectDetails;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiResetTokenResult;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunner;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerController;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerManager;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerRegistrationDetails;
@@ -248,15 +247,11 @@ class GitLabInstanceRunnersApiIntegrationTest {
     }
 
     @Test
-    void deleteById_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/runners/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiRunner.class, "ci-runner.json")));
+    void deleteById_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/runners/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabCiRunner> result = call(api -> api.deleteById(3_000_000_000L));
+        run(api -> api.deleteById(3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.ciRunner());
         HTTP.verifyRequested(DELETE, "/api/v4/runners/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/runners/3000000000");
     }
@@ -264,23 +259,12 @@ class GitLabInstanceRunnersApiIntegrationTest {
     @Test
     void deleteById_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/runners/3000000000", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabInstanceRunnersApi, Object> request = api -> api.deleteById(3_000_000_000L);
+        final IoConsumer<GitLabInstanceRunnersApi> request = api -> api.deleteById(3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/runners/3000000000");
-    }
-
-    @Test
-    void deleteById_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/runners/3000000000", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabCiRunner> result = call(api -> api.deleteById(3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/runners/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/runners/3000000000");
     }
 
     @Test

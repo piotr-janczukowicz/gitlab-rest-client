@@ -26,7 +26,6 @@ import io.github.piotr_janczukowicz.http.client.authentication.AuthenticationPro
 import io.github.piotr_janczukowicz.http.testsupport.AbstractGenericApiIntegrationTest;
 import io.github.piotr_janczukowicz.http.testsupport.CredentialCase;
 import io.github.piotr_janczukowicz.http.testsupport.WireOptions;
-import io.github.piotr_janczukowicz.http.transport.HttpTransportConfiguration;
 import io.github.piotr_janczukowicz.json.JsonType;
 import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer.RecordedRequest;
@@ -57,20 +56,10 @@ class GitLabGenericApiIntegrationTest extends AbstractGenericApiIntegrationTest<
             final WireOptions options,
             final AuthenticationProvider authentication,
             final HttpHeaders extraDefaults) {
-        final HttpTransportConfiguration transport = HttpTransportConfiguration.builder()
-                .maxSlotWait(options.maxSlotWait())
-                .connectTimeout(options.connectTimeout())
-                .responseTimeout(options.responseTimeout())
-                .maxResponseBytes(options.maxResponseBytes())
-                .maxConcurrentRequests(options.maxConcurrentRequests())
-                .build();
         final GitLabClientConfiguration configuration = GitLabClientConfiguration.builder()
-                .baseUri(server)
-                .transport(transport)
-                .retry(options.retry())
-                .pagination(options.pagination())
-                .mutationInterval(options.mutationInterval())
-                .defaultHeaders(HttpHeaders.of(options.defaultHeaders()).merge(extraDefaults))
+                .settings(options.settings(server))
+                .settings(s -> s.defaultHeaders(
+                        HttpHeaders.of(options.defaultHeaders()).merge(extraDefaults)))
                 .build();
         return GitLabClients.create(authentication, "gitlab-test/1.0", configuration);
     }

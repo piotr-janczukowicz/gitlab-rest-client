@@ -129,7 +129,11 @@ public final class GitLabProjectRepositoryFilesApi extends GitLabResourceApi {
         requireNotBlank(filePath, PARAM_FILEPATH);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(out, "out");
-        return caller.download(get(GET_RAW, id, filePath).withQuery(filter.toQueryParameters()), out);
+        return caller.download(
+                get(GET_RAW, id, filePath)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader("Accept", "application/octet-stream, */*;q=0.1"),
+                out);
     }
 
     /**
@@ -155,7 +159,11 @@ public final class GitLabProjectRepositoryFilesApi extends GitLabResourceApi {
         requireNotBlank(filePath, PARAM_FILEPATH);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(target, "target");
-        return caller.download(get(GET_RAW, id, filePath).withQuery(filter.toQueryParameters()), target);
+        return caller.download(
+                get(GET_RAW, id, filePath)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader("Accept", "application/octet-stream, */*;q=0.1"),
+                target);
     }
 
     /**

@@ -16,6 +16,7 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
@@ -33,6 +34,12 @@ class GitLabProjectDiscussionsApiIntegrationTest {
     private static <R> R call(final IoFunction<GitLabProjectDiscussionsApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
             return request.apply(new GitLabProjectDiscussionsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectDiscussionsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectDiscussionsApi(GitLabCaller.of(client)));
         }
     }
 
@@ -701,16 +708,15 @@ class GitLabProjectDiscussionsApiIntegrationTest {
     }
 
     @Test
-    void deleteRepositoryCommitsDiscussionsNote_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void deleteRepositoryCommitsDiscussionsNote_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/repository/commits/noteable_id/discussions/discussion_id/notes/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+                GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabNote> result = call(api -> api.deleteRepositoryCommitsDiscussionsNote(
+        run(api -> api.deleteRepositoryCommitsDiscussionsNote(
                 "group/sub/project", "noteable_id", "discussion_id", 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/repository/commits/noteable_id/discussions/discussion_id/notes/3000000000");
@@ -725,33 +731,13 @@ class GitLabProjectDiscussionsApiIntegrationTest {
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/repository/commits/noteable_id/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabProjectDiscussionsApi, Object> request =
-                api -> api.deleteRepositoryCommitsDiscussionsNote(
-                        "group/sub/project", "noteable_id", "discussion_id", 3_000_000_000L);
+        final IoConsumer<GitLabProjectDiscussionsApi> request = api -> api.deleteRepositoryCommitsDiscussionsNote(
+                "group/sub/project", "noteable_id", "discussion_id", 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/repository/commits/noteable_id/discussions/discussion_id/notes/3000000000");
-    }
-
-    @Test
-    void deleteRepositoryCommitsDiscussionsNote_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/repository/commits/noteable_id/discussions/discussion_id/notes/3000000000",
-                GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabNote> result = call(api -> api.deleteRepositoryCommitsDiscussionsNote(
-                "group/sub/project", "noteable_id", "discussion_id", 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/repository/commits/noteable_id/discussions/discussion_id/notes/3000000000");
-        HTTP.verifyAbsentBody(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/repository/commits/noteable_id/discussions/discussion_id/notes/3000000000");
     }

@@ -9,7 +9,7 @@ public record GitLabSettingsUpdateRunner(
         @Nullable Integer runnerJobListCompletedStatusesLimitPerUser,
         @Nullable Integer runnerJobListProjectFilteredLimitPerUser,
         @Nullable Integer runnerManagerListLimitPerUser,
-        @Nullable String runnerJobsEndpointsApiLimit,
-        @Nullable String runnerJobsPatchTraceApiLimit,
-        @Nullable String runnerJobsRequestApiLimit,
-        @Nullable String runnerManagerCreationLimit) {}
+        @Nullable Integer runnerJobsEndpointsApiLimit,
+        @Nullable Integer runnerJobsPatchTraceApiLimit,
+        @Nullable Integer runnerJobsRequestApiLimit,
+        @Nullable Integer runnerManagerCreationLimit) {}

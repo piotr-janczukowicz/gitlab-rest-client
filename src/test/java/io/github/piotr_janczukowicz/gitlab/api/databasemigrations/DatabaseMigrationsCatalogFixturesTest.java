@@ -9,11 +9,22 @@ import org.junit.jupiter.api.Test;
 class DatabaseMigrationsCatalogFixturesTest {
 
     @Test
-    void builder_shouldEqualTheFixture_whenDatabaseMigrationsCreatePayloadIsCopied() {
-        final GitLabDatabaseMigrationsCreatePayload fixture =
-                DatabaseMigrationsCatalogFixtures.databaseMigrationsCreatePayload();
+    void builder_shouldEqualTheFixture_whenDatabaseMigrationsCreateAdminMigrationsMarkPayloadIsCopied() {
+        final GitLabDatabaseMigrationsCreateAdminMigrationsMarkPayload fixture =
+                DatabaseMigrationsCatalogFixtures.databaseMigrationsCreateAdminMigrationsMarkPayload();
 
-        assertThat(GitLabDatabaseMigrationsCreatePayloadBuilder.builder(fixture).build())
+        assertThat(GitLabDatabaseMigrationsCreateAdminMigrationsMarkPayloadBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenDatabaseMigrationsCreateClickhouseMigrationsMarkPayloadIsCopied() {
+        final GitLabDatabaseMigrationsCreateClickhouseMigrationsMarkPayload fixture =
+                DatabaseMigrationsCatalogFixtures.databaseMigrationsCreateClickhouseMigrationsMarkPayload();
+
+        assertThat(GitLabDatabaseMigrationsCreateClickhouseMigrationsMarkPayloadBuilder.builder(fixture)
+                        .build())
                 .isEqualTo(fixture);
     }
 }

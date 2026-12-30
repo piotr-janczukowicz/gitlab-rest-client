@@ -211,13 +211,15 @@ class GitLabGroupEpicBoardsApiTest {
     void listLists_shouldReturnTheFirstPage_whenCalledWithTheDefaults() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(
-                        200, "[" + FileUtils.readString(GitLabEpicBoardsList.class, "epic-boards-list.json") + "]"));
+                        200,
+                        "[" + FileUtils.readString(GitLabEpicBoardsListDetails.class, "epic-boards-list-details.json")
+                                + "]"));
 
-        final GitLabPage<GitLabEpicBoardsList> page = api().listLists("group/sub/project", 3_000_000_000L);
+        final GitLabPage<GitLabEpicBoardsListDetails> page = api().listLists("group/sub/project", 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(GroupEpicBoardsCatalogFixtures.epicBoardsList());
+            softly.assertThat(page.items()).containsExactly(GroupEpicBoardsCatalogFixtures.epicBoardsListDetails());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/epic_boards/3000000000/lists");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -229,14 +231,16 @@ class GitLabGroupEpicBoardsApiTest {
     void listLists_shouldReturnTheFirstPage_whenAPageRequestIsGiven() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(
-                        200, "[" + FileUtils.readString(GitLabEpicBoardsList.class, "epic-boards-list.json") + "]"));
+                        200,
+                        "[" + FileUtils.readString(GitLabEpicBoardsListDetails.class, "epic-boards-list-details.json")
+                                + "]"));
 
-        final GitLabPage<GitLabEpicBoardsList> page =
+        final GitLabPage<GitLabEpicBoardsListDetails> page =
                 api().listLists("group/sub/project", 3_000_000_000L, GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(GroupEpicBoardsCatalogFixtures.epicBoardsList());
+            softly.assertThat(page.items()).containsExactly(GroupEpicBoardsCatalogFixtures.epicBoardsListDetails());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/epic_boards/3000000000/lists");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -304,14 +308,15 @@ class GitLabGroupEpicBoardsApiTest {
     @Test
     void getList_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabEpicBoardsList.class, "epic-boards-list.json")));
+                .thenReturn(response(
+                        200, FileUtils.readString(GitLabEpicBoardsListDetails.class, "epic-boards-list-details.json")));
 
-        final Optional<GitLabEpicBoardsList> result =
+        final Optional<GitLabEpicBoardsListDetails> result =
                 api().getList("group/sub/project", 3_000_000_000L, 3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(GroupEpicBoardsCatalogFixtures.epicBoardsList());
+            softly.assertThat(result).contains(GroupEpicBoardsCatalogFixtures.epicBoardsListDetails());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/epic_boards/3000000000/lists/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -322,7 +327,7 @@ class GitLabGroupEpicBoardsApiTest {
     void getList_shouldReturnEmpty_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
-        final Optional<GitLabEpicBoardsList> result =
+        final Optional<GitLabEpicBoardsListDetails> result =
                 api().getList("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
         assertThat(result).isEmpty();

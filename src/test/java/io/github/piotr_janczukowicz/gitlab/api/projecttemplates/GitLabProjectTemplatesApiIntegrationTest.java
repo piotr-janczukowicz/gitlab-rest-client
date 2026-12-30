@@ -4,7 +4,7 @@ import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTemplate;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectTemplatesGetVariants;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTemplateList;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
@@ -58,12 +58,13 @@ class GitLabProjectTemplatesApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/templates/dockerfiles/name",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabTemplate.class, "template.json")));
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabProjectTemplatesGetVariants.class, "license.json")));
 
-        final Optional<GitLabTemplate> result =
+        final Optional<GitLabProjectTemplatesGetVariants> result =
                 call(api -> api.get("group/sub/project", GitLabTemplateType.DOCKERFILES, "name"));
 
-        assertThat(result).contains(CommonCatalogFixtures.template());
+        assertThat(result).contains(CommonCatalogFixtures.license());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/templates/dockerfiles/name");
         HTTP.verifyNoQueryParam(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/templates/dockerfiles/name", "source_template_project_id");
@@ -79,7 +80,7 @@ class GitLabProjectTemplatesApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/templates/dockerfiles/name",
                 GitLabApiStubSupport.notFound());
 
-        final Optional<GitLabTemplate> result =
+        final Optional<GitLabProjectTemplatesGetVariants> result =
                 call(api -> api.get("group/sub/project", GitLabTemplateType.DOCKERFILES, "name"));
 
         assertThat(result).isEmpty();

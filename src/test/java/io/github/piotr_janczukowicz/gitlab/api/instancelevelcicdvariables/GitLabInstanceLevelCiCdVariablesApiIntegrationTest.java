@@ -15,6 +15,7 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
@@ -32,6 +33,12 @@ class GitLabInstanceLevelCiCdVariablesApiIntegrationTest {
     private static <R> R call(final IoFunction<GitLabInstanceLevelCiCdVariablesApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
             return request.apply(new GitLabInstanceLevelCiCdVariablesApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabInstanceLevelCiCdVariablesApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabInstanceLevelCiCdVariablesApi(GitLabCaller.of(client)));
         }
     }
 
@@ -167,15 +174,11 @@ class GitLabInstanceLevelCiCdVariablesApiIntegrationTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/admin/ci/variables/key",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiVariable.class, "ci-variable.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/admin/ci/variables/key", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabCiVariable> result = call(api -> api.delete("key"));
+        run(api -> api.delete("key"));
 
-        assertThat(result).contains(CommonCatalogFixtures.ciVariable());
         HTTP.verifyRequested(DELETE, "/api/v4/admin/ci/variables/key");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/admin/ci/variables/key");
     }
@@ -183,22 +186,11 @@ class GitLabInstanceLevelCiCdVariablesApiIntegrationTest {
     @Test
     void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/admin/ci/variables/key", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabInstanceLevelCiCdVariablesApi, Object> request = api -> api.delete("key");
+        final IoConsumer<GitLabInstanceLevelCiCdVariablesApi> request = api -> api.delete("key");
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/admin/ci/variables/key");
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/admin/ci/variables/key", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabCiVariable> result = call(api -> api.delete("key"));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/admin/ci/variables/key");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/admin/ci/variables/key");
     }
 }

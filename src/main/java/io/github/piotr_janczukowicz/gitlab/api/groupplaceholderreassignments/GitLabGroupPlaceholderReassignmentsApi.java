@@ -30,7 +30,7 @@ public final class GitLabGroupPlaceholderReassignmentsApi extends GitLabResource
      */
     public String get(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return fetchText(get(GET, id));
+        return fetchText(get(GET, id).withHeader("Accept", "text/csv, */*;q=0.1"));
     }
 
     /**

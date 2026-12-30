@@ -330,6 +330,19 @@ class GitLabProjectPackagesApiIntegrationTest {
         run(api -> api.getPackageFilesDownload("group/sub/project", 3_000_000_000L, 3_000_000_000L, out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/3000000000/package_files/3000000000/download");
+        HTTP.verifyNoQueryParam(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/3000000000/package_files/3000000000/download",
+                "download_mode");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/3000000000/package_files/3000000000/download");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/3000000000/package_files/3000000000/download",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test
@@ -407,6 +420,13 @@ class GitLabProjectPackagesApiIntegrationTest {
         run(api -> api.getHelmChartsFileNameTgz("group/sub/project", "channel", "file_name", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/helm/channel/charts/file_name.tgz");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/helm/channel/charts/file_name.tgz");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/helm/channel/charts/file_name.tgz",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test

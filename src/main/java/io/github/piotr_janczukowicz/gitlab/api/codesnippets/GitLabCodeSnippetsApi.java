@@ -356,12 +356,11 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
      * Delete ({@code DELETE /snippets/{id}}).
      *
      * @param id the id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabPersonalSnippet> delete(final long id) throws IOException {
-        return caller.fetchOptional(delete(GET, id), GitLabPersonalSnippet.class);
+    public void delete(final long id) throws IOException {
+        caller.send(delete(GET, id));
     }
 
     /**
@@ -373,7 +372,7 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
      * @throws GitLabApiException if the response is unsuccessful
      */
     public String getRaw(final long id) throws IOException {
-        return fetchText(get(GET_RAW, id));
+        return fetchText(get(GET_RAW, id).withHeader("Accept", "text/plain, */*;q=0.1"));
     }
 
     /**
@@ -391,7 +390,7 @@ public final class GitLabCodeSnippetsApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(ref, "ref");
         requireNotBlank(filePath, "filePath");
-        return fetchText(get(GET_FILES_RAW, id, ref, filePath));
+        return fetchText(get(GET_FILES_RAW, id, ref, filePath).withHeader("Accept", "text/plain, */*;q=0.1"));
     }
 
     /**

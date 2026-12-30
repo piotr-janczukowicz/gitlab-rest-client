@@ -146,7 +146,7 @@ public final class GitLabProjectImportExportApi extends GitLabResourceApi {
     public long getDownload(final String id, final OutputStream out) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(out, "out");
-        return caller.download(get(GET_DOWNLOAD, id), out);
+        return caller.download(get(GET_DOWNLOAD, id).withHeader("Accept", "application/octet-stream, */*;q=0.1"), out);
     }
 
     /**
@@ -163,7 +163,8 @@ public final class GitLabProjectImportExportApi extends GitLabResourceApi {
     public Path getDownload(final String id, final Path target) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(target, "target");
-        return caller.download(get(GET_DOWNLOAD, id), target);
+        return caller.download(
+                get(GET_DOWNLOAD, id).withHeader("Accept", "application/octet-stream, */*;q=0.1"), target);
     }
 
     /**

@@ -1,60 +1,65 @@
 package io.github.piotr_janczukowicz.gitlab.api.settings;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import io.github.piotr_janczukowicz.util.ListUtils;
+import io.github.piotr_janczukowicz.util.MapUtils;
+import java.util.List;
+import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabSettingsUpdateOtherFurther(
-        @Nullable String packageRegistryCleanupPoliciesWorkerCapacity,
-        @Nullable String packageMetadataPurlTypes,
-        @Nullable String pgAshSampleIntervalSeconds,
-        @Nullable String pgAshSamplingEnabled,
-        @Nullable String projectsApiLimit,
-        @Nullable String projectsApiRateLimitUnauthenticated,
-        @Nullable String protectedCiVariables,
+        @Nullable Integer packageRegistryCleanupPoliciesWorkerCapacity,
+        @Nullable List<Integer> packageMetadataPurlTypes,
+        @Nullable Integer pgAshSampleIntervalSeconds,
+        @Nullable Boolean pgAshSamplingEnabled,
+        @Nullable Integer projectsApiLimit,
+        @Nullable Integer projectsApiRateLimitUnauthenticated,
+        @Nullable Boolean protectedCiVariables,
         @Nullable String protectedPathsRaw,
         @Nullable String protectedPathsForGetRequestRaw,
         @Nullable String protectedBranchWriteLimit,
         @Nullable String rateLimitingResponseText,
-        @Nullable String receiveMaxInputSize,
-        @Nullable String relationExportBatchSize,
-        @Nullable String rememberMeEnabled,
-        @Nullable String searchRateLimit,
+        @Nullable Long receiveMaxInputSize,
+        @Nullable Long relationExportBatchSize,
+        @Nullable Boolean rememberMeEnabled,
+        @Nullable Integer searchRateLimit,
         @Nullable String searchRateLimitAllowlistRaw,
-        @Nullable String searchRateLimitUnauthenticated,
-        @Nullable String sidekiqJobLimiterCompressionThresholdBytes,
-        @Nullable String sidekiqJobLimiterLimitBytes,
+        @Nullable Integer searchRateLimitUnauthenticated,
+        @Nullable Long sidekiqJobLimiterCompressionThresholdBytes,
+        @Nullable Long sidekiqJobLimiterLimitBytes,
         @Nullable GitLabSettingsUpdateSidekiqJobLimiterMode sidekiqJobLimiterMode,
         @Nullable String sidekiqTimezoneOverride,
-        @Nullable String signInRestrictions,
-        @Nullable String silentAdminExportsEnabled,
-        @Nullable String silentModeEnabled,
-        @Nullable String snippetSizeLimit,
+
+        @Nullable Map<String, Object> signInRestrictions,
+        @Nullable Boolean silentAdminExportsEnabled,
+        @Nullable Boolean silentModeEnabled,
+        @Nullable Integer snippetSizeLimit,
         @Nullable String staticObjectsExternalStorageAuthToken,
         @Nullable String staticObjectsExternalStorageUrl,
-        @Nullable String systemHooksCreateLimit,
-        @Nullable String tagsCreateLimit,
+        @Nullable Integer systemHooksCreateLimit,
+        @Nullable Integer tagsCreateLimit,
         @Nullable String terms,
-        @Nullable String timeTrackingLimitToHours,
-        @Nullable String todosListApiLimit,
-        @Nullable String topLevelGroupCreationEnabled,
-        @Nullable String uniqueIpsLimitEnabled,
-        @Nullable String uniqueIpsLimitPerUser,
-        @Nullable String uniqueIpsLimitTimeWindow,
-        @Nullable String updateRunnerVersionsEnabled,
-        @Nullable String useClickhouseForAnalytics,
+        @Nullable Boolean timeTrackingLimitToHours,
+        @Nullable Integer todosListApiLimit,
+        @Nullable Boolean topLevelGroupCreationEnabled,
+        @Nullable Boolean uniqueIpsLimitEnabled,
+        @Nullable Integer uniqueIpsLimitPerUser,
+        @Nullable Integer uniqueIpsLimitTimeWindow,
+        @Nullable Boolean updateRunnerVersionsEnabled,
+        @Nullable Boolean useClickhouseForAnalytics,
         @Nullable Boolean useNatsForAuditStreaming,
-        @Nullable String versionCheckEnabled,
-        @Nullable String webHookEventResendLimit,
-        @Nullable String webHookTestLimit,
-        @Nullable String workItemHierarchyAddChildrenLimit,
+        @Nullable Boolean versionCheckEnabled,
+        @Nullable Integer webHookEventResendLimit,
+        @Nullable Integer webHookTestLimit,
+        @Nullable Integer workItemHierarchyAddChildrenLimit,
         @Nullable String workItemMoveLimit,
         @Nullable String workItemUpdateLimit,
         @Nullable Boolean activeContextPauseIndexing,
         @Nullable Boolean secretDetectionTokenRevocationEnabled,
         @Nullable String secretDetectionTokenRevocationUrl,
         @Nullable String secretDetectionRevocationTokenTypesUrl,
-        @Nullable String secretPushProtectionAvailable,
+        @Nullable Boolean secretPushProtectionAvailable,
         @Nullable String secretDetectionTokenRevocationToken,
         @Nullable String secretDetectionServiceAuthToken,
         @Nullable String secretDetectionServiceUrl,
@@ -104,17 +109,17 @@ public record GitLabSettingsUpdateOtherFurther(
         @Nullable Boolean serviceAccessTokensExpirationEnforced,
         @Nullable Boolean receptiveClusterAgentsEnabled,
         @Nullable Boolean builtInProjectTemplatesEnabled,
-        @Nullable String allowedIntegrations,
-        @Nullable String automaticPurchasedStorageAllocation,
-        @Nullable String checkNamespacePlan,
+        @Nullable List<String> allowedIntegrations,
+        @Nullable Boolean automaticPurchasedStorageAllocation,
+        @Nullable Boolean checkNamespacePlan,
         @Nullable String geoNodeAllowedIps,
-        @Nullable String geoStatusTimeout,
+        @Nullable Integer geoStatusTimeout,
         @Nullable String globallyAllowedIps,
-        @Nullable String scanExecutionPoliciesActionLimit,
-        @Nullable String scanExecutionPoliciesPerConfigurationLimit,
-        @Nullable String scanExecutionPoliciesScheduleLimit,
-        @Nullable String unconfirmedUsersDeleteAfterDays,
-        @Nullable String vulnerabilityManagementPoliciesPerConfigurationLimit,
+        @Nullable Integer scanExecutionPoliciesActionLimit,
+        @Nullable Integer scanExecutionPoliciesPerConfigurationLimit,
+        @Nullable Integer scanExecutionPoliciesScheduleLimit,
+        @Nullable Integer unconfirmedUsersDeleteAfterDays,
+        @Nullable Integer vulnerabilityManagementPoliciesPerConfigurationLimit,
         @Nullable String denyAllRequestsExceptAllowed,
         @Nullable String rootMovedPermanentlyRedirection,
         @Nullable String errorTrackingEnabled,
@@ -155,12 +160,18 @@ public record GitLabSettingsUpdateOtherFurther(
         @Nullable String productAnalyticsEnabled,
         @Nullable String productAnalyticsDataCollectorHost,
         @Nullable String productAnalyticsConfiguratorConnectionString) {
+    public GitLabSettingsUpdateOtherFurther {
+        packageMetadataPurlTypes = ListUtils.copy(packageMetadataPurlTypes);
+        signInRestrictions = MapUtils.deepCopy(signInRestrictions);
+        allowedIntegrations = ListUtils.copy(allowedIntegrations);
+    }
+
     /**
      * Describes this record without its secret.
      *
-     * @return text with {@code staticObjectsExternalStorageAuthToken}, {@code secretPushProtectionAvailable},
-     *     {@code secretDetectionTokenRevocationToken}, {@code secretDetectionServiceAuthToken},
-     *     {@code instanceTokenPrefix}, {@code granularTokensEnforcedAfter} redacted
+     * @return text with {@code staticObjectsExternalStorageAuthToken}, {@code secretDetectionTokenRevocationToken},
+     *     {@code secretDetectionServiceAuthToken}, {@code instanceTokenPrefix}, {@code granularTokensEnforcedAfter}
+     *     redacted
      */
     @Override
     public String toString() {
@@ -198,7 +209,8 @@ public record GitLabSettingsUpdateOtherFurther(
                 + ", secretDetectionTokenRevocationEnabled=" + secretDetectionTokenRevocationEnabled
                 + ", secretDetectionTokenRevocationUrl=" + secretDetectionTokenRevocationUrl
                 + ", secretDetectionRevocationTokenTypesUrl=" + secretDetectionRevocationTokenTypesUrl
-                + ", secretPushProtectionAvailable=<redacted>, secretDetectionTokenRevocationToken=<redacted>, secretDetectionServiceAuthToken=<redacted>, secretDetectionServiceUrl="
+                + ", secretPushProtectionAvailable=" + secretPushProtectionAvailable
+                + ", secretDetectionTokenRevocationToken=<redacted>, secretDetectionServiceAuthToken=<redacted>, secretDetectionServiceUrl="
                 + secretDetectionServiceUrl + ", fileTemplateProjectId=" + fileTemplateProjectId
                 + ", updatingNameDisabledForUsers=" + updatingNameDisabledForUsers
                 + ", preventMergeRequestsAuthorApproval=" + preventMergeRequestsAuthorApproval

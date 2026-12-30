@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
@@ -12,6 +13,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAuditEvent;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipeline;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequest;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNamespaceTransferStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProject;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectImportStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectRepositoryStorageMove;
@@ -42,6 +44,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 
 @UnitTest
 class GitLabProjectApiTest {
@@ -504,6 +507,166 @@ class GitLabProjectApiTest {
     }
 
     @Test
+    void listAiAgentIdentities_shouldRefuse_whenTheTierIsTooLow() {
+        final GitLabProjectApi lowTier = new GitLabProjectApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown = catchThrowable(() -> lowTier.listAiAgentIdentities("group/sub/project"));
+
+        assertThat(thrown).isInstanceOf(GitLabTierException.class);
+    }
+
+    @Test
+    void listAiAgentIdentities_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
+        final GitLabProjectApi lowTier = new GitLabProjectApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown = catchThrowable(() -> lowTier.listAiAgentIdentities("group/sub/project"));
+
+        GitLabApiTestClients.verifyNoRequest(transport);
+        assertThat(thrown).isNotNull();
+    }
+
+    @Test
+    void listAiAgentIdentities_shouldReturnTheFirstPage_whenCalledWithTheDefaults() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabAiExternalAgentsIdentity.class, "ai-external-agents-identity.json")
+                                + "]"));
+
+        final GitLabPage<GitLabAiExternalAgentsIdentity> page = api().listAiAgentIdentities("group/sub/project");
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items()).containsExactly(ProjectsCatalogFixtures.aiExternalAgentsIdentity());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+        });
+    }
+
+    @Test
+    void listAiAgentIdentities_shouldReturnTheFirstPage_whenAFilterIsGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabAiExternalAgentsIdentity.class, "ai-external-agents-identity.json")
+                                + "]"));
+
+        final GitLabPage<GitLabAiExternalAgentsIdentity> page = api().listAiAgentIdentities(
+                        "group/sub/project", ProjectsCatalogFixtures.projectListAiAgentIdentitiesFilter());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items()).containsExactly(ProjectsCatalogFixtures.aiExternalAgentsIdentity());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities");
+            softly.assertThat(request.uri()).hasParameter("page", "1");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+            softly.assertThat(request.uri()).hasParameter("status", "active");
+        });
+    }
+
+    @Test
+    void listAiAgentIdentities_shouldReturnTheFirstPage_whenAPageRequestIsGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabAiExternalAgentsIdentity.class, "ai-external-agents-identity.json")
+                                + "]"));
+
+        final GitLabPage<GitLabAiExternalAgentsIdentity> page =
+                api().listAiAgentIdentities("group/sub/project", GitLabPageNumberRequest.of(2));
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items()).containsExactly(ProjectsCatalogFixtures.aiExternalAgentsIdentity());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+            softly.assertThat(request.uri()).hasParameter("page", "2");
+        });
+    }
+
+    @Test
+    void listAiAgentIdentities_shouldReturnTheFirstPage_whenAFilterAndAPageRequestAreGiven() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        "["
+                                + FileUtils.readString(
+                                        GitLabAiExternalAgentsIdentity.class, "ai-external-agents-identity.json")
+                                + "]"));
+
+        final GitLabPage<GitLabAiExternalAgentsIdentity> page = api().listAiAgentIdentities(
+                        "group/sub/project",
+                        ProjectsCatalogFixtures.projectListAiAgentIdentitiesFilter(),
+                        GitLabPageNumberRequest.of(2));
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(page.items()).containsExactly(ProjectsCatalogFixtures.aiExternalAgentsIdentity());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities");
+            softly.assertThat(request.uri()).hasParameter("per_page", "100");
+            softly.assertThat(request.uri()).hasParameter("page", "2");
+            softly.assertThat(request.uri()).hasParameter("status", "active");
+        });
+    }
+
+    @Test
+    void listAiAgentIdentities_shouldRefuseNull_whenFilterIsNull() throws Exception {
+        final GitLabProjectApi api = api();
+
+        final Throwable thrown = catchThrowable(
+                () -> api.listAiAgentIdentities("group/sub/project", (GitLabProjectListAiAgentIdentitiesFilter) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("filter");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listAiAgentIdentities_shouldRefuseNull_whenRequestIsNull() throws Exception {
+        final GitLabProjectApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.listAiAgentIdentities("group/sub/project", (GitLabPageRequest) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void listAiAgentIdentities_shouldRefuse_whenThePageRequestKindIsUnsupported() throws Exception {
+        final GitLabProjectApi api = api();
+        final GitLabPageRequest request = GitLabKeysetRequest.of("id", "asc");
+
+        final Throwable thrown = catchThrowable(() -> api.listAiAgentIdentities("group/sub/project", request));
+
+        assertThat(thrown)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("does not accept a KEYSET page request");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void listAiAgentIdentities_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.listAiAgentIdentities(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void createAiAgentIdentity_shouldRefuse_whenTheTierIsTooLow() {
         final GitLabProjectApi lowTier = new GitLabProjectApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
 
@@ -573,6 +736,61 @@ class GitLabProjectApiTest {
                 ProjectsCatalogFixtures.projectCreateAiAgentIdentityPayload();
 
         final Throwable thrown = catchThrowable(() -> api.createAiAgentIdentity(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void deleteAiAgentIdentity_shouldRefuse_whenTheTierIsTooLow() {
+        final GitLabProjectApi lowTier = new GitLabProjectApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown =
+                catchThrowable(() -> lowTier.deleteAiAgentIdentity("group/sub/project", 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(GitLabTierException.class);
+    }
+
+    @Test
+    void deleteAiAgentIdentity_shouldSendNoRequest_whenTheTierIsTooLow() throws Exception {
+        final GitLabProjectApi lowTier = new GitLabProjectApi(GitLabApiTestClients.caller(transport, GitLabTier.FREE));
+
+        final Throwable thrown =
+                catchThrowable(() -> lowTier.deleteAiAgentIdentity("group/sub/project", 3_000_000_000L));
+
+        GitLabApiTestClients.verifyNoRequest(transport);
+        assertThat(thrown).isNotNull();
+    }
+
+    @Test
+    void deleteAiAgentIdentity_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
+
+        api().deleteAiAgentIdentity("group/sub/project", 3_000_000_000L);
+
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+        assertSoftly(softly -> {
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void deleteAiAgentIdentity_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().deleteAiAgentIdentity("group/sub/project", 3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void deleteAiAgentIdentity_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.deleteAiAgentIdentity(value, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
         GitLabApiTestClients.verifyNoRequest(transport);
@@ -1217,9 +1435,14 @@ class GitLabProjectApiTest {
 
         final long written = api().getDependencyProxyPackagesMaven("group/sub/project", "path", "file_name", out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
         });
     }
 
@@ -1231,7 +1454,14 @@ class GitLabProjectApiTest {
 
         final Path written = api().getDependencyProxyPackagesMaven("group/sub/project", "path", "file_name", target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
+        });
     }
 
     @ParameterizedTest
@@ -2684,14 +2914,14 @@ class GitLabProjectApiTest {
     @Test
     void createMlMlflowApiMlflowRun_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabMlMlflowRun.class, "ml-mlflow-run.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabMlMlflowGetRun.class, "ml-mlflow-get-run.json")));
 
-        final GitLabMlMlflowRun result = api().createMlMlflowApiMlflowRun(
+        final GitLabMlMlflowGetRun result = api().createMlMlflowApiMlflowRun(
                         "group/sub/project", ProjectsCatalogFixtures.projectCreateMlMlflowApiMlflowRunPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowRun());
+            softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowGetRun());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/runs/create");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"experiment_id\":");
@@ -2735,14 +2965,14 @@ class GitLabProjectApiTest {
     @Test
     void getMlMlflowApiMlflowRunsGet_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabMlMlflowRun.class, "ml-mlflow-run.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabMlMlflowGetRun.class, "ml-mlflow-get-run.json")));
 
-        final GitLabMlMlflowRun result = api().getMlMlflowApiMlflowRunsGet(
+        final GitLabMlMlflowGetRun result = api().getMlMlflowApiMlflowRunsGet(
                         "group/sub/project", GitLabProjectGetMlMlflowApiMlflowRunsGetFilter.of("run_id"));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowRun());
+            softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowGetRun());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/runs/get");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -2763,7 +2993,7 @@ class GitLabProjectApiTest {
     @Test
     void getMlMlflowApiMlflowRunsGet_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabMlMlflowRun.class, "ml-mlflow-run.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabMlMlflowGetRun.class, "ml-mlflow-get-run.json")));
 
         api().getMlMlflowApiMlflowRunsGet(
                         "group/sub/project", ProjectsCatalogFixtures.projectGetMlMlflowApiMlflowRunsGetFilter());
@@ -2798,14 +3028,15 @@ class GitLabProjectApiTest {
     @Test
     void searchMlMlflowApiMlflowRun_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabMlMlflowRun.class, "ml-mlflow-run.json")));
+                .thenReturn(response(
+                        200, FileUtils.readString(GitLabMlMlflowSearchRuns.class, "ml-mlflow-search-runs.json")));
 
-        final GitLabMlMlflowRun result = api().searchMlMlflowApiMlflowRun(
+        final GitLabMlMlflowSearchRuns result = api().searchMlMlflowApiMlflowRun(
                         "group/sub/project", ProjectsCatalogFixtures.projectSearchMlMlflowApiMlflowRunPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowRun());
+            softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowSearchRuns());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/runs/search");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"experiment_ids\":");
@@ -3756,14 +3987,15 @@ class GitLabProjectApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(
                         200,
-                        FileUtils.readString(GitLabMlMlflowListExperiment.class, "ml-mlflow-list-experiment.json")));
+                        FileUtils.readString(
+                                GitLabMlMlflowSearchExperiments.class, "ml-mlflow-search-experiments.json")));
 
-        final GitLabMlMlflowListExperiment result = api().searchMlMlflowApiMlflowExperiment(
+        final GitLabMlMlflowSearchExperiments result = api().searchMlMlflowApiMlflowExperiment(
                         "group/sub/project", ProjectsCatalogFixtures.projectSearchMlMlflowApiMlflowExperimentPayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowListExperiment());
+            softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowSearchExperiments());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "POST /api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/experiments/search");
@@ -3811,13 +4043,14 @@ class GitLabProjectApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(
                         200,
-                        FileUtils.readString(GitLabMlMlflowListExperiment.class, "ml-mlflow-list-experiment.json")));
+                        FileUtils.readString(
+                                GitLabMlMlflowSearchExperiments.class, "ml-mlflow-search-experiments.json")));
 
-        final GitLabMlMlflowListExperiment result = api().searchMlMlflowApiMlflowExperiment("group/sub/project");
+        final GitLabMlMlflowSearchExperiments result = api().searchMlMlflowApiMlflowExperiment("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowListExperiment());
+            softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowSearchExperiments());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "POST /api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/experiments/search");
@@ -4358,6 +4591,41 @@ class GitLabProjectApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabProject.class, "project.json")));
 
+        final GitLabProject result = api().create(ProjectsCatalogFixtures.projectCreatePayload());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.project());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/projects");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
+        });
+    }
+
+    @Test
+    void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().create(ProjectsCatalogFixtures.projectCreatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create((GitLabProjectCreatePayload) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabProject.class, "project.json")));
+
         final GitLabProject result =
                 api().create(MultipartFormData.builder().text("field", "value").build());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
@@ -4370,7 +4638,7 @@ class GitLabProjectApiTest {
     }
 
     @Test
-    void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void createWithForm_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->
@@ -4408,6 +4676,44 @@ class GitLabProjectApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabProject.class, "project.json")));
 
+        final GitLabProject result =
+                api().createUser(3_000_000_000L, ProjectsCatalogFixtures.projectCreateUserPayload());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.project());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/projects/user/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
+        });
+    }
+
+    @Test
+    void createUser_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(
+                () -> api().createUser(3_000_000_000L, ProjectsCatalogFixtures.projectCreateUserPayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void createUser_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.createUser(3_000_000_000L, (GitLabProjectCreateUserPayload) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createUserWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabProject.class, "project.json")));
+
         final GitLabProject result = api().createUser(
                         3_000_000_000L,
                         MultipartFormData.builder().text("field", "value").build());
@@ -4421,7 +4727,7 @@ class GitLabProjectApiTest {
     }
 
     @Test
-    void createUser_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void createUserWithForm_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().createUser(
@@ -4527,6 +4833,58 @@ class GitLabProjectApiTest {
                 .thenReturn(response(
                         200, FileUtils.readString(GitLabProjectWithCatalog.class, "project-with-catalog.json")));
 
+        final GitLabProjectWithCatalog result =
+                api().update("group/sub/project", ProjectsCatalogFixtures.projectUpdatePayload());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(ProjectsCatalogFixtures.projectWithCatalog());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("PUT /api/v4/projects/group%2Fsub%2Fproject");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
+        });
+    }
+
+    @Test
+    void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown =
+                catchThrowable(() -> api().update("group/sub/project", ProjectsCatalogFixtures.projectUpdatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabProjectApi api = api();
+
+        final Throwable thrown =
+                catchThrowable(() -> api.update("group/sub/project", (GitLabProjectUpdatePayload) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectApi api = api();
+        final GitLabProjectUpdatePayload payload = ProjectsCatalogFixtures.projectUpdatePayload();
+
+        final Throwable thrown = catchThrowable(() -> api.update(value, payload));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200, FileUtils.readString(GitLabProjectWithCatalog.class, "project-with-catalog.json")));
+
         final GitLabProjectWithCatalog result = api().update(
                         "group/sub/project",
                         MultipartFormData.builder().text("field", "value").build());
@@ -4541,7 +4899,7 @@ class GitLabProjectApiTest {
     }
 
     @Test
-    void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void updateWithForm_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().update(
@@ -4553,7 +4911,7 @@ class GitLabProjectApiTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", " "})
-    void update_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+    void updateWithForm_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
         final GitLabProjectApi api = api();
         final MultipartFormData form =
                 MultipartFormData.builder().text("field", "value").build();
@@ -5387,6 +5745,44 @@ class GitLabProjectApiTest {
     }
 
     @Test
+    void getTransfer_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(
+                        200,
+                        FileUtils.readString(GitLabNamespaceTransferStatus.class, "namespace-transfer-status.json")));
+
+        final GitLabNamespaceTransferStatus result = api().getTransfer("group/sub/project");
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.namespaceTransferStatus());
+            softly.assertThat(GitLabApiTestClients.line(request))
+                    .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/transfer");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void getTransfer_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().getTransfer("group/sub/project"));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void getTransfer_shouldRefuse_whenAPathVariableIsBlank(final String value) throws Exception {
+        final GitLabProjectApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.getTransfer(value));
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("id");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
     void transfer_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabProject.class, "project.json")));
@@ -5796,9 +6192,13 @@ class GitLabProjectApiTest {
 
         final long written = api().getSnapshot("group/sub/project", out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept")).contains("application/x-tar, */*;q=0.1");
         });
     }
 
@@ -5809,7 +6209,13 @@ class GitLabProjectApiTest {
 
         final Path written = api().getSnapshot("group/sub/project", target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept")).contains("application/x-tar, */*;q=0.1");
+        });
     }
 
     @Test
@@ -5975,9 +6381,14 @@ class GitLabProjectApiTest {
 
         final long written = api().getAvatar("group/sub/project", out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
         });
     }
 
@@ -5988,7 +6399,14 @@ class GitLabProjectApiTest {
 
         final Path written = api().getAvatar("group/sub/project", target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
+        });
     }
 
     @ParameterizedTest

@@ -160,6 +160,13 @@ class GitLabProjectLevelSecureFilesApiIntegrationTest {
         run(api -> api.getDownload("group/sub/project", 3_000_000_000L, out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/secure_files/3000000000/download");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/secure_files/3000000000/download");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/secure_files/3000000000/download",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test

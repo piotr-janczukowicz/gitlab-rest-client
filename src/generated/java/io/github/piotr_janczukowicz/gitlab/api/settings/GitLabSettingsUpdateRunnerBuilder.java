@@ -9,10 +9,10 @@ public final class GitLabSettingsUpdateRunnerBuilder {
     private Integer runnerJobListCompletedStatusesLimitPerUser;
     private Integer runnerJobListProjectFilteredLimitPerUser;
     private Integer runnerManagerListLimitPerUser;
-    private String runnerJobsEndpointsApiLimit;
-    private String runnerJobsPatchTraceApiLimit;
-    private String runnerJobsRequestApiLimit;
-    private String runnerManagerCreationLimit;
+    private Integer runnerJobsEndpointsApiLimit;
+    private Integer runnerJobsPatchTraceApiLimit;
+    private Integer runnerJobsRequestApiLimit;
+    private Integer runnerManagerCreationLimit;
 
     private GitLabSettingsUpdateRunnerBuilder() {}
 
@@ -52,22 +52,22 @@ public final class GitLabSettingsUpdateRunnerBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateRunnerBuilder runnerJobsEndpointsApiLimit(final String runnerJobsEndpointsApiLimit) {
+    public GitLabSettingsUpdateRunnerBuilder runnerJobsEndpointsApiLimit(final Integer runnerJobsEndpointsApiLimit) {
         this.runnerJobsEndpointsApiLimit = runnerJobsEndpointsApiLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateRunnerBuilder runnerJobsPatchTraceApiLimit(final String runnerJobsPatchTraceApiLimit) {
+    public GitLabSettingsUpdateRunnerBuilder runnerJobsPatchTraceApiLimit(final Integer runnerJobsPatchTraceApiLimit) {
         this.runnerJobsPatchTraceApiLimit = runnerJobsPatchTraceApiLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateRunnerBuilder runnerJobsRequestApiLimit(final String runnerJobsRequestApiLimit) {
+    public GitLabSettingsUpdateRunnerBuilder runnerJobsRequestApiLimit(final Integer runnerJobsRequestApiLimit) {
         this.runnerJobsRequestApiLimit = runnerJobsRequestApiLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateRunnerBuilder runnerManagerCreationLimit(final String runnerManagerCreationLimit) {
+    public GitLabSettingsUpdateRunnerBuilder runnerManagerCreationLimit(final Integer runnerManagerCreationLimit) {
         this.runnerManagerCreationLimit = runnerManagerCreationLimit;
         return this;
     }

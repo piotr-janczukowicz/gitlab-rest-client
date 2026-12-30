@@ -16,6 +16,13 @@ class GroupsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenBillableMemberIsCopied() {
+        final GitLabBillableMember fixture = GroupsCatalogFixtures.billableMember();
+
+        assertThat(GitLabBillableMemberBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenClusterGroupIsCopied() {
         final GitLabClusterGroup fixture = GroupsCatalogFixtures.clusterGroup();
 
@@ -48,6 +55,14 @@ class GroupsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenGroupCreateAiSettingsAttributesIsCopied() {
+        final GitLabGroupCreateAiSettingsAttributes fixture = GroupsCatalogFixtures.groupCreateAiSettingsAttributes();
+
+        assertThat(GitLabGroupCreateAiSettingsAttributesBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenGroupCreateApprovalRulePayloadIsCopied() {
         final GitLabGroupCreateApprovalRulePayload fixture = GroupsCatalogFixtures.groupCreateApprovalRulePayload();
 
@@ -66,6 +81,36 @@ class GroupsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenGroupCreateDefaultBranchProtectionDefaultsIsCopied() {
+        final GitLabGroupCreateDefaultBranchProtectionDefaults fixture =
+                GroupsCatalogFixtures.groupCreateDefaultBranchProtectionDefaults();
+
+        assertThat(GitLabGroupCreateDefaultBranchProtectionDefaultsBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGroupCreateDefaultBranchProtectionDefaultsAllowedToMergeIsCopied() {
+        final GitLabGroupCreateDefaultBranchProtectionDefaultsAllowedToMerge fixture =
+                GroupsCatalogFixtures.groupCreateDefaultBranchProtectionDefaultsAllowedToMerge();
+
+        assertThat(GitLabGroupCreateDefaultBranchProtectionDefaultsAllowedToMergeBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGroupCreateDefaultBranchProtectionDefaultsAllowedToPushIsCopied() {
+        final GitLabGroupCreateDefaultBranchProtectionDefaultsAllowedToPush fixture =
+                GroupsCatalogFixtures.groupCreateDefaultBranchProtectionDefaultsAllowedToPush();
+
+        assertThat(GitLabGroupCreateDefaultBranchProtectionDefaultsAllowedToPushBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenGroupCreateDependencyListExportPayloadIsCopied() {
         final GitLabGroupCreateDependencyListExportPayload fixture =
                 GroupsCatalogFixtures.groupCreateDependencyListExportPayload();
@@ -73,6 +118,23 @@ class GroupsCatalogFixturesTest {
         assertThat(GitLabGroupCreateDependencyListExportPayloadBuilder.builder(fixture)
                         .build())
                 .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGroupCreateFoundationalAgentsStatuseIsCopied() {
+        final GitLabGroupCreateFoundationalAgentsStatuse fixture =
+                GroupsCatalogFixtures.groupCreateFoundationalAgentsStatuse();
+
+        assertThat(GitLabGroupCreateFoundationalAgentsStatuseBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGroupCreatePayloadIsCopied() {
+        final GitLabGroupCreatePayload fixture = GroupsCatalogFixtures.groupCreatePayload();
+
+        assertThat(GitLabGroupCreatePayloadBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 
     @Test
@@ -357,6 +419,14 @@ class GroupsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenGroupUpdateAiSettingsAttributesIsCopied() {
+        final GitLabGroupUpdateAiSettingsAttributes fixture = GroupsCatalogFixtures.groupUpdateAiSettingsAttributes();
+
+        assertThat(GitLabGroupUpdateAiSettingsAttributesBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenGroupUpdateApprovalRulePayloadIsCopied() {
         final GitLabGroupUpdateApprovalRulePayload fixture = GroupsCatalogFixtures.groupUpdateApprovalRulePayload();
 
@@ -390,6 +460,73 @@ class GroupsCatalogFixturesTest {
         assertThat(GitLabGroupUpdateDebianDistributionPayloadBuilder.builder(fixture)
                         .build())
                 .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGroupUpdateDefaultBranchProtectionDefaultsIsCopied() {
+        final GitLabGroupUpdateDefaultBranchProtectionDefaults fixture =
+                GroupsCatalogFixtures.groupUpdateDefaultBranchProtectionDefaults();
+
+        assertThat(GitLabGroupUpdateDefaultBranchProtectionDefaultsBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGroupUpdateDefaultBranchProtectionDefaultsAllowedToMergeIsCopied() {
+        final GitLabGroupUpdateDefaultBranchProtectionDefaultsAllowedToMerge fixture =
+                GroupsCatalogFixtures.groupUpdateDefaultBranchProtectionDefaultsAllowedToMerge();
+
+        assertThat(GitLabGroupUpdateDefaultBranchProtectionDefaultsAllowedToMergeBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGroupUpdateDefaultBranchProtectionDefaultsAllowedToPushIsCopied() {
+        final GitLabGroupUpdateDefaultBranchProtectionDefaultsAllowedToPush fixture =
+                GroupsCatalogFixtures.groupUpdateDefaultBranchProtectionDefaultsAllowedToPush();
+
+        assertThat(GitLabGroupUpdateDefaultBranchProtectionDefaultsAllowedToPushBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGroupUpdateDuoNamespaceAccessRuleIsCopied() {
+        final GitLabGroupUpdateDuoNamespaceAccessRule fixture =
+                GroupsCatalogFixtures.groupUpdateDuoNamespaceAccessRule();
+
+        assertThat(GitLabGroupUpdateDuoNamespaceAccessRuleBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGroupUpdateDuoNamespaceAccessRuleThroughNamespaceIsCopied() {
+        final GitLabGroupUpdateDuoNamespaceAccessRuleThroughNamespace fixture =
+                GroupsCatalogFixtures.groupUpdateDuoNamespaceAccessRuleThroughNamespace();
+
+        assertThat(GitLabGroupUpdateDuoNamespaceAccessRuleThroughNamespaceBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGroupUpdateFoundationalAgentsStatuseIsCopied() {
+        final GitLabGroupUpdateFoundationalAgentsStatuse fixture =
+                GroupsCatalogFixtures.groupUpdateFoundationalAgentsStatuse();
+
+        assertThat(GitLabGroupUpdateFoundationalAgentsStatuseBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGroupUpdatePayloadIsCopied() {
+        final GitLabGroupUpdatePayload fixture = GroupsCatalogFixtures.groupUpdatePayload();
+
+        assertThat(GitLabGroupUpdatePayloadBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 
     @Test

@@ -18,19 +18,19 @@ public final class GitLabSettingsUpdateMaxBuilder {
     private Integer maxPagesCustomDomainsPerProject;
     private Integer maxRefsPerPush;
     private Long maxTerraformStateSizeBytes;
-    private String maxHttpDecompressedSize;
-    private String maxHttpResponseCsvStructuralChars;
-    private String maxHttpResponseJsonDepth;
-    private String maxHttpResponseJsonStructuralChars;
-    private String maxHttpResponseSizeLimit;
-    private String maxHttpResponseXmlStructuralChars;
-    private String maxLoginAttempts;
-    private String maxYamlDepth;
-    private String maxYamlSizeBytes;
+    private Long maxHttpDecompressedSize;
+    private Integer maxHttpResponseCsvStructuralChars;
+    private Integer maxHttpResponseJsonDepth;
+    private Integer maxHttpResponseJsonStructuralChars;
+    private Integer maxHttpResponseSizeLimit;
+    private Integer maxHttpResponseXmlStructuralChars;
+    private Integer maxLoginAttempts;
+    private Integer maxYamlDepth;
+    private Long maxYamlSizeBytes;
     private Integer maxNumberOfRepositoryDownloads;
     private Integer maxNumberOfRepositoryDownloadsWithinTimePeriod;
-    private String maxPersonalAccessTokenLifetime;
-    private String maxSshKeyLifetime;
+    private Integer maxPersonalAccessTokenLifetime;
+    private Integer maxSshKeyLifetime;
     private String maxArtifactsContentIncludeSize;
 
     private GitLabSettingsUpdateMaxBuilder() {}
@@ -135,47 +135,47 @@ public final class GitLabSettingsUpdateMaxBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateMaxBuilder maxHttpDecompressedSize(final String maxHttpDecompressedSize) {
+    public GitLabSettingsUpdateMaxBuilder maxHttpDecompressedSize(final Long maxHttpDecompressedSize) {
         this.maxHttpDecompressedSize = maxHttpDecompressedSize;
         return this;
     }
 
-    public GitLabSettingsUpdateMaxBuilder maxHttpResponseCsvStructuralChars(final String maxHttpResponseCsvStructuralChars) {
+    public GitLabSettingsUpdateMaxBuilder maxHttpResponseCsvStructuralChars(final Integer maxHttpResponseCsvStructuralChars) {
         this.maxHttpResponseCsvStructuralChars = maxHttpResponseCsvStructuralChars;
         return this;
     }
 
-    public GitLabSettingsUpdateMaxBuilder maxHttpResponseJsonDepth(final String maxHttpResponseJsonDepth) {
+    public GitLabSettingsUpdateMaxBuilder maxHttpResponseJsonDepth(final Integer maxHttpResponseJsonDepth) {
         this.maxHttpResponseJsonDepth = maxHttpResponseJsonDepth;
         return this;
     }
 
-    public GitLabSettingsUpdateMaxBuilder maxHttpResponseJsonStructuralChars(final String maxHttpResponseJsonStructuralChars) {
+    public GitLabSettingsUpdateMaxBuilder maxHttpResponseJsonStructuralChars(final Integer maxHttpResponseJsonStructuralChars) {
         this.maxHttpResponseJsonStructuralChars = maxHttpResponseJsonStructuralChars;
         return this;
     }
 
-    public GitLabSettingsUpdateMaxBuilder maxHttpResponseSizeLimit(final String maxHttpResponseSizeLimit) {
+    public GitLabSettingsUpdateMaxBuilder maxHttpResponseSizeLimit(final Integer maxHttpResponseSizeLimit) {
         this.maxHttpResponseSizeLimit = maxHttpResponseSizeLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateMaxBuilder maxHttpResponseXmlStructuralChars(final String maxHttpResponseXmlStructuralChars) {
+    public GitLabSettingsUpdateMaxBuilder maxHttpResponseXmlStructuralChars(final Integer maxHttpResponseXmlStructuralChars) {
         this.maxHttpResponseXmlStructuralChars = maxHttpResponseXmlStructuralChars;
         return this;
     }
 
-    public GitLabSettingsUpdateMaxBuilder maxLoginAttempts(final String maxLoginAttempts) {
+    public GitLabSettingsUpdateMaxBuilder maxLoginAttempts(final Integer maxLoginAttempts) {
         this.maxLoginAttempts = maxLoginAttempts;
         return this;
     }
 
-    public GitLabSettingsUpdateMaxBuilder maxYamlDepth(final String maxYamlDepth) {
+    public GitLabSettingsUpdateMaxBuilder maxYamlDepth(final Integer maxYamlDepth) {
         this.maxYamlDepth = maxYamlDepth;
         return this;
     }
 
-    public GitLabSettingsUpdateMaxBuilder maxYamlSizeBytes(final String maxYamlSizeBytes) {
+    public GitLabSettingsUpdateMaxBuilder maxYamlSizeBytes(final Long maxYamlSizeBytes) {
         this.maxYamlSizeBytes = maxYamlSizeBytes;
         return this;
     }
@@ -190,12 +190,12 @@ public final class GitLabSettingsUpdateMaxBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateMaxBuilder maxPersonalAccessTokenLifetime(final String maxPersonalAccessTokenLifetime) {
+    public GitLabSettingsUpdateMaxBuilder maxPersonalAccessTokenLifetime(final Integer maxPersonalAccessTokenLifetime) {
         this.maxPersonalAccessTokenLifetime = maxPersonalAccessTokenLifetime;
         return this;
     }
 
-    public GitLabSettingsUpdateMaxBuilder maxSshKeyLifetime(final String maxSshKeyLifetime) {
+    public GitLabSettingsUpdateMaxBuilder maxSshKeyLifetime(final Integer maxSshKeyLifetime) {
         this.maxSshKeyLifetime = maxSshKeyLifetime;
         return this;
     }

@@ -335,6 +335,7 @@ class GitLabProjectSnippetsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/raw");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(request.headers().get("Accept")).contains("text/plain, */*;q=0.1");
         });
     }
 
@@ -362,6 +363,7 @@ class GitLabProjectSnippetsApiTest {
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/files/ref/file_path/raw");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(request.headers().get("Accept")).contains("text/plain, */*;q=0.1");
         });
     }
 

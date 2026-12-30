@@ -8,36 +8,16 @@ public record GitLabSettingsUpdateGroup(
         @Nullable Integer groupRunnerTokenExpirationInterval,
         @Nullable Integer groupRelationsExportLimit,
         @Nullable Integer groupRelationsExportDownloadLimit,
-        @Nullable String groupApiLimit,
-        @Nullable String groupArchiveUnarchiveApiLimit,
-        @Nullable String groupCreateLimit,
-        @Nullable String groupHooksCreateLimit,
-        @Nullable String groupDownloadExportLimit,
-        @Nullable String groupExportLimit,
-        @Nullable String groupImportLimit,
-        @Nullable String groupInvitedGroupsApiLimit,
-        @Nullable String groupProjectsApiLimit,
-        @Nullable String groupSharedGroupsApiLimit,
+        @Nullable Integer groupApiLimit,
+        @Nullable Integer groupArchiveUnarchiveApiLimit,
+        @Nullable Integer groupCreateLimit,
+        @Nullable Integer groupHooksCreateLimit,
+        @Nullable Integer groupDownloadExportLimit,
+        @Nullable Integer groupExportLimit,
+        @Nullable Integer groupImportLimit,
+        @Nullable Integer groupInvitedGroupsApiLimit,
+        @Nullable Integer groupProjectsApiLimit,
+        @Nullable Integer groupSharedGroupsApiLimit,
         @Nullable Integer groupAuditEventsApiLimit,
         @Nullable Boolean groupOwnersCanManageDefaultBranchProtection,
-        @Nullable String groupSecretsLimit) {
-    /**
-     * Describes this record without its secret.
-     *
-     * @return text with {@code groupSecretsLimit} redacted
-     */
-    @Override
-    public String toString() {
-        return "GitLabSettingsUpdateGroup[groupRunnerTokenExpirationInterval=" + groupRunnerTokenExpirationInterval
-                + ", groupRelationsExportLimit=" + groupRelationsExportLimit + ", groupRelationsExportDownloadLimit="
-                + groupRelationsExportDownloadLimit + ", groupApiLimit=" + groupApiLimit
-                + ", groupArchiveUnarchiveApiLimit=" + groupArchiveUnarchiveApiLimit + ", groupCreateLimit="
-                + groupCreateLimit + ", groupHooksCreateLimit=" + groupHooksCreateLimit + ", groupDownloadExportLimit="
-                + groupDownloadExportLimit + ", groupExportLimit=" + groupExportLimit + ", groupImportLimit="
-                + groupImportLimit + ", groupInvitedGroupsApiLimit=" + groupInvitedGroupsApiLimit
-                + ", groupProjectsApiLimit=" + groupProjectsApiLimit + ", groupSharedGroupsApiLimit="
-                + groupSharedGroupsApiLimit + ", groupAuditEventsApiLimit=" + groupAuditEventsApiLimit
-                + ", groupOwnersCanManageDefaultBranchProtection=" + groupOwnersCanManageDefaultBranchProtection
-                + ", groupSecretsLimit=<redacted>]";
-    }
-}
+        @Nullable Integer groupSecretsLimit) {}

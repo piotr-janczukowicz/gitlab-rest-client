@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Optional;
 
 public final class GitLabProjectPackagesApi extends GitLabResourceApi {
+    private static final String PARAM_ACCEPT = "Accept";
+    private static final String ACCEPT_APPLICATION_OCTET_STREAM = "application/octet-stream, */*;q=0.1";
     private static final String PARAM_CHANNEL = "channel";
     private static final String PARAM_FILENAME = "fileName";
     private static final String PARAM_FILTER = "filter";
@@ -481,7 +483,9 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(out, "out");
         return caller.download(
-                get(GET_PACKAGE_FILES_DOWNLOAD, id, packageId, packageFileId).withQuery(filter.toQueryParameters()),
+                get(GET_PACKAGE_FILES_DOWNLOAD, id, packageId, packageFileId)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
                 out);
     }
 
@@ -511,7 +515,9 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(target, "target");
         return caller.download(
-                get(GET_PACKAGE_FILES_DOWNLOAD, id, packageId, packageFileId).withQuery(filter.toQueryParameters()),
+                get(GET_PACKAGE_FILES_DOWNLOAD, id, packageId, packageFileId)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
                 target);
     }
 
@@ -564,7 +570,10 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
         requireNotBlank(channel, PARAM_CHANNEL);
         requireNotBlank(fileName, PARAM_FILENAME);
         requireNonNull(out, "out");
-        return caller.download(get(GET_HELM_CHARTS_FILE_NAME_TGZ, id, channel, fileName + ".tgz"), out);
+        return caller.download(
+                get(GET_HELM_CHARTS_FILE_NAME_TGZ, id, channel, fileName + ".tgz")
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                out);
     }
 
     /**
@@ -586,7 +595,10 @@ public final class GitLabProjectPackagesApi extends GitLabResourceApi {
         requireNotBlank(channel, PARAM_CHANNEL);
         requireNotBlank(fileName, PARAM_FILENAME);
         requireNonNull(target, "target");
-        return caller.download(get(GET_HELM_CHARTS_FILE_NAME_TGZ, id, channel, fileName + ".tgz"), target);
+        return caller.download(
+                get(GET_HELM_CHARTS_FILE_NAME_TGZ, id, channel, fileName + ".tgz")
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                target);
     }
 
     /**

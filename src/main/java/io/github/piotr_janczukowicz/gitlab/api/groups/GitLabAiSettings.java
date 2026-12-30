@@ -12,6 +12,7 @@ public record GitLabAiSettings(
         @Nullable Boolean aiUsageDataCollectionEnabled,
         @Nullable GitLabAiSettingsPromptInjectionProtectionLevel promptInjectionProtectionLevel,
         @Nullable Boolean webSearchEnabled,
+        @Nullable Boolean duoProjectMemoryEnabled,
         @Nullable Boolean duoWorkflowFileAttachmentsEnabled,
         @Nullable Boolean externalAgentAuditEventContentEnabled,
         @Nullable Boolean includeRecommendedAllowed,

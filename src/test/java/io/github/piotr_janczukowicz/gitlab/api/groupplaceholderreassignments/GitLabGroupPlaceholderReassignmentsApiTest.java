@@ -46,6 +46,7 @@ class GitLabGroupPlaceholderReassignmentsApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/placeholder_reassignments");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(request.headers().get("Accept")).contains("text/csv, */*;q=0.1");
         });
     }
 

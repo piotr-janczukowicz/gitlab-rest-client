@@ -78,6 +78,11 @@ class GitLabProjectCargoPackagesApiIntegrationTest {
         assertThat(text).isEqualTo("echo hi");
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/1/package_name");
         HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/1/package_name");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/1/package_name",
+                "Accept",
+                "text/plain, */*;q=0.1");
     }
 
     @Test
@@ -92,6 +97,11 @@ class GitLabProjectCargoPackagesApiIntegrationTest {
         assertThat(text).isEqualTo("echo hi");
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/2/package_name");
         HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/2/package_name");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/2/package_name",
+                "Accept",
+                "text/plain, */*;q=0.1");
     }
 
     @Test
@@ -106,6 +116,11 @@ class GitLabProjectCargoPackagesApiIntegrationTest {
         assertThat(text).isEqualTo("echo hi");
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/3/first_char/package_name");
         HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/3/first_char/package_name");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/3/first_char/package_name",
+                "Accept",
+                "text/plain, */*;q=0.1");
     }
 
     @Test
@@ -122,6 +137,11 @@ class GitLabProjectCargoPackagesApiIntegrationTest {
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/prefix_1/prefix_2/package_name");
         HTTP.verifyAbsentBody(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/prefix_1/prefix_2/package_name");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/prefix_1/prefix_2/package_name",
+                "Accept",
+                "text/plain, */*;q=0.1");
     }
 
     @Test
@@ -135,6 +155,15 @@ class GitLabProjectCargoPackagesApiIntegrationTest {
         run(api -> api.getDownload("group/sub/project", "package_name", "package_version", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/package_name/package_version/download");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/package_name/package_version/download");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/packages/cargo/package_name/package_version/download",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test

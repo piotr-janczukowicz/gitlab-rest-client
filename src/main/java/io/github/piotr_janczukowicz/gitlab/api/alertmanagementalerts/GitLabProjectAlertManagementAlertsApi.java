@@ -12,7 +12,6 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 
 public final class GitLabProjectAlertManagementAlertsApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
@@ -120,14 +119,12 @@ public final class GitLabProjectAlertManagementAlertsApi extends GitLabResourceA
      * @param id the id
      * @param alertIid the alert iid
      * @param metricImageId the metric image id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabMetricImage> delete(final String id, final long alertIid, final long metricImageId)
-            throws IOException {
+    public void delete(final String id, final long alertIid, final long metricImageId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(delete(UPDATE, id, alertIid, metricImageId), GitLabMetricImage.class);
+        caller.send(delete(UPDATE, id, alertIid, metricImageId));
     }
 }

@@ -106,7 +106,9 @@ public final class GitLabServiceDataApi extends GitLabResourceApi {
      */
     public String getMetricDefinitions(final GitLabServiceDataGetMetricDefinitionsFilter filter) throws IOException {
         requireNonNull(filter, "filter");
-        return fetchText(get(GET_METRIC_DEFINITIONS).withQuery(filter.toQueryParameters()));
+        return fetchText(get(GET_METRIC_DEFINITIONS)
+                .withQuery(filter.toQueryParameters())
+                .withHeader("Accept", "application/yaml, */*;q=0.1"));
     }
 
     /**

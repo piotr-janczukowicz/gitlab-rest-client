@@ -8,7 +8,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpic;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpicLink;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabTier;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabTierException;
@@ -71,7 +71,7 @@ class GitLabGroupLinkedEpicsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).containsExactly(CommonCatalogFixtures.relatedEpic());
+            softly.assertThat(result).containsExactly(LinkedEpicsCatalogFixtures.relatedEpic());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/related_epics");
         });
@@ -123,7 +123,7 @@ class GitLabGroupLinkedEpicsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(LinkedEpicsCatalogFixtures.relatedEpicLink());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.relatedEpicLink());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/related_epics");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"target_group_id\":");
@@ -198,7 +198,7 @@ class GitLabGroupLinkedEpicsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(LinkedEpicsCatalogFixtures.relatedEpicLink());
+            softly.assertThat(result).contains(CommonCatalogFixtures.relatedEpicLink());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/related_epics/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();

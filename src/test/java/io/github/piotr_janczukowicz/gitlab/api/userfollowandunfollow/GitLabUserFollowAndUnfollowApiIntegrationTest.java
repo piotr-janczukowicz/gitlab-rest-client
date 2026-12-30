@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUser;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserBasic;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
@@ -35,11 +35,11 @@ class GitLabUserFollowAndUnfollowApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/users/3000000000/follow",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabUser.class, "user.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabUserBasic.class, "user-basic.json")));
 
-        final GitLabUser result = call(api -> api.createFollow(3_000_000_000L));
+        final GitLabUserBasic result = call(api -> api.createFollow(3_000_000_000L));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.user());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.userBasic());
         HTTP.verifyRequested(POST, "/api/v4/users/3000000000/follow");
         HTTP.verifyAbsentBody(POST, "/api/v4/users/3000000000/follow");
     }
@@ -60,11 +60,11 @@ class GitLabUserFollowAndUnfollowApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/users/3000000000/unfollow",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabUser.class, "user.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabUserBasic.class, "user-basic.json")));
 
-        final GitLabUser result = call(api -> api.createUnfollow(3_000_000_000L));
+        final GitLabUserBasic result = call(api -> api.createUnfollow(3_000_000_000L));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.user());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.userBasic());
         HTTP.verifyRequested(POST, "/api/v4/users/3000000000/unfollow");
         HTTP.verifyAbsentBody(POST, "/api/v4/users/3000000000/unfollow");
     }

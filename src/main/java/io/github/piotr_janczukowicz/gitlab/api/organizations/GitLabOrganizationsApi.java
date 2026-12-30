@@ -38,6 +38,20 @@ public final class GitLabOrganizationsApi extends GitLabResourceApi {
     /**
      * Create ({@code POST /organizations}).
      *
+     * @param payload the request body
+     * @return the resource
+     * @throws NullPointerException if {@code payload} is {@code null}
+     * @throws IOException if the transport fails
+     * @throws GitLabApiException if the response is unsuccessful
+     */
+    public GitLabOrganization create(final GitLabOrganizationsCreatePayload payload) throws IOException {
+        requireNonNull(payload, PARAM_PAYLOAD);
+        return caller.fetch(caller.json(post(CREATE), payload), GitLabOrganization.class);
+    }
+
+    /**
+     * Create ({@code POST /organizations}).
+     *
      * @param form the form to send
      * @return the resource
      * @throws NullPointerException if {@code form} is {@code null}

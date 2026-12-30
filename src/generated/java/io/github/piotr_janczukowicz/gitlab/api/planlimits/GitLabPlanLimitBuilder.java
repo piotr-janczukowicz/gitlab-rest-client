@@ -6,8 +6,10 @@ import java.util.Map;
 @Generated
 public final class GitLabPlanLimitBuilder {
 
+    private Integer aiProjectMemoriesPerUser;
     private Long cargoMaxFileSize;
     private Integer ciInstanceLevelVariables;
+    private Integer ciPipelineInputsCount;
     private Long ciPipelineSize;
     private Integer ciPipelineVariablesCount;
     private Long ciVariableValueSize;
@@ -23,11 +25,14 @@ public final class GitLabPlanLimitBuilder {
     private Integer ciRegisteredGroupRunners;
     private Integer ciRegisteredProjectRunners;
     private Long conanMaxFileSize;
+    private Integer dapConcurrentSessions;
     private Integer dotenvVariables;
     private Long dotenvSize;
     private Integer draftNotesPerMergeRequest;
     private Integer enforcementLimit;
     private Long genericPackagesMaxFileSize;
+    private Integer gitEgressBytesPerMonth;
+    private GitLabPlanLimitGitEgressLimitMode gitEgressLimitMode;
     private Long helmMaxFileSize;
     private Map<String, Object> limitsHistory;
     private Long mavenMaxFileSize;
@@ -57,8 +62,10 @@ public final class GitLabPlanLimitBuilder {
 
     public static GitLabPlanLimitBuilder builder(final GitLabPlanLimit from) {
         return new GitLabPlanLimitBuilder()
+                .aiProjectMemoriesPerUser(from.aiProjectMemoriesPerUser())
                 .cargoMaxFileSize(from.cargoMaxFileSize())
                 .ciInstanceLevelVariables(from.ciInstanceLevelVariables())
+                .ciPipelineInputsCount(from.ciPipelineInputsCount())
                 .ciPipelineSize(from.ciPipelineSize())
                 .ciPipelineVariablesCount(from.ciPipelineVariablesCount())
                 .ciVariableValueSize(from.ciVariableValueSize())
@@ -74,11 +81,14 @@ public final class GitLabPlanLimitBuilder {
                 .ciRegisteredGroupRunners(from.ciRegisteredGroupRunners())
                 .ciRegisteredProjectRunners(from.ciRegisteredProjectRunners())
                 .conanMaxFileSize(from.conanMaxFileSize())
+                .dapConcurrentSessions(from.dapConcurrentSessions())
                 .dotenvVariables(from.dotenvVariables())
                 .dotenvSize(from.dotenvSize())
                 .draftNotesPerMergeRequest(from.draftNotesPerMergeRequest())
                 .enforcementLimit(from.enforcementLimit())
                 .genericPackagesMaxFileSize(from.genericPackagesMaxFileSize())
+                .gitEgressBytesPerMonth(from.gitEgressBytesPerMonth())
+                .gitEgressLimitMode(from.gitEgressLimitMode())
                 .helmMaxFileSize(from.helmMaxFileSize())
                 .limitsHistory(from.limitsHistory())
                 .mavenMaxFileSize(from.mavenMaxFileSize())
@@ -101,6 +111,11 @@ public final class GitLabPlanLimitBuilder {
                 .maxPipelinesPerMergeTrain(from.maxPipelinesPerMergeTrain());
     }
 
+    public GitLabPlanLimitBuilder aiProjectMemoriesPerUser(final Integer aiProjectMemoriesPerUser) {
+        this.aiProjectMemoriesPerUser = aiProjectMemoriesPerUser;
+        return this;
+    }
+
     public GitLabPlanLimitBuilder cargoMaxFileSize(final Long cargoMaxFileSize) {
         this.cargoMaxFileSize = cargoMaxFileSize;
         return this;
@@ -108,6 +123,11 @@ public final class GitLabPlanLimitBuilder {
 
     public GitLabPlanLimitBuilder ciInstanceLevelVariables(final Integer ciInstanceLevelVariables) {
         this.ciInstanceLevelVariables = ciInstanceLevelVariables;
+        return this;
+    }
+
+    public GitLabPlanLimitBuilder ciPipelineInputsCount(final Integer ciPipelineInputsCount) {
+        this.ciPipelineInputsCount = ciPipelineInputsCount;
         return this;
     }
 
@@ -186,6 +206,11 @@ public final class GitLabPlanLimitBuilder {
         return this;
     }
 
+    public GitLabPlanLimitBuilder dapConcurrentSessions(final Integer dapConcurrentSessions) {
+        this.dapConcurrentSessions = dapConcurrentSessions;
+        return this;
+    }
+
     public GitLabPlanLimitBuilder dotenvVariables(final Integer dotenvVariables) {
         this.dotenvVariables = dotenvVariables;
         return this;
@@ -208,6 +233,16 @@ public final class GitLabPlanLimitBuilder {
 
     public GitLabPlanLimitBuilder genericPackagesMaxFileSize(final Long genericPackagesMaxFileSize) {
         this.genericPackagesMaxFileSize = genericPackagesMaxFileSize;
+        return this;
+    }
+
+    public GitLabPlanLimitBuilder gitEgressBytesPerMonth(final Integer gitEgressBytesPerMonth) {
+        this.gitEgressBytesPerMonth = gitEgressBytesPerMonth;
+        return this;
+    }
+
+    public GitLabPlanLimitBuilder gitEgressLimitMode(final GitLabPlanLimitGitEgressLimitMode gitEgressLimitMode) {
+        this.gitEgressLimitMode = gitEgressLimitMode;
         return this;
     }
 
@@ -312,6 +347,6 @@ public final class GitLabPlanLimitBuilder {
     }
 
     public GitLabPlanLimit build() {
-        return new GitLabPlanLimit(cargoMaxFileSize, ciInstanceLevelVariables, ciPipelineSize, ciPipelineVariablesCount, ciVariableValueSize, ciVariableFileValueSize, ciActiveJobs, ciProjectSubscriptions, ciPipelineSchedules, ciNeedsSizeLimit, ciJobVariablesCount, ciProjectVariablesCount, ciGroupVariablesCount, ciPipelineScheduleVariablesCount, ciRegisteredGroupRunners, ciRegisteredProjectRunners, conanMaxFileSize, dotenvVariables, dotenvSize, draftNotesPerMergeRequest, enforcementLimit, genericPackagesMaxFileSize, helmMaxFileSize, limitsHistory, mavenMaxFileSize, notificationLimit, npmMaxFileSize, nugetMaxFileSize, organizationHooks, pipelineHierarchySize, pypiMaxFileSize, serviceDeskOutboundEmailsPerHour, serviceDeskOutboundEmailsPerDay, swiftMaxFileSize, terraformModuleMaxFileSize, storageSizeLimit, webHookCalls, webHookCallsLow, webHookCallsMid, integrationExecutions, integrationExecutionsDatadog, maxPipelinesPerMergeTrain);
+        return new GitLabPlanLimit(aiProjectMemoriesPerUser, cargoMaxFileSize, ciInstanceLevelVariables, ciPipelineInputsCount, ciPipelineSize, ciPipelineVariablesCount, ciVariableValueSize, ciVariableFileValueSize, ciActiveJobs, ciProjectSubscriptions, ciPipelineSchedules, ciNeedsSizeLimit, ciJobVariablesCount, ciProjectVariablesCount, ciGroupVariablesCount, ciPipelineScheduleVariablesCount, ciRegisteredGroupRunners, ciRegisteredProjectRunners, conanMaxFileSize, dapConcurrentSessions, dotenvVariables, dotenvSize, draftNotesPerMergeRequest, enforcementLimit, genericPackagesMaxFileSize, gitEgressBytesPerMonth, gitEgressLimitMode, helmMaxFileSize, limitsHistory, mavenMaxFileSize, notificationLimit, npmMaxFileSize, nugetMaxFileSize, organizationHooks, pipelineHierarchySize, pypiMaxFileSize, serviceDeskOutboundEmailsPerHour, serviceDeskOutboundEmailsPerDay, swiftMaxFileSize, terraformModuleMaxFileSize, storageSizeLimit, webHookCalls, webHookCallsLow, webHookCallsMid, integrationExecutions, integrationExecutionsDatadog, maxPipelinesPerMergeTrain);
     }
 }

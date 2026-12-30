@@ -36,6 +36,7 @@ public record GitLabGeoSiteStatus(
         @JsonUnwrapped GitLabGeoSiteStatusUser user,
         @JsonUnwrapped GitLabGeoSiteStatusVulnerability vulnerability,
         @JsonUnwrapped GitLabGeoSiteStatusAi ai,
+        @JsonUnwrapped GitLabGeoSiteStatusDuo duo,
         @JsonUnwrapped GitLabGeoSiteStatusOther other) {
     public GitLabGeoSiteStatus {
         requireNonNull(container, "container");
@@ -67,6 +68,7 @@ public record GitLabGeoSiteStatus(
         requireNonNull(user, "user");
         requireNonNull(vulnerability, "vulnerability");
         requireNonNull(ai, "ai");
+        requireNonNull(duo, "duo");
         requireNonNull(other, "other");
     }
 }

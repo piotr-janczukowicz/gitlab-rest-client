@@ -186,7 +186,8 @@ public record GitLabProjectWithAccessAndCatalog(
         @Nullable String mergeRequestTitleRegexDescription,
         @Nullable GitLabProjectWithAccessAndCatalogPermissions permissions,
         @Nullable Boolean cicdCatalogEnabled,
-        @Nullable Boolean aiGovernanceEnabled) {
+        @Nullable Boolean aiGovernanceEnabled,
+        @Nullable Boolean aiGovernanceExternalAgentsEnabled) {
     /**
      * Describes this record without its secret.
      *
@@ -288,6 +289,7 @@ public record GitLabProjectWithAccessAndCatalog(
                 + securityPolicyPipelineMustSucceed + ", mergeRequestTitleRegex=" + mergeRequestTitleRegex
                 + ", mergeRequestTitleRegexDescription=" + mergeRequestTitleRegexDescription + ", permissions="
                 + permissions + ", cicdCatalogEnabled=" + cicdCatalogEnabled + ", aiGovernanceEnabled="
-                + aiGovernanceEnabled + "]";
+                + aiGovernanceEnabled + ", aiGovernanceExternalAgentsEnabled=" + aiGovernanceExternalAgentsEnabled
+                + "]";
     }
 }

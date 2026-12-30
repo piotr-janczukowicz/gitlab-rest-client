@@ -7,6 +7,8 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabLicense;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
@@ -47,7 +49,7 @@ class GitLabOpenSourceLicenseTemplatesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(OpenSourceLicenseTemplatesCatalogFixtures.license());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.license());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/templates/licenses");
             softly.assertThat(request.uri()).hasParameter("page", "1");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -64,7 +66,7 @@ class GitLabOpenSourceLicenseTemplatesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(OpenSourceLicenseTemplatesCatalogFixtures.license());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.license());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/templates/licenses");
             softly.assertThat(request.uri()).hasParameter("page", "1");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -81,7 +83,7 @@ class GitLabOpenSourceLicenseTemplatesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(OpenSourceLicenseTemplatesCatalogFixtures.license());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.license());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/templates/licenses");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
@@ -99,7 +101,7 @@ class GitLabOpenSourceLicenseTemplatesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(OpenSourceLicenseTemplatesCatalogFixtures.license());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.license());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/templates/licenses");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
             softly.assertThat(request.uri()).hasParameter("page", "2");
@@ -149,7 +151,7 @@ class GitLabOpenSourceLicenseTemplatesApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(OpenSourceLicenseTemplatesCatalogFixtures.license());
+            softly.assertThat(result).contains(CommonCatalogFixtures.license());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("GET /api/v4/templates/licenses/name");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });

@@ -10,6 +10,9 @@ public final class GitLabCiJobRequestJobInfoBuilder {
     private String name;
     private String stage;
     private List<String> tagList;
+    private GitLabCiJobRequestRetry retry;
+    private Boolean interruptible;
+    private Boolean allowFailure;
     private Long pipelineId;
     private Long projectId;
     private String projectName;
@@ -38,6 +41,9 @@ public final class GitLabCiJobRequestJobInfoBuilder {
                 .name(from.name())
                 .stage(from.stage())
                 .tagList(from.tagList())
+                .retry(from.retry())
+                .interruptible(from.interruptible())
+                .allowFailure(from.allowFailure())
                 .pipelineId(from.pipelineId())
                 .projectId(from.projectId())
                 .projectName(from.projectName())
@@ -72,6 +78,21 @@ public final class GitLabCiJobRequestJobInfoBuilder {
 
     public GitLabCiJobRequestJobInfoBuilder tagList(final List<String> tagList) {
         this.tagList = tagList;
+        return this;
+    }
+
+    public GitLabCiJobRequestJobInfoBuilder retry(final GitLabCiJobRequestRetry retry) {
+        this.retry = retry;
+        return this;
+    }
+
+    public GitLabCiJobRequestJobInfoBuilder interruptible(final Boolean interruptible) {
+        this.interruptible = interruptible;
+        return this;
+    }
+
+    public GitLabCiJobRequestJobInfoBuilder allowFailure(final Boolean allowFailure) {
+        this.allowFailure = allowFailure;
         return this;
     }
 
@@ -151,6 +172,6 @@ public final class GitLabCiJobRequestJobInfoBuilder {
     }
 
     public GitLabCiJobRequestJobInfo build() {
-        return new GitLabCiJobRequestJobInfo(id, name, stage, tagList, pipelineId, projectId, projectName, projectFullPath, namespaceId, rootNamespaceId, organizationId, instanceId, instanceUuid, userId, scopedUserId, timeInQueueSeconds, projectJobsRunningOnInstanceRunnersCount, queueSize, queueDepth);
+        return new GitLabCiJobRequestJobInfo(id, name, stage, tagList, retry, interruptible, allowFailure, pipelineId, projectId, projectName, projectFullPath, namespaceId, rootNamespaceId, organizationId, instanceId, instanceUuid, userId, scopedUserId, timeInQueueSeconds, projectJobsRunningOnInstanceRunnersCount, queueSize, queueDepth);
     }
 }

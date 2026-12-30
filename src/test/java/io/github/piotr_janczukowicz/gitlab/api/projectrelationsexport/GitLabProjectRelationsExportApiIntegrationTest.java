@@ -102,6 +102,13 @@ class GitLabProjectRelationsExportApiIntegrationTest {
                 "group/sub/project", GitLabProjectRelationsExportGetDownloadFilter.of("relation"), out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/export_relations/download");
+        HTTP.verifyQueryParam(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/export_relations/download", "relation", "relation");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/projects/group%2Fsub%2Fproject/export_relations/download", "batched");
+        HTTP.verifyNoQueryParam(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/export_relations/download", "batch_number");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/export_relations/download");
     }
 
     @Test
@@ -131,6 +138,13 @@ class GitLabProjectRelationsExportApiIntegrationTest {
                 "group/sub/project", GitLabProjectRelationsExportGetDownloadFilter.of("relation"), out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/export_relations/download");
+        HTTP.verifyQueryParam(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/export_relations/download", "relation", "relation");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/projects/group%2Fsub%2Fproject/export_relations/download", "batched");
+        HTTP.verifyNoQueryParam(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/export_relations/download", "batch_number");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/export_relations/download");
     }
 
     @Test

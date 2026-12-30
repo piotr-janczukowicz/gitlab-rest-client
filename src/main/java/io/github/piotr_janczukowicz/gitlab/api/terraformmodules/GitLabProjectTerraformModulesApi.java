@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 
 public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
+    private static final String PARAM_ACCEPT = "Accept";
     private static final String PARAM_ID = "id";
     private static final String PARAM_MODULENAME = "moduleName";
     private static final String PARAM_MODULENAMESPACE = "moduleNamespace";
@@ -257,7 +258,8 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
         requireNotBlank(moduleName, PARAM_MODULENAME);
         requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
         requireNonNull(out, "out");
-        return caller.download(get(GET_V1_DOWNLOAD, moduleNamespace, moduleName, moduleSystem), out);
+        return caller.download(
+                get(GET_V1_DOWNLOAD, moduleNamespace, moduleName, moduleSystem).withHeader(PARAM_ACCEPT, "*/*"), out);
     }
 
     /**
@@ -281,7 +283,9 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
         requireNotBlank(moduleName, PARAM_MODULENAME);
         requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
         requireNonNull(target, "target");
-        return caller.download(get(GET_V1_DOWNLOAD, moduleNamespace, moduleName, moduleSystem), target);
+        return caller.download(
+                get(GET_V1_DOWNLOAD, moduleNamespace, moduleName, moduleSystem).withHeader(PARAM_ACCEPT, "*/*"),
+                target);
     }
 
     /**
@@ -358,7 +362,10 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
         requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
         requireNotBlank(moduleVersion, PARAM_MODULEVERSION);
         requireNonNull(out, "out");
-        return caller.download(get(GET_V1_FILE, moduleNamespace, moduleName, moduleSystem, moduleVersion), out);
+        return caller.download(
+                get(GET_V1_FILE, moduleNamespace, moduleName, moduleSystem, moduleVersion)
+                        .withHeader(PARAM_ACCEPT, "application/octet-stream, */*;q=0.1"),
+                out);
     }
 
     /**
@@ -389,7 +396,10 @@ public final class GitLabProjectTerraformModulesApi extends GitLabResourceApi {
         requireNotBlank(moduleSystem, PARAM_MODULESYSTEM);
         requireNotBlank(moduleVersion, PARAM_MODULEVERSION);
         requireNonNull(target, "target");
-        return caller.download(get(GET_V1_FILE, moduleNamespace, moduleName, moduleSystem, moduleVersion), target);
+        return caller.download(
+                get(GET_V1_FILE, moduleNamespace, moduleName, moduleSystem, moduleVersion)
+                        .withHeader(PARAM_ACCEPT, "application/octet-stream, */*;q=0.1"),
+                target);
     }
 
     /**

@@ -126,7 +126,8 @@ public final class GitLabProjectLevelSecureFilesApi extends GitLabResourceApi {
     public long getDownload(final String id, final long secureFileId, final OutputStream out) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(out, "out");
-        return caller.download(get(GET_DOWNLOAD, id, secureFileId), out);
+        return caller.download(
+                get(GET_DOWNLOAD, id, secureFileId).withHeader("Accept", "application/octet-stream, */*;q=0.1"), out);
     }
 
     /**
@@ -144,6 +145,8 @@ public final class GitLabProjectLevelSecureFilesApi extends GitLabResourceApi {
     public Path getDownload(final String id, final long secureFileId, final Path target) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(target, "target");
-        return caller.download(get(GET_DOWNLOAD, id, secureFileId), target);
+        return caller.download(
+                get(GET_DOWNLOAD, id, secureFileId).withHeader("Accept", "application/octet-stream, */*;q=0.1"),
+                target);
     }
 }

@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Optional;
 
 public final class GitLabProjectReleasesApi extends GitLabResourceApi {
+    private static final String ACCEPT_ANY = "*/*";
+    private static final String PARAM_ACCEPT = "Accept";
     private static final String PARAM_DIRECTASSETPATH = "directAssetPath";
     private static final String PARAM_ID = "id";
     private static final String PARAM_OUT = "out";
@@ -248,7 +250,8 @@ public final class GitLabProjectReleasesApi extends GitLabResourceApi {
         requireNotBlank(tagName, PARAM_TAGNAME);
         requireNotBlank(directAssetPath, PARAM_DIRECTASSETPATH);
         requireNonNull(out, PARAM_OUT);
-        return caller.download(get(GET_DOWNLOAD, id, tagName, directAssetPath), out);
+        return caller.download(
+                get(GET_DOWNLOAD, id, tagName, directAssetPath).withHeader(PARAM_ACCEPT, ACCEPT_ANY), out);
     }
 
     /**
@@ -270,7 +273,8 @@ public final class GitLabProjectReleasesApi extends GitLabResourceApi {
         requireNotBlank(tagName, PARAM_TAGNAME);
         requireNotBlank(directAssetPath, PARAM_DIRECTASSETPATH);
         requireNonNull(target, PARAM_TARGET);
-        return caller.download(get(GET_DOWNLOAD, id, tagName, directAssetPath), target);
+        return caller.download(
+                get(GET_DOWNLOAD, id, tagName, directAssetPath).withHeader(PARAM_ACCEPT, ACCEPT_ANY), target);
     }
 
     /**
@@ -301,7 +305,7 @@ public final class GitLabProjectReleasesApi extends GitLabResourceApi {
     public long getPermalinkLatest(final String id, final OutputStream out) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(out, PARAM_OUT);
-        return caller.download(get(GET_PERMALINK_LATEST, id), out);
+        return caller.download(get(GET_PERMALINK_LATEST, id).withHeader(PARAM_ACCEPT, ACCEPT_ANY), out);
     }
 
     /**
@@ -318,7 +322,7 @@ public final class GitLabProjectReleasesApi extends GitLabResourceApi {
     public Path getPermalinkLatest(final String id, final Path target) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(target, PARAM_TARGET);
-        return caller.download(get(GET_PERMALINK_LATEST, id), target);
+        return caller.download(get(GET_PERMALINK_LATEST, id).withHeader(PARAM_ACCEPT, ACCEPT_ANY), target);
     }
 
     /**
@@ -354,7 +358,8 @@ public final class GitLabProjectReleasesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(suffixPath, PARAM_SUFFIXPATH);
         requireNonNull(out, PARAM_OUT);
-        return caller.download(get(GET_PERMALINK_LATEST_BY_SUFFIX_PATH, id, suffixPath), out);
+        return caller.download(
+                get(GET_PERMALINK_LATEST_BY_SUFFIX_PATH, id, suffixPath).withHeader(PARAM_ACCEPT, ACCEPT_ANY), out);
     }
 
     /**
@@ -374,7 +379,8 @@ public final class GitLabProjectReleasesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(suffixPath, PARAM_SUFFIXPATH);
         requireNonNull(target, PARAM_TARGET);
-        return caller.download(get(GET_PERMALINK_LATEST_BY_SUFFIX_PATH, id, suffixPath), target);
+        return caller.download(
+                get(GET_PERMALINK_LATEST_BY_SUFFIX_PATH, id, suffixPath).withHeader(PARAM_ACCEPT, ACCEPT_ANY), target);
     }
 
     /**

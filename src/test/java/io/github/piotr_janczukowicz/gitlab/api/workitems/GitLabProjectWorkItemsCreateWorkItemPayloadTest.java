@@ -26,6 +26,58 @@ class GitLabProjectWorkItemsCreateWorkItemPayloadTest {
     }
 
     @Test
+    void constructor_shouldRefuse_whenWorkItemTypeNameIsTooShort() {
+        final GitLabProjectWorkItemsCreateWorkItemPayloadBuilder builder =
+                GitLabProjectWorkItemsCreateWorkItemPayloadBuilder.builder(
+                                WorkItemsCatalogFixtures.projectWorkItemsCreateWorkItemPayload())
+                        .workItemTypeId(null)
+                        .workItemTypeName("");
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenWorkItemTypeNameHasTheMinimumLength() {
+        final GitLabProjectWorkItemsCreateWorkItemPayloadBuilder builder =
+                GitLabProjectWorkItemsCreateWorkItemPayloadBuilder.builder(
+                                WorkItemsCatalogFixtures.projectWorkItemsCreateWorkItemPayload())
+                        .workItemTypeId(null)
+                        .workItemTypeName("x".repeat(1));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
+    void constructor_shouldRefuse_whenWorkItemTypeNameIsTooLong() {
+        final GitLabProjectWorkItemsCreateWorkItemPayloadBuilder builder =
+                GitLabProjectWorkItemsCreateWorkItemPayloadBuilder.builder(
+                                WorkItemsCatalogFixtures.projectWorkItemsCreateWorkItemPayload())
+                        .workItemTypeId(null)
+                        .workItemTypeName("x".repeat(256));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenWorkItemTypeNameHasTheMaximumLength() {
+        final GitLabProjectWorkItemsCreateWorkItemPayloadBuilder builder =
+                GitLabProjectWorkItemsCreateWorkItemPayloadBuilder.builder(
+                                WorkItemsCatalogFixtures.projectWorkItemsCreateWorkItemPayload())
+                        .workItemTypeId(null)
+                        .workItemTypeName("x".repeat(255));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
+
+    @Test
     void constructor_shouldRefuse_whenNoRequiredSetIsGiven() {
         final GitLabProjectWorkItemsCreateWorkItemPayloadBuilder builder =
                 GitLabProjectWorkItemsCreateWorkItemPayloadBuilder.builder(
@@ -49,8 +101,7 @@ class GitLabProjectWorkItemsCreateWorkItemPayloadTest {
         return Stream.of(
                 Arguments.of(
                         "only work item type name is given",
-                        valid().workItemTypeName(GitLabProjectWorkItemsCreateWorkItemTypeName.ISSUE)
-                                .workItemTypeId(null)),
+                        valid().workItemTypeName("item").workItemTypeId(null)),
                 Arguments.of(
                         "only work item type id is given",
                         valid().workItemTypeName(null).workItemTypeId(3_000_000_000L)));

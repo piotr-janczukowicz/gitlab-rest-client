@@ -6,14 +6,14 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 public final class GitLabSettingsUpdateUserBuilder {
 
     private Boolean userDeactivationEmailsEnabled;
-    private String userContributedProjectsApiLimit;
-    private String userDefaultExternal;
+    private Integer userContributedProjectsApiLimit;
+    private Boolean userDefaultExternal;
     private String userDefaultInternalRegex;
-    private String userDefaultsToPrivateProfile;
-    private String userOauthApplications;
-    private String userProjectsApiLimit;
-    private String userShowAddSshKeyMessage;
-    private String userStarredProjectsApiLimit;
+    private Boolean userDefaultsToPrivateProfile;
+    private Boolean userOauthApplications;
+    private Integer userProjectsApiLimit;
+    private Boolean userShowAddSshKeyMessage;
+    private Integer userStarredProjectsApiLimit;
     private Integer userAddOnAssignmentBulkCreateLimit;
 
     private GitLabSettingsUpdateUserBuilder() {}
@@ -41,12 +41,12 @@ public final class GitLabSettingsUpdateUserBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateUserBuilder userContributedProjectsApiLimit(final String userContributedProjectsApiLimit) {
+    public GitLabSettingsUpdateUserBuilder userContributedProjectsApiLimit(final Integer userContributedProjectsApiLimit) {
         this.userContributedProjectsApiLimit = userContributedProjectsApiLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateUserBuilder userDefaultExternal(final String userDefaultExternal) {
+    public GitLabSettingsUpdateUserBuilder userDefaultExternal(final Boolean userDefaultExternal) {
         this.userDefaultExternal = userDefaultExternal;
         return this;
     }
@@ -56,27 +56,27 @@ public final class GitLabSettingsUpdateUserBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateUserBuilder userDefaultsToPrivateProfile(final String userDefaultsToPrivateProfile) {
+    public GitLabSettingsUpdateUserBuilder userDefaultsToPrivateProfile(final Boolean userDefaultsToPrivateProfile) {
         this.userDefaultsToPrivateProfile = userDefaultsToPrivateProfile;
         return this;
     }
 
-    public GitLabSettingsUpdateUserBuilder userOauthApplications(final String userOauthApplications) {
+    public GitLabSettingsUpdateUserBuilder userOauthApplications(final Boolean userOauthApplications) {
         this.userOauthApplications = userOauthApplications;
         return this;
     }
 
-    public GitLabSettingsUpdateUserBuilder userProjectsApiLimit(final String userProjectsApiLimit) {
+    public GitLabSettingsUpdateUserBuilder userProjectsApiLimit(final Integer userProjectsApiLimit) {
         this.userProjectsApiLimit = userProjectsApiLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateUserBuilder userShowAddSshKeyMessage(final String userShowAddSshKeyMessage) {
+    public GitLabSettingsUpdateUserBuilder userShowAddSshKeyMessage(final Boolean userShowAddSshKeyMessage) {
         this.userShowAddSshKeyMessage = userShowAddSshKeyMessage;
         return this;
     }
 
-    public GitLabSettingsUpdateUserBuilder userStarredProjectsApiLimit(final String userStarredProjectsApiLimit) {
+    public GitLabSettingsUpdateUserBuilder userStarredProjectsApiLimit(final Integer userStarredProjectsApiLimit) {
         this.userStarredProjectsApiLimit = userStarredProjectsApiLimit;
         return this;
     }

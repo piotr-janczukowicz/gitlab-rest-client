@@ -1386,15 +1386,13 @@ class GitLabProjectNotesApiTest {
     }
 
     @Test
-    void deleteWikiPagesNote_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabNote.class, "note.json")));
+    void deleteWikiPagesNote_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabNote> result =
-                api().deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+        api().deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.note());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -1409,16 +1407,6 @@ class GitLabProjectNotesApiTest {
                 catchThrowable(() -> api().deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteWikiPagesNote_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabNote> result =
-                api().deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest
@@ -1926,15 +1914,13 @@ class GitLabProjectNotesApiTest {
     }
 
     @Test
-    void deleteSnippetsDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabNote.class, "note.json")));
+    void deleteSnippetsDiscussionsNotes_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabNote> result = api().deleteSnippetsDiscussionsNotes(
-                        "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
+        api().deleteSnippetsDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.note());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "DELETE /api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
@@ -1950,16 +1936,6 @@ class GitLabProjectNotesApiTest {
                         "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteSnippetsDiscussionsNotes_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabNote> result = api().deleteSnippetsDiscussionsNotes(
-                        "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest
@@ -2203,15 +2179,13 @@ class GitLabProjectNotesApiTest {
     }
 
     @Test
-    void deleteRequestsDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabNote.class, "note.json")));
+    void deleteRequestsDiscussionsNotes_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabNote> result = api().deleteRequestsDiscussionsNotes(
-                        "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
+        api().deleteRequestsDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.note());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "DELETE /api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
@@ -2227,16 +2201,6 @@ class GitLabProjectNotesApiTest {
                         "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteRequestsDiscussionsNotes_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabNote> result = api().deleteRequestsDiscussionsNotes(
-                        "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest

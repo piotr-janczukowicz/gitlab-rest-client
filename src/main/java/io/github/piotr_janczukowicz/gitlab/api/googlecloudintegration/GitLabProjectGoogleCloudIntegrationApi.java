@@ -48,7 +48,9 @@ public final class GitLabProjectGoogleCloudIntegrationApi extends GitLabResource
             throws IOException {
         requireNotBlank(id, "id");
         requireNonNull(filter, "filter");
-        return fetchText(get(GET_INTEGRATIONS_SH, id).withQuery(filter.toQueryParameters()));
+        return fetchText(get(GET_INTEGRATIONS_SH, id)
+                .withQuery(filter.toQueryParameters())
+                .withHeader("Accept", "text/plain, */*;q=0.1"));
     }
 
     /**
@@ -67,6 +69,8 @@ public final class GitLabProjectGoogleCloudIntegrationApi extends GitLabResource
             throws IOException {
         requireNotBlank(id, "id");
         requireNonNull(filter, "filter");
-        return fetchText(get(GET_RUNNER_DEPLOYMENT_PROJECT_SH, id).withQuery(filter.toQueryParameters()));
+        return fetchText(get(GET_RUNNER_DEPLOYMENT_PROJECT_SH, id)
+                .withQuery(filter.toQueryParameters())
+                .withHeader("Accept", "text/plain, */*;q=0.1"));
     }
 }

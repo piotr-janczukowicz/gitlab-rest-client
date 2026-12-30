@@ -133,13 +133,12 @@ public final class GitLabProjectFreezePeriodsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param freezePeriodId the freeze period id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabFreezePeriod> delete(final String id, final long freezePeriodId) throws IOException {
+    public void delete(final String id, final long freezePeriodId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(delete(GET, id, freezePeriodId), GitLabFreezePeriod.class);
+        caller.send(delete(GET, id, freezePeriodId));
     }
 }

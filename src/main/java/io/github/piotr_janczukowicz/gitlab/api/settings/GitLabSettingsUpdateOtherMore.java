@@ -31,7 +31,7 @@ public record GitLabSettingsUpdateOtherMore(
         @Nullable Long releaseEvidenceMaxSizeBytes,
         @Nullable Long wikiPageMaxContentBytes,
         @Nullable Boolean wikiAsciidocAllowUriIncludes,
-        @Nullable String wikiReadRequestLimitUnauthenticated,
+        @Nullable Integer wikiReadRequestLimitUnauthenticated,
         @Nullable Long descriptionAndNoteMaxSize,
         @Nullable GitLabSettingsUpdateWhatsNewVariant whatsNewVariant,
         @Nullable Boolean flocEnabled,
@@ -48,14 +48,14 @@ public record GitLabSettingsUpdateOtherMore(
         @Nullable String jiraConnectAdditionalAudienceUrl,
         @Nullable Integer bulkImportConcurrentPipelineBatchLimit,
         @Nullable Boolean bulkImportEnabled,
-        @Nullable Integer bulkImportMaxDownloadFile,
-        @Nullable String bulkImportMaxDownloadFileSize,
+        @Deprecated @Nullable Integer bulkImportMaxDownloadFile,
+        @Nullable Long bulkImportMaxDownloadFileSize,
         @Nullable Integer concurrentRelationBatchExportLimit,
         @Nullable Integer concurrentGithubImportJobsLimit,
         @Nullable Integer concurrentBitbucketImportJobsLimit,
         @Nullable Integer concurrentBitbucketServerImportJobsLimit,
         @Nullable Integer concurrentPullRequestImportJobsLimit,
-        @Nullable String concurrentRelationExportLimit,
+        @Nullable Integer concurrentRelationExportLimit,
         @Nullable Integer autocompleteUsersLimit,
         @Nullable Integer autocompleteUsersUnauthenticatedLimit,
         @Nullable Integer gitPushPipelineLimit,
@@ -66,8 +66,8 @@ public record GitLabSettingsUpdateOtherMore(
         @Nullable Boolean securityPolicyGlobalGroupApproversEnabled,
         @Nullable String securityTxtContent,
         @Nullable Integer securityScanStaleAfterDays,
-        @Nullable String securityApprovalPoliciesLimit,
-        @Nullable String securityMrReportCacheLifetimeMinutes,
+        @Nullable Integer securityApprovalPoliciesLimit,
+        @Nullable Integer securityMrReportCacheLifetimeMinutes,
         @Nullable Boolean slackAppEnabled,
         @Nullable String slackAppId,
         @Nullable String slackAppSecret,
@@ -91,7 +91,7 @@ public record GitLabSettingsUpdateOtherMore(
         @Nullable String vscodeExtensionMarketplaceExtensionHostDomain,
         @Nullable String vscodeExtensionMarketplaceSingleOriginFallbackEnabled,
         @Nullable String minimumLanguageServerVersion,
-        @Nullable String minimumPasswordLength,
+        @Nullable Integer minimumPasswordLength,
         @Nullable Boolean terraformStateEncryptionEnabled,
         @Nullable GitLabSettingsUpdateLoggingFieldSchemaVersion loggingFieldSchemaVersion,
         @Nullable OptionalNull<GitLabSettingsUpdateLoggingFieldDualEmitTarget> loggingFieldDualEmitTarget,
@@ -102,68 +102,68 @@ public record GitLabSettingsUpdateOtherMore(
         @Nullable GitLabSettingsUpdateEd25519KeyRestriction ed25519KeyRestriction,
         @Nullable GitLabSettingsUpdateEd25519SkKeyRestriction ed25519SkKeyRestriction,
         @Nullable String archiveBuildsInHumanReadable,
-        @Nullable String asciidocMaxIncludes,
-        @Nullable String authorizedKeysEnabled,
-        @Nullable String autoAcceptAwardedAchievements,
+        @Nullable Integer asciidocMaxIncludes,
+        @Nullable Boolean authorizedKeysEnabled,
+        @Nullable Boolean autoAcceptAwardedAchievements,
         @Nullable String autoDevopsDomain,
-        @Nullable String autoDevopsEnabled,
+        @Nullable Boolean autoDevopsEnabled,
         @Nullable Boolean autoBanUserOnExcessiveProjectsDownload,
         @Nullable Boolean autoDuoCodeReviewEnabled,
         @Nullable String autoDuoCodeReviewOnPushEnabled,
-        @Nullable String blockJwtForReclaimedPaths,
-        @Nullable String canCreateGroup,
+        @Nullable Boolean blockJwtForReclaimedPaths,
+        @Nullable Boolean canCreateGroup,
         @Nullable String canCreateOrganization,
         @Nullable String commitEmailHostname,
-        @Nullable String createOrganizationApiLimit,
+        @Nullable Integer createOrganizationApiLimit,
         @Nullable String customHttpCloneUrlRoot,
-        @Nullable String deleteInactiveProjects,
-        @Nullable String deleteUnconfirmedUsers,
+        @Nullable Boolean deleteInactiveProjects,
+        @Nullable Boolean deleteUnconfirmedUsers,
         @Nullable String deleteMergedBranchesLimit,
-        @Nullable String deletionAdjournedPeriod,
-        @Nullable String diffMaxCommits,
-        @Nullable String diffMaxFiles,
-        @Nullable String diffMaxLines,
-        @Nullable String diffMaxPatchBytes,
-        @Nullable String diffMaxVersions,
-        @Nullable String dnsRebindingProtectionEnabled,
-        @Nullable String enforceTerms,
-        @Nullable String enforceNamespaceStorageLimit,
-        @Nullable String enforcePiplCompliance,
+        @Nullable Integer deletionAdjournedPeriod,
+        @Nullable Integer diffMaxCommits,
+        @Nullable Integer diffMaxFiles,
+        @Nullable Integer diffMaxLines,
+        @Nullable Long diffMaxPatchBytes,
+        @Nullable Integer diffMaxVersions,
+        @Nullable Boolean dnsRebindingProtectionEnabled,
+        @Nullable Boolean enforceTerms,
+        @Nullable Boolean enforceNamespaceStorageLimit,
+        @Nullable Boolean enforcePiplCompliance,
         @Nullable String enforceCiInboundJobTokenScopeEnabled,
         @Nullable String enforceEmailSubaddressRestrictions,
         @Nullable String enforceGranularTokens,
-        @Nullable String failedLoginAttemptsUnlockPeriodInMinutes,
+        @Nullable Integer failedLoginAttemptsUnlockPeriodInMinutes,
         @Nullable Integer featureFlagUserListWriteBytesLimitPerUser,
-        @Nullable String firstDayOfWeek,
-        @Nullable String githubGistsImportLimit,
-        @Nullable String gitlabDedicatedInstance,
-        @Nullable String gitlabEnvironmentToolkitInstance,
-        @Nullable String gitlabProductUsageDataEnabled,
-        @Nullable String gitlabShellOperationLimit,
+        @Nullable Integer firstDayOfWeek,
+        @Nullable Integer githubGistsImportLimit,
+        @Nullable Boolean gitlabDedicatedInstance,
+        @Nullable Boolean gitlabEnvironmentToolkitInstance,
+        @Nullable Boolean gitlabProductUsageDataEnabled,
+        @Nullable Integer gitlabShellOperationLimit,
         @Nullable Integer gitlabShellOperationPerActorLimit,
-        @Nullable String groupsApiLimit,
-        @Nullable String hashedStorageEnabled,
-        @Nullable String helmMaxPackagesCount,
-        @Nullable String hideThirdPartyOffers,
-        @Nullable String inactiveProjectsDeleteAfterMonths,
-        @Nullable String inactiveProjectsMinSizeMb,
-        @Nullable String inactiveProjectsSendWarningEmailAfterMonths,
-        @Nullable String inactiveResourceAccessTokensDeleteAfterDays,
-        @Nullable String includeOptionalMetricsInServicePing,
-        @Nullable String issuableCsvImportLimit,
-        @Nullable String keepLatestArtifact,
-        @Nullable String labelDeleteLimit,
-        @Nullable String membersDeleteLimit,
-        @Nullable String mirrorAvailable,
-        @Nullable String mirrorCapacityThreshold,
-        @Nullable String mirrorMaxCapacity,
-        @Nullable String mirrorMaxDelay,
+        @Nullable Integer groupsApiLimit,
+        @Nullable Boolean hashedStorageEnabled,
+        @Nullable Integer helmMaxPackagesCount,
+        @Nullable Boolean hideThirdPartyOffers,
+        @Nullable Integer inactiveProjectsDeleteAfterMonths,
+        @Nullable Integer inactiveProjectsMinSizeMb,
+        @Nullable Integer inactiveProjectsSendWarningEmailAfterMonths,
+        @Nullable Integer inactiveResourceAccessTokensDeleteAfterDays,
+        @Nullable Boolean includeOptionalMetricsInServicePing,
+        @Nullable Integer issuableCsvImportLimit,
+        @Nullable Boolean keepLatestArtifact,
+        @Nullable Integer labelDeleteLimit,
+        @Nullable Integer membersDeleteLimit,
+        @Nullable Boolean mirrorAvailable,
+        @Nullable Integer mirrorCapacityThreshold,
+        @Nullable Integer mirrorMaxCapacity,
+        @Nullable Integer mirrorMaxDelay,
         @Nullable Integer mlExperimentTrackingRunRetentionDays,
-        @Nullable String notifyOnUnknownSignIn,
-        @Nullable String nugetSkipMetadataUrlValidation,
-        @Nullable String offlineTransferExportsEnabled,
-        @Nullable String offlineTransferImportsEnabled,
-        @Nullable String packageRegistryAllowAnyoneToPullOption) {
+        @Nullable Boolean notifyOnUnknownSignIn,
+        @Nullable Boolean nugetSkipMetadataUrlValidation,
+        @Nullable Boolean offlineTransferExportsEnabled,
+        @Nullable Boolean offlineTransferImportsEnabled,
+        @Nullable Boolean packageRegistryAllowAnyoneToPullOption) {
     public GitLabSettingsUpdateOtherMore {
         jiraConnectDomainAllowlist = ListUtils.copy(jiraConnectDomainAllowlist);
         gitRateLimitUsersAllowlist =
@@ -179,8 +179,8 @@ public record GitLabSettingsUpdateOtherMore(
      * Describes this record without its secret.
      *
      * @return text with {@code mailgunSigningKey}, {@code slackAppSecret}, {@code slackAppSigningSecret},
-     *     {@code slackAppVerificationToken}, {@code resourceAccessTokenNotifyInherited}, {@code minimumPasswordLength},
-     *     {@code enforceGranularTokens}, {@code inactiveResourceAccessTokensDeleteAfterDays} redacted
+     *     {@code slackAppVerificationToken}, {@code resourceAccessTokenNotifyInherited}, {@code enforceGranularTokens}
+     *     redacted
      */
     @Override
     public String toString() {
@@ -241,31 +241,32 @@ public record GitLabSettingsUpdateOtherMore(
                 + vscodeExtensionMarketplaceExtensionHostDomain
                 + ", vscodeExtensionMarketplaceSingleOriginFallbackEnabled="
                 + vscodeExtensionMarketplaceSingleOriginFallbackEnabled + ", minimumLanguageServerVersion="
-                + minimumLanguageServerVersion + ", minimumPasswordLength=<redacted>, terraformStateEncryptionEnabled="
-                + terraformStateEncryptionEnabled + ", loggingFieldSchemaVersion=" + loggingFieldSchemaVersion
-                + ", loggingFieldDualEmitTarget=" + loggingFieldDualEmitTarget + ", rsaKeyRestriction="
-                + rsaKeyRestriction + ", dsaKeyRestriction=" + dsaKeyRestriction + ", ecdsaKeyRestriction="
-                + ecdsaKeyRestriction + ", ecdsaSkKeyRestriction=" + ecdsaSkKeyRestriction + ", ed25519KeyRestriction="
-                + ed25519KeyRestriction + ", ed25519SkKeyRestriction=" + ed25519SkKeyRestriction
-                + ", archiveBuildsInHumanReadable=" + archiveBuildsInHumanReadable + ", asciidocMaxIncludes="
-                + asciidocMaxIncludes + ", authorizedKeysEnabled=" + authorizedKeysEnabled
-                + ", autoAcceptAwardedAchievements=" + autoAcceptAwardedAchievements + ", autoDevopsDomain="
-                + autoDevopsDomain + ", autoDevopsEnabled=" + autoDevopsEnabled
-                + ", autoBanUserOnExcessiveProjectsDownload=" + autoBanUserOnExcessiveProjectsDownload
-                + ", autoDuoCodeReviewEnabled=" + autoDuoCodeReviewEnabled + ", autoDuoCodeReviewOnPushEnabled="
-                + autoDuoCodeReviewOnPushEnabled + ", blockJwtForReclaimedPaths=" + blockJwtForReclaimedPaths
-                + ", canCreateGroup=" + canCreateGroup + ", canCreateOrganization=" + canCreateOrganization
-                + ", commitEmailHostname=" + commitEmailHostname + ", createOrganizationApiLimit="
-                + createOrganizationApiLimit + ", customHttpCloneUrlRoot=" + customHttpCloneUrlRoot
-                + ", deleteInactiveProjects=" + deleteInactiveProjects + ", deleteUnconfirmedUsers="
-                + deleteUnconfirmedUsers + ", deleteMergedBranchesLimit=" + deleteMergedBranchesLimit
-                + ", deletionAdjournedPeriod=" + deletionAdjournedPeriod + ", diffMaxCommits=" + diffMaxCommits
-                + ", diffMaxFiles=" + diffMaxFiles + ", diffMaxLines=" + diffMaxLines + ", diffMaxPatchBytes="
-                + diffMaxPatchBytes + ", diffMaxVersions=" + diffMaxVersions + ", dnsRebindingProtectionEnabled="
-                + dnsRebindingProtectionEnabled + ", enforceTerms=" + enforceTerms + ", enforceNamespaceStorageLimit="
-                + enforceNamespaceStorageLimit + ", enforcePiplCompliance=" + enforcePiplCompliance
-                + ", enforceCiInboundJobTokenScopeEnabled=" + enforceCiInboundJobTokenScopeEnabled
-                + ", enforceEmailSubaddressRestrictions=" + enforceEmailSubaddressRestrictions
+                + minimumLanguageServerVersion + ", minimumPasswordLength=" + minimumPasswordLength
+                + ", terraformStateEncryptionEnabled=" + terraformStateEncryptionEnabled
+                + ", loggingFieldSchemaVersion=" + loggingFieldSchemaVersion + ", loggingFieldDualEmitTarget="
+                + loggingFieldDualEmitTarget + ", rsaKeyRestriction=" + rsaKeyRestriction + ", dsaKeyRestriction="
+                + dsaKeyRestriction + ", ecdsaKeyRestriction=" + ecdsaKeyRestriction + ", ecdsaSkKeyRestriction="
+                + ecdsaSkKeyRestriction + ", ed25519KeyRestriction=" + ed25519KeyRestriction
+                + ", ed25519SkKeyRestriction=" + ed25519SkKeyRestriction + ", archiveBuildsInHumanReadable="
+                + archiveBuildsInHumanReadable + ", asciidocMaxIncludes=" + asciidocMaxIncludes
+                + ", authorizedKeysEnabled=" + authorizedKeysEnabled + ", autoAcceptAwardedAchievements="
+                + autoAcceptAwardedAchievements + ", autoDevopsDomain=" + autoDevopsDomain + ", autoDevopsEnabled="
+                + autoDevopsEnabled + ", autoBanUserOnExcessiveProjectsDownload="
+                + autoBanUserOnExcessiveProjectsDownload + ", autoDuoCodeReviewEnabled=" + autoDuoCodeReviewEnabled
+                + ", autoDuoCodeReviewOnPushEnabled=" + autoDuoCodeReviewOnPushEnabled + ", blockJwtForReclaimedPaths="
+                + blockJwtForReclaimedPaths + ", canCreateGroup=" + canCreateGroup + ", canCreateOrganization="
+                + canCreateOrganization + ", commitEmailHostname=" + commitEmailHostname
+                + ", createOrganizationApiLimit=" + createOrganizationApiLimit + ", customHttpCloneUrlRoot="
+                + customHttpCloneUrlRoot + ", deleteInactiveProjects=" + deleteInactiveProjects
+                + ", deleteUnconfirmedUsers=" + deleteUnconfirmedUsers + ", deleteMergedBranchesLimit="
+                + deleteMergedBranchesLimit + ", deletionAdjournedPeriod=" + deletionAdjournedPeriod
+                + ", diffMaxCommits=" + diffMaxCommits + ", diffMaxFiles=" + diffMaxFiles + ", diffMaxLines="
+                + diffMaxLines + ", diffMaxPatchBytes=" + diffMaxPatchBytes + ", diffMaxVersions=" + diffMaxVersions
+                + ", dnsRebindingProtectionEnabled=" + dnsRebindingProtectionEnabled + ", enforceTerms=" + enforceTerms
+                + ", enforceNamespaceStorageLimit=" + enforceNamespaceStorageLimit + ", enforcePiplCompliance="
+                + enforcePiplCompliance + ", enforceCiInboundJobTokenScopeEnabled="
+                + enforceCiInboundJobTokenScopeEnabled + ", enforceEmailSubaddressRestrictions="
+                + enforceEmailSubaddressRestrictions
                 + ", enforceGranularTokens=<redacted>, failedLoginAttemptsUnlockPeriodInMinutes="
                 + failedLoginAttemptsUnlockPeriodInMinutes + ", featureFlagUserListWriteBytesLimitPerUser="
                 + featureFlagUserListWriteBytesLimitPerUser + ", firstDayOfWeek=" + firstDayOfWeek
@@ -278,15 +279,15 @@ public record GitLabSettingsUpdateOtherMore(
                 + ", inactiveProjectsDeleteAfterMonths=" + inactiveProjectsDeleteAfterMonths
                 + ", inactiveProjectsMinSizeMb=" + inactiveProjectsMinSizeMb
                 + ", inactiveProjectsSendWarningEmailAfterMonths=" + inactiveProjectsSendWarningEmailAfterMonths
-                + ", inactiveResourceAccessTokensDeleteAfterDays=<redacted>, includeOptionalMetricsInServicePing="
-                + includeOptionalMetricsInServicePing + ", issuableCsvImportLimit=" + issuableCsvImportLimit
-                + ", keepLatestArtifact=" + keepLatestArtifact + ", labelDeleteLimit=" + labelDeleteLimit
-                + ", membersDeleteLimit=" + membersDeleteLimit + ", mirrorAvailable=" + mirrorAvailable
-                + ", mirrorCapacityThreshold=" + mirrorCapacityThreshold + ", mirrorMaxCapacity=" + mirrorMaxCapacity
-                + ", mirrorMaxDelay=" + mirrorMaxDelay + ", mlExperimentTrackingRunRetentionDays="
-                + mlExperimentTrackingRunRetentionDays + ", notifyOnUnknownSignIn=" + notifyOnUnknownSignIn
-                + ", nugetSkipMetadataUrlValidation=" + nugetSkipMetadataUrlValidation
-                + ", offlineTransferExportsEnabled=" + offlineTransferExportsEnabled
+                + ", inactiveResourceAccessTokensDeleteAfterDays=" + inactiveResourceAccessTokensDeleteAfterDays
+                + ", includeOptionalMetricsInServicePing=" + includeOptionalMetricsInServicePing
+                + ", issuableCsvImportLimit=" + issuableCsvImportLimit + ", keepLatestArtifact=" + keepLatestArtifact
+                + ", labelDeleteLimit=" + labelDeleteLimit + ", membersDeleteLimit=" + membersDeleteLimit
+                + ", mirrorAvailable=" + mirrorAvailable + ", mirrorCapacityThreshold=" + mirrorCapacityThreshold
+                + ", mirrorMaxCapacity=" + mirrorMaxCapacity + ", mirrorMaxDelay=" + mirrorMaxDelay
+                + ", mlExperimentTrackingRunRetentionDays=" + mlExperimentTrackingRunRetentionDays
+                + ", notifyOnUnknownSignIn=" + notifyOnUnknownSignIn + ", nugetSkipMetadataUrlValidation="
+                + nugetSkipMetadataUrlValidation + ", offlineTransferExportsEnabled=" + offlineTransferExportsEnabled
                 + ", offlineTransferImportsEnabled=" + offlineTransferImportsEnabled
                 + ", packageRegistryAllowAnyoneToPullOption=" + packageRegistryAllowAnyoneToPullOption + "]";
     }

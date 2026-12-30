@@ -9,13 +9,6 @@ import org.junit.jupiter.api.Test;
 class OpenSourceLicenseTemplatesCatalogFixturesTest {
 
     @Test
-    void builder_shouldEqualTheFixture_whenLicenseIsCopied() {
-        final GitLabLicense fixture = OpenSourceLicenseTemplatesCatalogFixtures.license();
-
-        assertThat(GitLabLicenseBuilder.builder(fixture).build()).isEqualTo(fixture);
-    }
-
-    @Test
     void builder_shouldEqualTheFixture_whenOpenSourceLicenseTemplatesGetFilterIsCopied() {
         final GitLabOpenSourceLicenseTemplatesGetFilter fixture =
                 OpenSourceLicenseTemplatesCatalogFixtures.openSourceLicenseTemplatesGetFilter();

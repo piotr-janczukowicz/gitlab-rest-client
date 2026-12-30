@@ -9,10 +9,10 @@ public final class GitLabSettingsUpdateExternalBuilder {
     private String externalAuthClientKey;
     private String externalAuthClientKeyPass;
     private String externalAuthorizationServiceDefaultLabel;
-    private String externalAuthorizationServiceEnabled;
-    private String externalAuthorizationServiceTimeout;
+    private Boolean externalAuthorizationServiceEnabled;
+    private Double externalAuthorizationServiceTimeout;
     private String externalAuthorizationServiceUrl;
-    private String externalPipelineValidationServiceTimeout;
+    private Integer externalPipelineValidationServiceTimeout;
     private String externalPipelineValidationServiceToken;
     private String externalPipelineValidationServiceUrl;
 
@@ -56,12 +56,12 @@ public final class GitLabSettingsUpdateExternalBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateExternalBuilder externalAuthorizationServiceEnabled(final String externalAuthorizationServiceEnabled) {
+    public GitLabSettingsUpdateExternalBuilder externalAuthorizationServiceEnabled(final Boolean externalAuthorizationServiceEnabled) {
         this.externalAuthorizationServiceEnabled = externalAuthorizationServiceEnabled;
         return this;
     }
 
-    public GitLabSettingsUpdateExternalBuilder externalAuthorizationServiceTimeout(final String externalAuthorizationServiceTimeout) {
+    public GitLabSettingsUpdateExternalBuilder externalAuthorizationServiceTimeout(final Double externalAuthorizationServiceTimeout) {
         this.externalAuthorizationServiceTimeout = externalAuthorizationServiceTimeout;
         return this;
     }
@@ -71,7 +71,7 @@ public final class GitLabSettingsUpdateExternalBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateExternalBuilder externalPipelineValidationServiceTimeout(final String externalPipelineValidationServiceTimeout) {
+    public GitLabSettingsUpdateExternalBuilder externalPipelineValidationServiceTimeout(final Integer externalPipelineValidationServiceTimeout) {
         this.externalPipelineValidationServiceTimeout = externalPipelineValidationServiceTimeout;
         return this;
     }

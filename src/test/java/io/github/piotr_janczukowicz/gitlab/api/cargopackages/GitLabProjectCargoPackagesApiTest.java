@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
@@ -22,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 
 @UnitTest
 class GitLabProjectCargoPackagesApiTest {
@@ -85,6 +87,7 @@ class GitLabProjectCargoPackagesApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/cargo/1/package_name");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(request.headers().get("Accept")).contains("text/plain, */*;q=0.1");
         });
     }
 
@@ -111,6 +114,7 @@ class GitLabProjectCargoPackagesApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/cargo/2/package_name");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(request.headers().get("Accept")).contains("text/plain, */*;q=0.1");
         });
     }
 
@@ -137,6 +141,7 @@ class GitLabProjectCargoPackagesApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/packages/cargo/3/first_char/package_name");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(request.headers().get("Accept")).contains("text/plain, */*;q=0.1");
         });
     }
 
@@ -164,6 +169,7 @@ class GitLabProjectCargoPackagesApiTest {
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/packages/cargo/prefix_1/prefix_2/package_name");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(request.headers().get("Accept")).contains("text/plain, */*;q=0.1");
         });
     }
 
@@ -185,9 +191,14 @@ class GitLabProjectCargoPackagesApiTest {
 
         final long written = api().getDownload("group/sub/project", "package_name", "package_version", out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
         });
     }
 
@@ -198,7 +209,14 @@ class GitLabProjectCargoPackagesApiTest {
 
         final Path written = api().getDownload("group/sub/project", "package_name", "package_version", target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
+        });
     }
 
     @ParameterizedTest

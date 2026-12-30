@@ -254,22 +254,6 @@ class GitLabSettingsUpdateOtherMoreTest {
     }
 
     @Test
-    void toString_shouldMaskTheValue_whenMinimumPasswordLengthIsACredential() {
-        final GitLabSettingsUpdateOtherMore value = GitLabSettingsUpdateOtherMoreBuilder.builder(
-                        SettingsCatalogFixtures.settingsUpdateOtherMore())
-                .minimumPasswordLength("s3cr3t-pr0be")
-                .build();
-
-        final String text = value.toString();
-
-        assertSoftly(softly -> {
-            softly.assertThat(text).contains("minimumPasswordLength=<redacted>");
-            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
-            softly.assertThat(value.minimumPasswordLength()).isEqualTo("s3cr3t-pr0be");
-        });
-    }
-
-    @Test
     void toString_shouldMaskTheValue_whenEnforceGranularTokensIsACredential() {
         final GitLabSettingsUpdateOtherMore value = GitLabSettingsUpdateOtherMoreBuilder.builder(
                         SettingsCatalogFixtures.settingsUpdateOtherMore())
@@ -282,23 +266,6 @@ class GitLabSettingsUpdateOtherMoreTest {
             softly.assertThat(text).contains("enforceGranularTokens=<redacted>");
             softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
             softly.assertThat(value.enforceGranularTokens()).isEqualTo("s3cr3t-pr0be");
-        });
-    }
-
-    @Test
-    void toString_shouldMaskTheValue_whenInactiveResourceAccessTokensDeleteAfterDaysIsACredential() {
-        final GitLabSettingsUpdateOtherMore value = GitLabSettingsUpdateOtherMoreBuilder.builder(
-                        SettingsCatalogFixtures.settingsUpdateOtherMore())
-                .inactiveResourceAccessTokensDeleteAfterDays("s3cr3t-pr0be")
-                .build();
-
-        final String text = value.toString();
-
-        assertSoftly(softly -> {
-            softly.assertThat(text).contains("inactiveResourceAccessTokensDeleteAfterDays=<redacted>");
-            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
-            softly.assertThat(value.inactiveResourceAccessTokensDeleteAfterDays())
-                    .isEqualTo("s3cr3t-pr0be");
         });
     }
 }

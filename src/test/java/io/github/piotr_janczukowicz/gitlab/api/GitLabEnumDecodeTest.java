@@ -28,6 +28,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabJobStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMemberRoleBaseAccessLevel;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequestState;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMilestoneState;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNamespaceTransferStatusStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabPackageType;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabPipelineStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectImportEntityImportStatus;
@@ -40,6 +41,9 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabVisibility;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabWikiFormat;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabWorkItemsStatusCategory;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabWorkItemsStatusIconName;
+import io.github.piotr_janczukowicz.gitlab.api.encryptionkeyrotations.GitLabCellEncryptionKeyRotationKeyFamily;
+import io.github.piotr_janczukowicz.gitlab.api.encryptionkeyrotations.GitLabCellEncryptionKeyRotationStatus;
+import io.github.piotr_janczukowicz.gitlab.api.encryptionkeyrotations.GitLabCellEncryptionKeyRotationTableStatus;
 import io.github.piotr_janczukowicz.gitlab.api.groupandprojectmigrationbydirecttransfer.GitLabBulkImportsEntityStatus;
 import io.github.piotr_janczukowicz.gitlab.api.groupandprojectmigrationbydirecttransfer.GitLabBulkImportsEntityType;
 import io.github.piotr_janczukowicz.gitlab.api.groups.GitLabAiSettingsMinimumAccessLevelEnableOnProjects;
@@ -63,6 +67,7 @@ import io.github.piotr_janczukowicz.gitlab.api.notificationsettings.GitLabGlobal
 import io.github.piotr_janczukowicz.gitlab.api.notificationsettings.GitLabNotificationSettingLevel;
 import io.github.piotr_janczukowicz.gitlab.api.offlinetransfers.GitLabImportOfflineExportStatus;
 import io.github.piotr_janczukowicz.gitlab.api.offlinetransfers.GitLabImportOfflineImportStatus;
+import io.github.piotr_janczukowicz.gitlab.api.planlimits.GitLabPlanLimitGitEgressLimitMode;
 import io.github.piotr_janczukowicz.gitlab.api.projectimportexport.GitLabProjectExportStatusExportStatus;
 import io.github.piotr_janczukowicz.gitlab.api.remotemirrors.GitLabRemoteMirrorAuthMethod;
 import io.github.piotr_janczukowicz.gitlab.api.remotemirrors.GitLabRemoteMirrorUpdateStatus;
@@ -72,6 +77,7 @@ import io.github.piotr_janczukowicz.gitlab.api.settings.GitLabApplicationSetting
 import io.github.piotr_janczukowicz.gitlab.api.tags.GitLabTagSignatureType;
 import io.github.piotr_janczukowicz.gitlab.api.users.GitLabUserPreferencesEmojiSkinTone;
 import io.github.piotr_janczukowicz.gitlab.api.vulnerabilities.GitLabVulnerabilityRelatedIssueType;
+import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesAgentPresenceTriggerSource;
 import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesColorTextColor;
 import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesCustomFieldsCustomFieldType;
 import io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesDesignsDesignCollectionCopyState;
@@ -222,6 +228,11 @@ class GitLabEnumDecodeTest extends BaseMappingTest {
                         "\"__unknown__\"",
                         GitLabMilestoneState.UNRECOGNIZED),
                 Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.common.GitLabNamespaceTransferStatusStatus",
+                        GitLabNamespaceTransferStatusStatus.class,
+                        "\"__unknown__\"",
+                        GitLabNamespaceTransferStatusStatus.UNRECOGNIZED),
+                Arguments.of(
                         "io.github.piotr_janczukowicz.gitlab.api.common.GitLabPackageType",
                         GitLabPackageType.class,
                         "\"__unknown__\"",
@@ -281,6 +292,21 @@ class GitLabEnumDecodeTest extends BaseMappingTest {
                         GitLabWorkItemsStatusIconName.class,
                         "\"__unknown__\"",
                         GitLabWorkItemsStatusIconName.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.encryptionkeyrotations.GitLabCellEncryptionKeyRotationKeyFamily",
+                        GitLabCellEncryptionKeyRotationKeyFamily.class,
+                        "\"__unknown__\"",
+                        GitLabCellEncryptionKeyRotationKeyFamily.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.encryptionkeyrotations.GitLabCellEncryptionKeyRotationStatus",
+                        GitLabCellEncryptionKeyRotationStatus.class,
+                        "\"__unknown__\"",
+                        GitLabCellEncryptionKeyRotationStatus.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.encryptionkeyrotations.GitLabCellEncryptionKeyRotationTableStatus",
+                        GitLabCellEncryptionKeyRotationTableStatus.class,
+                        "\"__unknown__\"",
+                        GitLabCellEncryptionKeyRotationTableStatus.UNRECOGNIZED),
                 Arguments.of(
                         "io.github.piotr_janczukowicz.gitlab.api.groupandprojectmigrationbydirecttransfer.GitLabBulkImportsEntityStatus",
                         GitLabBulkImportsEntityStatus.class,
@@ -397,6 +423,11 @@ class GitLabEnumDecodeTest extends BaseMappingTest {
                         "\"__unknown__\"",
                         GitLabImportOfflineImportStatus.UNRECOGNIZED),
                 Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.planlimits.GitLabPlanLimitGitEgressLimitMode",
+                        GitLabPlanLimitGitEgressLimitMode.class,
+                        "\"__unknown__\"",
+                        GitLabPlanLimitGitEgressLimitMode.UNRECOGNIZED),
+                Arguments.of(
                         "io.github.piotr_janczukowicz.gitlab.api.projectimportexport.GitLabProjectExportStatusExportStatus",
                         GitLabProjectExportStatusExportStatus.class,
                         "\"__unknown__\"",
@@ -441,6 +472,11 @@ class GitLabEnumDecodeTest extends BaseMappingTest {
                         GitLabVulnerabilityRelatedIssueType.class,
                         "\"__unknown__\"",
                         GitLabVulnerabilityRelatedIssueType.UNRECOGNIZED),
+                Arguments.of(
+                        "io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesAgentPresenceTriggerSource",
+                        GitLabWorkItemsFeaturesAgentPresenceTriggerSource.class,
+                        "\"__unknown__\"",
+                        GitLabWorkItemsFeaturesAgentPresenceTriggerSource.UNRECOGNIZED),
                 Arguments.of(
                         "io.github.piotr_janczukowicz.gitlab.api.workitems.GitLabWorkItemsFeaturesColorTextColor",
                         GitLabWorkItemsFeaturesColorTextColor.class,

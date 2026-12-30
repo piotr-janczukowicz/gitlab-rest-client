@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 
 public final class GitLabGroupMarkdownUploadsApi extends GitLabResourceApi {
+    private static final String PARAM_ACCEPT = "Accept";
+    private static final String ACCEPT_APPLICATION_OCTET_STREAM = "application/octet-stream, */*;q=0.1";
     private static final String PARAM_FILENAME = "filename";
     private static final String PARAM_ID = "id";
     private static final String PARAM_SECRET = "secret";
@@ -114,7 +116,8 @@ public final class GitLabGroupMarkdownUploadsApi extends GitLabResourceApi {
     public long getByUploadId(final String id, final long uploadId, final OutputStream out) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(out, "out");
-        return caller.download(get(GET_BY_UPLOAD_ID, id, uploadId), out);
+        return caller.download(
+                get(GET_BY_UPLOAD_ID, id, uploadId).withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM), out);
     }
 
     /**
@@ -132,7 +135,8 @@ public final class GitLabGroupMarkdownUploadsApi extends GitLabResourceApi {
     public Path getByUploadId(final String id, final long uploadId, final Path target) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(target, "target");
-        return caller.download(get(GET_BY_UPLOAD_ID, id, uploadId), target);
+        return caller.download(
+                get(GET_BY_UPLOAD_ID, id, uploadId).withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM), target);
     }
 
     /**
@@ -168,7 +172,10 @@ public final class GitLabGroupMarkdownUploadsApi extends GitLabResourceApi {
         requireNotBlank(secret, PARAM_SECRET);
         requireNotBlank(filename, PARAM_FILENAME);
         requireNonNull(out, "out");
-        return caller.download(get(GET_BY_SECRET_AND_FILENAME, id, secret, filename), out);
+        return caller.download(
+                get(GET_BY_SECRET_AND_FILENAME, id, secret, filename)
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                out);
     }
 
     /**
@@ -190,7 +197,10 @@ public final class GitLabGroupMarkdownUploadsApi extends GitLabResourceApi {
         requireNotBlank(secret, PARAM_SECRET);
         requireNotBlank(filename, PARAM_FILENAME);
         requireNonNull(target, "target");
-        return caller.download(get(GET_BY_SECRET_AND_FILENAME, id, secret, filename), target);
+        return caller.download(
+                get(GET_BY_SECRET_AND_FILENAME, id, secret, filename)
+                        .withHeader(PARAM_ACCEPT, ACCEPT_APPLICATION_OCTET_STREAM),
+                target);
     }
 
     /**

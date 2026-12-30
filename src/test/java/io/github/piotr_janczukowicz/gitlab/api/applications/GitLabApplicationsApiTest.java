@@ -90,6 +90,67 @@ class GitLabApplicationsApiTest {
     }
 
     @Test
+    void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabApplication.class, "application.json")));
+
+        final GitLabApplication result =
+                api().update(3_000_000_000L, ApplicationsCatalogFixtures.applicationsUpdatePayload());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.application());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/applications/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
+        });
+    }
+
+    @Test
+    void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(
+                () -> api().update(3_000_000_000L, ApplicationsCatalogFixtures.applicationsUpdatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabApplicationsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(3_000_000_000L, null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabApplication.class, "application.json")));
+
+        final GitLabApplication result = api().update(3_000_000_000L);
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.application());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/applications/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+        });
+    }
+
+    @Test
+    void updateWithoutBody_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().update(3_000_000_000L));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
     void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 

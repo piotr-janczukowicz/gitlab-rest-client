@@ -16,7 +16,6 @@ import io.github.piotr_janczukowicz.test.http.HttpTransportMocks;
 import io.github.piotr_janczukowicz.testsupport.UnitTest;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -231,15 +230,13 @@ class GitLabProjectAlertManagementAlertsApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabMetricImage.class, "metric-image.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabMetricImage> result = api().delete("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+        api().delete("group/sub/project", 3_000_000_000L, 3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(AlertManagementAlertsCatalogFixtures.metricImage());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "DELETE /api/v4/projects/group%2Fsub%2Fproject/alert_management_alerts/3000000000/metric_images/3000000000");
@@ -255,15 +252,6 @@ class GitLabProjectAlertManagementAlertsApiTest {
                 catchThrowable(() -> api().delete("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabMetricImage> result = api().delete("group/sub/project", 3_000_000_000L, 3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest

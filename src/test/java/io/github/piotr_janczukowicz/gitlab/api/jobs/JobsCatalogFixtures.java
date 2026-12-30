@@ -137,6 +137,9 @@ public final class JobsCatalogFixtures {
                 .name("name")
                 .stage("stage")
                 .tagList(List.of("docker"))
+                .retry(ciJobRequestRetry())
+                .interruptible(true)
+                .allowFailure(true)
                 .pipelineId(3_000_000_000L)
                 .projectId(3_000_000_000L)
                 .projectName("project_name")
@@ -187,6 +190,15 @@ public final class JobsCatalogFixtures {
                 .suspendOptions("suspend_options")
                 .secrets("secrets")
                 .policyOptions("policy_options")
+                .build();
+    }
+
+    public static GitLabCiJobRequestRetry ciJobRequestRetry() {
+        return GitLabCiJobRequestRetryBuilder.builder()
+                .count(1)
+                .max(1)
+                .when(List.of("runner_system_failure"))
+                .exitCodes(List.of(1))
                 .build();
     }
 

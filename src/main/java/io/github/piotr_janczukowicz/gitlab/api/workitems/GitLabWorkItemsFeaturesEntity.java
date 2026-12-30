@@ -29,5 +29,6 @@ public record GitLabWorkItemsFeaturesEntity(
         @Nullable GitLabWorkItemsFeaturesStatus status,
         @Nullable GitLabWorkItemsFeaturesVerificationStatus verificationStatus,
         @Nullable GitLabWorkItemsFeaturesLinkedItems linkedItems,
+        @Nullable GitLabWorkItemsFeaturesAgentPresence agentPresence,
         @Nullable GitLabWorkItemsFeaturesAgentPlan agentPlan,
         @Nullable GitLabWorkItemsFeaturesCustomFields customFields) {}

@@ -117,6 +117,32 @@ class GitLabUsersApiIntegrationTest {
                 "/api/v4/users",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
 
+        final GitLabUserWithAdmin result = call(api -> api.create(UsersCatalogFixtures.usersCreatePayload()));
+
+        assertThat(result).isEqualTo(UsersCatalogFixtures.userWithAdmin());
+        HTTP.verifyRequested(POST, "/api/v4/users");
+        HTTP.verifyBody(POST, "/api/v4/users", GitLabApiStubSupport.json(UsersCatalogFixtures.usersCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/users", "Content-Type", "application/json");
+    }
+
+    @Test
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/users", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabUsersApi, Object> request = api -> api.create(UsersCatalogFixtures.usersCreatePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/users");
+    }
+
+    @Test
+    void createWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/users",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
+
         final GitLabUserWithAdmin result = call(api ->
                 api.create(MultipartFormData.builder().text("field", "value").build()));
 
@@ -125,7 +151,7 @@ class GitLabUsersApiIntegrationTest {
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void createWithForm_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/users", GitLabApiStubSupport.notFound());
         final IoFunction<GitLabUsersApi, Object> request = api ->
                 api.create(MultipartFormData.builder().text("field", "value").build());
@@ -169,6 +195,35 @@ class GitLabUsersApiIntegrationTest {
                 "/api/v4/users/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
 
+        final GitLabUserWithAdmin result =
+                call(api -> api.update(3_000_000_000L, UsersCatalogFixtures.usersUpdatePayload()));
+
+        assertThat(result).isEqualTo(UsersCatalogFixtures.userWithAdmin());
+        HTTP.verifyRequested(PUT, "/api/v4/users/3000000000");
+        HTTP.verifyBody(
+                PUT, "/api/v4/users/3000000000", GitLabApiStubSupport.json(UsersCatalogFixtures.usersUpdatePayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/users/3000000000", "Content-Type", "application/json");
+    }
+
+    @Test
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/users/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabUsersApi, Object> request =
+                api -> api.update(3_000_000_000L, UsersCatalogFixtures.usersUpdatePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/users/3000000000");
+    }
+
+    @Test
+    void updateWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/users/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
+
         final GitLabUserWithAdmin result = call(api -> api.update(
                 3_000_000_000L,
                 MultipartFormData.builder().text("field", "value").build()));
@@ -178,7 +233,7 @@ class GitLabUsersApiIntegrationTest {
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void updateWithForm_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(PUT, "/api/v4/users/3000000000", GitLabApiStubSupport.notFound());
         final IoFunction<GitLabUsersApi, Object> request = api -> api.update(
                 3_000_000_000L,
@@ -216,15 +271,11 @@ class GitLabUsersApiIntegrationTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/users/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabEmail.class, "email.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/users/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabEmail> result = call(api -> api.delete(3_000_000_000L));
+        run(api -> api.delete(3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.email());
         HTTP.verifyRequested(DELETE, "/api/v4/users/3000000000");
         HTTP.verifyNoQueryParam(DELETE, "/api/v4/users/3000000000", "hard_delete");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/users/3000000000");
@@ -233,24 +284,12 @@ class GitLabUsersApiIntegrationTest {
     @Test
     void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/users/3000000000", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabUsersApi, Object> request = api -> api.delete(3_000_000_000L);
+        final IoConsumer<GitLabUsersApi> request = api -> api.delete(3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/users/3000000000");
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/users/3000000000", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabEmail> result = call(api -> api.delete(3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/users/3000000000");
-        HTTP.verifyNoQueryParam(DELETE, "/api/v4/users/3000000000", "hard_delete");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/users/3000000000");
     }
 
     @Test
@@ -314,15 +353,11 @@ class GitLabUsersApiIntegrationTest {
     }
 
     @Test
-    void disableTwoFactor_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                PATCH,
-                "/api/v4/users/3000000000/disable_two_factor",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
+    void disableTwoFactor_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(PATCH, "/api/v4/users/3000000000/disable_two_factor", GitLabApiStubSupport.noContent());
 
-        final GitLabUserWithAdmin result = call(api -> api.disableTwoFactor(3_000_000_000L));
+        run(api -> api.disableTwoFactor(3_000_000_000L));
 
-        assertThat(result).isEqualTo(UsersCatalogFixtures.userWithAdmin());
         HTTP.verifyRequested(PATCH, "/api/v4/users/3000000000/disable_two_factor");
         HTTP.verifyAbsentBody(PATCH, "/api/v4/users/3000000000/disable_two_factor");
     }
@@ -330,24 +365,20 @@ class GitLabUsersApiIntegrationTest {
     @Test
     void disableTwoFactor_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(PATCH, "/api/v4/users/3000000000/disable_two_factor", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabUsersApi, Object> request = api -> api.disableTwoFactor(3_000_000_000L);
+        final IoConsumer<GitLabUsersApi> request = api -> api.disableTwoFactor(3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(PATCH, "/api/v4/users/3000000000/disable_two_factor");
     }
 
     @Test
-    void deleteIdentity_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/users/3000000000/identities/provider",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabUserWithAdmin.class, "user-with-admin.json")));
+    void deleteIdentity_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/users/3000000000/identities/provider", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabUserWithAdmin> result = call(api -> api.deleteIdentity(3_000_000_000L, "provider"));
+        run(api -> api.deleteIdentity(3_000_000_000L, "provider"));
 
-        assertThat(result).contains(UsersCatalogFixtures.userWithAdmin());
         HTTP.verifyRequested(DELETE, "/api/v4/users/3000000000/identities/provider");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/users/3000000000/identities/provider");
     }
@@ -355,23 +386,12 @@ class GitLabUsersApiIntegrationTest {
     @Test
     void deleteIdentity_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/users/3000000000/identities/provider", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabUsersApi, Object> request = api -> api.deleteIdentity(3_000_000_000L, "provider");
+        final IoConsumer<GitLabUsersApi> request = api -> api.deleteIdentity(3_000_000_000L, "provider");
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/users/3000000000/identities/provider");
-    }
-
-    @Test
-    void deleteIdentity_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/users/3000000000/identities/provider", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabUserWithAdmin> result = call(api -> api.deleteIdentity(3_000_000_000L, "provider"));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/users/3000000000/identities/provider");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/users/3000000000/identities/provider");
     }
 
     @Test
@@ -441,15 +461,11 @@ class GitLabUsersApiIntegrationTest {
     }
 
     @Test
-    void deleteEmail_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/users/3000000000/emails/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabEmail.class, "email.json")));
+    void deleteEmail_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/users/3000000000/emails/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabEmail> result = call(api -> api.deleteEmail(3_000_000_000L, 3_000_000_000L));
+        run(api -> api.deleteEmail(3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.email());
         HTTP.verifyRequested(DELETE, "/api/v4/users/3000000000/emails/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/users/3000000000/emails/3000000000");
     }
@@ -457,23 +473,12 @@ class GitLabUsersApiIntegrationTest {
     @Test
     void deleteEmail_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/users/3000000000/emails/3000000000", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabUsersApi, Object> request = api -> api.deleteEmail(3_000_000_000L, 3_000_000_000L);
+        final IoConsumer<GitLabUsersApi> request = api -> api.deleteEmail(3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/users/3000000000/emails/3000000000");
-    }
-
-    @Test
-    void deleteEmail_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/users/3000000000/emails/3000000000", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabEmail> result = call(api -> api.deleteEmail(3_000_000_000L, 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/users/3000000000/emails/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/users/3000000000/emails/3000000000");
     }
 
     @Test

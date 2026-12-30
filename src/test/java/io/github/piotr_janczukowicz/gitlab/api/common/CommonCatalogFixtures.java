@@ -236,6 +236,38 @@ public final class CommonCatalogFixtures {
                 .build();
     }
 
+    public static GitLabCiBridge ciBridge() {
+        return GitLabCiBridgeBuilder.builder()
+                .id(3_000_000_000L)
+                .status("waiting_for_resource")
+                .stage("deploy")
+                .name("deploy_to_production")
+                .ref("main")
+                .tag(true)
+                .coverage(1.5)
+                .allowFailure(true)
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .finishedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .erasedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .duration(1.5)
+                .queuedDuration(1.5)
+                .user(user())
+                .commit(commit())
+                .pipeline(ciPipelineBasic())
+                .failureReason("script_failure")
+                .webUrl("https://example.com/foo/bar/-/jobs/1")
+                .project(ciBridgeProject())
+                .downstreamPipeline(ciPipelineBasic())
+                .build();
+    }
+
+    public static GitLabCiBridgeProject ciBridgeProject() {
+        return GitLabCiBridgeProjectBuilder.builder()
+                .ciJobTokenScopeEnabled(true)
+                .build();
+    }
+
     public static GitLabCiJob ciJob() {
         return GitLabCiJobBuilder.builder()
                 .id(3_000_000_000L)
@@ -281,37 +313,6 @@ public final class CommonCatalogFixtures {
         return GitLabCiJobArtifactFileBuilder.builder()
                 .filename("artifacts.zip")
                 .size(3_000_000_000L)
-                .build();
-    }
-
-    public static GitLabCiJobBasic ciJobBasic() {
-        return GitLabCiJobBasicBuilder.builder()
-                .id(3_000_000_000L)
-                .status(GitLabJobStatus.CREATED)
-                .stage("deploy")
-                .name("deploy_to_production")
-                .ref("main")
-                .tag(true)
-                .coverage(1.5)
-                .allowFailure(true)
-                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .finishedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .erasedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .duration(1.5)
-                .queuedDuration(1.5)
-                .user(user())
-                .commit(commit())
-                .pipeline(ciPipelineBasic())
-                .failureReason("script_failure")
-                .webUrl("https://example.com/foo/bar/-/jobs/1")
-                .project(ciJobBasicProject())
-                .build();
-    }
-
-    public static GitLabCiJobBasicProject ciJobBasicProject() {
-        return GitLabCiJobBasicProjectBuilder.builder()
-                .ciJobTokenScopeEnabled("ci_job_token_scope_enabled")
                 .build();
     }
 
@@ -484,6 +485,27 @@ public final class CommonCatalogFixtures {
                 .build();
     }
 
+    public static GitLabClusterProject clusterProject() {
+        return GitLabClusterProjectBuilder.builder()
+                .id(3_000_000_000L)
+                .name("name")
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .domain("domain")
+                .enabled(true)
+                .managed(true)
+                .providerType("provider_type")
+                .platformType("platform_type")
+                .environmentScope("environment_scope")
+                .clusterType("cluster_type")
+                .namespacePerEnvironment(true)
+                .user(userBasic())
+                .platformKubernetes(platformKubernetes())
+                .providerGcp(providerGcp())
+                .managementProject(projectIdentity())
+                .project(basicProjectDetails())
+                .build();
+    }
+
     public static GitLabCommit commit() {
         return GitLabCommitBuilder.builder()
                 .id("2695effb5807a22ff3d138d593fd856244e155e7")
@@ -606,6 +628,25 @@ public final class CommonCatalogFixtures {
                 .fingerprintSha256("Jrs3LD1Ji30xNLtTVf9NDCj7kkBgPBb2pjvTZ3HfIgU")
                 .projectsWithWriteAccess(List.of(projectIdentity()))
                 .projectsWithReadonlyAccess(List.of(projectIdentity()))
+                .build();
+    }
+
+    public static GitLabDeployKeyWithUser deployKeyWithUser() {
+        return GitLabDeployKeyWithUserBuilder.builder()
+                .id(3_000_000_000L)
+                .title("Sample key 25")
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .expiresAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .lastUsedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .key(
+                        "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQDNJAkI3Wdf0r13c8a5pEExB2YowPWCSVzfZV22pNBc1CuEbyYLHpUyaD0GwpGvFdx2aP7lMEk35k6Rz3ccBF6jRaVJyhsn5VNnW92PMpBJ/P1UebhXwsFHdQf5rTt082cSxWuk61kGWRQtk4ozt/J2DF/dIUVaLvc+z4HomT41fQ==")
+                .usageType("auth")
+                .fingerprint("4a:9d:64:15:ed:3a:e6:07:6e:89:36:b3:3b:03:05:d9")
+                .fingerprintSha256("Jrs3LD1Ji30xNLtTVf9NDCj7kkBgPBb2pjvTZ3HfIgU")
+                .projectsWithWriteAccess(List.of(projectIdentity()))
+                .projectsWithReadonlyAccess(List.of(projectIdentity()))
+                .user(userPublic())
+                .deployKeysProjects(List.of(Map.of("key", "value")))
                 .build();
     }
 
@@ -888,6 +929,7 @@ public final class CommonCatalogFixtures {
                 .user(geoNodeStatusUser())
                 .vulnerability(geoNodeStatusVulnerability())
                 .ai(geoNodeStatusAi())
+                .duo(geoNodeStatusDuo())
                 .other(geoNodeStatusOther())
                 .build();
     }
@@ -1132,6 +1174,24 @@ public final class CommonCatalogFixtures {
                 .designManagementRepositoriesSyncedInPercentage("design_management_repositories_synced_in_percentage")
                 .designManagementRepositoriesVerifiedInPercentage(
                         "design_management_repositories_verified_in_percentage")
+                .build();
+    }
+
+    public static GitLabGeoNodeStatusDuo geoNodeStatusDuo() {
+        return GitLabGeoNodeStatusDuoBuilder.builder()
+                .duoWorkflowsSessionFilesCount(1)
+                .duoWorkflowsSessionFilesChecksumTotalCount(1)
+                .duoWorkflowsSessionFilesChecksummedCount(1)
+                .duoWorkflowsSessionFilesChecksumFailedCount(1)
+                .duoWorkflowsSessionFilesSyncedCount(1)
+                .duoWorkflowsSessionFilesFailedCount(1)
+                .duoWorkflowsSessionFilesRegistryCount(1)
+                .duoWorkflowsSessionFilesVerificationTotalCount(1)
+                .duoWorkflowsSessionFilesVerifiedCount(1)
+                .duoWorkflowsSessionFilesVerificationFailedCount(1)
+                .duoWorkflowsSessionFilesOldestUnsyncedTime(1)
+                .duoWorkflowsSessionFilesSyncedInPercentage("duo_workflows_session_files_synced_in_percentage")
+                .duoWorkflowsSessionFilesVerifiedInPercentage("duo_workflows_session_files_verified_in_percentage")
                 .build();
     }
 
@@ -2019,6 +2079,22 @@ public final class CommonCatalogFixtures {
                 .build();
     }
 
+    public static GitLabLicense license() {
+        return GitLabLicenseBuilder.builder()
+                .key("gpl-3.0")
+                .name("GNU General Public License v3.0")
+                .nickname("GNU GPLv3")
+                .htmlUrl("http://choosealicense.com/licenses/gpl-3.0")
+                .sourceUrl("source_url")
+                .popular(true)
+                .description("A simple license")
+                .conditions(List.of("include-copyright"))
+                .permissions(List.of("commercial-use"))
+                .limitations(List.of("liability"))
+                .content("GNU GENERAL PUBLIC LICENSE")
+                .build();
+    }
+
     public static GitLabLicenseBasic licenseBasic() {
         return GitLabLicenseBasicBuilder.builder()
                 .key("gpl-3.0")
@@ -2404,6 +2480,14 @@ public final class CommonCatalogFixtures {
                 .storageSize(3_000_000_000L)
                 .uploadsSize(3_000_000_000L)
                 .wikiSize(3_000_000_000L)
+                .build();
+    }
+
+    public static GitLabNamespaceTransferStatus namespaceTransferStatus() {
+        return GitLabNamespaceTransferStatusBuilder.builder()
+                .status(GitLabNamespaceTransferStatusStatus.SCHEDULED)
+                .scheduledAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .error("Project with same name or path in target namespace already exists")
                 .build();
     }
 
@@ -3028,59 +3112,14 @@ public final class CommonCatalogFixtures {
                 .build();
     }
 
-    public static GitLabRelatedEpic relatedEpic() {
-        return GitLabRelatedEpicBuilder.builder()
+    public static GitLabRelatedEpicLink relatedEpicLink() {
+        return GitLabRelatedEpicLinkBuilder.builder()
                 .id(3_000_000_000L)
-                .workItemId(3_000_000_000L)
-                .iid(3_000_000_000L)
-                .color("#1068bf")
-                .textColor("#1068bf")
-                .groupId(3_000_000_000L)
-                .parentId(3_000_000_000L)
-                .parentIid(3_000_000_000L)
-                .imported(true)
-                .importedFrom("github")
-                .title("My Epic")
-                .description("Epic description")
-                .confidential(true)
-                .author(userBasic())
-                .startDate(LocalDate.parse("2026-01-01"))
-                .startDateIsFixed(true)
-                .startDateFixed(LocalDate.parse("2026-01-01"))
-                .startDateFromInheritedSource(Instant.parse("2026-01-01T00:00:00Z"))
-                .startDateFromMilestones(Instant.parse("2026-01-01T00:00:00Z"))
-                .endDate(LocalDate.parse("2026-01-01"))
-                .dueDate(LocalDate.parse("2026-01-01"))
-                .dueDateIsFixed(true)
-                .dueDateFixed(LocalDate.parse("2026-01-01"))
-                .dueDateFromInheritedSource(Instant.parse("2026-01-01T00:00:00Z"))
-                .dueDateFromMilestones(Instant.parse("2026-01-01T00:00:00Z"))
-                .state("opened")
-                .webEditUrl("http://gitlab.example.com/groups/test/-/epics/4/edit")
-                .webUrl("http://gitlab.example.com/groups/test/-/epics/4")
-                .references(issuableReferences())
-                .reference("&1")
+                .sourceEpic(epic())
+                .targetEpic(epic())
+                .linkType("relates_to")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .closedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .labels(List.of("label"))
-                .upvotes(1)
-                .downvotes(1)
-                .subscribed(true)
-                .links(relatedEpicLinks())
-                .relatedEpicLinkId(3_000_000_000L)
-                .linkType("relates_to")
-                .linkCreatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .linkUpdatedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .build();
-    }
-
-    public static GitLabRelatedEpicLinks relatedEpicLinks() {
-        return GitLabRelatedEpicLinksBuilder.builder()
-                .self("http://gitlab.example.com/api/v4/groups/7/epics/5")
-                .epicIssues("http://gitlab.example.com/api/v4/groups/7/epics/5/issues")
-                .group("http://gitlab.example.com/api/v4/groups/7")
-                .parent("http://gitlab.example.com/api/v4/groups/7/epics/4")
                 .build();
     }
 
@@ -3166,8 +3205,21 @@ public final class CommonCatalogFixtures {
                 .granular(true)
                 .expiresAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .accessLevel(GitLabAccessLevel.GUEST)
+                .role("Maintainer")
                 .resourceType(GitLabResourceAccessTokenResourceType.PROJECT)
                 .resourceId(3_000_000_000L)
+                .build();
+    }
+
+    public static GitLabResourceLabelEvent resourceLabelEvent() {
+        return GitLabResourceLabelEventBuilder.builder()
+                .id(3_000_000_000L)
+                .user(userBasic())
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .resourceType("Issue")
+                .resourceId(3_000_000_000L)
+                .label(labelBasic())
+                .action("add")
                 .build();
     }
 
@@ -3232,6 +3284,20 @@ public final class CommonCatalogFixtures {
                 .key(
                         "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAIEAiPWx6WM4lhHNedGfBpPJNPpZ7yKu+dnn1SJejgt1256k6Yjz\\\n      GGphH2TUxwKzxcKDKKezwkpfnxPkSMkuEspGRt/aZZ9wa++Oi7Qkr8prgHc4soW6NUlfDzpvZK2H5E7eQaSeP3SAwGmQKUFHCdd\\\n      NaP0L+hM7zhFNzjFvpaMgJw0=")
                 .usageType("auth")
+                .build();
+    }
+
+    public static GitLabSshKeyWithUser sshKeyWithUser() {
+        return GitLabSshKeyWithUserBuilder.builder()
+                .id(3_000_000_000L)
+                .title("Sample key 25")
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .expiresAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .lastUsedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .key(
+                        "ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAIEAiPWx6WM4lhHNedGfBpPJNPpZ7yKu+dnn1SJejgt1256k6Yjz\\\n      GGphH2TUxwKzxcKDKKezwkpfnxPkSMkuEspGRt/aZZ9wa++Oi7Qkr8prgHc4soW6NUlfDzpvZK2H5E7eQaSeP3SAwGmQKUFHCdd\\\n      NaP0L+hM7zhFNzjFvpaMgJw0=")
+                .usageType("auth")
+                .user(userPublic())
                 .build();
     }
 

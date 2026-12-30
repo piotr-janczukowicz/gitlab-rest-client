@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import io.github.piotr_janczukowicz.util.EnumUtils;
 
 public enum GitLabUserApplicationsCreateGranularScopeAccess {
-    PERSONAL_PROJECTS("personal_projects"),
     ALL_MEMBERSHIPS("all_memberships"),
     SELECTED_MEMBERSHIPS("selected_memberships"),
     USER("user"),

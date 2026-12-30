@@ -9,13 +9,6 @@ import org.junit.jupiter.api.Test;
 class ProjectClustersCatalogFixturesTest {
 
     @Test
-    void builder_shouldEqualTheFixture_whenClusterProjectIsCopied() {
-        final GitLabClusterProject fixture = ProjectClustersCatalogFixtures.clusterProject();
-
-        assertThat(GitLabClusterProjectBuilder.builder(fixture).build()).isEqualTo(fixture);
-    }
-
-    @Test
     void builder_shouldEqualTheFixture_whenProjectClusterUserCreatePayloadIsCopied() {
         final GitLabProjectClusterUserCreatePayload fixture =
                 ProjectClustersCatalogFixtures.projectClusterUserCreatePayload();

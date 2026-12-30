@@ -112,14 +112,15 @@ class GitLabGroupEpicLinksApiTest {
 
     @Test
     void create_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any())).thenReturn(response(200, FileUtils.readString(GitLabEpic.class, "epic.json")));
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabLinkedEpic.class, "linked-epic.json")));
 
-        final GitLabEpic result = api().create(
+        final GitLabLinkedEpic result = api().create(
                         "group/sub/project", 3_000_000_000L, EpicLinksCatalogFixtures.groupEpicLinksCreatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.epic());
+            softly.assertThat(result).isEqualTo(EpicLinksCatalogFixtures.linkedEpic());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("POST /api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/epics");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"title\":");

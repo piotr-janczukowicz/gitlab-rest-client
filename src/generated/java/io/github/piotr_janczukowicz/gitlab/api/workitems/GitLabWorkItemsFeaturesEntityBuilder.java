@@ -29,6 +29,7 @@ public final class GitLabWorkItemsFeaturesEntityBuilder {
     private GitLabWorkItemsFeaturesStatus status;
     private GitLabWorkItemsFeaturesVerificationStatus verificationStatus;
     private GitLabWorkItemsFeaturesLinkedItems linkedItems;
+    private GitLabWorkItemsFeaturesAgentPresence agentPresence;
     private GitLabWorkItemsFeaturesAgentPlan agentPlan;
     private GitLabWorkItemsFeaturesCustomFields customFields;
 
@@ -61,6 +62,7 @@ public final class GitLabWorkItemsFeaturesEntityBuilder {
                 .status(from.status())
                 .verificationStatus(from.verificationStatus())
                 .linkedItems(from.linkedItems())
+                .agentPresence(from.agentPresence())
                 .agentPlan(from.agentPlan())
                 .customFields(from.customFields());
     }
@@ -170,6 +172,11 @@ public final class GitLabWorkItemsFeaturesEntityBuilder {
         return this;
     }
 
+    public GitLabWorkItemsFeaturesEntityBuilder agentPresence(final GitLabWorkItemsFeaturesAgentPresence agentPresence) {
+        this.agentPresence = agentPresence;
+        return this;
+    }
+
     public GitLabWorkItemsFeaturesEntityBuilder agentPlan(final GitLabWorkItemsFeaturesAgentPlan agentPlan) {
         this.agentPlan = agentPlan;
         return this;
@@ -181,6 +188,6 @@ public final class GitLabWorkItemsFeaturesEntityBuilder {
     }
 
     public GitLabWorkItemsFeaturesEntity build() {
-        return new GitLabWorkItemsFeaturesEntity(description, assignees, labels, milestone, startAndDueDate, designs, timeTracking, errorTracking, hierarchy, awardEmoji, development, notifications, color, progress, iteration, healthStatus, weight, requirementLegacy, status, verificationStatus, linkedItems, agentPlan, customFields);
+        return new GitLabWorkItemsFeaturesEntity(description, assignees, labels, milestone, startAndDueDate, designs, timeTracking, errorTracking, hierarchy, awardEmoji, development, notifications, color, progress, iteration, healthStatus, weight, requirementLegacy, status, verificationStatus, linkedItems, agentPresence, agentPlan, customFields);
     }
 }

@@ -11,7 +11,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAwardEmoji;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEpic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEpicIssue;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpic;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpicLink;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
@@ -53,18 +53,19 @@ class GitLabGroupEpicsApiIntegrationTest {
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/related_epic_links",
                 GitLabApiStubSupport.okJson(
-                                "[" + FileUtils.readString(GitLabRelatedEpic.class, "related-epic.json") + "]")
+                                "[" + FileUtils.readString(GitLabRelatedEpicLink.class, "related-epic-link.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base
                                         + "/api/v4/groups/group%2Fsub%2Fproject/related_epic_links?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson(
-                        "[" + FileUtils.readString(GitLabRelatedEpic.class, "related-epic.json") + "]"));
+                        "[" + FileUtils.readString(GitLabRelatedEpicLink.class, "related-epic-link.json") + "]"));
 
-        final List<GitLabRelatedEpic> items =
+        final List<GitLabRelatedEpicLink> items =
                 call(api -> api.listRelatedEpicLinks("group/sub/project").all());
 
-        assertThat(items).containsExactly(CommonCatalogFixtures.relatedEpic(), CommonCatalogFixtures.relatedEpic());
+        assertThat(items)
+                .containsExactly(CommonCatalogFixtures.relatedEpicLink(), CommonCatalogFixtures.relatedEpicLink());
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/related_epic_links", 2);
     }
 

@@ -7,6 +7,8 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabResourceLabelEvent;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPageNumberRequest;
@@ -50,7 +52,7 @@ class GitLabProjectResourceLabelEventsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(ResourceLabelEventsCatalogFixtures.resourceLabelEvent());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.resourceLabelEvent());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/issues/eventable_id/resource_label_events");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -70,7 +72,7 @@ class GitLabProjectResourceLabelEventsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(ResourceLabelEventsCatalogFixtures.resourceLabelEvent());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.resourceLabelEvent());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/issues/eventable_id/resource_label_events");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -125,7 +127,7 @@ class GitLabProjectResourceLabelEventsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(ResourceLabelEventsCatalogFixtures.resourceLabelEvent());
+            softly.assertThat(result).contains(CommonCatalogFixtures.resourceLabelEvent());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/issues/eventable_id/resource_label_events/event_id");
@@ -167,7 +169,7 @@ class GitLabProjectResourceLabelEventsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(ResourceLabelEventsCatalogFixtures.resourceLabelEvent());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.resourceLabelEvent());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/merge_requests/eventable_id/resource_label_events");
@@ -188,7 +190,7 @@ class GitLabProjectResourceLabelEventsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(ResourceLabelEventsCatalogFixtures.resourceLabelEvent());
+            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.resourceLabelEvent());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/merge_requests/eventable_id/resource_label_events");
@@ -244,7 +246,7 @@ class GitLabProjectResourceLabelEventsApiTest {
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(ResourceLabelEventsCatalogFixtures.resourceLabelEvent());
+            softly.assertThat(result).contains(CommonCatalogFixtures.resourceLabelEvent());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo(
                             "GET /api/v4/projects/group%2Fsub%2Fproject/merge_requests/eventable_id/resource_label_events/event_id");

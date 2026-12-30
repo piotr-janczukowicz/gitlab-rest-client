@@ -45,6 +45,11 @@ class GitLabProjectGoogleCloudIntegrationApiIntegrationTest {
                 "/api/v4/projects/group%2Fsub%2Fproject/google_cloud/setup/integrations.sh",
                 "google_cloud_artifact_registry_project_id");
         HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/google_cloud/setup/integrations.sh");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/google_cloud/setup/integrations.sh",
+                "Accept",
+                "text/plain, */*;q=0.1");
     }
 
     @Test
@@ -68,5 +73,10 @@ class GitLabProjectGoogleCloudIntegrationApiIntegrationTest {
                 "my-project-123");
         HTTP.verifyAbsentBody(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/google_cloud/setup/runner_deployment_project.sh");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/google_cloud/setup/runner_deployment_project.sh",
+                "Accept",
+                "text/plain, */*;q=0.1");
     }
 }

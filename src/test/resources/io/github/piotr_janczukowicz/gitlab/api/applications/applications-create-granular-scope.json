@@ -1,5 +1,5 @@
 {
-  "access": "personal_projects",
+  "access": "user",
   "permissions": [
     "permission"
   ],

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroupImportAndExportGetExportRelationsStatusVariants;
@@ -25,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 
 @UnitTest
 class GitLabGroupImportAndExportApiTest {
@@ -94,9 +96,14 @@ class GitLabGroupImportAndExportApiTest {
 
         final long written = api().getDownload("group/sub/project", out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
         });
     }
 
@@ -107,7 +114,14 @@ class GitLabGroupImportAndExportApiTest {
 
         final Path written = api().getDownload("group/sub/project", target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
+        });
     }
 
     @ParameterizedTest
@@ -251,9 +265,14 @@ class GitLabGroupImportAndExportApiTest {
                         GitLabGroupImportAndExportGetExportRelationsDownloadFilter.of("relation"),
                         out);
 
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
         assertSoftly(softly -> {
             softly.assertThat(written).isEqualTo(3L);
             softly.assertThat(out).hasToString("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
         });
     }
 
@@ -268,7 +287,14 @@ class GitLabGroupImportAndExportApiTest {
                         GitLabGroupImportAndExportGetExportRelationsDownloadFilter.of("relation"),
                         target);
 
-        assertThat(written).hasContent("abc");
+        final ArgumentCaptor<HttpRequest> captured = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(transport).stream(captured.capture());
+
+        assertSoftly(softly -> {
+            softly.assertThat(written).hasContent("abc");
+            softly.assertThat(captured.getValue().headers().get("Accept"))
+                    .contains("application/octet-stream, */*;q=0.1");
+        });
     }
 
     @Test

@@ -3,7 +3,7 @@
   "scopes": "scopes",
   "granular_scopes": [
     {
-      "access": "personal_projects",
+      "access": "all_memberships",
       "permissions": [
         "permission"
       ],

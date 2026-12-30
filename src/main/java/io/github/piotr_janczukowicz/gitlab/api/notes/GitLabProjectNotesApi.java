@@ -720,15 +720,13 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
      * @param id the id
      * @param noteableId the noteable id
      * @param noteId the note id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabNote> deleteWikiPagesNote(final String id, final long noteableId, final long noteId)
-            throws IOException {
+    public void deleteWikiPagesNote(final String id, final long noteableId, final long noteId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(delete(GET_WIKI_PAGES_NOTE, id, noteableId, noteId), GitLabNote.class);
+        caller.send(delete(GET_WIKI_PAGES_NOTE, id, noteableId, noteId));
     }
 
     /**
@@ -993,17 +991,15 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
      * @param noteableId the noteable id
      * @param discussionId the discussion id
      * @param noteId the note id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code discussionId} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabNote> deleteSnippetsDiscussionsNotes(
+    public void deleteSnippetsDiscussionsNotes(
             final String id, final long noteableId, final String discussionId, final long noteId) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(discussionId, PARAM_DISCUSSIONID);
-        return caller.fetchOptional(
-                delete(GET_SNIPPETS_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), GitLabNote.class);
+        caller.send(delete(GET_SNIPPETS_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId));
     }
 
     /**
@@ -1132,16 +1128,14 @@ public final class GitLabProjectNotesApi extends GitLabResourceApi {
      * @param noteableId the noteable id
      * @param discussionId the discussion id
      * @param noteId the note id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code discussionId} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabNote> deleteRequestsDiscussionsNotes(
+    public void deleteRequestsDiscussionsNotes(
             final String id, final long noteableId, final String discussionId, final long noteId) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(discussionId, PARAM_DISCUSSIONID);
-        return caller.fetchOptional(
-                delete(GET_REQUESTS_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), GitLabNote.class);
+        caller.send(delete(GET_REQUESTS_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId));
     }
 }

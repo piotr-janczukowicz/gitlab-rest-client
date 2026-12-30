@@ -16,6 +16,13 @@ class TopicsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenTopicsCreatePayloadIsCopied() {
+        final GitLabTopicsCreatePayload fixture = TopicsCatalogFixtures.topicsCreatePayload();
+
+        assertThat(GitLabTopicsCreatePayloadBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenTopicsListFilterIsCopied() {
         final GitLabTopicsListFilter fixture = TopicsCatalogFixtures.topicsListFilter();
 
@@ -27,5 +34,12 @@ class TopicsCatalogFixturesTest {
         final GitLabTopicsMergePayload fixture = TopicsCatalogFixtures.topicsMergePayload();
 
         assertThat(GitLabTopicsMergePayloadBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenTopicsUpdatePayloadIsCopied() {
+        final GitLabTopicsUpdatePayload fixture = TopicsCatalogFixtures.topicsUpdatePayload();
+
+        assertThat(GitLabTopicsUpdatePayloadBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
 }

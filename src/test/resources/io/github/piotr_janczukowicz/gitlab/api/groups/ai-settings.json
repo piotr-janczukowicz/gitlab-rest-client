@@ -6,6 +6,7 @@
   "ai_usage_data_collection_enabled": true,
   "prompt_injection_protection_level": "log_only",
   "web_search_enabled": true,
+  "duo_project_memory_enabled": true,
   "duo_workflow_file_attachments_enabled": true,
   "external_agent_audit_event_content_enabled": true,
   "include_recommended_allowed": true,

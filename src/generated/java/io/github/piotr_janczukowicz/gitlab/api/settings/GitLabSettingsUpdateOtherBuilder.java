@@ -22,23 +22,23 @@ public final class GitLabSettingsUpdateOtherBuilder {
     private List<String> assetProxyAllowlist;
     private Boolean authnDataRetentionCleanupEnabled;
     private Integer containerRegistryTokenExpireDelay;
-    private String containerExpirationPoliciesEnableHistoricEntries;
-    private String containerRegistryCleanupTagsServiceMaxListSize;
-    private String containerRegistryDeleteTagsServiceTimeout;
-    private String containerRegistryExpirationPoliciesCaching;
-    private String containerRegistryExpirationPoliciesWorkerCapacity;
+    private Boolean containerExpirationPoliciesEnableHistoricEntries;
+    private Long containerRegistryCleanupTagsServiceMaxListSize;
+    private Integer containerRegistryDeleteTagsServiceTimeout;
+    private Boolean containerRegistryExpirationPoliciesCaching;
+    private Integer containerRegistryExpirationPoliciesWorkerCapacity;
     private OptionalNull<Integer> oauthAccessTokenExpiresIn;
     private Integer decompressArchiveFileTimeout;
     private GitLabSettingsUpdateDependencyManagementSettings dependencyManagementSettings;
-    private String dependencyFirewallPoliciesPerConfigurationLimit;
-    private String dependencyScanningSbomScanApiDownloadLimit;
-    private String dependencyScanningSbomScanApiUploadLimit;
+    private Integer dependencyFirewallPoliciesPerConfigurationLimit;
+    private Integer dependencyScanningSbomScanApiDownloadLimit;
+    private Integer dependencyScanningSbomScanApiUploadLimit;
     private Boolean disableAdminOauthScopes;
     private Boolean disableFeedToken;
-    private String disablePasswordAuthenticationForUsersWithSsoIdentities;
+    private Boolean disablePasswordAuthenticationForUsersWithSsoIdentities;
     private Boolean disablePersonalAccessTokens;
     private Boolean disableOverridingApproversPerMergeRequest;
-    private String disableInviteMembers;
+    private Boolean disableInviteMembers;
     private List<String> disabledOauthSignInSources;
     private Boolean disabledDirectCodeSuggestions;
     private Integer discussionsResolveLimit;
@@ -54,7 +54,7 @@ public final class GitLabSettingsUpdateOtherBuilder {
     private Boolean emailAuthorInBody;
     private GitLabSettingsUpdateEmailConfirmationSetting emailConfirmationSetting;
     private String emailRestrictions;
-    private String emailRestrictionsEnabled;
+    private Boolean emailRestrictionsEnabled;
     private String emailAdditionalText;
     private Integer environmentDeleteRowsLimitPerUser;
     private Boolean iframeRenderingEnabled;
@@ -87,27 +87,27 @@ public final class GitLabSettingsUpdateOtherBuilder {
     private Integer housekeepingOptimizeRepositoryPeriod;
     private Boolean htmlEmailsEnabled;
     private List<GitLabSettingsUpdateImportSource> importSources;
-    private String importJobsConcurrencyLimit;
+    private Integer importJobsConcurrencyLimit;
     private Boolean invisibleCaptchaEnabled;
     private Integer metricsMethodCallThreshold;
     private Integer notesUpdateLimit;
-    private String notesCreateLimit;
+    private Integer notesCreateLimit;
     private String notesCreateLimitAllowlistRaw;
     private String o11yProvisionerApiKey;
     private String o11yProvisionerUrl;
     private Integer pagesDomainCreateLimit;
     private Integer pagesDomainVerifyLimit;
-    private String pagesDeploymentsApiLimit;
-    private String pagesDomainVerificationEnabled;
-    private String pagesUniqueDomainDefaultEnabled;
+    private Integer pagesDeploymentsApiLimit;
+    private Boolean pagesDomainVerificationEnabled;
+    private Boolean pagesUniqueDomainDefaultEnabled;
     private String pagesExtraDeploymentsDefaultExpirySeconds;
     private Boolean passwordAuthenticationEnabled;
     private Boolean passwordAuthenticationEnabledForWeb;
     private Boolean passwordAuthenticationEnabledForGit;
-    private String passwordLowercaseRequired;
-    private String passwordNumberRequired;
-    private String passwordSymbolRequired;
-    private String passwordUppercaseRequired;
+    private Boolean passwordLowercaseRequired;
+    private Boolean passwordNumberRequired;
+    private Boolean passwordSymbolRequired;
+    private Boolean passwordUppercaseRequired;
     private Boolean signinEnabled;
     private String performanceBarAllowedGroupId;
     private String performanceBarAllowedGroupPath;
@@ -116,16 +116,16 @@ public final class GitLabSettingsUpdateOtherBuilder {
     private Boolean requirePersonalAccessTokenExpiry;
     private Boolean requireTwoFactorAuthentication;
     private Boolean requireAdminApprovalAfterUserSignup;
-    private String requireAdminTwoFactorAuthentication;
-    private String requireEmailVerificationOnAccountLocked;
-    private String requireShaForMerge;
+    private Boolean requireAdminTwoFactorAuthentication;
+    private Boolean requireEmailVerificationOnAccountLocked;
+    private Boolean requireShaForMerge;
     private Boolean krokiEnabled;
     private String krokiUrl;
-    private String krokiDiagramProxyEnabled;
-    private String krokiFormats;
+    private Boolean krokiDiagramProxyEnabled;
+    private Map<String, Object> krokiFormats;
     private Boolean plantumlEnabled;
     private String plantumlUrl;
-    private String plantumlDiagramProxyEnabled;
+    private Boolean plantumlDiagramProxyEnabled;
     private Boolean diagramsnetEnabled;
     private String diagramsnetUrl;
     private Double pollingIntervalMultiplier;
@@ -145,7 +145,7 @@ public final class GitLabSettingsUpdateOtherBuilder {
     private Boolean sessionExpireFromInit;
     private Boolean sharedRunnersEnabled;
     private String sharedRunnersText;
-    private String sharedRunnersMinutes;
+    private Integer sharedRunnersMinutes;
     private List<String> validRunnerRegistrars;
     private Boolean signupEnabled;
     private Boolean sourcegraphEnabled;
@@ -389,27 +389,27 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder containerExpirationPoliciesEnableHistoricEntries(final String containerExpirationPoliciesEnableHistoricEntries) {
+    public GitLabSettingsUpdateOtherBuilder containerExpirationPoliciesEnableHistoricEntries(final Boolean containerExpirationPoliciesEnableHistoricEntries) {
         this.containerExpirationPoliciesEnableHistoricEntries = containerExpirationPoliciesEnableHistoricEntries;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder containerRegistryCleanupTagsServiceMaxListSize(final String containerRegistryCleanupTagsServiceMaxListSize) {
+    public GitLabSettingsUpdateOtherBuilder containerRegistryCleanupTagsServiceMaxListSize(final Long containerRegistryCleanupTagsServiceMaxListSize) {
         this.containerRegistryCleanupTagsServiceMaxListSize = containerRegistryCleanupTagsServiceMaxListSize;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder containerRegistryDeleteTagsServiceTimeout(final String containerRegistryDeleteTagsServiceTimeout) {
+    public GitLabSettingsUpdateOtherBuilder containerRegistryDeleteTagsServiceTimeout(final Integer containerRegistryDeleteTagsServiceTimeout) {
         this.containerRegistryDeleteTagsServiceTimeout = containerRegistryDeleteTagsServiceTimeout;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder containerRegistryExpirationPoliciesCaching(final String containerRegistryExpirationPoliciesCaching) {
+    public GitLabSettingsUpdateOtherBuilder containerRegistryExpirationPoliciesCaching(final Boolean containerRegistryExpirationPoliciesCaching) {
         this.containerRegistryExpirationPoliciesCaching = containerRegistryExpirationPoliciesCaching;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder containerRegistryExpirationPoliciesWorkerCapacity(final String containerRegistryExpirationPoliciesWorkerCapacity) {
+    public GitLabSettingsUpdateOtherBuilder containerRegistryExpirationPoliciesWorkerCapacity(final Integer containerRegistryExpirationPoliciesWorkerCapacity) {
         this.containerRegistryExpirationPoliciesWorkerCapacity = containerRegistryExpirationPoliciesWorkerCapacity;
         return this;
     }
@@ -429,17 +429,17 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder dependencyFirewallPoliciesPerConfigurationLimit(final String dependencyFirewallPoliciesPerConfigurationLimit) {
+    public GitLabSettingsUpdateOtherBuilder dependencyFirewallPoliciesPerConfigurationLimit(final Integer dependencyFirewallPoliciesPerConfigurationLimit) {
         this.dependencyFirewallPoliciesPerConfigurationLimit = dependencyFirewallPoliciesPerConfigurationLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder dependencyScanningSbomScanApiDownloadLimit(final String dependencyScanningSbomScanApiDownloadLimit) {
+    public GitLabSettingsUpdateOtherBuilder dependencyScanningSbomScanApiDownloadLimit(final Integer dependencyScanningSbomScanApiDownloadLimit) {
         this.dependencyScanningSbomScanApiDownloadLimit = dependencyScanningSbomScanApiDownloadLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder dependencyScanningSbomScanApiUploadLimit(final String dependencyScanningSbomScanApiUploadLimit) {
+    public GitLabSettingsUpdateOtherBuilder dependencyScanningSbomScanApiUploadLimit(final Integer dependencyScanningSbomScanApiUploadLimit) {
         this.dependencyScanningSbomScanApiUploadLimit = dependencyScanningSbomScanApiUploadLimit;
         return this;
     }
@@ -454,7 +454,7 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder disablePasswordAuthenticationForUsersWithSsoIdentities(final String disablePasswordAuthenticationForUsersWithSsoIdentities) {
+    public GitLabSettingsUpdateOtherBuilder disablePasswordAuthenticationForUsersWithSsoIdentities(final Boolean disablePasswordAuthenticationForUsersWithSsoIdentities) {
         this.disablePasswordAuthenticationForUsersWithSsoIdentities = disablePasswordAuthenticationForUsersWithSsoIdentities;
         return this;
     }
@@ -469,7 +469,7 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder disableInviteMembers(final String disableInviteMembers) {
+    public GitLabSettingsUpdateOtherBuilder disableInviteMembers(final Boolean disableInviteMembers) {
         this.disableInviteMembers = disableInviteMembers;
         return this;
     }
@@ -549,7 +549,7 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder emailRestrictionsEnabled(final String emailRestrictionsEnabled) {
+    public GitLabSettingsUpdateOtherBuilder emailRestrictionsEnabled(final Boolean emailRestrictionsEnabled) {
         this.emailRestrictionsEnabled = emailRestrictionsEnabled;
         return this;
     }
@@ -714,7 +714,7 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder importJobsConcurrencyLimit(final String importJobsConcurrencyLimit) {
+    public GitLabSettingsUpdateOtherBuilder importJobsConcurrencyLimit(final Integer importJobsConcurrencyLimit) {
         this.importJobsConcurrencyLimit = importJobsConcurrencyLimit;
         return this;
     }
@@ -734,7 +734,7 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder notesCreateLimit(final String notesCreateLimit) {
+    public GitLabSettingsUpdateOtherBuilder notesCreateLimit(final Integer notesCreateLimit) {
         this.notesCreateLimit = notesCreateLimit;
         return this;
     }
@@ -764,17 +764,17 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder pagesDeploymentsApiLimit(final String pagesDeploymentsApiLimit) {
+    public GitLabSettingsUpdateOtherBuilder pagesDeploymentsApiLimit(final Integer pagesDeploymentsApiLimit) {
         this.pagesDeploymentsApiLimit = pagesDeploymentsApiLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder pagesDomainVerificationEnabled(final String pagesDomainVerificationEnabled) {
+    public GitLabSettingsUpdateOtherBuilder pagesDomainVerificationEnabled(final Boolean pagesDomainVerificationEnabled) {
         this.pagesDomainVerificationEnabled = pagesDomainVerificationEnabled;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder pagesUniqueDomainDefaultEnabled(final String pagesUniqueDomainDefaultEnabled) {
+    public GitLabSettingsUpdateOtherBuilder pagesUniqueDomainDefaultEnabled(final Boolean pagesUniqueDomainDefaultEnabled) {
         this.pagesUniqueDomainDefaultEnabled = pagesUniqueDomainDefaultEnabled;
         return this;
     }
@@ -799,22 +799,22 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder passwordLowercaseRequired(final String passwordLowercaseRequired) {
+    public GitLabSettingsUpdateOtherBuilder passwordLowercaseRequired(final Boolean passwordLowercaseRequired) {
         this.passwordLowercaseRequired = passwordLowercaseRequired;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder passwordNumberRequired(final String passwordNumberRequired) {
+    public GitLabSettingsUpdateOtherBuilder passwordNumberRequired(final Boolean passwordNumberRequired) {
         this.passwordNumberRequired = passwordNumberRequired;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder passwordSymbolRequired(final String passwordSymbolRequired) {
+    public GitLabSettingsUpdateOtherBuilder passwordSymbolRequired(final Boolean passwordSymbolRequired) {
         this.passwordSymbolRequired = passwordSymbolRequired;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder passwordUppercaseRequired(final String passwordUppercaseRequired) {
+    public GitLabSettingsUpdateOtherBuilder passwordUppercaseRequired(final Boolean passwordUppercaseRequired) {
         this.passwordUppercaseRequired = passwordUppercaseRequired;
         return this;
     }
@@ -859,17 +859,17 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder requireAdminTwoFactorAuthentication(final String requireAdminTwoFactorAuthentication) {
+    public GitLabSettingsUpdateOtherBuilder requireAdminTwoFactorAuthentication(final Boolean requireAdminTwoFactorAuthentication) {
         this.requireAdminTwoFactorAuthentication = requireAdminTwoFactorAuthentication;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder requireEmailVerificationOnAccountLocked(final String requireEmailVerificationOnAccountLocked) {
+    public GitLabSettingsUpdateOtherBuilder requireEmailVerificationOnAccountLocked(final Boolean requireEmailVerificationOnAccountLocked) {
         this.requireEmailVerificationOnAccountLocked = requireEmailVerificationOnAccountLocked;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder requireShaForMerge(final String requireShaForMerge) {
+    public GitLabSettingsUpdateOtherBuilder requireShaForMerge(final Boolean requireShaForMerge) {
         this.requireShaForMerge = requireShaForMerge;
         return this;
     }
@@ -884,12 +884,12 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder krokiDiagramProxyEnabled(final String krokiDiagramProxyEnabled) {
+    public GitLabSettingsUpdateOtherBuilder krokiDiagramProxyEnabled(final Boolean krokiDiagramProxyEnabled) {
         this.krokiDiagramProxyEnabled = krokiDiagramProxyEnabled;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder krokiFormats(final String krokiFormats) {
+    public GitLabSettingsUpdateOtherBuilder krokiFormats(final Map<String, Object> krokiFormats) {
         this.krokiFormats = krokiFormats;
         return this;
     }
@@ -904,7 +904,7 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder plantumlDiagramProxyEnabled(final String plantumlDiagramProxyEnabled) {
+    public GitLabSettingsUpdateOtherBuilder plantumlDiagramProxyEnabled(final Boolean plantumlDiagramProxyEnabled) {
         this.plantumlDiagramProxyEnabled = plantumlDiagramProxyEnabled;
         return this;
     }
@@ -1004,7 +1004,7 @@ public final class GitLabSettingsUpdateOtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherBuilder sharedRunnersMinutes(final String sharedRunnersMinutes) {
+    public GitLabSettingsUpdateOtherBuilder sharedRunnersMinutes(final Integer sharedRunnersMinutes) {
         this.sharedRunnersMinutes = sharedRunnersMinutes;
         return this;
     }

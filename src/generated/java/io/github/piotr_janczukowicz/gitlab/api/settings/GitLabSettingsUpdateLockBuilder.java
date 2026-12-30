@@ -5,7 +5,7 @@ import io.github.piotr_janczukowicz.annotation.Generated;
 @Generated
 public final class GitLabSettingsUpdateLockBuilder {
 
-    private String lockRequireShaForMerge;
+    private Boolean lockRequireShaForMerge;
     private Boolean lockDuoFeaturesEnabled;
     private Boolean lockDuoCustomAgentsEnabled;
     private Boolean lockDuoCustomFlowsEnabled;
@@ -14,7 +14,7 @@ public final class GitLabSettingsUpdateLockBuilder {
     private Boolean lockDuoScheduledAutomationsEnabled;
     private Boolean lockDuoCodeSuggestionsEnabled;
     private Boolean lockBuiltInProjectTemplatesEnabled;
-    private String lockMembershipsToSaml;
+    private Boolean lockMembershipsToSaml;
     private String lockResourceAccessTokenNotifyInherited;
     private String lockMembershipsToLdap;
     private String lockModelPromptCacheEnabled;
@@ -52,7 +52,7 @@ public final class GitLabSettingsUpdateLockBuilder {
                 .lockAiGovernanceMcpAuditingEnabled(from.lockAiGovernanceMcpAuditingEnabled());
     }
 
-    public GitLabSettingsUpdateLockBuilder lockRequireShaForMerge(final String lockRequireShaForMerge) {
+    public GitLabSettingsUpdateLockBuilder lockRequireShaForMerge(final Boolean lockRequireShaForMerge) {
         this.lockRequireShaForMerge = lockRequireShaForMerge;
         return this;
     }
@@ -97,7 +97,7 @@ public final class GitLabSettingsUpdateLockBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateLockBuilder lockMembershipsToSaml(final String lockMembershipsToSaml) {
+    public GitLabSettingsUpdateLockBuilder lockMembershipsToSaml(final Boolean lockMembershipsToSaml) {
         this.lockMembershipsToSaml = lockMembershipsToSaml;
         return this;
     }

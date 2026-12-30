@@ -1,4 +1,18 @@
 {
   "name": "name",
-  "scopes": "scopes"
+  "scopes": "scopes",
+  "granular_scopes": [
+    {
+      "access": "personal_projects",
+      "permissions": [
+        "permission"
+      ],
+      "project_ids": [
+        3000000000
+      ],
+      "group_ids": [
+        3000000000
+      ]
+    }
+  ]
 }

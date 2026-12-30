@@ -23,4 +23,11 @@ class EpicLinksCatalogFixturesTest {
         assertThat(GitLabGroupEpicLinksUpdatePayloadBuilder.builder(fixture).build())
                 .isEqualTo(fixture);
     }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenLinkedEpicIsCopied() {
+        final GitLabLinkedEpic fixture = EpicLinksCatalogFixtures.linkedEpic();
+
+        assertThat(GitLabLinkedEpicBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
 }

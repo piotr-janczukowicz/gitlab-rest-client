@@ -256,15 +256,13 @@ class GitLabInstanceLevelCiCdVariablesApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabCiVariable.class, "ci-variable.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabCiVariable> result = api().delete("key");
+        api().delete("key");
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.ciVariable());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/admin/ci/variables/key");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
@@ -277,15 +275,6 @@ class GitLabInstanceLevelCiCdVariablesApiTest {
         final Throwable thrown = catchThrowable(() -> api().delete("key"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabCiVariable> result = api().delete("key");
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest

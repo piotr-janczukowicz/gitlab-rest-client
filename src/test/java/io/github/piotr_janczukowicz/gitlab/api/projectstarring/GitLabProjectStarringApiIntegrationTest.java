@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProject;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserBasic;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
@@ -89,17 +88,21 @@ class GitLabProjectStarringApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/starrers",
-                GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]")
+                GitLabApiStubSupport.okJson("["
+                                + FileUtils.readString(GitLabUserStarsProject.class, "user-stars-project.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base + "/api/v4/projects/group%2Fsub%2Fproject/starrers?page=2>; rel=\"next\""),
                 GitLabApiStubSupport.okJson(
-                        "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
+                        "[" + FileUtils.readString(GitLabUserStarsProject.class, "user-stars-project.json") + "]"));
 
-        final List<GitLabUserBasic> items =
+        final List<GitLabUserStarsProject> items =
                 call(api -> api.list("group/sub/project").all());
 
-        assertThat(items).containsExactly(CommonCatalogFixtures.userBasic(), CommonCatalogFixtures.userBasic());
+        assertThat(items)
+                .containsExactly(
+                        ProjectStarringCatalogFixtures.userStarsProject(),
+                        ProjectStarringCatalogFixtures.userStarsProject());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/starrers", 2);
     }
 }

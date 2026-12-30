@@ -9,7 +9,6 @@ import org.jspecify.annotations.Nullable;
 public record GitLabPackageVersion(
         @Nullable Long id,
         @Nullable String version,
-
         @Nullable Instant createdAt,
         @Nullable List<GitLabPackageVersionTag> tags,
         @Nullable GitLabPackagePipeline pipeline) {}

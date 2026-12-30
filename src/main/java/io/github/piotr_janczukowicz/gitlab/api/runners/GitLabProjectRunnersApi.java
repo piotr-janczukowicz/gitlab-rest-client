@@ -4,7 +4,6 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiResetTokenResult;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunner;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiRunnerWithUuid;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
@@ -17,7 +16,6 @@ import io.github.piotr_janczukowicz.json.JsonTypes;
 import io.github.piotr_janczukowicz.uri.PathTemplate;
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 
 public final class GitLabProjectRunnersApi extends GitLabResourceApi {
     private static final String PARAM_ID = "id";
@@ -123,14 +121,13 @@ public final class GitLabProjectRunnersApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param runnerId the runner id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabCiRunner> delete(final String id, final long runnerId) throws IOException {
+    public void delete(final String id, final long runnerId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(delete(DELETE, id, runnerId), GitLabCiRunner.class);
+        caller.send(delete(DELETE, id, runnerId));
     }
 
     /**

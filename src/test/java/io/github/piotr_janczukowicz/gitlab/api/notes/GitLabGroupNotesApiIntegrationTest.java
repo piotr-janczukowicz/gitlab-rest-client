@@ -202,16 +202,14 @@ class GitLabGroupNotesApiIntegrationTest {
     }
 
     @Test
-    void deleteEpicsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void deleteEpicsNotes_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
                 "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/notes/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+                GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabNote> result =
-                call(api -> api.deleteEpicsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+        run(api -> api.deleteEpicsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.note());
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/notes/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/notes/3000000000");
     }
@@ -222,28 +220,13 @@ class GitLabGroupNotesApiIntegrationTest {
                 DELETE,
                 "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/notes/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabGroupNotesApi, Object> request =
+        final IoConsumer<GitLabGroupNotesApi> request =
                 api -> api.deleteEpicsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/notes/3000000000");
-    }
-
-    @Test
-    void deleteEpicsNotes_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/notes/3000000000",
-                GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabNote> result =
-                call(api -> api.deleteEpicsNotes("group/sub/project", 3_000_000_000L, 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/notes/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/notes/3000000000");
     }
 
     @Test
@@ -408,16 +391,14 @@ class GitLabGroupNotesApiIntegrationTest {
     }
 
     @Test
-    void deleteWikiPagesNote_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void deleteWikiPagesNote_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
                 "/api/v4/groups/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+                GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabNote> result =
-                call(api -> api.deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+        run(api -> api.deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.note());
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
     }
@@ -428,28 +409,13 @@ class GitLabGroupNotesApiIntegrationTest {
                 DELETE,
                 "/api/v4/groups/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabGroupNotesApi, Object> request =
+        final IoConsumer<GitLabGroupNotesApi> request =
                 api -> api.deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
-    }
-
-    @Test
-    void deleteWikiPagesNote_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/groups/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
-                GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabNote> result =
-                call(api -> api.deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
     }
 
     @Test
@@ -637,16 +603,14 @@ class GitLabGroupNotesApiIntegrationTest {
     }
 
     @Test
-    void deleteDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void deleteDiscussionsNotes_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
                 "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions/discussion_id/notes/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+                GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabNote> result = call(api ->
-                api.deleteDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
+        run(api -> api.deleteDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
                 DELETE,
                 "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions/discussion_id/notes/3000000000");
@@ -661,32 +625,13 @@ class GitLabGroupNotesApiIntegrationTest {
                 DELETE,
                 "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabGroupNotesApi, Object> request =
+        final IoConsumer<GitLabGroupNotesApi> request =
                 api -> api.deleteDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                DELETE,
-                "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions/discussion_id/notes/3000000000");
-    }
-
-    @Test
-    void deleteDiscussionsNotes_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions/discussion_id/notes/3000000000",
-                GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabNote> result = call(api ->
-                api.deleteDiscussionsNotes("group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(
-                DELETE,
-                "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions/discussion_id/notes/3000000000");
-        HTTP.verifyAbsentBody(
                 DELETE,
                 "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/discussions/discussion_id/notes/3000000000");
     }

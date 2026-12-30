@@ -235,6 +235,13 @@ class GitLabProjectImportExportApiIntegrationTest {
         run(api -> api.getDownload("group/sub/project", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/export/download");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/export/download");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/export/download",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test

@@ -190,7 +190,6 @@ public final class GitLabGroupLabelsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param filter the query parameters
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws NullPointerException if {@code filter} is {@code null}
      * @throws IOException if the transport fails
@@ -198,11 +197,10 @@ public final class GitLabGroupLabelsApi extends GitLabResourceApi {
      * @deprecated Deprecated in the API description.
      */
     @Deprecated
-    public Optional<GitLabGroupLabel> delete(final String id, final GitLabGroupLabelsDeleteFilter filter)
-            throws IOException {
+    public void delete(final String id, final GitLabGroupLabelsDeleteFilter filter) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
-        return caller.fetchOptional(delete(LIST, id).withQuery(filter.toQueryParameters()), GitLabGroupLabel.class);
+        caller.send(delete(LIST, id).withQuery(filter.toQueryParameters()));
     }
 
     /**
@@ -280,14 +278,13 @@ public final class GitLabGroupLabelsApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param name the name
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code name} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabGroupLabel> deleteByName(final String id, final String name) throws IOException {
+    public void deleteByName(final String id, final String name) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(name, PARAM_NAME);
-        return caller.fetchOptional(delete(GET, id, name), GitLabGroupLabel.class);
+        caller.send(delete(GET, id, name));
     }
 }

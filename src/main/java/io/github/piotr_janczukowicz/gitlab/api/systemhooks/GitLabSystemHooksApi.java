@@ -192,11 +192,10 @@ public final class GitLabSystemHooksApi extends GitLabResourceApi {
      * Delete ({@code DELETE /hooks/{hook_id}}).
      *
      * @param hookId the hook id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabSystemHook> delete(final long hookId) throws IOException {
-        return caller.fetchOptional(delete(GET, hookId), GitLabSystemHook.class);
+    public void delete(final long hookId) throws IOException {
+        caller.send(delete(GET, hookId));
     }
 }

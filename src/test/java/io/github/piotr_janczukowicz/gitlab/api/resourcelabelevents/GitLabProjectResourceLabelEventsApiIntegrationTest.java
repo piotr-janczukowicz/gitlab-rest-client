@@ -3,6 +3,8 @@ package io.github.piotr_janczukowicz.gitlab.api.resourcelabelevents;
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabResourceLabelEvent;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
@@ -50,8 +52,7 @@ class GitLabProjectResourceLabelEventsApiIntegrationTest {
 
         assertThat(items)
                 .containsExactly(
-                        ResourceLabelEventsCatalogFixtures.resourceLabelEvent(),
-                        ResourceLabelEventsCatalogFixtures.resourceLabelEvent());
+                        CommonCatalogFixtures.resourceLabelEvent(), CommonCatalogFixtures.resourceLabelEvent());
         HTTP.verifyRequested(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/eventable_id/resource_label_events", 2);
     }
@@ -67,7 +68,7 @@ class GitLabProjectResourceLabelEventsApiIntegrationTest {
         final Optional<GitLabResourceLabelEvent> result =
                 call(api -> api.getIssuesResourceLabelEvents("group/sub/project", "eventable_id", "event_id"));
 
-        assertThat(result).contains(ResourceLabelEventsCatalogFixtures.resourceLabelEvent());
+        assertThat(result).contains(CommonCatalogFixtures.resourceLabelEvent());
         HTTP.verifyRequested(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/issues/eventable_id/resource_label_events/event_id");
         HTTP.verifyAbsentBody(
@@ -111,8 +112,7 @@ class GitLabProjectResourceLabelEventsApiIntegrationTest {
 
         assertThat(items)
                 .containsExactly(
-                        ResourceLabelEventsCatalogFixtures.resourceLabelEvent(),
-                        ResourceLabelEventsCatalogFixtures.resourceLabelEvent());
+                        CommonCatalogFixtures.resourceLabelEvent(), CommonCatalogFixtures.resourceLabelEvent());
         HTTP.verifyRequested(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/eventable_id/resource_label_events", 2);
     }
@@ -128,7 +128,7 @@ class GitLabProjectResourceLabelEventsApiIntegrationTest {
         final Optional<GitLabResourceLabelEvent> result =
                 call(api -> api.getRequestsResourceLabelEvents("group/sub/project", "eventable_id", "event_id"));
 
-        assertThat(result).contains(ResourceLabelEventsCatalogFixtures.resourceLabelEvent());
+        assertThat(result).contains(CommonCatalogFixtures.resourceLabelEvent());
         HTTP.verifyRequested(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/eventable_id/resource_label_events/event_id");

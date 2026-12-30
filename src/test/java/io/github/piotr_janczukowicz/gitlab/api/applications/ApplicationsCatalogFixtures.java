@@ -10,7 +10,7 @@ public final class ApplicationsCatalogFixtures {
 
     public static GitLabApplicationsCreateGranularScope applicationsCreateGranularScope() {
         return GitLabApplicationsCreateGranularScopeBuilder.builder()
-                .access(GitLabApplicationsCreateGranularScopeAccess.PERSONAL_PROJECTS)
+                .access(GitLabApplicationsCreateGranularScopeAccess.USER)
                 .permissions(List.of("permission"))
                 .projectIds(List.of(3_000_000_000L))
                 .groupIds(List.of(3_000_000_000L))
@@ -24,6 +24,23 @@ public final class ApplicationsCatalogFixtures {
                 .scopes("scopes")
                 .confidential(true)
                 .granularScopes(List.of(applicationsCreateGranularScope()))
+                .build();
+    }
+
+    public static GitLabApplicationsUpdateGranularScope applicationsUpdateGranularScope() {
+        return GitLabApplicationsUpdateGranularScopeBuilder.builder()
+                .access(GitLabApplicationsUpdateGranularScopeAccess.USER)
+                .permissions(List.of("permission"))
+                .projectIds(List.of(3_000_000_000L))
+                .groupIds(List.of(3_000_000_000L))
+                .build();
+    }
+
+    public static GitLabApplicationsUpdatePayload applicationsUpdatePayload() {
+        return GitLabApplicationsUpdatePayloadBuilder.builder()
+                .name("MyApplication")
+                .scopes("scopes")
+                .granularScopes(List.of(applicationsUpdateGranularScope()))
                 .build();
     }
 }

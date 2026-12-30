@@ -358,6 +358,16 @@ class WorkItemsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenGroupWorkItemsListWorkItemsResourceLabelEventsFilterIsCopied() {
+        final GitLabGroupWorkItemsListWorkItemsResourceLabelEventsFilter fixture =
+                WorkItemsCatalogFixtures.groupWorkItemsListWorkItemsResourceLabelEventsFilter();
+
+        assertThat(GitLabGroupWorkItemsListWorkItemsResourceLabelEventsFilterBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenGroupWorkItemsUpdateWorkItemFeaturesIsCopied() {
         final GitLabGroupWorkItemsUpdateWorkItemFeatures fixture =
                 WorkItemsCatalogFixtures.groupWorkItemsUpdateWorkItemFeatures();
@@ -985,6 +995,16 @@ class WorkItemsCatalogFixturesTest {
                 WorkItemsCatalogFixtures.instanceWorkItemsListNamespacesWorkItemsRelatedMergeRequestsFilter();
 
         assertThat(GitLabInstanceWorkItemsListNamespacesWorkItemsRelatedMergeRequestsFilterBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenInstanceWorkItemsListNamespacesWorkItemsResourceLabelEventsFilterIsCopied() {
+        final GitLabInstanceWorkItemsListNamespacesWorkItemsResourceLabelEventsFilter fixture =
+                WorkItemsCatalogFixtures.instanceWorkItemsListNamespacesWorkItemsResourceLabelEventsFilter();
+
+        assertThat(GitLabInstanceWorkItemsListNamespacesWorkItemsResourceLabelEventsFilterBuilder.builder(fixture)
                         .build())
                 .isEqualTo(fixture);
     }
@@ -1622,6 +1642,16 @@ class WorkItemsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenProjectWorkItemsListWorkItemsResourceLabelEventsFilterIsCopied() {
+        final GitLabProjectWorkItemsListWorkItemsResourceLabelEventsFilter fixture =
+                WorkItemsCatalogFixtures.projectWorkItemsListWorkItemsResourceLabelEventsFilter();
+
+        assertThat(GitLabProjectWorkItemsListWorkItemsResourceLabelEventsFilterBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenProjectWorkItemsUpdateWorkItemFeaturesIsCopied() {
         final GitLabProjectWorkItemsUpdateWorkItemFeatures fixture =
                 WorkItemsCatalogFixtures.projectWorkItemsUpdateWorkItemFeatures();
@@ -1928,6 +1958,24 @@ class WorkItemsCatalogFixturesTest {
         final GitLabWorkItemsFeaturesAgentPlan fixture = WorkItemsCatalogFixtures.workItemsFeaturesAgentPlan();
 
         assertThat(GitLabWorkItemsFeaturesAgentPlanBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenWorkItemsFeaturesAgentPresenceIsCopied() {
+        final GitLabWorkItemsFeaturesAgentPresence fixture = WorkItemsCatalogFixtures.workItemsFeaturesAgentPresence();
+
+        assertThat(GitLabWorkItemsFeaturesAgentPresenceBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenWorkItemsFeaturesAgentPresenceUserPermissionsIsCopied() {
+        final GitLabWorkItemsFeaturesAgentPresenceUserPermissions fixture =
+                WorkItemsCatalogFixtures.workItemsFeaturesAgentPresenceUserPermissions();
+
+        assertThat(GitLabWorkItemsFeaturesAgentPresenceUserPermissionsBuilder.builder(fixture)
+                        .build())
                 .isEqualTo(fixture);
     }
 

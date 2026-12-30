@@ -10,7 +10,7 @@ GitLab Dedicated and self-managed GitLab, with pagination, rate-limit handling a
 [![Codacy Coverage](https://app.codacy.com/project/badge/Coverage/528ad5f63ffb41a18aceb341e2e605a8)](https://app.codacy.com/gh/piotr-janczukowicz/gitlab-rest-client/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_Coverage)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/528ad5f63ffb41a18aceb341e2e605a8)](https://app.codacy.com/gh/piotr-janczukowicz/gitlab-rest-client/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_Grade)
 
-**API version:** `19.7`
+**API version:** `19.8`
 
 ## Why this library
 

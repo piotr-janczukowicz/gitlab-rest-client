@@ -12,4 +12,4 @@ public record GitLabSettingsUpdatePipeline(
         @Nullable Integer pipelineScheduleManagementLimitPerUser,
         @Nullable Integer pipelineTriggerManagementLimitPerUser,
         @Nullable Integer pipelineDeleteLimitPerUserProject,
-        @Nullable String pipelineExecutionPoliciesPerConfigurationLimit) {}
+        @Nullable Integer pipelineExecutionPoliciesPerConfigurationLimit) {}

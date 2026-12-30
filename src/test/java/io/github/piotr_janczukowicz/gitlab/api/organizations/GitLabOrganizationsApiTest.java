@@ -45,6 +45,42 @@ class GitLabOrganizationsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabOrganization.class, "organization.json")));
 
+        final GitLabOrganization result = api().create(OrganizationsCatalogFixtures.organizationsCreatePayload());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(OrganizationsCatalogFixtures.organization());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/organizations");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
+        });
+    }
+
+    @Test
+    void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown =
+                catchThrowable(() -> api().create(OrganizationsCatalogFixtures.organizationsCreatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabOrganizationsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create((GitLabOrganizationsCreatePayload) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabOrganization.class, "organization.json")));
+
         final GitLabOrganization result =
                 api().create(MultipartFormData.builder().text("field", "value").build());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
@@ -57,7 +93,7 @@ class GitLabOrganizationsApiTest {
     }
 
     @Test
-    void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void createWithForm_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->

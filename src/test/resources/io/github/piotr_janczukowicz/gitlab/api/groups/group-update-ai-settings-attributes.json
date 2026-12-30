@@ -1,0 +1,22 @@
+{
+  "duo_agent_platform_enabled": true,
+  "duo_project_memory_enabled": true,
+  "duo_workflow_mcp_enabled": true,
+  "ai_usage_data_collection_enabled": true,
+  "ai_catalog_restricted_to_group_hierarchy": true,
+  "web_search_enabled": true,
+  "duo_workflow_file_attachments_enabled": true,
+  "external_agent_audit_event_content_enabled": true,
+  "foundational_agents_default_enabled": true,
+  "prompt_injection_protection_level": "no_checks",
+  "include_recommended_allowed": true,
+  "allow_all_unix_sockets": true,
+  "allow_project_extension": true,
+  "require_sandbox": true,
+  "auto_model_routing_enabled": true,
+  "auto_mode_classifier_enabled": true,
+  "minimum_access_level_execute": 10,
+  "minimum_access_level_execute_async": 30,
+  "minimum_access_level_manage": 30,
+  "minimum_access_level_enable_on_projects": 30
+}

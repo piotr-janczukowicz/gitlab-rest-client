@@ -48,6 +48,37 @@ class GitLabOrganizationsApiIntegrationTest {
                 "/api/v4/organizations",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabOrganization.class, "organization.json")));
 
+        final GitLabOrganization result =
+                call(api -> api.create(OrganizationsCatalogFixtures.organizationsCreatePayload()));
+
+        assertThat(result).isEqualTo(OrganizationsCatalogFixtures.organization());
+        HTTP.verifyRequested(POST, "/api/v4/organizations");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/organizations",
+                GitLabApiStubSupport.json(OrganizationsCatalogFixtures.organizationsCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/organizations", "Content-Type", "application/json");
+    }
+
+    @Test
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/organizations", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabOrganizationsApi, Object> request =
+                api -> api.create(OrganizationsCatalogFixtures.organizationsCreatePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/organizations");
+    }
+
+    @Test
+    void createWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/organizations",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabOrganization.class, "organization.json")));
+
         final GitLabOrganization result = call(api ->
                 api.create(MultipartFormData.builder().text("field", "value").build()));
 
@@ -56,7 +87,7 @@ class GitLabOrganizationsApiIntegrationTest {
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void createWithForm_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/organizations", GitLabApiStubSupport.notFound());
         final IoFunction<GitLabOrganizationsApi, Object> request = api ->
                 api.create(MultipartFormData.builder().text("field", "value").build());

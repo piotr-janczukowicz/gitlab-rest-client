@@ -47,6 +47,7 @@ class GitLabGeoNodeStatusTest {
                 Arguments.of("user", valid().user(null)),
                 Arguments.of("vulnerability", valid().vulnerability(null)),
                 Arguments.of("ai", valid().ai(null)),
+                Arguments.of("duo", valid().duo(null)),
                 Arguments.of("other", valid().other(null)));
     }
 

@@ -45,11 +45,4 @@ class KeysCatalogFixturesTest {
 
         assertThat(GitLabKeysGetFilterBuilder.builder(fixture).build()).isEqualTo(fixture);
     }
-
-    @Test
-    void builder_shouldEqualTheFixture_whenSshKeyWithUserIsCopied() {
-        final GitLabSshKeyWithUser fixture = KeysCatalogFixtures.sshKeyWithUser();
-
-        assertThat(GitLabSshKeyWithUserBuilder.builder(fixture).build()).isEqualTo(fixture);
-    }
 }

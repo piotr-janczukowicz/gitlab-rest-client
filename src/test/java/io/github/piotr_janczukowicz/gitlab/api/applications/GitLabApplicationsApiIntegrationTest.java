@@ -3,6 +3,7 @@ package io.github.piotr_janczukowicz.gitlab.api.applications;
 import static io.github.piotr_janczukowicz.http.HttpMethod.DELETE;
 import static io.github.piotr_janczukowicz.http.HttpMethod.GET;
 import static io.github.piotr_janczukowicz.http.HttpMethod.POST;
+import static io.github.piotr_janczukowicz.http.HttpMethod.PUT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
@@ -86,6 +87,62 @@ class GitLabApplicationsApiIntegrationTest {
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/applications");
+    }
+
+    @Test
+    void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/applications/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabApplication.class, "application.json")));
+
+        final GitLabApplication result =
+                call(api -> api.update(3_000_000_000L, ApplicationsCatalogFixtures.applicationsUpdatePayload()));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.application());
+        HTTP.verifyRequested(PUT, "/api/v4/applications/3000000000");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/applications/3000000000",
+                GitLabApiStubSupport.json(ApplicationsCatalogFixtures.applicationsUpdatePayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/applications/3000000000", "Content-Type", "application/json");
+    }
+
+    @Test
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/applications/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabApplicationsApi, Object> request =
+                api -> api.update(3_000_000_000L, ApplicationsCatalogFixtures.applicationsUpdatePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/applications/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/applications/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabApplication.class, "application.json")));
+
+        final GitLabApplication result = call(api -> api.update(3_000_000_000L));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.application());
+        HTTP.verifyRequested(PUT, "/api/v4/applications/3000000000");
+        HTTP.verifyAbsentBody(PUT, "/api/v4/applications/3000000000");
+    }
+
+    @Test
+    void updateWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/applications/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabApplicationsApi, Object> request = api -> api.update(3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/applications/3000000000");
     }
 
     @Test

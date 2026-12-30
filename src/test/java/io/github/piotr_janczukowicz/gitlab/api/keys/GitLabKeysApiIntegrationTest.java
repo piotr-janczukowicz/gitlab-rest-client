@@ -7,7 +7,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabKeysGetVariants;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabSshKey;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabSshKeyWithUser;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabClient;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
@@ -114,15 +116,11 @@ class GitLabKeysApiIntegrationTest {
     }
 
     @Test
-    void deleteUsersKey_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/users/3000000000/keys/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabSshKey.class, "ssh-key.json")));
+    void deleteUsersKey_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/users/3000000000/keys/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabSshKey> result = call(api -> api.deleteUsersKey(3_000_000_000L, 3_000_000_000L));
+        run(api -> api.deleteUsersKey(3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.sshKey());
         HTTP.verifyRequested(DELETE, "/api/v4/users/3000000000/keys/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/users/3000000000/keys/3000000000");
     }
@@ -130,23 +128,12 @@ class GitLabKeysApiIntegrationTest {
     @Test
     void deleteUsersKey_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/users/3000000000/keys/3000000000", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabKeysApi, Object> request = api -> api.deleteUsersKey(3_000_000_000L, 3_000_000_000L);
+        final IoConsumer<GitLabKeysApi> request = api -> api.deleteUsersKey(3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/users/3000000000/keys/3000000000");
-    }
-
-    @Test
-    void deleteUsersKey_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/users/3000000000/keys/3000000000", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabSshKey> result = call(api -> api.deleteUsersKey(3_000_000_000L, 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/users/3000000000/keys/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/users/3000000000/keys/3000000000");
     }
 
     @Test
@@ -386,7 +373,7 @@ class GitLabKeysApiIntegrationTest {
 
         final Optional<GitLabSshKeyWithUser> result = call(api -> api.getById("group/sub/project"));
 
-        assertThat(result).contains(KeysCatalogFixtures.sshKeyWithUser());
+        assertThat(result).contains(CommonCatalogFixtures.sshKeyWithUser());
         HTTP.verifyRequested(GET, "/api/v4/keys/group%2Fsub%2Fproject");
         HTTP.verifyAbsentBody(GET, "/api/v4/keys/group%2Fsub%2Fproject");
     }
@@ -407,11 +394,11 @@ class GitLabKeysApiIntegrationTest {
                 GET,
                 "/api/v4/keys",
                 GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabSshKeyWithUser.class, "ssh-key-with-user.json")));
+                        FileUtils.readString(GitLabKeysGetVariants.class, "ssh-key-with-user.json")));
 
-        final GitLabSshKeyWithUser result = call(api -> api.get(GitLabKeysGetFilter.of("fingerprint")));
+        final GitLabKeysGetVariants result = call(api -> api.get(GitLabKeysGetFilter.of("fingerprint")));
 
-        assertThat(result).isEqualTo(KeysCatalogFixtures.sshKeyWithUser());
+        assertThat(result).isEqualTo(CommonCatalogFixtures.sshKeyWithUser());
         HTTP.verifyRequested(GET, "/api/v4/keys");
         HTTP.verifyQueryParam(GET, "/api/v4/keys", "fingerprint", "fingerprint");
         HTTP.verifyAbsentBody(GET, "/api/v4/keys");

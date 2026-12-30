@@ -17,9 +17,9 @@ public final class GitLabSettingsUpdateDefaultBuilder {
     private Integer defaultProjectsLimit;
     private GitLabVisibility defaultSnippetVisibility;
     private String defaultBranchName;
-    private String defaultDarkSyntaxHighlightingTheme;
+    private Integer defaultDarkSyntaxHighlightingTheme;
     private String defaultPreferredLanguage;
-    private String defaultSyntaxHighlightingTheme;
+    private Integer defaultSyntaxHighlightingTheme;
     private Boolean defaultProjectDeletionProtection;
     private String defaultSearchScope;
 
@@ -104,7 +104,7 @@ public final class GitLabSettingsUpdateDefaultBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateDefaultBuilder defaultDarkSyntaxHighlightingTheme(final String defaultDarkSyntaxHighlightingTheme) {
+    public GitLabSettingsUpdateDefaultBuilder defaultDarkSyntaxHighlightingTheme(final Integer defaultDarkSyntaxHighlightingTheme) {
         this.defaultDarkSyntaxHighlightingTheme = defaultDarkSyntaxHighlightingTheme;
         return this;
     }
@@ -114,7 +114,7 @@ public final class GitLabSettingsUpdateDefaultBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateDefaultBuilder defaultSyntaxHighlightingTheme(final String defaultSyntaxHighlightingTheme) {
+    public GitLabSettingsUpdateDefaultBuilder defaultSyntaxHighlightingTheme(final Integer defaultSyntaxHighlightingTheme) {
         this.defaultSyntaxHighlightingTheme = defaultSyntaxHighlightingTheme;
         return this;
     }

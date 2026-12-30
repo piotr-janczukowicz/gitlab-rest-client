@@ -138,14 +138,13 @@ public final class GitLabGroupLevelVariablesApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param key the key
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code key} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabCiVariable> delete(final String id, final String key) throws IOException {
+    public void delete(final String id, final String key) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(key, PARAM_KEY);
-        return caller.fetchOptional(delete(GET, id, key), GitLabCiVariable.class);
+        caller.send(delete(GET, id, key));
     }
 }

@@ -13,6 +13,7 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
@@ -30,6 +31,12 @@ class GitLabBroadcastMessagesApiIntegrationTest {
     private static <R> R call(final IoFunction<GitLabBroadcastMessagesApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
             return request.apply(new GitLabBroadcastMessagesApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabBroadcastMessagesApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabBroadcastMessagesApi(GitLabCaller.of(client)));
         }
     }
 
@@ -173,16 +180,11 @@ class GitLabBroadcastMessagesApiIntegrationTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/broadcast_messages/3000000000",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabSystemBroadcastMessage.class, "system-broadcast-message.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/broadcast_messages/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabSystemBroadcastMessage> result = call(api -> api.delete(3_000_000_000L));
+        run(api -> api.delete(3_000_000_000L));
 
-        assertThat(result).contains(BroadcastMessagesCatalogFixtures.systemBroadcastMessage());
         HTTP.verifyRequested(DELETE, "/api/v4/broadcast_messages/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/broadcast_messages/3000000000");
     }
@@ -190,22 +192,11 @@ class GitLabBroadcastMessagesApiIntegrationTest {
     @Test
     void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/broadcast_messages/3000000000", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabBroadcastMessagesApi, Object> request = api -> api.delete(3_000_000_000L);
+        final IoConsumer<GitLabBroadcastMessagesApi> request = api -> api.delete(3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/broadcast_messages/3000000000");
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/broadcast_messages/3000000000", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabSystemBroadcastMessage> result = call(api -> api.delete(3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/broadcast_messages/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/broadcast_messages/3000000000");
     }
 }

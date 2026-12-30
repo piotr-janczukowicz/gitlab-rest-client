@@ -54,12 +54,12 @@ class GitLabGroupEpicLinksApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/epics",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabEpic.class, "epic.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabLinkedEpic.class, "linked-epic.json")));
 
-        final GitLabEpic result = call(api -> api.create(
+        final GitLabLinkedEpic result = call(api -> api.create(
                 "group/sub/project", 3_000_000_000L, EpicLinksCatalogFixtures.groupEpicLinksCreatePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.epic());
+        assertThat(result).isEqualTo(EpicLinksCatalogFixtures.linkedEpic());
         HTTP.verifyRequested(POST, "/api/v4/groups/group%2Fsub%2Fproject/epics/3000000000/epics");
         HTTP.verifyBody(
                 POST,

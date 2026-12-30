@@ -41,6 +41,12 @@ public final class GitLabGeoSiteStatusOtherBuilder {
     private List<GitLabStorageShardEntity> storageShards;
     private Boolean storageShardsMatch;
     private GitLabGeoSiteStatusLinks links;
+    private Boolean logicalReplicationEnabled;
+    private Integer logicalReplicationSubscriptionsCount;
+    private Integer logicalReplicationSubscriptionsDownCount;
+    private Integer logicalReplicationSubscriptionsDisabledCount;
+    private Integer logicalReplicationSubscriptionErrorsCount;
+    private Integer logicalReplicationRelationsNotReadyCount;
 
     private GitLabGeoSiteStatusOtherBuilder() {}
 
@@ -81,7 +87,13 @@ public final class GitLabGeoSiteStatusOtherBuilder {
                 .updatedAt(from.updatedAt())
                 .storageShards(from.storageShards())
                 .storageShardsMatch(from.storageShardsMatch())
-                .links(from.links());
+                .links(from.links())
+                .logicalReplicationEnabled(from.logicalReplicationEnabled())
+                .logicalReplicationSubscriptionsCount(from.logicalReplicationSubscriptionsCount())
+                .logicalReplicationSubscriptionsDownCount(from.logicalReplicationSubscriptionsDownCount())
+                .logicalReplicationSubscriptionsDisabledCount(from.logicalReplicationSubscriptionsDisabledCount())
+                .logicalReplicationSubscriptionErrorsCount(from.logicalReplicationSubscriptionErrorsCount())
+                .logicalReplicationRelationsNotReadyCount(from.logicalReplicationRelationsNotReadyCount());
     }
 
     public GitLabGeoSiteStatusOtherBuilder geoNodeId(final Long geoNodeId) {
@@ -244,7 +256,37 @@ public final class GitLabGeoSiteStatusOtherBuilder {
         return this;
     }
 
+    public GitLabGeoSiteStatusOtherBuilder logicalReplicationEnabled(final Boolean logicalReplicationEnabled) {
+        this.logicalReplicationEnabled = logicalReplicationEnabled;
+        return this;
+    }
+
+    public GitLabGeoSiteStatusOtherBuilder logicalReplicationSubscriptionsCount(final Integer logicalReplicationSubscriptionsCount) {
+        this.logicalReplicationSubscriptionsCount = logicalReplicationSubscriptionsCount;
+        return this;
+    }
+
+    public GitLabGeoSiteStatusOtherBuilder logicalReplicationSubscriptionsDownCount(final Integer logicalReplicationSubscriptionsDownCount) {
+        this.logicalReplicationSubscriptionsDownCount = logicalReplicationSubscriptionsDownCount;
+        return this;
+    }
+
+    public GitLabGeoSiteStatusOtherBuilder logicalReplicationSubscriptionsDisabledCount(final Integer logicalReplicationSubscriptionsDisabledCount) {
+        this.logicalReplicationSubscriptionsDisabledCount = logicalReplicationSubscriptionsDisabledCount;
+        return this;
+    }
+
+    public GitLabGeoSiteStatusOtherBuilder logicalReplicationSubscriptionErrorsCount(final Integer logicalReplicationSubscriptionErrorsCount) {
+        this.logicalReplicationSubscriptionErrorsCount = logicalReplicationSubscriptionErrorsCount;
+        return this;
+    }
+
+    public GitLabGeoSiteStatusOtherBuilder logicalReplicationRelationsNotReadyCount(final Integer logicalReplicationRelationsNotReadyCount) {
+        this.logicalReplicationRelationsNotReadyCount = logicalReplicationRelationsNotReadyCount;
+        return this;
+    }
+
     public GitLabGeoSiteStatusOther build() {
-        return new GitLabGeoSiteStatusOther(geoNodeId, projectsCount, gitFetchEventCountWeekly, gitPushEventCountWeekly, proxyRemoteRequestsEventCountWeekly, proxyLocalRequestsEventCountWeekly, repositoriesCheckedInPercentage, repositoriesCount, repositoriesCheckedCount, repositoriesCheckedFailedCount, replicationSlotsUsedInPercentage, replicationSlotsCount, replicationSlotsUsedCount, replicationSlotsMaxRetainedWalBytes, healthy, health, healthStatus, missingOauthApplication, dbReplicationLagSeconds, lastEventId, lastEventTimestamp, lastSuccessfulStatusCheckTimestamp, cursorLastEventId, cursorLastEventTimestamp, version, revision, selectiveSyncType, namespaces, updatedAt, storageShards, storageShardsMatch, links);
+        return new GitLabGeoSiteStatusOther(geoNodeId, projectsCount, gitFetchEventCountWeekly, gitPushEventCountWeekly, proxyRemoteRequestsEventCountWeekly, proxyLocalRequestsEventCountWeekly, repositoriesCheckedInPercentage, repositoriesCount, repositoriesCheckedCount, repositoriesCheckedFailedCount, replicationSlotsUsedInPercentage, replicationSlotsCount, replicationSlotsUsedCount, replicationSlotsMaxRetainedWalBytes, healthy, health, healthStatus, missingOauthApplication, dbReplicationLagSeconds, lastEventId, lastEventTimestamp, lastSuccessfulStatusCheckTimestamp, cursorLastEventId, cursorLastEventTimestamp, version, revision, selectiveSyncType, namespaces, updatedAt, storageShards, storageShardsMatch, links, logicalReplicationEnabled, logicalReplicationSubscriptionsCount, logicalReplicationSubscriptionsDownCount, logicalReplicationSubscriptionsDisabledCount, logicalReplicationSubscriptionErrorsCount, logicalReplicationRelationsNotReadyCount);
     }
 }

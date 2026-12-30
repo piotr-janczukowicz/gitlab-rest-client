@@ -231,18 +231,16 @@ public final class GitLabGroupNotesApi extends GitLabResourceApi {
      * @param id the id
      * @param noteableId the noteable id
      * @param noteId the note id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public Optional<GitLabNote> deleteEpicsNotes(final String id, final long noteableId, final long noteId)
-            throws IOException {
+    public void deleteEpicsNotes(final String id, final long noteableId, final long noteId) throws IOException {
         requireTier(GitLabTier.PREMIUM, "deleteApiV4GroupsIdEpicsNoteableIdNotesNoteId");
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(delete(GET_EPICS_NOTES, id, noteableId, noteId), GitLabNote.class);
+        caller.send(delete(GET_EPICS_NOTES, id, noteableId, noteId));
     }
 
     /**
@@ -425,18 +423,16 @@ public final class GitLabGroupNotesApi extends GitLabResourceApi {
      * @param id the id
      * @param noteableId the noteable id
      * @param noteId the note id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public Optional<GitLabNote> deleteWikiPagesNote(final String id, final long noteableId, final long noteId)
-            throws IOException {
+    public void deleteWikiPagesNote(final String id, final long noteableId, final long noteId) throws IOException {
         requireTier(GitLabTier.PREMIUM, "deleteApiV4GroupsIdWikiPagesNoteableIdNotesNoteId");
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(delete(GET_WIKI_PAGES_NOTE, id, noteableId, noteId), GitLabNote.class);
+        caller.send(delete(GET_WIKI_PAGES_NOTE, id, noteableId, noteId));
     }
 
     /**
@@ -560,17 +556,15 @@ public final class GitLabGroupNotesApi extends GitLabResourceApi {
      * @param noteableId the noteable id
      * @param discussionId the discussion id
      * @param noteId the note id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} or {@code discussionId} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabNote> deleteDiscussionsNotes(
+    public void deleteDiscussionsNotes(
             final String id, final long noteableId, final String discussionId, final long noteId) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(discussionId, PARAM_DISCUSSIONID);
-        return caller.fetchOptional(
-                delete(GET_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId), GitLabNote.class);
+        caller.send(delete(GET_DISCUSSIONS_NOTES, id, noteableId, discussionId, noteId));
     }
 
     /**

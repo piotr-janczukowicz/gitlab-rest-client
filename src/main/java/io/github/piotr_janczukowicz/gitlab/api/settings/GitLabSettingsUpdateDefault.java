@@ -17,8 +17,8 @@ public record GitLabSettingsUpdateDefault(
         @Nullable Integer defaultProjectsLimit,
         @Nullable GitLabVisibility defaultSnippetVisibility,
         @Nullable String defaultBranchName,
-        @Nullable String defaultDarkSyntaxHighlightingTheme,
+        @Nullable Integer defaultDarkSyntaxHighlightingTheme,
         @Nullable String defaultPreferredLanguage,
-        @Nullable String defaultSyntaxHighlightingTheme,
+        @Nullable Integer defaultSyntaxHighlightingTheme,
         @Nullable Boolean defaultProjectDeletionProtection,
         @Nullable String defaultSearchScope) {}

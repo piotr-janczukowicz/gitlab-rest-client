@@ -13,6 +13,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAuditEvent;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipeline;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMergeRequest;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNamespaceTransferStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProject;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectImportStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProjectRepositoryStorageMove;
@@ -38,6 +39,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.io.TempDir;
 
+@SuppressWarnings("PMD.NcssCount")
 @IntegrationTest
 class GitLabProjectApiIntegrationTest {
 
@@ -237,6 +239,34 @@ class GitLabProjectApiIntegrationTest {
     }
 
     @Test
+    void listAiAgentIdentities_shouldReadTheNextPage_whenTheResponseNamesIt() throws Exception {
+        final String base = GitLabApiStubSupport.baseUrl(HTTP);
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities",
+                GitLabApiStubSupport.okJson("["
+                                + FileUtils.readString(
+                                        GitLabAiExternalAgentsIdentity.class, "ai-external-agents-identity.json")
+                                + "]")
+                        .header(
+                                "Link",
+                                "<" + base
+                                        + "/api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities?page=2>; rel=\"next\""),
+                GitLabApiStubSupport.okJson("["
+                        + FileUtils.readString(GitLabAiExternalAgentsIdentity.class, "ai-external-agents-identity.json")
+                        + "]"));
+
+        final List<GitLabAiExternalAgentsIdentity> items =
+                call(api -> api.listAiAgentIdentities("group/sub/project").all());
+
+        assertThat(items)
+                .containsExactly(
+                        ProjectsCatalogFixtures.aiExternalAgentsIdentity(),
+                        ProjectsCatalogFixtures.aiExternalAgentsIdentity());
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities", 2);
+    }
+
+    @Test
     void createAiAgentIdentity_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 POST,
@@ -267,6 +297,34 @@ class GitLabProjectApiIntegrationTest {
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities");
+    }
+
+    @Test
+    void deleteAiAgentIdentity_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities/3000000000",
+                GitLabApiStubSupport.noContent());
+
+        run(api -> api.deleteAiAgentIdentity("group/sub/project", 3_000_000_000L));
+
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities/3000000000");
+        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities/3000000000");
+    }
+
+    @Test
+    void deleteAiAgentIdentity_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(
+                DELETE,
+                "/api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities/3000000000",
+                GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabProjectApi> request =
+                api -> api.deleteAiAgentIdentity("group/sub/project", 3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/ai_agent/identities/3000000000");
     }
 
     @Test
@@ -616,6 +674,15 @@ class GitLabProjectApiIntegrationTest {
         run(api -> api.getDependencyProxyPackagesMaven("group/sub/project", "path", "file_name", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/dependency_proxy/packages/maven/path/file_name");
+        HTTP.verifyAbsentBody(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/dependency_proxy/packages/maven/path/file_name");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/dependency_proxy/packages/maven/path/file_name",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test
@@ -1451,12 +1518,13 @@ class GitLabProjectApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/runs/create",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMlMlflowRun.class, "ml-mlflow-run.json")));
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabMlMlflowGetRun.class, "ml-mlflow-get-run.json")));
 
-        final GitLabMlMlflowRun result = call(api -> api.createMlMlflowApiMlflowRun(
+        final GitLabMlMlflowGetRun result = call(api -> api.createMlMlflowApiMlflowRun(
                 "group/sub/project", ProjectsCatalogFixtures.projectCreateMlMlflowApiMlflowRunPayload()));
 
-        assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowRun());
+        assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowGetRun());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/runs/create");
         HTTP.verifyBody(
                 POST,
@@ -1489,12 +1557,13 @@ class GitLabProjectApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/runs/get",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMlMlflowRun.class, "ml-mlflow-run.json")));
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabMlMlflowGetRun.class, "ml-mlflow-get-run.json")));
 
-        final GitLabMlMlflowRun result = call(api -> api.getMlMlflowApiMlflowRunsGet(
+        final GitLabMlMlflowGetRun result = call(api -> api.getMlMlflowApiMlflowRunsGet(
                 "group/sub/project", GitLabProjectGetMlMlflowApiMlflowRunsGetFilter.of("run_id")));
 
-        assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowRun());
+        assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowGetRun());
         HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/runs/get");
         HTTP.verifyQueryParam(
                 GET, "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/runs/get", "run_id", "run_id");
@@ -1523,12 +1592,13 @@ class GitLabProjectApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/runs/search",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabMlMlflowRun.class, "ml-mlflow-run.json")));
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabMlMlflowSearchRuns.class, "ml-mlflow-search-runs.json")));
 
-        final GitLabMlMlflowRun result = call(api -> api.searchMlMlflowApiMlflowRun(
+        final GitLabMlMlflowSearchRuns result = call(api -> api.searchMlMlflowApiMlflowRun(
                 "group/sub/project", ProjectsCatalogFixtures.projectSearchMlMlflowApiMlflowRunPayload()));
 
-        assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowRun());
+        assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowSearchRuns());
         HTTP.verifyRequested(POST, "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/runs/search");
         HTTP.verifyBody(
                 POST,
@@ -2185,13 +2255,13 @@ class GitLabProjectApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/experiments/search",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabMlMlflowListExperiment.class, "ml-mlflow-list-experiment.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabMlMlflowSearchExperiments.class, "ml-mlflow-search-experiments.json")));
 
-        final GitLabMlMlflowListExperiment result = call(api -> api.searchMlMlflowApiMlflowExperiment(
+        final GitLabMlMlflowSearchExperiments result = call(api -> api.searchMlMlflowApiMlflowExperiment(
                 "group/sub/project", ProjectsCatalogFixtures.projectSearchMlMlflowApiMlflowExperimentPayload()));
 
-        assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowListExperiment());
+        assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowSearchExperiments());
         HTTP.verifyRequested(
                 POST, "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/experiments/search");
         HTTP.verifyBody(
@@ -2226,13 +2296,13 @@ class GitLabProjectApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/experiments/search",
-                GitLabApiStubSupport.okJson(
-                        FileUtils.readString(GitLabMlMlflowListExperiment.class, "ml-mlflow-list-experiment.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(
+                        GitLabMlMlflowSearchExperiments.class, "ml-mlflow-search-experiments.json")));
 
-        final GitLabMlMlflowListExperiment result =
+        final GitLabMlMlflowSearchExperiments result =
                 call(api -> api.searchMlMlflowApiMlflowExperiment("group/sub/project"));
 
-        assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowListExperiment());
+        assertThat(result).isEqualTo(ProjectsCatalogFixtures.mlMlflowSearchExperiments());
         HTTP.verifyRequested(
                 POST, "/api/v4/projects/group%2Fsub%2Fproject/ml/mlflow/api/2.0/mlflow/experiments/search");
         HTTP.verifyAbsentBody(
@@ -2559,6 +2629,34 @@ class GitLabProjectApiIntegrationTest {
                 "/api/v4/projects",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProject.class, "project.json")));
 
+        final GitLabProject result = call(api -> api.create(ProjectsCatalogFixtures.projectCreatePayload()));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.project());
+        HTTP.verifyRequested(POST, "/api/v4/projects");
+        HTTP.verifyBody(
+                POST, "/api/v4/projects", GitLabApiStubSupport.json(ProjectsCatalogFixtures.projectCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/projects", "Content-Type", "application/json");
+    }
+
+    @Test
+    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/projects", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectApi, Object> request =
+                api -> api.create(ProjectsCatalogFixtures.projectCreatePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/projects");
+    }
+
+    @Test
+    void createWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProject.class, "project.json")));
+
         final GitLabProject result = call(api ->
                 api.create(MultipartFormData.builder().text("field", "value").build()));
 
@@ -2567,7 +2665,7 @@ class GitLabProjectApiIntegrationTest {
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void createWithForm_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects", GitLabApiStubSupport.notFound());
         final IoFunction<GitLabProjectApi, Object> request = api ->
                 api.create(MultipartFormData.builder().text("field", "value").build());
@@ -2610,6 +2708,37 @@ class GitLabProjectApiIntegrationTest {
                 "/api/v4/projects/user/3000000000",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProject.class, "project.json")));
 
+        final GitLabProject result =
+                call(api -> api.createUser(3_000_000_000L, ProjectsCatalogFixtures.projectCreateUserPayload()));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.project());
+        HTTP.verifyRequested(POST, "/api/v4/projects/user/3000000000");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/projects/user/3000000000",
+                GitLabApiStubSupport.json(ProjectsCatalogFixtures.projectCreateUserPayload()));
+        HTTP.verifyHeader(POST, "/api/v4/projects/user/3000000000", "Content-Type", "application/json");
+    }
+
+    @Test
+    void createUser_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/projects/user/3000000000", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectApi, Object> request =
+                api -> api.createUser(3_000_000_000L, ProjectsCatalogFixtures.projectCreateUserPayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/projects/user/3000000000");
+    }
+
+    @Test
+    void createUserWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/projects/user/3000000000",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabProject.class, "project.json")));
+
         final GitLabProject result = call(api -> api.createUser(
                 3_000_000_000L,
                 MultipartFormData.builder().text("field", "value").build()));
@@ -2619,7 +2748,7 @@ class GitLabProjectApiIntegrationTest {
     }
 
     @Test
-    void createUser_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void createUserWithForm_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/projects/user/3000000000", GitLabApiStubSupport.notFound());
         final IoFunction<GitLabProjectApi, Object> request = api -> api.createUser(
                 3_000_000_000L,
@@ -2684,6 +2813,38 @@ class GitLabProjectApiIntegrationTest {
                 GitLabApiStubSupport.okJson(
                         FileUtils.readString(GitLabProjectWithCatalog.class, "project-with-catalog.json")));
 
+        final GitLabProjectWithCatalog result =
+                call(api -> api.update("group/sub/project", ProjectsCatalogFixtures.projectUpdatePayload()));
+
+        assertThat(result).isEqualTo(ProjectsCatalogFixtures.projectWithCatalog());
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject",
+                GitLabApiStubSupport.json(ProjectsCatalogFixtures.projectUpdatePayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/projects/group%2Fsub%2Fproject", "Content-Type", "application/json");
+    }
+
+    @Test
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectApi, Object> request =
+                api -> api.update("group/sub/project", ProjectsCatalogFixtures.projectUpdatePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/projects/group%2Fsub%2Fproject");
+    }
+
+    @Test
+    void updateWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/projects/group%2Fsub%2Fproject",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabProjectWithCatalog.class, "project-with-catalog.json")));
+
         final GitLabProjectWithCatalog result = call(api -> api.update(
                 "group/sub/project",
                 MultipartFormData.builder().text("field", "value").build()));
@@ -2693,7 +2854,7 @@ class GitLabProjectApiIntegrationTest {
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void updateWithForm_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(PUT, "/api/v4/projects/group%2Fsub%2Fproject", GitLabApiStubSupport.notFound());
         final IoFunction<GitLabProjectApi, Object> request = api -> api.update(
                 "group/sub/project",
@@ -3068,6 +3229,32 @@ class GitLabProjectApiIntegrationTest {
     }
 
     @Test
+    void getTransfer_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/transfer",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabNamespaceTransferStatus.class, "namespace-transfer-status.json")));
+
+        final GitLabNamespaceTransferStatus result = call(api -> api.getTransfer("group/sub/project"));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.namespaceTransferStatus());
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/transfer");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/transfer");
+    }
+
+    @Test
+    void getTransfer_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(GET, "/api/v4/projects/group%2Fsub%2Fproject/transfer", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabProjectApi, Object> request = api -> api.getTransfer("group/sub/project");
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/transfer");
+    }
+
+    @Test
     void transfer_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         HTTP.stub(
                 PUT,
@@ -3207,6 +3394,11 @@ class GitLabProjectApiIntegrationTest {
         run(api -> api.getSnapshot("group/sub/project", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/snapshot");
+        HTTP.verifyNoQueryParam(GET, "/api/v4/projects/group%2Fsub%2Fproject/snapshot", "wiki");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/snapshot");
+        HTTP.verifyHeader(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/snapshot", "Accept", "application/x-tar, */*;q=0.1");
     }
 
     @Test
@@ -3351,6 +3543,10 @@ class GitLabProjectApiIntegrationTest {
         run(api -> api.getAvatar("group/sub/project", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/avatar");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/avatar");
+        HTTP.verifyHeader(
+                GET, "/api/v4/projects/group%2Fsub%2Fproject/avatar", "Accept", "application/octet-stream, */*;q=0.1");
     }
 
     @Test

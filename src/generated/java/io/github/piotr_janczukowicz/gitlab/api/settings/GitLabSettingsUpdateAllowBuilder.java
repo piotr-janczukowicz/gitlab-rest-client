@@ -7,15 +7,15 @@ public final class GitLabSettingsUpdateAllowBuilder {
 
     private Boolean allowLocalRequestsFromHooksAndServices;
     private Boolean allowRunnerRegistrationToken;
-    private String allowAccountDeletion;
-    private String allowApplicationDefaultCredentialsForOfflineTransfer;
-    private String allowBypassPlaceholderConfirmation;
-    private String allowLocalRequestsFromSystemHooks;
-    private String allowLocalRequestsFromWebHooksAndServices;
-    private String allowProjectCreationForGuestAndBelow;
-    private String allowS3CompatibleStorageForOfflineTransfer;
-    private String allowAllIntegrations;
-    private String allowGroupOwnersToManageLdap;
+    private Boolean allowAccountDeletion;
+    private Boolean allowApplicationDefaultCredentialsForOfflineTransfer;
+    private Boolean allowBypassPlaceholderConfirmation;
+    private Boolean allowLocalRequestsFromSystemHooks;
+    private Boolean allowLocalRequestsFromWebHooksAndServices;
+    private Boolean allowProjectCreationForGuestAndBelow;
+    private Boolean allowS3CompatibleStorageForOfflineTransfer;
+    private Boolean allowAllIntegrations;
+    private Boolean allowGroupOwnersToManageLdap;
     private String allowPossibleSpam;
     private String allowContributionMappingToAdmins;
     private String allowDeployTokensAndKeysWithExternalAuthn;
@@ -56,47 +56,47 @@ public final class GitLabSettingsUpdateAllowBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateAllowBuilder allowAccountDeletion(final String allowAccountDeletion) {
+    public GitLabSettingsUpdateAllowBuilder allowAccountDeletion(final Boolean allowAccountDeletion) {
         this.allowAccountDeletion = allowAccountDeletion;
         return this;
     }
 
-    public GitLabSettingsUpdateAllowBuilder allowApplicationDefaultCredentialsForOfflineTransfer(final String allowApplicationDefaultCredentialsForOfflineTransfer) {
+    public GitLabSettingsUpdateAllowBuilder allowApplicationDefaultCredentialsForOfflineTransfer(final Boolean allowApplicationDefaultCredentialsForOfflineTransfer) {
         this.allowApplicationDefaultCredentialsForOfflineTransfer = allowApplicationDefaultCredentialsForOfflineTransfer;
         return this;
     }
 
-    public GitLabSettingsUpdateAllowBuilder allowBypassPlaceholderConfirmation(final String allowBypassPlaceholderConfirmation) {
+    public GitLabSettingsUpdateAllowBuilder allowBypassPlaceholderConfirmation(final Boolean allowBypassPlaceholderConfirmation) {
         this.allowBypassPlaceholderConfirmation = allowBypassPlaceholderConfirmation;
         return this;
     }
 
-    public GitLabSettingsUpdateAllowBuilder allowLocalRequestsFromSystemHooks(final String allowLocalRequestsFromSystemHooks) {
+    public GitLabSettingsUpdateAllowBuilder allowLocalRequestsFromSystemHooks(final Boolean allowLocalRequestsFromSystemHooks) {
         this.allowLocalRequestsFromSystemHooks = allowLocalRequestsFromSystemHooks;
         return this;
     }
 
-    public GitLabSettingsUpdateAllowBuilder allowLocalRequestsFromWebHooksAndServices(final String allowLocalRequestsFromWebHooksAndServices) {
+    public GitLabSettingsUpdateAllowBuilder allowLocalRequestsFromWebHooksAndServices(final Boolean allowLocalRequestsFromWebHooksAndServices) {
         this.allowLocalRequestsFromWebHooksAndServices = allowLocalRequestsFromWebHooksAndServices;
         return this;
     }
 
-    public GitLabSettingsUpdateAllowBuilder allowProjectCreationForGuestAndBelow(final String allowProjectCreationForGuestAndBelow) {
+    public GitLabSettingsUpdateAllowBuilder allowProjectCreationForGuestAndBelow(final Boolean allowProjectCreationForGuestAndBelow) {
         this.allowProjectCreationForGuestAndBelow = allowProjectCreationForGuestAndBelow;
         return this;
     }
 
-    public GitLabSettingsUpdateAllowBuilder allowS3CompatibleStorageForOfflineTransfer(final String allowS3CompatibleStorageForOfflineTransfer) {
+    public GitLabSettingsUpdateAllowBuilder allowS3CompatibleStorageForOfflineTransfer(final Boolean allowS3CompatibleStorageForOfflineTransfer) {
         this.allowS3CompatibleStorageForOfflineTransfer = allowS3CompatibleStorageForOfflineTransfer;
         return this;
     }
 
-    public GitLabSettingsUpdateAllowBuilder allowAllIntegrations(final String allowAllIntegrations) {
+    public GitLabSettingsUpdateAllowBuilder allowAllIntegrations(final Boolean allowAllIntegrations) {
         this.allowAllIntegrations = allowAllIntegrations;
         return this;
     }
 
-    public GitLabSettingsUpdateAllowBuilder allowGroupOwnersToManageLdap(final String allowGroupOwnersToManageLdap) {
+    public GitLabSettingsUpdateAllowBuilder allowGroupOwnersToManageLdap(final Boolean allowGroupOwnersToManageLdap) {
         this.allowGroupOwnersToManageLdap = allowGroupOwnersToManageLdap;
         return this;
     }

@@ -77,6 +77,7 @@ public final class GeoSitesCatalogFixtures {
                 .user(geoSiteStatusUser())
                 .vulnerability(geoSiteStatusVulnerability())
                 .ai(geoSiteStatusAi())
+                .duo(geoSiteStatusDuo())
                 .other(geoSiteStatusOther())
                 .build();
     }
@@ -324,6 +325,24 @@ public final class GeoSitesCatalogFixtures {
                 .build();
     }
 
+    public static GitLabGeoSiteStatusDuo geoSiteStatusDuo() {
+        return GitLabGeoSiteStatusDuoBuilder.builder()
+                .duoWorkflowsSessionFilesCount(1)
+                .duoWorkflowsSessionFilesChecksumTotalCount(1)
+                .duoWorkflowsSessionFilesChecksummedCount(1)
+                .duoWorkflowsSessionFilesChecksumFailedCount(1)
+                .duoWorkflowsSessionFilesSyncedCount(1)
+                .duoWorkflowsSessionFilesFailedCount(1)
+                .duoWorkflowsSessionFilesRegistryCount(1)
+                .duoWorkflowsSessionFilesVerificationTotalCount(1)
+                .duoWorkflowsSessionFilesVerifiedCount(1)
+                .duoWorkflowsSessionFilesVerificationFailedCount(1)
+                .duoWorkflowsSessionFilesOldestUnsyncedTime(1)
+                .duoWorkflowsSessionFilesSyncedInPercentage("duo_workflows_session_files_synced_in_percentage")
+                .duoWorkflowsSessionFilesVerifiedInPercentage("duo_workflows_session_files_verified_in_percentage")
+                .build();
+    }
+
     public static GitLabGeoSiteStatusGroup geoSiteStatusGroup() {
         return GitLabGeoSiteStatusGroupBuilder.builder()
                 .groupUploadsCount(1)
@@ -504,6 +523,12 @@ public final class GeoSitesCatalogFixtures {
                 .storageShards(List.of(CommonCatalogFixtures.storageShardEntity()))
                 .storageShardsMatch(true)
                 .links(geoSiteStatusLinks())
+                .logicalReplicationEnabled(true)
+                .logicalReplicationSubscriptionsCount(1)
+                .logicalReplicationSubscriptionsDownCount(1)
+                .logicalReplicationSubscriptionsDisabledCount(1)
+                .logicalReplicationSubscriptionErrorsCount(1)
+                .logicalReplicationRelationsNotReadyCount(1)
                 .build();
     }
 

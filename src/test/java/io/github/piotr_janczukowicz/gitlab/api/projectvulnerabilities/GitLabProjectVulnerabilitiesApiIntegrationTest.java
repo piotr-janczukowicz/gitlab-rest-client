@@ -16,6 +16,7 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
@@ -33,6 +34,12 @@ class GitLabProjectVulnerabilitiesApiIntegrationTest {
     private static <R> R call(final IoFunction<GitLabProjectVulnerabilitiesApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
             return request.apply(new GitLabProjectVulnerabilitiesApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectVulnerabilitiesApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectVulnerabilitiesApi(GitLabCaller.of(client)));
         }
     }
 
@@ -259,16 +266,14 @@ class GitLabProjectVulnerabilitiesApiIntegrationTest {
     }
 
     @Test
-    void deleteNote_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void deleteNote_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/vulnerabilities/3000000000/notes/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+                GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabNote> result =
-                call(api -> api.deleteNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+        run(api -> api.deleteNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
                 DELETE, "/api/v4/projects/group%2Fsub%2Fproject/vulnerabilities/3000000000/notes/3000000000");
         HTTP.verifyAbsentBody(
@@ -281,30 +286,13 @@ class GitLabProjectVulnerabilitiesApiIntegrationTest {
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/vulnerabilities/3000000000/notes/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabProjectVulnerabilitiesApi, Object> request =
+        final IoConsumer<GitLabProjectVulnerabilitiesApi> request =
                 api -> api.deleteNote("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/vulnerabilities/3000000000/notes/3000000000");
-    }
-
-    @Test
-    void deleteNote_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/vulnerabilities/3000000000/notes/3000000000",
-                GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabNote> result =
-                call(api -> api.deleteNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/vulnerabilities/3000000000/notes/3000000000");
-        HTTP.verifyAbsentBody(
                 DELETE, "/api/v4/projects/group%2Fsub%2Fproject/vulnerabilities/3000000000/notes/3000000000");
     }
 }

@@ -26,6 +26,7 @@
   "granular": true,
   "expires_at": "2026-01-01T00:00:00Z",
   "access_level": 10,
+  "role": "Maintainer",
   "resource_type": "project",
   "resource_id": 3000000000
 }

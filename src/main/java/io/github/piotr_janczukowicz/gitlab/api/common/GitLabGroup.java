@@ -39,7 +39,6 @@ public record GitLabGroup(
         @Nullable Boolean requestAccessEnabled,
         @Nullable String fullName,
         @Nullable String fullPath,
-
         @Nullable Instant createdAt,
         @Nullable Long parentId,
         @Nullable Long organizationId,
@@ -47,7 +46,6 @@ public record GitLabGroup(
         @Nullable Long maxArtifactsSize,
         @Nullable List<GitLabCustomAttribute> customAttributes,
         @Nullable GitLabGroupStatistics statistics,
-
         @Nullable LocalDate markedForDeletionOn,
         @Nullable GitLabNamespaceRootStorageStatistics rootStorageStatistics,
         @Nullable String ldapCn,

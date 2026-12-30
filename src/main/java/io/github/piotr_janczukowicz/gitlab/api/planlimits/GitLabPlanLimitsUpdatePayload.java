@@ -1,5 +1,6 @@
 package io.github.piotr_janczukowicz.gitlab.api.planlimits;
 
+import static io.github.piotr_janczukowicz.util.ValidationUtils.requireBetween;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -8,8 +9,10 @@ import org.jspecify.annotations.Nullable;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabPlanLimitsUpdatePayload(
         GitLabPlanLimitsUpdatePlanName planName,
+        @Nullable Integer aiProjectMemoriesPerUser,
         @Nullable Long cargoMaxFileSize,
         @Nullable Integer ciInstanceLevelVariables,
+        @Nullable Integer ciPipelineInputsCount,
         @Nullable Long ciPipelineSize,
         @Nullable Integer ciPipelineVariablesCount,
         @Nullable Long ciVariableValueSize,
@@ -25,11 +28,14 @@ public record GitLabPlanLimitsUpdatePayload(
         @Nullable Integer ciRegisteredGroupRunners,
         @Nullable Integer ciRegisteredProjectRunners,
         @Nullable Long conanMaxFileSize,
+        @Nullable Integer dapConcurrentSessions,
         @Nullable Long dotenvSize,
         @Nullable Integer dotenvVariables,
         @Nullable Integer draftNotesPerMergeRequest,
         @Nullable Integer enforcementLimit,
         @Nullable Long genericPackagesMaxFileSize,
+        @Nullable Integer gitEgressBytesPerMonth,
+        @Nullable GitLabPlanLimitsUpdateGitEgressLimitMode gitEgressLimitMode,
         @Nullable Long helmMaxFileSize,
         @Nullable Long mavenMaxFileSize,
         @Nullable Integer notificationLimit,
@@ -51,5 +57,6 @@ public record GitLabPlanLimitsUpdatePayload(
         @Nullable Integer maxPipelinesPerMergeTrain) {
     public GitLabPlanLimitsUpdatePayload {
         requireNonNull(planName, "planName");
+        requireBetween(ciPipelineInputsCount, 0, 500, "ciPipelineInputsCount");
     }
 }

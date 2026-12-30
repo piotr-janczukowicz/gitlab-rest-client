@@ -132,6 +132,13 @@ class JobsCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenCiJobRequestRetryIsCopied() {
+        final GitLabCiJobRequestRetry fixture = JobsCatalogFixtures.ciJobRequestRetry();
+
+        assertThat(GitLabCiJobRequestRetryBuilder.builder(fixture).build()).isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenCiJobRequestRunnerInfoIsCopied() {
         final GitLabCiJobRequestRunnerInfo fixture = JobsCatalogFixtures.ciJobRequestRunnerInfo();
 

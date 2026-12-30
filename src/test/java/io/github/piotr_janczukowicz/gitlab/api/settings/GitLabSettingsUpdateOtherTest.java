@@ -164,6 +164,44 @@ class GitLabSettingsUpdateOtherTest {
     }
 
     @Test
+    void constructor_shouldLeaveKrokiFormatsNull_whenKrokiFormatsIsNull() {
+        final GitLabSettingsUpdateOther value = GitLabSettingsUpdateOtherBuilder.builder(
+                        SettingsCatalogFixtures.settingsUpdateOther())
+                .krokiFormats(null)
+                .build();
+
+        assertThat(value.krokiFormats()).isNull();
+    }
+
+    @Test
+    void constructor_shouldKeepANullValue_whenKrokiFormatsHasOne() {
+        final Map<String, Object> values = new HashMap<>();
+        values.put("k", null);
+
+        final GitLabSettingsUpdateOther value = GitLabSettingsUpdateOtherBuilder.builder(
+                        SettingsCatalogFixtures.settingsUpdateOther())
+                .krokiFormats(values)
+                .build();
+
+        assertThat(value.krokiFormats()).containsEntry("k", null);
+    }
+
+    @Test
+    void constructor_shouldCopyKrokiFormats_whenSourceChanges() {
+        final Map<String, Object> nested = new HashMap<>(Map.of("key", "value"));
+        final Map<String, Object> source = new HashMap<>(Map.of("key", nested));
+        final GitLabSettingsUpdateOther value = GitLabSettingsUpdateOtherBuilder.builder(
+                        SettingsCatalogFixtures.settingsUpdateOther())
+                .krokiFormats(source)
+                .build();
+
+        source.clear();
+        nested.clear();
+
+        assertThat(value.krokiFormats()).isEqualTo(Map.of("key", Map.of("key", "value")));
+    }
+
+    @Test
     void constructor_shouldCopyRepositoryStoragesWeighted_whenSourceChanges() {
         final Map<String, Integer> source = new HashMap<>(Map.of("key", 1));
         final GitLabSettingsUpdateOther value = GitLabSettingsUpdateOtherBuilder.builder(
@@ -235,23 +273,6 @@ class GitLabSettingsUpdateOtherTest {
     }
 
     @Test
-    void toString_shouldMaskTheValue_whenDisablePasswordAuthenticationForUsersWithSsoIdentitiesIsACredential() {
-        final GitLabSettingsUpdateOther value = GitLabSettingsUpdateOtherBuilder.builder(
-                        SettingsCatalogFixtures.settingsUpdateOther())
-                .disablePasswordAuthenticationForUsersWithSsoIdentities("s3cr3t-pr0be")
-                .build();
-
-        final String text = value.toString();
-
-        assertSoftly(softly -> {
-            softly.assertThat(text).contains("disablePasswordAuthenticationForUsersWithSsoIdentities=<redacted>");
-            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
-            softly.assertThat(value.disablePasswordAuthenticationForUsersWithSsoIdentities())
-                    .isEqualTo("s3cr3t-pr0be");
-        });
-    }
-
-    @Test
     void toString_shouldMaskTheValue_whenEksSecretAccessKeyIsACredential() {
         final GitLabSettingsUpdateOther value = GitLabSettingsUpdateOtherBuilder.builder(
                         SettingsCatalogFixtures.settingsUpdateOther())
@@ -280,70 +301,6 @@ class GitLabSettingsUpdateOtherTest {
             softly.assertThat(text).contains("o11yProvisionerApiKey=<redacted>");
             softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
             softly.assertThat(value.o11yProvisionerApiKey()).isEqualTo("s3cr3t-pr0be");
-        });
-    }
-
-    @Test
-    void toString_shouldMaskTheValue_whenPasswordLowercaseRequiredIsACredential() {
-        final GitLabSettingsUpdateOther value = GitLabSettingsUpdateOtherBuilder.builder(
-                        SettingsCatalogFixtures.settingsUpdateOther())
-                .passwordLowercaseRequired("s3cr3t-pr0be")
-                .build();
-
-        final String text = value.toString();
-
-        assertSoftly(softly -> {
-            softly.assertThat(text).contains("passwordLowercaseRequired=<redacted>");
-            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
-            softly.assertThat(value.passwordLowercaseRequired()).isEqualTo("s3cr3t-pr0be");
-        });
-    }
-
-    @Test
-    void toString_shouldMaskTheValue_whenPasswordNumberRequiredIsACredential() {
-        final GitLabSettingsUpdateOther value = GitLabSettingsUpdateOtherBuilder.builder(
-                        SettingsCatalogFixtures.settingsUpdateOther())
-                .passwordNumberRequired("s3cr3t-pr0be")
-                .build();
-
-        final String text = value.toString();
-
-        assertSoftly(softly -> {
-            softly.assertThat(text).contains("passwordNumberRequired=<redacted>");
-            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
-            softly.assertThat(value.passwordNumberRequired()).isEqualTo("s3cr3t-pr0be");
-        });
-    }
-
-    @Test
-    void toString_shouldMaskTheValue_whenPasswordSymbolRequiredIsACredential() {
-        final GitLabSettingsUpdateOther value = GitLabSettingsUpdateOtherBuilder.builder(
-                        SettingsCatalogFixtures.settingsUpdateOther())
-                .passwordSymbolRequired("s3cr3t-pr0be")
-                .build();
-
-        final String text = value.toString();
-
-        assertSoftly(softly -> {
-            softly.assertThat(text).contains("passwordSymbolRequired=<redacted>");
-            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
-            softly.assertThat(value.passwordSymbolRequired()).isEqualTo("s3cr3t-pr0be");
-        });
-    }
-
-    @Test
-    void toString_shouldMaskTheValue_whenPasswordUppercaseRequiredIsACredential() {
-        final GitLabSettingsUpdateOther value = GitLabSettingsUpdateOtherBuilder.builder(
-                        SettingsCatalogFixtures.settingsUpdateOther())
-                .passwordUppercaseRequired("s3cr3t-pr0be")
-                .build();
-
-        final String text = value.toString();
-
-        assertSoftly(softly -> {
-            softly.assertThat(text).contains("passwordUppercaseRequired=<redacted>");
-            softly.assertThat(text).doesNotContain("s3cr3t-pr0be");
-            softly.assertThat(value.passwordUppercaseRequired()).isEqualTo("s3cr3t-pr0be");
         });
     }
 

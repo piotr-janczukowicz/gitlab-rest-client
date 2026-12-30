@@ -1,6 +1,6 @@
 package io.github.piotr_janczukowicz.gitlab.api.userfollowandunfollow;
 
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUser;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserBasic;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
@@ -23,8 +23,8 @@ public final class GitLabUserFollowAndUnfollowApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabUser createFollow(final long id) throws IOException {
-        return caller.fetch(post(CREATE_FOLLOW, id), GitLabUser.class);
+    public GitLabUserBasic createFollow(final long id) throws IOException {
+        return caller.fetch(post(CREATE_FOLLOW, id), GitLabUserBasic.class);
     }
 
     /**
@@ -35,7 +35,7 @@ public final class GitLabUserFollowAndUnfollowApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabUser createUnfollow(final long id) throws IOException {
-        return caller.fetch(post(CREATE_UNFOLLOW, id), GitLabUser.class);
+    public GitLabUserBasic createUnfollow(final long id) throws IOException {
+        return caller.fetch(post(CREATE_UNFOLLOW, id), GitLabUserBasic.class);
     }
 }

@@ -15,6 +15,7 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
@@ -32,6 +33,12 @@ class GitLabGroupLabelsApiIntegrationTest {
     private static <R> R call(final IoFunction<GitLabGroupLabelsApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
             return request.apply(new GitLabGroupLabelsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabGroupLabelsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabGroupLabelsApi(GitLabCaller.of(client)));
         }
     }
 
@@ -202,16 +209,11 @@ class GitLabGroupLabelsApiIntegrationTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/groups/group%2Fsub%2Fproject/labels",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabGroupLabel.class, "group-label.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabGroupLabel> result =
-                call(api -> api.delete("group/sub/project", GitLabGroupLabelsDeleteFilter.of("name")));
+        run(api -> api.delete("group/sub/project", GitLabGroupLabelsDeleteFilter.of("name")));
 
-        assertThat(result).contains(CommonCatalogFixtures.groupLabel());
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels");
         HTTP.verifyQueryParam(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels", "name", "name");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels");
@@ -220,26 +222,13 @@ class GitLabGroupLabelsApiIntegrationTest {
     @Test
     void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabGroupLabelsApi, Object> request =
+        final IoConsumer<GitLabGroupLabelsApi> request =
                 api -> api.delete("group/sub/project", GitLabGroupLabelsDeleteFilter.of("name"));
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels");
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabGroupLabel> result =
-                call(api -> api.delete("group/sub/project", GitLabGroupLabelsDeleteFilter.of("name")));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels");
-        HTTP.verifyQueryParam(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels", "name", "name");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels");
     }
 
     @Test
@@ -326,15 +315,11 @@ class GitLabGroupLabelsApiIntegrationTest {
     }
 
     @Test
-    void deleteByName_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/groups/group%2Fsub%2Fproject/labels/name",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabGroupLabel.class, "group-label.json")));
+    void deleteByName_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels/name", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabGroupLabel> result = call(api -> api.deleteByName("group/sub/project", "name"));
+        run(api -> api.deleteByName("group/sub/project", "name"));
 
-        assertThat(result).contains(CommonCatalogFixtures.groupLabel());
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels/name");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels/name");
     }
@@ -342,22 +327,11 @@ class GitLabGroupLabelsApiIntegrationTest {
     @Test
     void deleteByName_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels/name", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabGroupLabelsApi, Object> request = api -> api.deleteByName("group/sub/project", "name");
+        final IoConsumer<GitLabGroupLabelsApi> request = api -> api.deleteByName("group/sub/project", "name");
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels/name");
-    }
-
-    @Test
-    void deleteByName_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels/name", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabGroupLabel> result = call(api -> api.deleteByName("group/sub/project", "name"));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels/name");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/labels/name");
     }
 }

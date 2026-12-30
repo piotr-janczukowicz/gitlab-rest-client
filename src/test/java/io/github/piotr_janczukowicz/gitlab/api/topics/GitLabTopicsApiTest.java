@@ -147,6 +147,41 @@ class GitLabTopicsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
 
+        final GitLabProjectTopic result = api().create(TopicsCatalogFixtures.topicsCreatePayload());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(TopicsCatalogFixtures.projectTopic());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("POST /api/v4/topics");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
+        });
+    }
+
+    @Test
+    void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown = catchThrowable(() -> api().create(TopicsCatalogFixtures.topicsCreatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void create_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabTopicsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.create((GitLabTopicsCreatePayload) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void createWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
+
         final GitLabProjectTopic result =
                 api().create(MultipartFormData.builder().text("field", "value").build());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
@@ -159,7 +194,7 @@ class GitLabTopicsApiTest {
     }
 
     @Test
-    void create_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void createWithForm_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() ->
@@ -197,6 +232,42 @@ class GitLabTopicsApiTest {
         when(transport.execute(any()))
                 .thenReturn(response(200, FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
 
+        final GitLabProjectTopic result = api().update(3_000_000_000L, TopicsCatalogFixtures.topicsUpdatePayload());
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
+
+        assertSoftly(softly -> {
+            softly.assertThat(result).isEqualTo(TopicsCatalogFixtures.projectTopic());
+            softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/topics/3000000000");
+            softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
+            softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
+        });
+    }
+
+    @Test
+    void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+        when(transport.execute(any())).thenReturn(response(404, null));
+
+        final Throwable thrown =
+                catchThrowable(() -> api().update(3_000_000_000L, TopicsCatalogFixtures.topicsUpdatePayload()));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+    }
+
+    @Test
+    void update_shouldRefuseNull_whenPayloadIsNull() throws Exception {
+        final GitLabTopicsApi api = api();
+
+        final Throwable thrown = catchThrowable(() -> api.update(3_000_000_000L, (GitLabTopicsUpdatePayload) null));
+
+        assertThat(thrown).isInstanceOf(NullPointerException.class).hasMessageContaining("payload");
+        GitLabApiTestClients.verifyNoRequest(transport);
+    }
+
+    @Test
+    void updateWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        when(transport.execute(any()))
+                .thenReturn(response(200, FileUtils.readString(GitLabProjectTopic.class, "project-topic.json")));
+
         final GitLabProjectTopic result = api().update(
                         3_000_000_000L,
                         MultipartFormData.builder().text("field", "value").build());
@@ -210,7 +281,7 @@ class GitLabTopicsApiTest {
     }
 
     @Test
-    void update_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
+    void updateWithForm_shouldThrowNotFound_whenResponseIsNotFound() throws Exception {
         when(transport.execute(any())).thenReturn(response(404, null));
 
         final Throwable thrown = catchThrowable(() -> api().update(

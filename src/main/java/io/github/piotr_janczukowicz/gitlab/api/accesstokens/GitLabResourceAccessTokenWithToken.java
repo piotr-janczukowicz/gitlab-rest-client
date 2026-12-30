@@ -23,6 +23,7 @@ public record GitLabResourceAccessTokenWithToken(
         @Nullable Boolean granular,
         @Nullable Instant expiresAt,
         @Nullable GitLabAccessLevel accessLevel,
+        @Nullable String role,
         @Nullable GitLabResourceAccessTokenWithTokenResourceType resourceType,
         @Nullable Long resourceId,
         @Nullable String token) {
@@ -37,7 +38,7 @@ public record GitLabResourceAccessTokenWithToken(
                 + ", createdAt=" + createdAt + ", description=" + description + ", scopes=" + scopes + ", userId="
                 + userId + ", lastUsedAt=" + lastUsedAt + ", lastUsedIps=" + lastUsedIps + ", granularScopes="
                 + granularScopes + ", active=" + active + ", granular=" + granular + ", expiresAt=" + expiresAt
-                + ", accessLevel=" + accessLevel + ", resourceType=" + resourceType + ", resourceId=" + resourceId
-                + ", token=<redacted>]";
+                + ", accessLevel=" + accessLevel + ", role=" + role + ", resourceType=" + resourceType + ", resourceId="
+                + resourceId + ", token=<redacted>]";
     }
 }

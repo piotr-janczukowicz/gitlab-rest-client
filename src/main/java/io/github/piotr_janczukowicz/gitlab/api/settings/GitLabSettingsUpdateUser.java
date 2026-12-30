@@ -6,12 +6,12 @@ import org.jspecify.annotations.Nullable;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabSettingsUpdateUser(
         @Nullable Boolean userDeactivationEmailsEnabled,
-        @Nullable String userContributedProjectsApiLimit,
-        @Nullable String userDefaultExternal,
+        @Nullable Integer userContributedProjectsApiLimit,
+        @Nullable Boolean userDefaultExternal,
         @Nullable String userDefaultInternalRegex,
-        @Nullable String userDefaultsToPrivateProfile,
-        @Nullable String userOauthApplications,
-        @Nullable String userProjectsApiLimit,
-        @Nullable String userShowAddSshKeyMessage,
-        @Nullable String userStarredProjectsApiLimit,
+        @Nullable Boolean userDefaultsToPrivateProfile,
+        @Nullable Boolean userOauthApplications,
+        @Nullable Integer userProjectsApiLimit,
+        @Nullable Boolean userShowAddSshKeyMessage,
+        @Nullable Integer userStarredProjectsApiLimit,
         @Nullable Integer userAddOnAssignmentBulkCreateLimit) {}

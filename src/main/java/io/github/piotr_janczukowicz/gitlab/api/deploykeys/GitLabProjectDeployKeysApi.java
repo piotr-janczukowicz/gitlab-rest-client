@@ -108,11 +108,11 @@ public final class GitLabProjectDeployKeysApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabDeployKey update(final String id, final long keyId, final GitLabProjectDeployKeysUpdatePayload payload)
-            throws IOException {
+    public GitLabDeployKeysProject update(
+            final String id, final long keyId, final GitLabProjectDeployKeysUpdatePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, "payload");
-        return caller.fetch(caller.json(put(GET, id, keyId), payload), GitLabDeployKey.class);
+        return caller.fetch(caller.json(put(GET, id, keyId), payload), GitLabDeployKeysProject.class);
     }
 
     /**
@@ -125,9 +125,9 @@ public final class GitLabProjectDeployKeysApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabDeployKey update(final String id, final long keyId) throws IOException {
+    public GitLabDeployKeysProject update(final String id, final long keyId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(put(GET, id, keyId), GitLabDeployKey.class);
+        return caller.fetch(put(GET, id, keyId), GitLabDeployKeysProject.class);
     }
 
     /**

@@ -1,0 +1,8 @@
+{
+  "cadence": "cadence",
+  "keep_n": 1,
+  "older_than": "older_than",
+  "name_regex": "name_regex",
+  "name_regex_keep": "name_regex_keep",
+  "enabled": true
+}

@@ -36,6 +36,7 @@ public final class GitLabUserProfileBuilder {
     private Boolean isFollowed;
     private String localTime;
     private String bioHtml;
+    private String localTimeIso8601;
 
     private GitLabUserProfileBuilder() {}
 
@@ -72,7 +73,8 @@ public final class GitLabUserProfileBuilder {
                 .following(from.following())
                 .isFollowed(from.isFollowed())
                 .localTime(from.localTime())
-                .bioHtml(from.bioHtml());
+                .bioHtml(from.bioHtml())
+                .localTimeIso8601(from.localTimeIso8601());
     }
 
     public GitLabUserProfileBuilder id(final Long id) {
@@ -215,7 +217,12 @@ public final class GitLabUserProfileBuilder {
         return this;
     }
 
+    public GitLabUserProfileBuilder localTimeIso8601(final String localTimeIso8601) {
+        this.localTimeIso8601 = localTimeIso8601;
+        return this;
+    }
+
     public GitLabUserProfile build() {
-        return new GitLabUserProfile(id, username, publicEmail, name, state, locked, avatarUrl, avatarPath, customAttributes, webUrl, createdAt, bio, location, linkedin, twitter, discord, websiteUrl, github, jobTitle, pronouns, organization, bot, workInformation, followers, following, isFollowed, localTime, bioHtml);
+        return new GitLabUserProfile(id, username, publicEmail, name, state, locked, avatarUrl, avatarPath, customAttributes, webUrl, createdAt, bio, location, linkedin, twitter, discord, websiteUrl, github, jobTitle, pronouns, organization, bot, workInformation, followers, following, isFollowed, localTime, bioHtml, localTimeIso8601);
     }
 }

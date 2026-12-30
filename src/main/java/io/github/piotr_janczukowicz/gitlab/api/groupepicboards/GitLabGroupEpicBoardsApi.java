@@ -27,11 +27,11 @@ public final class GitLabGroupEpicBoardsApi extends GitLabResourceApi {
     private static final PathTemplate LIST_LISTS = PathTemplate.of("/groups/{id}/epic_boards/{board_id}/lists");
     private static final PathTemplate GET_LIST = PathTemplate.of("/groups/{id}/epic_boards/{board_id}/lists/{list_id}");
     private static final JsonType<List<GitLabEpicBoard>> EPIC_BOARD_LIST_TYPE = JsonTypes.listOf(GitLabEpicBoard.class);
-    private static final JsonType<List<GitLabEpicBoardsList>> EPIC_BOARDS_LIST_LIST_TYPE =
-            JsonTypes.listOf(GitLabEpicBoardsList.class);
+    private static final JsonType<List<GitLabEpicBoardsListDetails>> EPIC_BOARDS_LIST_DETAILS_LIST_TYPE =
+            JsonTypes.listOf(GitLabEpicBoardsListDetails.class);
     private static final GitLabListSpec<GitLabEpicBoard> EPIC_BOARD_SPEC = GitLabListSpec.pages(EPIC_BOARD_LIST_TYPE);
-    private static final GitLabListSpec<GitLabEpicBoardsList> EPIC_BOARDS_LIST_SPEC =
-            GitLabListSpec.pages(EPIC_BOARDS_LIST_LIST_TYPE);
+    private static final GitLabListSpec<GitLabEpicBoardsListDetails> EPIC_BOARDS_LIST_DETAILS_SPEC =
+            GitLabListSpec.pages(EPIC_BOARDS_LIST_DETAILS_LIST_TYPE);
 
     public GitLabGroupEpicBoardsApi(final GitLabCaller caller) {
         super(caller);
@@ -102,7 +102,7 @@ public final class GitLabGroupEpicBoardsApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public GitLabPage<GitLabEpicBoardsList> listLists(final String id, final long boardId) throws IOException {
+    public GitLabPage<GitLabEpicBoardsListDetails> listLists(final String id, final long boardId) throws IOException {
         return listLists(id, boardId, GitLabPageRequest.byPage());
     }
 
@@ -120,12 +120,12 @@ public final class GitLabGroupEpicBoardsApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public GitLabPage<GitLabEpicBoardsList> listLists(
+    public GitLabPage<GitLabEpicBoardsListDetails> listLists(
             final String id, final long boardId, final GitLabPageRequest request) throws IOException {
         requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicBoardsBoardIdLists");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(request, "request");
-        return list(LIST_LISTS, Map.of(), request, EPIC_BOARDS_LIST_SPEC, id, boardId);
+        return list(LIST_LISTS, Map.of(), request, EPIC_BOARDS_LIST_DETAILS_SPEC, id, boardId);
     }
 
     /**
@@ -141,10 +141,10 @@ public final class GitLabGroupEpicBoardsApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public Optional<GitLabEpicBoardsList> getList(final String id, final long boardId, final long listId)
+    public Optional<GitLabEpicBoardsListDetails> getList(final String id, final long boardId, final long listId)
             throws IOException {
         requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdEpicBoardsBoardIdListsListId");
         requireNotBlank(id, PARAM_ID);
-        return caller.find(get(GET_LIST, id, boardId, listId), GitLabEpicBoardsList.class);
+        return caller.find(get(GET_LIST, id, boardId, listId), GitLabEpicBoardsListDetails.class);
     }
 }

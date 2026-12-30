@@ -33,6 +33,15 @@ public final class OrganizationsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabOrganizationsCreatePayload organizationsCreatePayload() {
+        return GitLabOrganizationsCreatePayloadBuilder.builder()
+                .name("name")
+                .path("path")
+                .description("description")
+                .visibility(GitLabOrganizationsCreateVisibility.PRIVATE)
+                .build();
+    }
+
     public static GitLabOrganizationsCreateTransferUserPayload organizationsCreateTransferUserPayload() {
         return GitLabOrganizationsCreateTransferUserPayloadBuilder.builder()
                 .userIds(List.of(3_000_000_000L))

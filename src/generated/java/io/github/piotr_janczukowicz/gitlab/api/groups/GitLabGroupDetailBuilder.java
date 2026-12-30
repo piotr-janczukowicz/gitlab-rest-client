@@ -94,6 +94,14 @@ public final class GitLabGroupDetailBuilder {
     private GitLabAiSettings aiSettings;
     private Boolean duoRemoteFlowsEnabled;
     private Boolean lockDuoRemoteFlowsEnabled;
+    private Boolean aiGovernanceEnabled;
+    private Boolean lockAiGovernanceEnabled;
+    private Boolean aiGovernanceDapDashboardEnabled;
+    private Boolean lockAiGovernanceDapDashboardEnabled;
+    private Boolean aiGovernanceExternalAgentsDashboardEnabled;
+    private Boolean lockAiGovernanceExternalAgentsDashboardEnabled;
+    private Boolean aiGovernanceMcpAuditingEnabled;
+    private Boolean lockAiGovernanceMcpAuditingEnabled;
     private Boolean membershipLock;
     private String ipRestrictionRanges;
     private String allowedEmailDomainsList;
@@ -193,6 +201,14 @@ public final class GitLabGroupDetailBuilder {
                 .aiSettings(from.aiSettings())
                 .duoRemoteFlowsEnabled(from.duoRemoteFlowsEnabled())
                 .lockDuoRemoteFlowsEnabled(from.lockDuoRemoteFlowsEnabled())
+                .aiGovernanceEnabled(from.aiGovernanceEnabled())
+                .lockAiGovernanceEnabled(from.lockAiGovernanceEnabled())
+                .aiGovernanceDapDashboardEnabled(from.aiGovernanceDapDashboardEnabled())
+                .lockAiGovernanceDapDashboardEnabled(from.lockAiGovernanceDapDashboardEnabled())
+                .aiGovernanceExternalAgentsDashboardEnabled(from.aiGovernanceExternalAgentsDashboardEnabled())
+                .lockAiGovernanceExternalAgentsDashboardEnabled(from.lockAiGovernanceExternalAgentsDashboardEnabled())
+                .aiGovernanceMcpAuditingEnabled(from.aiGovernanceMcpAuditingEnabled())
+                .lockAiGovernanceMcpAuditingEnabled(from.lockAiGovernanceMcpAuditingEnabled())
                 .membershipLock(from.membershipLock())
                 .ipRestrictionRanges(from.ipRestrictionRanges())
                 .allowedEmailDomainsList(from.allowedEmailDomainsList())
@@ -601,6 +617,46 @@ public final class GitLabGroupDetailBuilder {
         return this;
     }
 
+    public GitLabGroupDetailBuilder aiGovernanceEnabled(final Boolean aiGovernanceEnabled) {
+        this.aiGovernanceEnabled = aiGovernanceEnabled;
+        return this;
+    }
+
+    public GitLabGroupDetailBuilder lockAiGovernanceEnabled(final Boolean lockAiGovernanceEnabled) {
+        this.lockAiGovernanceEnabled = lockAiGovernanceEnabled;
+        return this;
+    }
+
+    public GitLabGroupDetailBuilder aiGovernanceDapDashboardEnabled(final Boolean aiGovernanceDapDashboardEnabled) {
+        this.aiGovernanceDapDashboardEnabled = aiGovernanceDapDashboardEnabled;
+        return this;
+    }
+
+    public GitLabGroupDetailBuilder lockAiGovernanceDapDashboardEnabled(final Boolean lockAiGovernanceDapDashboardEnabled) {
+        this.lockAiGovernanceDapDashboardEnabled = lockAiGovernanceDapDashboardEnabled;
+        return this;
+    }
+
+    public GitLabGroupDetailBuilder aiGovernanceExternalAgentsDashboardEnabled(final Boolean aiGovernanceExternalAgentsDashboardEnabled) {
+        this.aiGovernanceExternalAgentsDashboardEnabled = aiGovernanceExternalAgentsDashboardEnabled;
+        return this;
+    }
+
+    public GitLabGroupDetailBuilder lockAiGovernanceExternalAgentsDashboardEnabled(final Boolean lockAiGovernanceExternalAgentsDashboardEnabled) {
+        this.lockAiGovernanceExternalAgentsDashboardEnabled = lockAiGovernanceExternalAgentsDashboardEnabled;
+        return this;
+    }
+
+    public GitLabGroupDetailBuilder aiGovernanceMcpAuditingEnabled(final Boolean aiGovernanceMcpAuditingEnabled) {
+        this.aiGovernanceMcpAuditingEnabled = aiGovernanceMcpAuditingEnabled;
+        return this;
+    }
+
+    public GitLabGroupDetailBuilder lockAiGovernanceMcpAuditingEnabled(final Boolean lockAiGovernanceMcpAuditingEnabled) {
+        this.lockAiGovernanceMcpAuditingEnabled = lockAiGovernanceMcpAuditingEnabled;
+        return this;
+    }
+
     public GitLabGroupDetailBuilder membershipLock(final Boolean membershipLock) {
         this.membershipLock = membershipLock;
         return this;
@@ -657,6 +713,6 @@ public final class GitLabGroupDetailBuilder {
     }
 
     public GitLabGroupDetail build() {
-        return new GitLabGroupDetail(id, webUrl, name, path, description, visibility, shareWithGroupLock, requireTwoFactorAuthentication, twoFactorGracePeriod, projectCreationLevel, autoDevopsEnabled, subgroupCreationLevel, emailsDisabled, emailsEnabled, showDiffPreviewInEmail, mentionsDisabled, lfsEnabled, archived, mathRenderingLimitsEnabled, lockMathRenderingLimitsEnabled, crmEnabled, resourceAccessTokenNotifyInherited, lockResourceAccessTokenNotifyInherited, defaultBranch, defaultBranchProtection, defaultBranchProtectionDefaults, avatarUrl, requestAccessEnabled, fullName, fullPath, createdAt, parentId, organizationId, sharedRunnersSetting, maxArtifactsSize, customAttributes, statistics, markedForDeletionOn, rootStorageStatistics, ldapCn, ldapAccess, ldapGroupLinks, samlGroupLinks, fileTemplateProjectId, wikiAccessLevel, repositoryStorage, duoCoreFeaturesEnabled, duoFeaturesEnabled, lockDuoFeaturesEnabled, duoCodeSuggestionsEnabled, lockDuoCodeSuggestionsEnabled, autoDuoCodeReviewEnabled, duoCodeReviewLevelAllowed, duoCodeReviewDefaultLevel, duoCodeReviewDecisionsEnabled, webBasedCommitSigningEnabled, allowPersonalSnippets, duoNamespaceAccessRules, builtInProjectTemplatesEnabled, lockBuiltInProjectTemplatesEnabled, requireShaForMerge, lockRequireShaForMerge, requireTwoFactorAuthenticationFromAncestor, markedForDeletion, sharedWithGroups, runnersToken, enabledGitAccessProtocol, preventSharingGroupsOutsideHierarchy, stepUpAuthRequiredOauthProvider, projects, sharedProjects, sharedRunnersMinutesLimit, extraSharedRunnersMinutesLimit, preventForkingOutsideGroup, serviceAccessTokensExpirationEnforced, experimentFeaturesEnabled, aiSettings, duoRemoteFlowsEnabled, lockDuoRemoteFlowsEnabled, membershipLock, ipRestrictionRanges, allowedEmailDomainsList, onlyAllowMergeIfPipelineSucceeds, allowMergeOnSkippedPipeline, onlyAllowMergeIfAllDiscussionsAreResolved, uniqueProjectDownloadLimit, uniqueProjectDownloadLimitIntervalInSeconds, uniqueProjectDownloadLimitAllowlist, uniqueProjectDownloadLimitAlertlist, autoBanUserOnExcessiveProjectsDownload);
+        return new GitLabGroupDetail(id, webUrl, name, path, description, visibility, shareWithGroupLock, requireTwoFactorAuthentication, twoFactorGracePeriod, projectCreationLevel, autoDevopsEnabled, subgroupCreationLevel, emailsDisabled, emailsEnabled, showDiffPreviewInEmail, mentionsDisabled, lfsEnabled, archived, mathRenderingLimitsEnabled, lockMathRenderingLimitsEnabled, crmEnabled, resourceAccessTokenNotifyInherited, lockResourceAccessTokenNotifyInherited, defaultBranch, defaultBranchProtection, defaultBranchProtectionDefaults, avatarUrl, requestAccessEnabled, fullName, fullPath, createdAt, parentId, organizationId, sharedRunnersSetting, maxArtifactsSize, customAttributes, statistics, markedForDeletionOn, rootStorageStatistics, ldapCn, ldapAccess, ldapGroupLinks, samlGroupLinks, fileTemplateProjectId, wikiAccessLevel, repositoryStorage, duoCoreFeaturesEnabled, duoFeaturesEnabled, lockDuoFeaturesEnabled, duoCodeSuggestionsEnabled, lockDuoCodeSuggestionsEnabled, autoDuoCodeReviewEnabled, duoCodeReviewLevelAllowed, duoCodeReviewDefaultLevel, duoCodeReviewDecisionsEnabled, webBasedCommitSigningEnabled, allowPersonalSnippets, duoNamespaceAccessRules, builtInProjectTemplatesEnabled, lockBuiltInProjectTemplatesEnabled, requireShaForMerge, lockRequireShaForMerge, requireTwoFactorAuthenticationFromAncestor, markedForDeletion, sharedWithGroups, runnersToken, enabledGitAccessProtocol, preventSharingGroupsOutsideHierarchy, stepUpAuthRequiredOauthProvider, projects, sharedProjects, sharedRunnersMinutesLimit, extraSharedRunnersMinutesLimit, preventForkingOutsideGroup, serviceAccessTokensExpirationEnforced, experimentFeaturesEnabled, aiSettings, duoRemoteFlowsEnabled, lockDuoRemoteFlowsEnabled, aiGovernanceEnabled, lockAiGovernanceEnabled, aiGovernanceDapDashboardEnabled, lockAiGovernanceDapDashboardEnabled, aiGovernanceExternalAgentsDashboardEnabled, lockAiGovernanceExternalAgentsDashboardEnabled, aiGovernanceMcpAuditingEnabled, lockAiGovernanceMcpAuditingEnabled, membershipLock, ipRestrictionRanges, allowedEmailDomainsList, onlyAllowMergeIfPipelineSucceeds, allowMergeOnSkippedPipeline, onlyAllowMergeIfAllDiscussionsAreResolved, uniqueProjectDownloadLimit, uniqueProjectDownloadLimitIntervalInSeconds, uniqueProjectDownloadLimitAllowlist, uniqueProjectDownloadLimitAlertlist, autoBanUserOnExcessiveProjectsDownload);
     }
 }

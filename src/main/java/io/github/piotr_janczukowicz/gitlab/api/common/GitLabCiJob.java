@@ -1,11 +1,13 @@
 package io.github.piotr_janczukowicz.gitlab.api.common;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.time.Instant;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonTypeInfo(use = JsonTypeInfo.Id.NONE)
 public record GitLabCiJob(
         @Nullable Long id,
         @Nullable GitLabJobStatus status,
@@ -33,4 +35,5 @@ public record GitLabCiJob(
         @Nullable GitLabCiRunnerManager runnerManager,
         @Nullable Instant artifactsExpireAt,
         @Nullable Boolean archived,
-        @Nullable List<String> tagList) {}
+        @Nullable List<String> tagList)
+        implements GitLabProjectJobsPlayVariants {}

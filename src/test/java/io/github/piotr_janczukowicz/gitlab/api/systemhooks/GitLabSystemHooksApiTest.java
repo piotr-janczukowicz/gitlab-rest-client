@@ -406,15 +406,13 @@ class GitLabSystemHooksApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabSystemHook.class, "system-hook.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabSystemHook> result = api().delete(3_000_000_000L);
+        api().delete(3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(SystemHooksCatalogFixtures.systemHook());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/hooks/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
@@ -427,14 +425,5 @@ class GitLabSystemHooksApiTest {
         final Throwable thrown = catchThrowable(() -> api().delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabSystemHook> result = api().delete(3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 }

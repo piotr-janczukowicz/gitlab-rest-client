@@ -13,6 +13,7 @@ public final class GitLabMobilePushSubscriptionsCreatePayloadBuilder {
     private String appVersion;
     private String locale;
     private GitLabMobilePushSubscriptionsCreatePayloadMode payloadMode;
+    private GitLabMobilePushSubscriptionsCreateKind kind;
     private String contentKey;
 
     private GitLabMobilePushSubscriptionsCreatePayloadBuilder() {}
@@ -31,6 +32,7 @@ public final class GitLabMobilePushSubscriptionsCreatePayloadBuilder {
                 .appVersion(from.appVersion())
                 .locale(from.locale())
                 .payloadMode(from.payloadMode())
+                .kind(from.kind())
                 .contentKey(from.contentKey());
     }
 
@@ -74,12 +76,17 @@ public final class GitLabMobilePushSubscriptionsCreatePayloadBuilder {
         return this;
     }
 
+    public GitLabMobilePushSubscriptionsCreatePayloadBuilder kind(final GitLabMobilePushSubscriptionsCreateKind kind) {
+        this.kind = kind;
+        return this;
+    }
+
     public GitLabMobilePushSubscriptionsCreatePayloadBuilder contentKey(final String contentKey) {
         this.contentKey = contentKey;
         return this;
     }
 
     public GitLabMobilePushSubscriptionsCreatePayload build() {
-        return new GitLabMobilePushSubscriptionsCreatePayload(deviceToken, platform, apnsEnvironment, bundleId, deviceName, appVersion, locale, payloadMode, contentKey);
+        return new GitLabMobilePushSubscriptionsCreatePayload(deviceToken, platform, apnsEnvironment, bundleId, deviceName, appVersion, locale, payloadMode, kind, contentKey);
     }
 }

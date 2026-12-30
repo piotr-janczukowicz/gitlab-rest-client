@@ -15,6 +15,7 @@ public record GitLabMobilePushSubscriptionsCreatePayload(
         @Nullable String appVersion,
         @Nullable String locale,
         @Nullable GitLabMobilePushSubscriptionsCreatePayloadMode payloadMode,
+        @Nullable GitLabMobilePushSubscriptionsCreateKind kind,
         @Nullable String contentKey) {
     public GitLabMobilePushSubscriptionsCreatePayload {
         requireNonNull(deviceToken, "deviceToken");
@@ -29,7 +30,7 @@ public record GitLabMobilePushSubscriptionsCreatePayload(
     public String toString() {
         return "GitLabMobilePushSubscriptionsCreatePayload[deviceToken=<redacted>, platform=" + platform
                 + ", apnsEnvironment=" + apnsEnvironment + ", bundleId=" + bundleId + ", deviceName=" + deviceName
-                + ", appVersion=" + appVersion + ", locale=" + locale + ", payloadMode=" + payloadMode + ", contentKey="
-                + contentKey + "]";
+                + ", appVersion=" + appVersion + ", locale=" + locale + ", payloadMode=" + payloadMode + ", kind="
+                + kind + ", contentKey=" + contentKey + "]";
     }
 }

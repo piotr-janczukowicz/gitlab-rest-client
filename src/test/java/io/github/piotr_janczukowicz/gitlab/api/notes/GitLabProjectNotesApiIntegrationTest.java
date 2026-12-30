@@ -775,16 +775,14 @@ class GitLabProjectNotesApiIntegrationTest {
     }
 
     @Test
-    void deleteWikiPagesNote_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void deleteWikiPagesNote_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+                GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabNote> result =
-                call(api -> api.deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+        run(api -> api.deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.note());
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
     }
@@ -795,28 +793,13 @@ class GitLabProjectNotesApiIntegrationTest {
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabProjectNotesApi, Object> request =
+        final IoConsumer<GitLabProjectNotesApi> request =
                 api -> api.deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
-    }
-
-    @Test
-    void deleteWikiPagesNote_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000",
-                GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabNote> result =
-                call(api -> api.deleteWikiPagesNote("group/sub/project", 3_000_000_000L, 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/wiki_pages/3000000000/notes/3000000000");
     }
 
     @Test
@@ -1223,16 +1206,15 @@ class GitLabProjectNotesApiIntegrationTest {
     }
 
     @Test
-    void deleteSnippetsDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void deleteSnippetsDiscussionsNotes_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+                GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabNote> result = call(api -> api.deleteSnippetsDiscussionsNotes(
+        run(api -> api.deleteSnippetsDiscussionsNotes(
                 "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
@@ -1247,32 +1229,13 @@ class GitLabProjectNotesApiIntegrationTest {
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.deleteSnippetsDiscussionsNotes(
+        final IoConsumer<GitLabProjectNotesApi> request = api -> api.deleteSnippetsDiscussionsNotes(
                 "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
-    }
-
-    @Test
-    void deleteSnippetsDiscussionsNotes_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000",
-                GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabNote> result = call(api -> api.deleteSnippetsDiscussionsNotes(
-                "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
-        HTTP.verifyAbsentBody(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/snippets/3000000000/discussions/discussion_id/notes/3000000000");
     }
@@ -1466,16 +1429,15 @@ class GitLabProjectNotesApiIntegrationTest {
     }
 
     @Test
-    void deleteRequestsDiscussionsNotes_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void deleteRequestsDiscussionsNotes_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabNote.class, "note.json")));
+                GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabNote> result = call(api -> api.deleteRequestsDiscussionsNotes(
+        run(api -> api.deleteRequestsDiscussionsNotes(
                 "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.note());
         HTTP.verifyRequested(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
@@ -1490,32 +1452,13 @@ class GitLabProjectNotesApiIntegrationTest {
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabProjectNotesApi, Object> request = api -> api.deleteRequestsDiscussionsNotes(
+        final IoConsumer<GitLabProjectNotesApi> request = api -> api.deleteRequestsDiscussionsNotes(
                 "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
-    }
-
-    @Test
-    void deleteRequestsDiscussionsNotes_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000",
-                GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabNote> result = call(api -> api.deleteRequestsDiscussionsNotes(
-                "group/sub/project", 3_000_000_000L, "discussion_id", 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
-        HTTP.verifyAbsentBody(
                 DELETE,
                 "/api/v4/projects/group%2Fsub%2Fproject/merge_requests/3000000000/discussions/discussion_id/notes/3000000000");
     }

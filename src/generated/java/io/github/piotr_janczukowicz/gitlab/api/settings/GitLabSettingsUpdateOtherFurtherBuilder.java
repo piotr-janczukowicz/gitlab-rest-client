@@ -1,60 +1,62 @@
 package io.github.piotr_janczukowicz.gitlab.api.settings;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
+import java.util.List;
+import java.util.Map;
 
 @Generated
 public final class GitLabSettingsUpdateOtherFurtherBuilder {
 
-    private String packageRegistryCleanupPoliciesWorkerCapacity;
-    private String packageMetadataPurlTypes;
-    private String pgAshSampleIntervalSeconds;
-    private String pgAshSamplingEnabled;
-    private String projectsApiLimit;
-    private String projectsApiRateLimitUnauthenticated;
-    private String protectedCiVariables;
+    private Integer packageRegistryCleanupPoliciesWorkerCapacity;
+    private List<Integer> packageMetadataPurlTypes;
+    private Integer pgAshSampleIntervalSeconds;
+    private Boolean pgAshSamplingEnabled;
+    private Integer projectsApiLimit;
+    private Integer projectsApiRateLimitUnauthenticated;
+    private Boolean protectedCiVariables;
     private String protectedPathsRaw;
     private String protectedPathsForGetRequestRaw;
     private String protectedBranchWriteLimit;
     private String rateLimitingResponseText;
-    private String receiveMaxInputSize;
-    private String relationExportBatchSize;
-    private String rememberMeEnabled;
-    private String searchRateLimit;
+    private Long receiveMaxInputSize;
+    private Long relationExportBatchSize;
+    private Boolean rememberMeEnabled;
+    private Integer searchRateLimit;
     private String searchRateLimitAllowlistRaw;
-    private String searchRateLimitUnauthenticated;
-    private String sidekiqJobLimiterCompressionThresholdBytes;
-    private String sidekiqJobLimiterLimitBytes;
+    private Integer searchRateLimitUnauthenticated;
+    private Long sidekiqJobLimiterCompressionThresholdBytes;
+    private Long sidekiqJobLimiterLimitBytes;
     private GitLabSettingsUpdateSidekiqJobLimiterMode sidekiqJobLimiterMode;
     private String sidekiqTimezoneOverride;
-    private String signInRestrictions;
-    private String silentAdminExportsEnabled;
-    private String silentModeEnabled;
-    private String snippetSizeLimit;
+    private Map<String, Object> signInRestrictions;
+    private Boolean silentAdminExportsEnabled;
+    private Boolean silentModeEnabled;
+    private Integer snippetSizeLimit;
     private String staticObjectsExternalStorageAuthToken;
     private String staticObjectsExternalStorageUrl;
-    private String systemHooksCreateLimit;
-    private String tagsCreateLimit;
+    private Integer systemHooksCreateLimit;
+    private Integer tagsCreateLimit;
     private String terms;
-    private String timeTrackingLimitToHours;
-    private String todosListApiLimit;
-    private String topLevelGroupCreationEnabled;
-    private String uniqueIpsLimitEnabled;
-    private String uniqueIpsLimitPerUser;
-    private String uniqueIpsLimitTimeWindow;
-    private String updateRunnerVersionsEnabled;
-    private String useClickhouseForAnalytics;
+    private Boolean timeTrackingLimitToHours;
+    private Integer todosListApiLimit;
+    private Boolean topLevelGroupCreationEnabled;
+    private Boolean uniqueIpsLimitEnabled;
+    private Integer uniqueIpsLimitPerUser;
+    private Integer uniqueIpsLimitTimeWindow;
+    private Boolean updateRunnerVersionsEnabled;
+    private Boolean useClickhouseForAnalytics;
     private Boolean useNatsForAuditStreaming;
-    private String versionCheckEnabled;
-    private String webHookEventResendLimit;
-    private String webHookTestLimit;
-    private String workItemHierarchyAddChildrenLimit;
+    private Boolean versionCheckEnabled;
+    private Integer webHookEventResendLimit;
+    private Integer webHookTestLimit;
+    private Integer workItemHierarchyAddChildrenLimit;
     private String workItemMoveLimit;
     private String workItemUpdateLimit;
     private Boolean activeContextPauseIndexing;
     private Boolean secretDetectionTokenRevocationEnabled;
     private String secretDetectionTokenRevocationUrl;
     private String secretDetectionRevocationTokenTypesUrl;
-    private String secretPushProtectionAvailable;
+    private Boolean secretPushProtectionAvailable;
     private String secretDetectionTokenRevocationToken;
     private String secretDetectionServiceAuthToken;
     private String secretDetectionServiceUrl;
@@ -104,17 +106,17 @@ public final class GitLabSettingsUpdateOtherFurtherBuilder {
     private Boolean serviceAccessTokensExpirationEnforced;
     private Boolean receptiveClusterAgentsEnabled;
     private Boolean builtInProjectTemplatesEnabled;
-    private String allowedIntegrations;
-    private String automaticPurchasedStorageAllocation;
-    private String checkNamespacePlan;
+    private List<String> allowedIntegrations;
+    private Boolean automaticPurchasedStorageAllocation;
+    private Boolean checkNamespacePlan;
     private String geoNodeAllowedIps;
-    private String geoStatusTimeout;
+    private Integer geoStatusTimeout;
     private String globallyAllowedIps;
-    private String scanExecutionPoliciesActionLimit;
-    private String scanExecutionPoliciesPerConfigurationLimit;
-    private String scanExecutionPoliciesScheduleLimit;
-    private String unconfirmedUsersDeleteAfterDays;
-    private String vulnerabilityManagementPoliciesPerConfigurationLimit;
+    private Integer scanExecutionPoliciesActionLimit;
+    private Integer scanExecutionPoliciesPerConfigurationLimit;
+    private Integer scanExecutionPoliciesScheduleLimit;
+    private Integer unconfirmedUsersDeleteAfterDays;
+    private Integer vulnerabilityManagementPoliciesPerConfigurationLimit;
     private String denyAllRequestsExceptAllowed;
     private String rootMovedPermanentlyRedirection;
     private String errorTrackingEnabled;
@@ -316,37 +318,37 @@ public final class GitLabSettingsUpdateOtherFurtherBuilder {
                 .productAnalyticsConfiguratorConnectionString(from.productAnalyticsConfiguratorConnectionString());
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder packageRegistryCleanupPoliciesWorkerCapacity(final String packageRegistryCleanupPoliciesWorkerCapacity) {
+    public GitLabSettingsUpdateOtherFurtherBuilder packageRegistryCleanupPoliciesWorkerCapacity(final Integer packageRegistryCleanupPoliciesWorkerCapacity) {
         this.packageRegistryCleanupPoliciesWorkerCapacity = packageRegistryCleanupPoliciesWorkerCapacity;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder packageMetadataPurlTypes(final String packageMetadataPurlTypes) {
+    public GitLabSettingsUpdateOtherFurtherBuilder packageMetadataPurlTypes(final List<Integer> packageMetadataPurlTypes) {
         this.packageMetadataPurlTypes = packageMetadataPurlTypes;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder pgAshSampleIntervalSeconds(final String pgAshSampleIntervalSeconds) {
+    public GitLabSettingsUpdateOtherFurtherBuilder pgAshSampleIntervalSeconds(final Integer pgAshSampleIntervalSeconds) {
         this.pgAshSampleIntervalSeconds = pgAshSampleIntervalSeconds;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder pgAshSamplingEnabled(final String pgAshSamplingEnabled) {
+    public GitLabSettingsUpdateOtherFurtherBuilder pgAshSamplingEnabled(final Boolean pgAshSamplingEnabled) {
         this.pgAshSamplingEnabled = pgAshSamplingEnabled;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder projectsApiLimit(final String projectsApiLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder projectsApiLimit(final Integer projectsApiLimit) {
         this.projectsApiLimit = projectsApiLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder projectsApiRateLimitUnauthenticated(final String projectsApiRateLimitUnauthenticated) {
+    public GitLabSettingsUpdateOtherFurtherBuilder projectsApiRateLimitUnauthenticated(final Integer projectsApiRateLimitUnauthenticated) {
         this.projectsApiRateLimitUnauthenticated = projectsApiRateLimitUnauthenticated;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder protectedCiVariables(final String protectedCiVariables) {
+    public GitLabSettingsUpdateOtherFurtherBuilder protectedCiVariables(final Boolean protectedCiVariables) {
         this.protectedCiVariables = protectedCiVariables;
         return this;
     }
@@ -371,22 +373,22 @@ public final class GitLabSettingsUpdateOtherFurtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder receiveMaxInputSize(final String receiveMaxInputSize) {
+    public GitLabSettingsUpdateOtherFurtherBuilder receiveMaxInputSize(final Long receiveMaxInputSize) {
         this.receiveMaxInputSize = receiveMaxInputSize;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder relationExportBatchSize(final String relationExportBatchSize) {
+    public GitLabSettingsUpdateOtherFurtherBuilder relationExportBatchSize(final Long relationExportBatchSize) {
         this.relationExportBatchSize = relationExportBatchSize;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder rememberMeEnabled(final String rememberMeEnabled) {
+    public GitLabSettingsUpdateOtherFurtherBuilder rememberMeEnabled(final Boolean rememberMeEnabled) {
         this.rememberMeEnabled = rememberMeEnabled;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder searchRateLimit(final String searchRateLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder searchRateLimit(final Integer searchRateLimit) {
         this.searchRateLimit = searchRateLimit;
         return this;
     }
@@ -396,17 +398,17 @@ public final class GitLabSettingsUpdateOtherFurtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder searchRateLimitUnauthenticated(final String searchRateLimitUnauthenticated) {
+    public GitLabSettingsUpdateOtherFurtherBuilder searchRateLimitUnauthenticated(final Integer searchRateLimitUnauthenticated) {
         this.searchRateLimitUnauthenticated = searchRateLimitUnauthenticated;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder sidekiqJobLimiterCompressionThresholdBytes(final String sidekiqJobLimiterCompressionThresholdBytes) {
+    public GitLabSettingsUpdateOtherFurtherBuilder sidekiqJobLimiterCompressionThresholdBytes(final Long sidekiqJobLimiterCompressionThresholdBytes) {
         this.sidekiqJobLimiterCompressionThresholdBytes = sidekiqJobLimiterCompressionThresholdBytes;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder sidekiqJobLimiterLimitBytes(final String sidekiqJobLimiterLimitBytes) {
+    public GitLabSettingsUpdateOtherFurtherBuilder sidekiqJobLimiterLimitBytes(final Long sidekiqJobLimiterLimitBytes) {
         this.sidekiqJobLimiterLimitBytes = sidekiqJobLimiterLimitBytes;
         return this;
     }
@@ -421,22 +423,22 @@ public final class GitLabSettingsUpdateOtherFurtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder signInRestrictions(final String signInRestrictions) {
+    public GitLabSettingsUpdateOtherFurtherBuilder signInRestrictions(final Map<String, Object> signInRestrictions) {
         this.signInRestrictions = signInRestrictions;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder silentAdminExportsEnabled(final String silentAdminExportsEnabled) {
+    public GitLabSettingsUpdateOtherFurtherBuilder silentAdminExportsEnabled(final Boolean silentAdminExportsEnabled) {
         this.silentAdminExportsEnabled = silentAdminExportsEnabled;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder silentModeEnabled(final String silentModeEnabled) {
+    public GitLabSettingsUpdateOtherFurtherBuilder silentModeEnabled(final Boolean silentModeEnabled) {
         this.silentModeEnabled = silentModeEnabled;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder snippetSizeLimit(final String snippetSizeLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder snippetSizeLimit(final Integer snippetSizeLimit) {
         this.snippetSizeLimit = snippetSizeLimit;
         return this;
     }
@@ -451,12 +453,12 @@ public final class GitLabSettingsUpdateOtherFurtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder systemHooksCreateLimit(final String systemHooksCreateLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder systemHooksCreateLimit(final Integer systemHooksCreateLimit) {
         this.systemHooksCreateLimit = systemHooksCreateLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder tagsCreateLimit(final String tagsCreateLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder tagsCreateLimit(final Integer tagsCreateLimit) {
         this.tagsCreateLimit = tagsCreateLimit;
         return this;
     }
@@ -466,42 +468,42 @@ public final class GitLabSettingsUpdateOtherFurtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder timeTrackingLimitToHours(final String timeTrackingLimitToHours) {
+    public GitLabSettingsUpdateOtherFurtherBuilder timeTrackingLimitToHours(final Boolean timeTrackingLimitToHours) {
         this.timeTrackingLimitToHours = timeTrackingLimitToHours;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder todosListApiLimit(final String todosListApiLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder todosListApiLimit(final Integer todosListApiLimit) {
         this.todosListApiLimit = todosListApiLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder topLevelGroupCreationEnabled(final String topLevelGroupCreationEnabled) {
+    public GitLabSettingsUpdateOtherFurtherBuilder topLevelGroupCreationEnabled(final Boolean topLevelGroupCreationEnabled) {
         this.topLevelGroupCreationEnabled = topLevelGroupCreationEnabled;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder uniqueIpsLimitEnabled(final String uniqueIpsLimitEnabled) {
+    public GitLabSettingsUpdateOtherFurtherBuilder uniqueIpsLimitEnabled(final Boolean uniqueIpsLimitEnabled) {
         this.uniqueIpsLimitEnabled = uniqueIpsLimitEnabled;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder uniqueIpsLimitPerUser(final String uniqueIpsLimitPerUser) {
+    public GitLabSettingsUpdateOtherFurtherBuilder uniqueIpsLimitPerUser(final Integer uniqueIpsLimitPerUser) {
         this.uniqueIpsLimitPerUser = uniqueIpsLimitPerUser;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder uniqueIpsLimitTimeWindow(final String uniqueIpsLimitTimeWindow) {
+    public GitLabSettingsUpdateOtherFurtherBuilder uniqueIpsLimitTimeWindow(final Integer uniqueIpsLimitTimeWindow) {
         this.uniqueIpsLimitTimeWindow = uniqueIpsLimitTimeWindow;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder updateRunnerVersionsEnabled(final String updateRunnerVersionsEnabled) {
+    public GitLabSettingsUpdateOtherFurtherBuilder updateRunnerVersionsEnabled(final Boolean updateRunnerVersionsEnabled) {
         this.updateRunnerVersionsEnabled = updateRunnerVersionsEnabled;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder useClickhouseForAnalytics(final String useClickhouseForAnalytics) {
+    public GitLabSettingsUpdateOtherFurtherBuilder useClickhouseForAnalytics(final Boolean useClickhouseForAnalytics) {
         this.useClickhouseForAnalytics = useClickhouseForAnalytics;
         return this;
     }
@@ -511,22 +513,22 @@ public final class GitLabSettingsUpdateOtherFurtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder versionCheckEnabled(final String versionCheckEnabled) {
+    public GitLabSettingsUpdateOtherFurtherBuilder versionCheckEnabled(final Boolean versionCheckEnabled) {
         this.versionCheckEnabled = versionCheckEnabled;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder webHookEventResendLimit(final String webHookEventResendLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder webHookEventResendLimit(final Integer webHookEventResendLimit) {
         this.webHookEventResendLimit = webHookEventResendLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder webHookTestLimit(final String webHookTestLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder webHookTestLimit(final Integer webHookTestLimit) {
         this.webHookTestLimit = webHookTestLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder workItemHierarchyAddChildrenLimit(final String workItemHierarchyAddChildrenLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder workItemHierarchyAddChildrenLimit(final Integer workItemHierarchyAddChildrenLimit) {
         this.workItemHierarchyAddChildrenLimit = workItemHierarchyAddChildrenLimit;
         return this;
     }
@@ -561,7 +563,7 @@ public final class GitLabSettingsUpdateOtherFurtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder secretPushProtectionAvailable(final String secretPushProtectionAvailable) {
+    public GitLabSettingsUpdateOtherFurtherBuilder secretPushProtectionAvailable(final Boolean secretPushProtectionAvailable) {
         this.secretPushProtectionAvailable = secretPushProtectionAvailable;
         return this;
     }
@@ -811,17 +813,17 @@ public final class GitLabSettingsUpdateOtherFurtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder allowedIntegrations(final String allowedIntegrations) {
+    public GitLabSettingsUpdateOtherFurtherBuilder allowedIntegrations(final List<String> allowedIntegrations) {
         this.allowedIntegrations = allowedIntegrations;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder automaticPurchasedStorageAllocation(final String automaticPurchasedStorageAllocation) {
+    public GitLabSettingsUpdateOtherFurtherBuilder automaticPurchasedStorageAllocation(final Boolean automaticPurchasedStorageAllocation) {
         this.automaticPurchasedStorageAllocation = automaticPurchasedStorageAllocation;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder checkNamespacePlan(final String checkNamespacePlan) {
+    public GitLabSettingsUpdateOtherFurtherBuilder checkNamespacePlan(final Boolean checkNamespacePlan) {
         this.checkNamespacePlan = checkNamespacePlan;
         return this;
     }
@@ -831,7 +833,7 @@ public final class GitLabSettingsUpdateOtherFurtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder geoStatusTimeout(final String geoStatusTimeout) {
+    public GitLabSettingsUpdateOtherFurtherBuilder geoStatusTimeout(final Integer geoStatusTimeout) {
         this.geoStatusTimeout = geoStatusTimeout;
         return this;
     }
@@ -841,27 +843,27 @@ public final class GitLabSettingsUpdateOtherFurtherBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder scanExecutionPoliciesActionLimit(final String scanExecutionPoliciesActionLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder scanExecutionPoliciesActionLimit(final Integer scanExecutionPoliciesActionLimit) {
         this.scanExecutionPoliciesActionLimit = scanExecutionPoliciesActionLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder scanExecutionPoliciesPerConfigurationLimit(final String scanExecutionPoliciesPerConfigurationLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder scanExecutionPoliciesPerConfigurationLimit(final Integer scanExecutionPoliciesPerConfigurationLimit) {
         this.scanExecutionPoliciesPerConfigurationLimit = scanExecutionPoliciesPerConfigurationLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder scanExecutionPoliciesScheduleLimit(final String scanExecutionPoliciesScheduleLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder scanExecutionPoliciesScheduleLimit(final Integer scanExecutionPoliciesScheduleLimit) {
         this.scanExecutionPoliciesScheduleLimit = scanExecutionPoliciesScheduleLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder unconfirmedUsersDeleteAfterDays(final String unconfirmedUsersDeleteAfterDays) {
+    public GitLabSettingsUpdateOtherFurtherBuilder unconfirmedUsersDeleteAfterDays(final Integer unconfirmedUsersDeleteAfterDays) {
         this.unconfirmedUsersDeleteAfterDays = unconfirmedUsersDeleteAfterDays;
         return this;
     }
 
-    public GitLabSettingsUpdateOtherFurtherBuilder vulnerabilityManagementPoliciesPerConfigurationLimit(final String vulnerabilityManagementPoliciesPerConfigurationLimit) {
+    public GitLabSettingsUpdateOtherFurtherBuilder vulnerabilityManagementPoliciesPerConfigurationLimit(final Integer vulnerabilityManagementPoliciesPerConfigurationLimit) {
         this.vulnerabilityManagementPoliciesPerConfigurationLimit = vulnerabilityManagementPoliciesPerConfigurationLimit;
         return this;
     }

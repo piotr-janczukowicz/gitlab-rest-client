@@ -111,11 +111,10 @@ public final class GitLabBroadcastMessagesApi extends GitLabResourceApi {
      * Delete ({@code DELETE /broadcast_messages/{id}}).
      *
      * @param id the id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabSystemBroadcastMessage> delete(final long id) throws IOException {
-        return caller.fetchOptional(delete(GET, id), GitLabSystemBroadcastMessage.class);
+    public void delete(final long id) throws IOException {
+        caller.send(delete(GET, id));
     }
 }

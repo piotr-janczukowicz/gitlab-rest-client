@@ -4,6 +4,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCluster;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabClusterProject;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
@@ -115,14 +116,13 @@ public final class GitLabProjectClustersApi extends GitLabResourceApi {
      *
      * @param id the id
      * @param clusterId the cluster id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabClusterProject> delete(final String id, final long clusterId) throws IOException {
+    public void delete(final String id, final long clusterId) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetchOptional(delete(GET, id, clusterId), GitLabClusterProject.class);
+        caller.send(delete(GET, id, clusterId));
     }
 
     /**

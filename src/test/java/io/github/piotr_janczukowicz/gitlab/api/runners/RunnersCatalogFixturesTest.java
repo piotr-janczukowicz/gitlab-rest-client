@@ -97,6 +97,26 @@ class RunnersCatalogFixturesTest {
     }
 
     @Test
+    void builder_shouldEqualTheFixture_whenInstanceRunnersResetAuthenticationTokenInfoIsCopied() {
+        final GitLabInstanceRunnersResetAuthenticationTokenInfo fixture =
+                RunnersCatalogFixtures.instanceRunnersResetAuthenticationTokenInfo();
+
+        assertThat(GitLabInstanceRunnersResetAuthenticationTokenInfoBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenInstanceRunnersResetAuthenticationTokenInfoConfigIsCopied() {
+        final GitLabInstanceRunnersResetAuthenticationTokenInfoConfig fixture =
+                RunnersCatalogFixtures.instanceRunnersResetAuthenticationTokenInfoConfig();
+
+        assertThat(GitLabInstanceRunnersResetAuthenticationTokenInfoConfigBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenInstanceRunnersResetAuthenticationTokenPayloadIsCopied() {
         final GitLabInstanceRunnersResetAuthenticationTokenPayload fixture =
                 RunnersCatalogFixtures.instanceRunnersResetAuthenticationTokenPayload();
@@ -111,6 +131,22 @@ class RunnersCatalogFixturesTest {
         final GitLabInstanceRunnersUpdatePayload fixture = RunnersCatalogFixtures.instanceRunnersUpdatePayload();
 
         assertThat(GitLabInstanceRunnersUpdatePayloadBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenInstanceRunnersVerifyInfoIsCopied() {
+        final GitLabInstanceRunnersVerifyInfo fixture = RunnersCatalogFixtures.instanceRunnersVerifyInfo();
+
+        assertThat(GitLabInstanceRunnersVerifyInfoBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenInstanceRunnersVerifyInfoConfigIsCopied() {
+        final GitLabInstanceRunnersVerifyInfoConfig fixture = RunnersCatalogFixtures.instanceRunnersVerifyInfoConfig();
+
+        assertThat(GitLabInstanceRunnersVerifyInfoConfigBuilder.builder(fixture).build())
                 .isEqualTo(fixture);
     }
 

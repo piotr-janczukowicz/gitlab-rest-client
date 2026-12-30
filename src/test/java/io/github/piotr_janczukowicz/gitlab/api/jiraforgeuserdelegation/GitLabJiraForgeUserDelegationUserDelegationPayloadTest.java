@@ -80,4 +80,28 @@ class GitLabJiraForgeUserDelegationUserDelegationPayloadTest {
 
         assertThat(thrown).isNull();
     }
+
+    @Test
+    void constructor_shouldRefuse_whenAppIdIsTooLong() {
+        final GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder builder =
+                GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder.builder(
+                                JiraForgeUserDelegationCatalogFixtures.jiraForgeUserDelegationUserDelegationPayload())
+                        .appId("x".repeat(256));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_shouldAccept_whenAppIdHasTheMaximumLength() {
+        final GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder builder =
+                GitLabJiraForgeUserDelegationUserDelegationPayloadBuilder.builder(
+                                JiraForgeUserDelegationCatalogFixtures.jiraForgeUserDelegationUserDelegationPayload())
+                        .appId("x".repeat(255));
+
+        final Throwable thrown = catchThrowable(builder::build);
+
+        assertThat(thrown).isNull();
+    }
 }

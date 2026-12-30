@@ -3,6 +3,7 @@ package io.github.piotr_janczukowicz.gitlab.api.instanceclusters;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCluster;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabClusterProject;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabResourceApi;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabApiException;
@@ -56,10 +57,10 @@ public final class GitLabInstanceClustersApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabCluster update(final long clusterId, final GitLabInstanceClustersUpdatePayload payload)
+    public GitLabClusterProject update(final long clusterId, final GitLabInstanceClustersUpdatePayload payload)
             throws IOException {
         requireNonNull(payload, "payload");
-        return caller.fetch(caller.json(put(GET, clusterId), payload), GitLabCluster.class);
+        return caller.fetch(caller.json(put(GET, clusterId), payload), GitLabClusterProject.class);
     }
 
     /**
@@ -70,20 +71,19 @@ public final class GitLabInstanceClustersApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabCluster update(final long clusterId) throws IOException {
-        return caller.fetch(put(GET, clusterId), GitLabCluster.class);
+    public GitLabClusterProject update(final long clusterId) throws IOException {
+        return caller.fetch(put(GET, clusterId), GitLabClusterProject.class);
     }
 
     /**
      * Delete ({@code DELETE /admin/clusters/{cluster_id}}).
      *
      * @param clusterId the cluster id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabCluster> delete(final long clusterId) throws IOException {
-        return caller.fetchOptional(delete(GET, clusterId), GitLabCluster.class);
+    public void delete(final long clusterId) throws IOException {
+        caller.send(delete(GET, clusterId));
     }
 
     /**

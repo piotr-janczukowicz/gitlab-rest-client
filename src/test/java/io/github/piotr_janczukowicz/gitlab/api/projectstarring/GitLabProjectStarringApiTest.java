@@ -9,7 +9,6 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabProject;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabUserBasic;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabKeysetRequest;
 import io.github.piotr_janczukowicz.gitlab.pagination.GitLabPage;
@@ -116,13 +115,15 @@ class GitLabProjectStarringApiTest {
     @Test
     void list_shouldReturnTheFirstPage_whenCalledWithTheDefaults() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
+                .thenReturn(response(
+                        200,
+                        "[" + FileUtils.readString(GitLabUserStarsProject.class, "user-stars-project.json") + "]"));
 
-        final GitLabPage<GitLabUserBasic> page = api().list("group/sub/project");
+        final GitLabPage<GitLabUserStarsProject> page = api().list("group/sub/project");
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.userBasic());
+            softly.assertThat(page.items()).containsExactly(ProjectStarringCatalogFixtures.userStarsProject());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/starrers");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -133,14 +134,16 @@ class GitLabProjectStarringApiTest {
     @Test
     void list_shouldReturnTheFirstPage_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
+                .thenReturn(response(
+                        200,
+                        "[" + FileUtils.readString(GitLabUserStarsProject.class, "user-stars-project.json") + "]"));
 
-        final GitLabPage<GitLabUserBasic> page =
+        final GitLabPage<GitLabUserStarsProject> page =
                 api().list("group/sub/project", ProjectStarringCatalogFixtures.projectStarringListFilter());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.userBasic());
+            softly.assertThat(page.items()).containsExactly(ProjectStarringCatalogFixtures.userStarsProject());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/starrers");
             softly.assertThat(request.uri()).hasParameter("page", "1");
@@ -152,13 +155,15 @@ class GitLabProjectStarringApiTest {
     @Test
     void list_shouldReturnTheFirstPage_whenAPageRequestIsGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
+                .thenReturn(response(
+                        200,
+                        "[" + FileUtils.readString(GitLabUserStarsProject.class, "user-stars-project.json") + "]"));
 
-        final GitLabPage<GitLabUserBasic> page = api().list("group/sub/project", GitLabPageNumberRequest.of(2));
+        final GitLabPage<GitLabUserStarsProject> page = api().list("group/sub/project", GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.userBasic());
+            softly.assertThat(page.items()).containsExactly(ProjectStarringCatalogFixtures.userStarsProject());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/starrers");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");
@@ -169,16 +174,18 @@ class GitLabProjectStarringApiTest {
     @Test
     void list_shouldReturnTheFirstPage_whenAFilterAndAPageRequestAreGiven() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, "[" + FileUtils.readString(GitLabUserBasic.class, "user-basic.json") + "]"));
+                .thenReturn(response(
+                        200,
+                        "[" + FileUtils.readString(GitLabUserStarsProject.class, "user-stars-project.json") + "]"));
 
-        final GitLabPage<GitLabUserBasic> page = api().list(
+        final GitLabPage<GitLabUserStarsProject> page = api().list(
                         "group/sub/project",
                         ProjectStarringCatalogFixtures.projectStarringListFilter(),
                         GitLabPageNumberRequest.of(2));
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(page.items()).containsExactly(CommonCatalogFixtures.userBasic());
+            softly.assertThat(page.items()).containsExactly(ProjectStarringCatalogFixtures.userStarsProject());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/projects/group%2Fsub%2Fproject/starrers");
             softly.assertThat(request.uri()).hasParameter("per_page", "100");

@@ -6,9 +6,17 @@ public final class DatabaseMigrationsCatalogFixtures {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitLabDatabaseMigrationsCreatePayload databaseMigrationsCreatePayload() {
-        return GitLabDatabaseMigrationsCreatePayloadBuilder.builder()
-                .database(GitLabDatabaseMigrationsCreateDatabase.CI)
+    public static GitLabDatabaseMigrationsCreateAdminMigrationsMarkPayload
+            databaseMigrationsCreateAdminMigrationsMarkPayload() {
+        return GitLabDatabaseMigrationsCreateAdminMigrationsMarkPayloadBuilder.builder()
+                .database(GitLabDatabaseMigrationsCreateAdminMigrationsMarkDatabase.CI)
+                .build();
+    }
+
+    public static GitLabDatabaseMigrationsCreateClickhouseMigrationsMarkPayload
+            databaseMigrationsCreateClickhouseMigrationsMarkPayload() {
+        return GitLabDatabaseMigrationsCreateClickhouseMigrationsMarkPayloadBuilder.builder()
+                .database(GitLabDatabaseMigrationsCreateClickhouseMigrationsMarkDatabase.MAIN)
                 .build();
     }
 }

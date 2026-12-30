@@ -1,6 +1,7 @@
 package io.github.piotr_janczukowicz.gitlab.api.groupapplications;
 
 import io.github.piotr_janczukowicz.annotation.Generated;
+import java.util.List;
 
 @Generated
 public final class GitLabGroupApplicationsCreatePayloadBuilder {
@@ -9,6 +10,7 @@ public final class GitLabGroupApplicationsCreatePayloadBuilder {
     private String redirectUri;
     private String scopes;
     private Boolean confidential;
+    private List<GitLabGroupApplicationsCreateGranularScope> granularScopes;
 
     private GitLabGroupApplicationsCreatePayloadBuilder() {}
 
@@ -21,7 +23,8 @@ public final class GitLabGroupApplicationsCreatePayloadBuilder {
                 .name(from.name())
                 .redirectUri(from.redirectUri())
                 .scopes(from.scopes())
-                .confidential(from.confidential());
+                .confidential(from.confidential())
+                .granularScopes(from.granularScopes());
     }
 
     public GitLabGroupApplicationsCreatePayloadBuilder name(final String name) {
@@ -44,7 +47,12 @@ public final class GitLabGroupApplicationsCreatePayloadBuilder {
         return this;
     }
 
+    public GitLabGroupApplicationsCreatePayloadBuilder granularScopes(final List<GitLabGroupApplicationsCreateGranularScope> granularScopes) {
+        this.granularScopes = granularScopes;
+        return this;
+    }
+
     public GitLabGroupApplicationsCreatePayload build() {
-        return new GitLabGroupApplicationsCreatePayload(name, redirectUri, scopes, confidential);
+        return new GitLabGroupApplicationsCreatePayload(name, redirectUri, scopes, confidential, granularScopes);
     }
 }

@@ -8,7 +8,6 @@ import org.jspecify.annotations.Nullable;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabInvitation(
         @Nullable String accessLevel,
-
         @Nullable Instant createdAt,
         @Nullable LocalDate expiresAt,
         @Nullable String inviteEmail,

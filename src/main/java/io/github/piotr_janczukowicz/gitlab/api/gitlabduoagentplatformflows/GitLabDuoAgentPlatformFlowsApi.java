@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
+    private static final String PARAM_ACCEPT = "Accept";
     private static final String PARAM_FILTER = "filter";
     private static final String PARAM_PAYLOAD = "payload";
     private static final String PARAM_WORKFLOWID = "workflowId";
@@ -289,7 +290,10 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(capsuleId, "capsuleId");
         requireNonNull(out, "out");
-        return caller.download(get(GET_WORKFLOWS_CAPSULES_DOWNLOAD, workflowId, capsuleId), out);
+        return caller.download(
+                get(GET_WORKFLOWS_CAPSULES_DOWNLOAD, workflowId, capsuleId)
+                        .withHeader(PARAM_ACCEPT, "application/x-tar, */*;q=0.1"),
+                out);
     }
 
     /**
@@ -309,7 +313,10 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
             throws IOException {
         requireNotBlank(capsuleId, "capsuleId");
         requireNonNull(target, "target");
-        return caller.download(get(GET_WORKFLOWS_CAPSULES_DOWNLOAD, workflowId, capsuleId), target);
+        return caller.download(
+                get(GET_WORKFLOWS_CAPSULES_DOWNLOAD, workflowId, capsuleId)
+                        .withHeader(PARAM_ACCEPT, "application/x-tar, */*;q=0.1"),
+                target);
     }
 
     /**
@@ -676,7 +683,11 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
             throws IOException {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(out, "out");
-        return caller.download(get(GET_WORKFLOWS_TRACE_JSONL, workflowId).withQuery(filter.toQueryParameters()), out);
+        return caller.download(
+                get(GET_WORKFLOWS_TRACE_JSONL, workflowId)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader(PARAM_ACCEPT, "application/x-ndjson, */*;q=0.1"),
+                out);
     }
 
     /**
@@ -698,7 +709,10 @@ public final class GitLabDuoAgentPlatformFlowsApi extends GitLabResourceApi {
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(target, "target");
         return caller.download(
-                get(GET_WORKFLOWS_TRACE_JSONL, workflowId).withQuery(filter.toQueryParameters()), target);
+                get(GET_WORKFLOWS_TRACE_JSONL, workflowId)
+                        .withQuery(filter.toQueryParameters())
+                        .withHeader(PARAM_ACCEPT, "application/x-ndjson, */*;q=0.1"),
+                target);
     }
 
     /**

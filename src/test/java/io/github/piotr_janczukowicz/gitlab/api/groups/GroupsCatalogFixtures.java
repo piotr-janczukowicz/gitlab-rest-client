@@ -24,6 +24,7 @@ public final class GroupsCatalogFixtures {
                 .aiUsageDataCollectionEnabled(true)
                 .promptInjectionProtectionLevel(GitLabAiSettingsPromptInjectionProtectionLevel.LOG_ONLY)
                 .webSearchEnabled(true)
+                .duoProjectMemoryEnabled(true)
                 .duoWorkflowFileAttachmentsEnabled(true)
                 .externalAgentAuditEventContentEnabled(true)
                 .includeRecommendedAllowed(true)
@@ -34,6 +35,28 @@ public final class GroupsCatalogFixtures {
                 .minimumAccessLevelExecuteAsync(GitLabAiSettingsMinimumAccessLevelExecuteAsync.DEVELOPER)
                 .minimumAccessLevelManage(GitLabAiSettingsMinimumAccessLevelManage.DEVELOPER)
                 .minimumAccessLevelEnableOnProjects(GitLabAiSettingsMinimumAccessLevelEnableOnProjects.DEVELOPER)
+                .build();
+    }
+
+    public static GitLabBillableMember billableMember() {
+        return GitLabBillableMemberBuilder.builder()
+                .id(3_000_000_000L)
+                .username("admin")
+                .publicEmail("john@example.com")
+                .name("Administrator")
+                .state("active")
+                .locked(true)
+                .avatarUrl("https://gravatar.com/avatar/1")
+                .avatarPath("/user/avatar/28/The-Big-Lebowski-400-400.png")
+                .customAttributes(List.of(CommonCatalogFixtures.customAttribute()))
+                .webUrl("https://gitlab.example.com/root")
+                .email("email")
+                .lastActivityOn(LocalDate.parse("2026-01-01"))
+                .membershipType("membership_type")
+                .removable(true)
+                .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .isLastOwner(true)
+                .lastLoginAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();
     }
 
@@ -99,6 +122,34 @@ public final class GroupsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabGroupCreateAiSettingsAttributes groupCreateAiSettingsAttributes() {
+        return GitLabGroupCreateAiSettingsAttributesBuilder.builder()
+                .duoAgentPlatformEnabled(true)
+                .duoProjectMemoryEnabled(true)
+                .duoWorkflowMcpEnabled(true)
+                .aiUsageDataCollectionEnabled(true)
+                .aiCatalogRestrictedToGroupHierarchy(true)
+                .webSearchEnabled(true)
+                .duoWorkflowFileAttachmentsEnabled(true)
+                .externalAgentAuditEventContentEnabled(true)
+                .foundationalAgentsDefaultEnabled(true)
+                .promptInjectionProtectionLevel(
+                        GitLabGroupCreateAiSettingsAttributesPromptInjectionProtectionLevel.NO_CHECKS)
+                .includeRecommendedAllowed(true)
+                .allowAllUnixSockets(true)
+                .allowProjectExtension(true)
+                .requireSandbox(true)
+                .autoModelRoutingEnabled(true)
+                .autoModeClassifierEnabled(true)
+                .minimumAccessLevelExecute(GitLabGroupCreateAiSettingsAttributesMinimumAccessLevelExecute.N_10)
+                .minimumAccessLevelExecuteAsync(
+                        GitLabGroupCreateAiSettingsAttributesMinimumAccessLevelExecuteAsync.N_30)
+                .minimumAccessLevelManage(GitLabGroupCreateAiSettingsAttributesMinimumAccessLevelManage.N_30)
+                .minimumAccessLevelEnableOnProjects(
+                        GitLabGroupCreateAiSettingsAttributesMinimumAccessLevelEnableOnProjects.N_30)
+                .build();
+    }
+
     public static GitLabGroupCreateApprovalRulePayload groupCreateApprovalRulePayload() {
         return GitLabGroupCreateApprovalRulePayloadBuilder.builder()
                 .name("name")
@@ -123,10 +174,92 @@ public final class GroupsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabGroupCreateDefaultBranchProtectionDefaults groupCreateDefaultBranchProtectionDefaults() {
+        return GitLabGroupCreateDefaultBranchProtectionDefaultsBuilder.builder()
+                .allowedToPush(List.of(groupCreateDefaultBranchProtectionDefaultsAllowedToPush()))
+                .allowForcePush(true)
+                .allowedToMerge(List.of(groupCreateDefaultBranchProtectionDefaultsAllowedToMerge()))
+                .codeOwnerApprovalRequired(true)
+                .developerCanInitialPush(true)
+                .build();
+    }
+
+    public static GitLabGroupCreateDefaultBranchProtectionDefaultsAllowedToMerge
+            groupCreateDefaultBranchProtectionDefaultsAllowedToMerge() {
+        return GitLabGroupCreateDefaultBranchProtectionDefaultsAllowedToMergeBuilder.builder()
+                .accessLevel(GitLabGroupCreateDefaultBranchProtectionDefaultsAllowedToMergeAccessLevel.DEVELOPER)
+                .build();
+    }
+
+    public static GitLabGroupCreateDefaultBranchProtectionDefaultsAllowedToPush
+            groupCreateDefaultBranchProtectionDefaultsAllowedToPush() {
+        return GitLabGroupCreateDefaultBranchProtectionDefaultsAllowedToPushBuilder.builder()
+                .accessLevel(GitLabGroupCreateDefaultBranchProtectionDefaultsAllowedToPushAccessLevel.DEVELOPER)
+                .build();
+    }
+
     public static GitLabGroupCreateDependencyListExportPayload groupCreateDependencyListExportPayload() {
         return GitLabGroupCreateDependencyListExportPayloadBuilder.builder()
                 .sendEmail(true)
                 .exportType(GitLabGroupCreateDependencyListExportType.JSON_ARRAY)
+                .build();
+    }
+
+    public static GitLabGroupCreateFoundationalAgentsStatuse groupCreateFoundationalAgentsStatuse() {
+        return GitLabGroupCreateFoundationalAgentsStatuseBuilder.builder()
+                .reference("reference")
+                .enabled(true)
+                .build();
+    }
+
+    public static GitLabGroupCreatePayload groupCreatePayload() {
+        return GitLabGroupCreatePayloadBuilder.builder()
+                .name("name")
+                .path("path")
+                .parentId(3_000_000_000L)
+                .organizationId(3_000_000_000L)
+                .description("description")
+                .visibility(GitLabGroupCreateVisibility.PRIVATE)
+                .shareWithGroupLock(true)
+                .requireTwoFactorAuthentication(true)
+                .twoFactorGracePeriod(1)
+                .projectCreationLevel(GitLabGroupCreateProjectCreationLevel.NOONE)
+                .autoDevopsEnabled(true)
+                .subgroupCreationLevel(GitLabGroupCreateSubgroupCreationLevel.OWNER)
+                .emailsDisabled(true)
+                .emailsEnabled(true)
+                .showDiffPreviewInEmail(true)
+                .mentionsDisabled(true)
+                .lfsEnabled(true)
+                .requestAccessEnabled(true)
+                .defaultBranch("main")
+                .defaultBranchProtection(GitLabGroupCreateDefaultBranchProtection.N_0)
+                .defaultBranchProtectionDefaults(groupCreateDefaultBranchProtectionDefaults())
+                .enabledGitAccessProtocol(GitLabGroupCreateEnabledGitAccessProtocol.SSH)
+                .crmEnabled(true)
+                .resourceAccessTokenNotifyInherited(true)
+                .lockResourceAccessTokenNotifyInherited(true)
+                .membershipLock(true)
+                .ldapCn("ldap_cn")
+                .ldapAccess(1)
+                .sharedRunnersMinutesLimit(1)
+                .extraSharedRunnersMinutesLimit(1)
+                .wikiAccessLevel(GitLabGroupCreateWikiAccessLevel.DISABLED)
+                .duoAvailability(GitLabGroupCreateDuoAvailability.ALWAYS_ON)
+                .duoRemoteFlowsAvailability(true)
+                .duoFoundationalFlowsAvailability(true)
+                .duoScheduledAutomationsAvailability(true)
+                .duoCodeSuggestionsAvailability(true)
+                .duoCustomAgentsAvailability(true)
+                .duoCustomFlowsAvailability(true)
+                .duoExternalAgentsAvailability(true)
+                .toolApprovalForSessionAvailability(GitLabGroupCreateToolApprovalForSessionAvailability.DEFAULT_ON)
+                .duoAutoModeAvailability(GitLabGroupCreateDuoAutoModeAvailability.DEFAULT_ON)
+                .amazonQAutoReviewEnabled(true)
+                .experimentFeaturesEnabled(true)
+                .modelPromptCacheEnabled(true)
+                .foundationalAgentsStatuses(List.of(groupCreateFoundationalAgentsStatuse()))
+                .aiSettingsAttributes(groupCreateAiSettingsAttributes())
                 .build();
     }
 
@@ -236,6 +369,14 @@ public final class GroupsCatalogFixtures {
                 .aiSettings(aiSettings())
                 .duoRemoteFlowsEnabled(true)
                 .lockDuoRemoteFlowsEnabled(true)
+                .aiGovernanceEnabled(true)
+                .lockAiGovernanceEnabled(true)
+                .aiGovernanceDapDashboardEnabled(true)
+                .lockAiGovernanceDapDashboardEnabled(true)
+                .aiGovernanceExternalAgentsDashboardEnabled(true)
+                .lockAiGovernanceExternalAgentsDashboardEnabled(true)
+                .aiGovernanceMcpAuditingEnabled(true)
+                .lockAiGovernanceMcpAuditingEnabled(true)
                 .membershipLock(true)
                 .ipRestrictionRanges("ip_restriction_ranges")
                 .allowedEmailDomainsList("allowed_email_domains_list")
@@ -582,6 +723,34 @@ public final class GroupsCatalogFixtures {
                 .build();
     }
 
+    public static GitLabGroupUpdateAiSettingsAttributes groupUpdateAiSettingsAttributes() {
+        return GitLabGroupUpdateAiSettingsAttributesBuilder.builder()
+                .duoAgentPlatformEnabled(true)
+                .duoProjectMemoryEnabled(true)
+                .duoWorkflowMcpEnabled(true)
+                .aiUsageDataCollectionEnabled(true)
+                .aiCatalogRestrictedToGroupHierarchy(true)
+                .webSearchEnabled(true)
+                .duoWorkflowFileAttachmentsEnabled(true)
+                .externalAgentAuditEventContentEnabled(true)
+                .foundationalAgentsDefaultEnabled(true)
+                .promptInjectionProtectionLevel(
+                        GitLabGroupUpdateAiSettingsAttributesPromptInjectionProtectionLevel.NO_CHECKS)
+                .includeRecommendedAllowed(true)
+                .allowAllUnixSockets(true)
+                .allowProjectExtension(true)
+                .requireSandbox(true)
+                .autoModelRoutingEnabled(true)
+                .autoModeClassifierEnabled(true)
+                .minimumAccessLevelExecute(GitLabGroupUpdateAiSettingsAttributesMinimumAccessLevelExecute.N_10)
+                .minimumAccessLevelExecuteAsync(
+                        GitLabGroupUpdateAiSettingsAttributesMinimumAccessLevelExecuteAsync.N_30)
+                .minimumAccessLevelManage(GitLabGroupUpdateAiSettingsAttributesMinimumAccessLevelManage.N_30)
+                .minimumAccessLevelEnableOnProjects(
+                        GitLabGroupUpdateAiSettingsAttributesMinimumAccessLevelEnableOnProjects.N_30)
+                .build();
+    }
+
     public static GitLabGroupUpdateApprovalRulePayload groupUpdateApprovalRulePayload() {
         return GitLabGroupUpdateApprovalRulePayloadBuilder.builder()
                 .name("name")
@@ -625,6 +794,148 @@ public final class GroupsCatalogFixtures {
                 .validTimeDurationSeconds(1)
                 .components(List.of("component"))
                 .architectures(List.of("architecture"))
+                .build();
+    }
+
+    public static GitLabGroupUpdateDefaultBranchProtectionDefaults groupUpdateDefaultBranchProtectionDefaults() {
+        return GitLabGroupUpdateDefaultBranchProtectionDefaultsBuilder.builder()
+                .allowedToPush(List.of(groupUpdateDefaultBranchProtectionDefaultsAllowedToPush()))
+                .allowForcePush(true)
+                .allowedToMerge(List.of(groupUpdateDefaultBranchProtectionDefaultsAllowedToMerge()))
+                .codeOwnerApprovalRequired(true)
+                .developerCanInitialPush(true)
+                .build();
+    }
+
+    public static GitLabGroupUpdateDefaultBranchProtectionDefaultsAllowedToMerge
+            groupUpdateDefaultBranchProtectionDefaultsAllowedToMerge() {
+        return GitLabGroupUpdateDefaultBranchProtectionDefaultsAllowedToMergeBuilder.builder()
+                .accessLevel(GitLabGroupUpdateDefaultBranchProtectionDefaultsAllowedToMergeAccessLevel.DEVELOPER)
+                .build();
+    }
+
+    public static GitLabGroupUpdateDefaultBranchProtectionDefaultsAllowedToPush
+            groupUpdateDefaultBranchProtectionDefaultsAllowedToPush() {
+        return GitLabGroupUpdateDefaultBranchProtectionDefaultsAllowedToPushBuilder.builder()
+                .accessLevel(GitLabGroupUpdateDefaultBranchProtectionDefaultsAllowedToPushAccessLevel.DEVELOPER)
+                .build();
+    }
+
+    public static GitLabGroupUpdateDuoNamespaceAccessRule groupUpdateDuoNamespaceAccessRule() {
+        return GitLabGroupUpdateDuoNamespaceAccessRuleBuilder.builder()
+                .throughNamespace(groupUpdateDuoNamespaceAccessRuleThroughNamespace())
+                .features(List.of("feature"))
+                .build();
+    }
+
+    public static GitLabGroupUpdateDuoNamespaceAccessRuleThroughNamespace
+            groupUpdateDuoNamespaceAccessRuleThroughNamespace() {
+        return GitLabGroupUpdateDuoNamespaceAccessRuleThroughNamespaceBuilder.builder()
+                .id(3_000_000_000L)
+                .name("name")
+                .fullPath("full_path")
+                .build();
+    }
+
+    public static GitLabGroupUpdateFoundationalAgentsStatuse groupUpdateFoundationalAgentsStatuse() {
+        return GitLabGroupUpdateFoundationalAgentsStatuseBuilder.builder()
+                .reference("reference")
+                .enabled(true)
+                .build();
+    }
+
+    public static GitLabGroupUpdatePayload groupUpdatePayload() {
+        return GitLabGroupUpdatePayloadBuilder.builder()
+                .name("name")
+                .path("path")
+                .sharedRunnersSetting(GitLabGroupUpdateSharedRunnersSetting.DISABLED_AND_UNOVERRIDABLE)
+                .description("description")
+                .visibility(GitLabGroupUpdateVisibility.PRIVATE)
+                .shareWithGroupLock(true)
+                .requireTwoFactorAuthentication(true)
+                .twoFactorGracePeriod(1)
+                .projectCreationLevel(GitLabGroupUpdateProjectCreationLevel.NOONE)
+                .autoDevopsEnabled(true)
+                .subgroupCreationLevel(GitLabGroupUpdateSubgroupCreationLevel.OWNER)
+                .emailsDisabled(true)
+                .emailsEnabled(true)
+                .showDiffPreviewInEmail(true)
+                .mentionsDisabled(true)
+                .lfsEnabled(true)
+                .requestAccessEnabled(true)
+                .defaultBranch("main")
+                .defaultBranchProtection(GitLabGroupUpdateDefaultBranchProtection.N_0)
+                .defaultBranchProtectionDefaults(groupUpdateDefaultBranchProtectionDefaults())
+                .enabledGitAccessProtocol(GitLabGroupUpdateEnabledGitAccessProtocol.SSH)
+                .crmEnabled(true)
+                .resourceAccessTokenNotifyInherited(true)
+                .lockResourceAccessTokenNotifyInherited(true)
+                .membershipLock(true)
+                .ldapCn("ldap_cn")
+                .ldapAccess(1)
+                .sharedRunnersMinutesLimit(1)
+                .extraSharedRunnersMinutesLimit(1)
+                .wikiAccessLevel(GitLabGroupUpdateWikiAccessLevel.DISABLED)
+                .duoAvailability(GitLabGroupUpdateDuoAvailability.ALWAYS_ON)
+                .duoRemoteFlowsAvailability(true)
+                .duoFoundationalFlowsAvailability(true)
+                .duoScheduledAutomationsAvailability(true)
+                .duoCodeSuggestionsAvailability(true)
+                .duoCustomAgentsAvailability(true)
+                .duoCustomFlowsAvailability(true)
+                .duoExternalAgentsAvailability(true)
+                .toolApprovalForSessionAvailability(GitLabGroupUpdateToolApprovalForSessionAvailability.DEFAULT_ON)
+                .duoAutoModeAvailability(GitLabGroupUpdateDuoAutoModeAvailability.DEFAULT_ON)
+                .amazonQAutoReviewEnabled(true)
+                .experimentFeaturesEnabled(true)
+                .modelPromptCacheEnabled(true)
+                .foundationalAgentsStatuses(List.of(groupUpdateFoundationalAgentsStatuse()))
+                .aiSettingsAttributes(groupUpdateAiSettingsAttributes())
+                .preventSharingGroupsOutsideHierarchy(true)
+                .stepUpAuthRequiredOauthProvider("step_up_auth_required_oauth_provider")
+                .lockMathRenderingLimitsEnabled(true)
+                .mathRenderingLimitsEnabled(true)
+                .requireShaForMerge(true)
+                .lockRequireShaForMerge(true)
+                .maxArtifactsSize(3_000_000_000L)
+                .fileTemplateProjectId(3_000_000_000L)
+                .preventForkingOutsideGroup(true)
+                .uniqueProjectDownloadLimit(1)
+                .uniqueProjectDownloadLimitIntervalInSeconds(1)
+                .uniqueProjectDownloadLimitAllowlist(List.of("unique_project_download_limit_allowlist"))
+                .uniqueProjectDownloadLimitAlertlist(List.of(3_000_000_000L))
+                .autoBanUserOnExcessiveProjectsDownload(true)
+                .ipRestrictionRanges("ip_restriction_ranges")
+                .allowedEmailDomainsList("allowed_email_domains_list")
+                .serviceAccessTokensExpirationEnforced(true)
+                .duoCoreFeaturesEnabled(true)
+                .duoFeaturesEnabled(true)
+                .lockDuoFeaturesEnabled(true)
+                .autoDuoCodeReviewEnabled(true)
+                .duoCodeReviewDecisionsEnabled(true)
+                .duoCodeReviewLevelAllowed(true)
+                .duoCodeReviewDefaultLevel(GitLabGroupUpdateDuoCodeReviewDefaultLevel.LITE)
+                .aiAuditEventsStorageEnabled(true)
+                .lockAiAuditEventsStorageEnabled(true)
+                .aiGovernanceEnabled(true)
+                .lockAiGovernanceEnabled(true)
+                .aiGovernanceDapDashboardEnabled(true)
+                .lockAiGovernanceDapDashboardEnabled(true)
+                .aiGovernanceExternalAgentsDashboardEnabled(true)
+                .lockAiGovernanceExternalAgentsDashboardEnabled(true)
+                .aiGovernanceMcpAuditingEnabled(true)
+                .lockAiGovernanceMcpAuditingEnabled(true)
+                .webBasedCommitSigningEnabled(true)
+                .onlyAllowMergeIfPipelineSucceeds(true)
+                .allowMergeOnSkippedPipeline(true)
+                .onlyAllowMergeIfAllDiscussionsAreResolved(true)
+                .enabledFoundationalFlows(List.of("enabled_foundational_flow"))
+                .duoTemplateProjectId(3_000_000_000L)
+                .allowPersonalSnippets(true)
+                .duoNamespaceAccessRules(List.of(groupUpdateDuoNamespaceAccessRule()))
+                .builtInProjectTemplatesEnabled(true)
+                .lockBuiltInProjectTemplatesEnabled(true)
+                .createCodeReviewFlowConsent(true)
                 .build();
     }
 

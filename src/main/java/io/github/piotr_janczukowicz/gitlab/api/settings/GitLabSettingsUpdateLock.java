@@ -5,7 +5,7 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabSettingsUpdateLock(
-        @Nullable String lockRequireShaForMerge,
+        @Nullable Boolean lockRequireShaForMerge,
         @Nullable Boolean lockDuoFeaturesEnabled,
         @Nullable Boolean lockDuoCustomAgentsEnabled,
         @Nullable Boolean lockDuoCustomFlowsEnabled,
@@ -14,7 +14,7 @@ public record GitLabSettingsUpdateLock(
         @Nullable Boolean lockDuoScheduledAutomationsEnabled,
         @Nullable Boolean lockDuoCodeSuggestionsEnabled,
         @Nullable Boolean lockBuiltInProjectTemplatesEnabled,
-        @Nullable String lockMembershipsToSaml,
+        @Nullable Boolean lockMembershipsToSaml,
         @Nullable String lockResourceAccessTokenNotifyInherited,
         @Nullable String lockMembershipsToLdap,
         @Nullable String lockModelPromptCacheEnabled,

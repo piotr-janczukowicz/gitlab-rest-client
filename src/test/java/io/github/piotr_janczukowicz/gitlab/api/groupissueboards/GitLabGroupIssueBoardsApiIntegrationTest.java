@@ -16,6 +16,7 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
@@ -33,6 +34,12 @@ class GitLabGroupIssueBoardsApiIntegrationTest {
     private static <R> R call(final IoFunction<GitLabGroupIssueBoardsApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
             return request.apply(new GitLabGroupIssueBoardsApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabGroupIssueBoardsApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabGroupIssueBoardsApi(GitLabCaller.of(client)));
         }
     }
 
@@ -169,15 +176,11 @@ class GitLabGroupIssueBoardsApiIntegrationTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabBoard.class, "board.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabBoard> result = call(api -> api.delete("group/sub/project", 3_000_000_000L));
+        run(api -> api.delete("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.board());
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000");
     }
@@ -185,24 +188,12 @@ class GitLabGroupIssueBoardsApiIntegrationTest {
     @Test
     void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabGroupIssueBoardsApi, Object> request =
-                api -> api.delete("group/sub/project", 3_000_000_000L);
+        final IoConsumer<GitLabGroupIssueBoardsApi> request = api -> api.delete("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000");
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabBoard> result = call(api -> api.delete("group/sub/project", 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000");
     }
 
     @Test
@@ -366,16 +357,14 @@ class GitLabGroupIssueBoardsApiIntegrationTest {
     }
 
     @Test
-    void deleteList_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+    void deleteList_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(
                 DELETE,
                 "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000/lists/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabList.class, "list.json")));
+                GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabList> result =
-                call(api -> api.deleteList("group/sub/project", 3_000_000_000L, 3_000_000_000L));
+        run(api -> api.deleteList("group/sub/project", 3_000_000_000L, 3_000_000_000L));
 
-        assertThat(result).contains(CommonCatalogFixtures.list());
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000/lists/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000/lists/3000000000");
     }
@@ -386,27 +375,12 @@ class GitLabGroupIssueBoardsApiIntegrationTest {
                 DELETE,
                 "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000/lists/3000000000",
                 GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabGroupIssueBoardsApi, Object> request =
+        final IoConsumer<GitLabGroupIssueBoardsApi> request =
                 api -> api.deleteList("group/sub/project", 3_000_000_000L, 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000/lists/3000000000");
-    }
-
-    @Test
-    void deleteList_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000/lists/3000000000",
-                GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabList> result =
-                call(api -> api.deleteList("group/sub/project", 3_000_000_000L, 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000/lists/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/boards/3000000000/lists/3000000000");
     }
 }

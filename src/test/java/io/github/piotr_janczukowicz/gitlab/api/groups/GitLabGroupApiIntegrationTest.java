@@ -18,7 +18,7 @@ import io.github.piotr_janczukowicz.gitlab.api.common.GitLabDependencyListExport
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroup;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabGroupRepositoryStorageMove;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabIdentityDetail;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabMember;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNamespaceTransferStatus;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNugetPackageMetadata;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNugetPackagesMetadata;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabNugetSearchResults;
@@ -622,15 +622,11 @@ class GitLabGroupApiIntegrationTest {
     }
 
     @Test
-    void deleteSaml_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/groups/group%2Fsub%2Fproject/saml/uid",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIdentityDetail.class, "identity-detail.json")));
+    void deleteSaml_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/saml/uid", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabIdentityDetail> result = call(api -> api.deleteSaml("group/sub/project", "uid"));
+        run(api -> api.deleteSaml("group/sub/project", "uid"));
 
-        assertThat(result).contains(CommonCatalogFixtures.identityDetail());
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/saml/uid");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/saml/uid");
     }
@@ -638,23 +634,12 @@ class GitLabGroupApiIntegrationTest {
     @Test
     void deleteSaml_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/saml/uid", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabGroupApi, Object> request = api -> api.deleteSaml("group/sub/project", "uid");
+        final IoConsumer<GitLabGroupApi> request = api -> api.deleteSaml("group/sub/project", "uid");
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/saml/uid");
-    }
-
-    @Test
-    void deleteSaml_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/saml/uid", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabIdentityDetail> result = call(api -> api.deleteSaml("group/sub/project", "uid"));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/saml/uid");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/saml/uid");
     }
 
     @Test
@@ -713,15 +698,11 @@ class GitLabGroupApiIntegrationTest {
     }
 
     @Test
-    void deleteScim_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/groups/group%2Fsub%2Fproject/scim/uid",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabIdentityDetail.class, "identity-detail.json")));
+    void deleteScim_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/scim/uid", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabIdentityDetail> result = call(api -> api.deleteScim("group/sub/project", "uid"));
+        run(api -> api.deleteScim("group/sub/project", "uid"));
 
-        assertThat(result).contains(CommonCatalogFixtures.identityDetail());
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/scim/uid");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/scim/uid");
     }
@@ -729,23 +710,12 @@ class GitLabGroupApiIntegrationTest {
     @Test
     void deleteScim_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/scim/uid", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabGroupApi, Object> request = api -> api.deleteScim("group/sub/project", "uid");
+        final IoConsumer<GitLabGroupApi> request = api -> api.deleteScim("group/sub/project", "uid");
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/scim/uid");
-    }
-
-    @Test
-    void deleteScim_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/scim/uid", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabIdentityDetail> result = call(api -> api.deleteScim("group/sub/project", "uid"));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/scim/uid");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/scim/uid");
     }
 
     @Test
@@ -1153,17 +1123,20 @@ class GitLabGroupApiIntegrationTest {
         HTTP.stub(
                 GET,
                 "/api/v4/groups/group%2Fsub%2Fproject/billable_members",
-                GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabMember.class, "member.json") + "]")
+                GitLabApiStubSupport.okJson(
+                                "[" + FileUtils.readString(GitLabBillableMember.class, "billable-member.json") + "]")
                         .header(
                                 "Link",
                                 "<" + base
                                         + "/api/v4/groups/group%2Fsub%2Fproject/billable_members?page=2>; rel=\"next\""),
-                GitLabApiStubSupport.okJson("[" + FileUtils.readString(GitLabMember.class, "member.json") + "]"));
+                GitLabApiStubSupport.okJson(
+                        "[" + FileUtils.readString(GitLabBillableMember.class, "billable-member.json") + "]"));
 
-        final List<GitLabMember> items =
+        final List<GitLabBillableMember> items =
                 call(api -> api.listBillableMembers("group/sub/project").all());
 
-        assertThat(items).containsExactly(CommonCatalogFixtures.member(), CommonCatalogFixtures.member());
+        assertThat(items)
+                .containsExactly(GroupsCatalogFixtures.billableMember(), GroupsCatalogFixtures.billableMember());
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/billable_members", 2);
     }
 
@@ -1585,15 +1558,11 @@ class GitLabGroupApiIntegrationTest {
     }
 
     @Test
-    void deleteCluster_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/groups/group%2Fsub%2Fproject/clusters/3000000000",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabClusterGroup.class, "cluster-group.json")));
+    void deleteCluster_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/clusters/3000000000", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabClusterGroup> result = call(api -> api.deleteCluster("group/sub/project", 3_000_000_000L));
+        run(api -> api.deleteCluster("group/sub/project", 3_000_000_000L));
 
-        assertThat(result).contains(GroupsCatalogFixtures.clusterGroup());
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/clusters/3000000000");
         HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/clusters/3000000000");
     }
@@ -1601,24 +1570,12 @@ class GitLabGroupApiIntegrationTest {
     @Test
     void deleteCluster_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/clusters/3000000000", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabGroupApi, Object> request =
-                api -> api.deleteCluster("group/sub/project", 3_000_000_000L);
+        final IoConsumer<GitLabGroupApi> request = api -> api.deleteCluster("group/sub/project", 3_000_000_000L);
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/clusters/3000000000");
-    }
-
-    @Test
-    void deleteCluster_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/clusters/3000000000", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabClusterGroup> result = call(api -> api.deleteCluster("group/sub/project", 3_000_000_000L));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/clusters/3000000000");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/groups/group%2Fsub%2Fproject/clusters/3000000000");
     }
 
     @Test
@@ -1664,6 +1621,10 @@ class GitLabGroupApiIntegrationTest {
         run(api -> api.getAvatar("group/sub/project", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/avatar");
+        HTTP.verifyAbsentBody(GET, "/api/v4/groups/group%2Fsub%2Fproject/avatar");
+        HTTP.verifyHeader(
+                GET, "/api/v4/groups/group%2Fsub%2Fproject/avatar", "Accept", "application/octet-stream, */*;q=0.1");
     }
 
     @Test
@@ -1751,17 +1712,44 @@ class GitLabGroupApiIntegrationTest {
         HTTP.stub(
                 POST,
                 "/api/v4/groups",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabGroup.class, "group.json")));
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
 
-        final GitLabGroup result = call(api ->
-                api.create(MultipartFormData.builder().text("field", "value").build()));
+        final GitLabGroupDetail result = call(api -> api.create(GroupsCatalogFixtures.groupCreatePayload()));
 
-        assertThat(result).isEqualTo(CommonCatalogFixtures.group());
+        assertThat(result).isEqualTo(GroupsCatalogFixtures.groupDetail());
         HTTP.verifyRequested(POST, "/api/v4/groups");
+        HTTP.verifyBody(POST, "/api/v4/groups", GitLabApiStubSupport.json(GroupsCatalogFixtures.groupCreatePayload()));
+        HTTP.verifyHeader(POST, "/api/v4/groups", "Content-Type", "application/json");
     }
 
     @Test
     void create_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/groups", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabGroupApi, Object> request =
+                api -> api.create(GroupsCatalogFixtures.groupCreatePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/groups");
+    }
+
+    @Test
+    void createWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                POST,
+                "/api/v4/groups",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
+
+        final GitLabGroupDetail result = call(api ->
+                api.create(MultipartFormData.builder().text("field", "value").build()));
+
+        assertThat(result).isEqualTo(GroupsCatalogFixtures.groupDetail());
+        HTTP.verifyRequested(POST, "/api/v4/groups");
+    }
+
+    @Test
+    void createWithForm_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/groups", GitLabApiStubSupport.notFound());
         final IoFunction<GitLabGroupApi, Object> request = api ->
                 api.create(MultipartFormData.builder().text("field", "value").build());
@@ -1806,6 +1794,37 @@ class GitLabGroupApiIntegrationTest {
                 "/api/v4/groups/group%2Fsub%2Fproject",
                 GitLabApiStubSupport.okJson(FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
 
+        final GitLabGroupDetail result =
+                call(api -> api.update("group/sub/project", GroupsCatalogFixtures.groupUpdatePayload()));
+
+        assertThat(result).isEqualTo(GroupsCatalogFixtures.groupDetail());
+        HTTP.verifyRequested(PUT, "/api/v4/groups/group%2Fsub%2Fproject");
+        HTTP.verifyBody(
+                PUT,
+                "/api/v4/groups/group%2Fsub%2Fproject",
+                GitLabApiStubSupport.json(GroupsCatalogFixtures.groupUpdatePayload()));
+        HTTP.verifyHeader(PUT, "/api/v4/groups/group%2Fsub%2Fproject", "Content-Type", "application/json");
+    }
+
+    @Test
+    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(PUT, "/api/v4/groups/group%2Fsub%2Fproject", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabGroupApi, Object> request =
+                api -> api.update("group/sub/project", GroupsCatalogFixtures.groupUpdatePayload());
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(PUT, "/api/v4/groups/group%2Fsub%2Fproject");
+    }
+
+    @Test
+    void updateWithForm_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                PUT,
+                "/api/v4/groups/group%2Fsub%2Fproject",
+                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabGroupDetail.class, "group-detail.json")));
+
         final GitLabGroupDetail result = call(api -> api.update(
                 "group/sub/project",
                 MultipartFormData.builder().text("field", "value").build()));
@@ -1815,7 +1834,7 @@ class GitLabGroupApiIntegrationTest {
     }
 
     @Test
-    void update_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void updateWithForm_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(PUT, "/api/v4/groups/group%2Fsub%2Fproject", GitLabApiStubSupport.notFound());
         final IoFunction<GitLabGroupApi, Object> request = api -> api.update(
                 "group/sub/project",
@@ -2109,6 +2128,32 @@ class GitLabGroupApiIntegrationTest {
 
         assertThat(items).containsExactly(CommonCatalogFixtures.group(), CommonCatalogFixtures.group());
         HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/transfer_locations", 2);
+    }
+
+    @Test
+    void getTransfer_shouldReturnTheResource_whenResponseIsOk() throws Exception {
+        HTTP.stub(
+                GET,
+                "/api/v4/groups/group%2Fsub%2Fproject/transfer",
+                GitLabApiStubSupport.okJson(
+                        FileUtils.readString(GitLabNamespaceTransferStatus.class, "namespace-transfer-status.json")));
+
+        final GitLabNamespaceTransferStatus result = call(api -> api.getTransfer("group/sub/project"));
+
+        assertThat(result).isEqualTo(CommonCatalogFixtures.namespaceTransferStatus());
+        HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/transfer");
+        HTTP.verifyAbsentBody(GET, "/api/v4/groups/group%2Fsub%2Fproject/transfer");
+    }
+
+    @Test
+    void getTransfer_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(GET, "/api/v4/groups/group%2Fsub%2Fproject/transfer", GitLabApiStubSupport.notFound());
+        final IoFunction<GitLabGroupApi, Object> request = api -> api.getTransfer("group/sub/project");
+
+        final Throwable thrown = catchThrowable(() -> call(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(GET, "/api/v4/groups/group%2Fsub%2Fproject/transfer");
     }
 
     @Test

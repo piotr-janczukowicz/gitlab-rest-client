@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record GitLabInstanceRunnersVerifyPayload(
-        String token, @Nullable String systemId) {
+        String token, @Nullable String systemId, @Nullable GitLabInstanceRunnersVerifyInfo info) {
     public GitLabInstanceRunnersVerifyPayload {
         requireNonNull(token, "token");
     }
@@ -19,6 +19,6 @@ public record GitLabInstanceRunnersVerifyPayload(
      */
     @Override
     public String toString() {
-        return "GitLabInstanceRunnersVerifyPayload[token=<redacted>, systemId=" + systemId + "]";
+        return "GitLabInstanceRunnersVerifyPayload[token=<redacted>, systemId=" + systemId + ", info=" + info + "]";
     }
 }

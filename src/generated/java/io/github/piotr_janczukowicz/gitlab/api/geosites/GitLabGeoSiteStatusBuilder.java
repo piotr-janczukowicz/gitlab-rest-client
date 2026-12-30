@@ -34,6 +34,7 @@ public final class GitLabGeoSiteStatusBuilder {
     private GitLabGeoSiteStatusUser user;
     private GitLabGeoSiteStatusVulnerability vulnerability;
     private GitLabGeoSiteStatusAi ai;
+    private GitLabGeoSiteStatusDuo duo;
     private GitLabGeoSiteStatusOther other;
 
     private GitLabGeoSiteStatusBuilder() {}
@@ -73,6 +74,7 @@ public final class GitLabGeoSiteStatusBuilder {
                 .user(from.user())
                 .vulnerability(from.vulnerability())
                 .ai(from.ai())
+                .duo(from.duo())
                 .other(from.other());
     }
 
@@ -221,12 +223,17 @@ public final class GitLabGeoSiteStatusBuilder {
         return this;
     }
 
+    public GitLabGeoSiteStatusBuilder duo(final GitLabGeoSiteStatusDuo duo) {
+        this.duo = duo;
+        return this;
+    }
+
     public GitLabGeoSiteStatusBuilder other(final GitLabGeoSiteStatusOther other) {
         this.other = other;
         return this;
     }
 
     public GitLabGeoSiteStatus build() {
-        return new GitLabGeoSiteStatus(container, abuse, achievement, alert, appearance, bulk, ci, dependency, design, group, importValue, issuable, job, lfs, merge, organization, packageValue, packages, pages, personal, pipeline, project, snippet, supply, terraform, uploads, user, vulnerability, ai, other);
+        return new GitLabGeoSiteStatus(container, abuse, achievement, alert, appearance, bulk, ci, dependency, design, group, importValue, issuable, job, lfs, merge, organization, packageValue, packages, pages, personal, pipeline, project, snippet, supply, terraform, uploads, user, vulnerability, ai, duo, other);
     }
 }

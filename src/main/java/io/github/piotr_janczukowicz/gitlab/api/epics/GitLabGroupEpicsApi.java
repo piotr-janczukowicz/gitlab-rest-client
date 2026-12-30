@@ -6,7 +6,7 @@ import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabAwardEmoji;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEpic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabEpicIssue;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpic;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabRelatedEpicLink;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabTodo;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
@@ -40,14 +40,14 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
     private static final PathTemplate LIST_AWARD_EMOJI = PathTemplate.of("/groups/{id}/epics/{epic_iid}/award_emoji");
     private static final PathTemplate GET_AWARD_EMOJI =
             PathTemplate.of("/groups/{id}/epics/{epic_iid}/award_emoji/{award_id}");
-    private static final JsonType<List<GitLabRelatedEpic>> RELATED_EPIC_LIST_TYPE =
-            JsonTypes.listOf(GitLabRelatedEpic.class);
+    private static final JsonType<List<GitLabRelatedEpicLink>> RELATED_EPIC_LINK_LIST_TYPE =
+            JsonTypes.listOf(GitLabRelatedEpicLink.class);
     private static final JsonType<List<GitLabEpic>> EPIC_LIST_TYPE = JsonTypes.listOf(GitLabEpic.class);
     private static final JsonType<List<GitLabEpicIssue>> EPIC_ISSUE_LIST_TYPE = JsonTypes.listOf(GitLabEpicIssue.class);
     private static final JsonType<List<GitLabAwardEmoji>> AWARD_EMOJI_LIST_TYPE =
             JsonTypes.listOf(GitLabAwardEmoji.class);
-    private static final GitLabListSpec<GitLabRelatedEpic> RELATED_EPIC_SPEC =
-            GitLabListSpec.pages(RELATED_EPIC_LIST_TYPE);
+    private static final GitLabListSpec<GitLabRelatedEpicLink> RELATED_EPIC_LINK_SPEC =
+            GitLabListSpec.pages(RELATED_EPIC_LINK_LIST_TYPE);
     private static final GitLabListSpec<GitLabEpic> EPIC_SPEC = GitLabListSpec.pages(EPIC_LIST_TYPE);
     private static final GitLabListSpec<GitLabEpicIssue> EPIC_ISSUE_SPEC = GitLabListSpec.pages(EPIC_ISSUE_LIST_TYPE);
     private static final GitLabListSpec<GitLabAwardEmoji> AWARD_EMOJI_SPEC =
@@ -68,7 +68,7 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public GitLabPage<GitLabRelatedEpic> listRelatedEpicLinks(final String id) throws IOException {
+    public GitLabPage<GitLabRelatedEpicLink> listRelatedEpicLinks(final String id) throws IOException {
         return listRelatedEpicLinks(id, GitLabGroupEpicsListRelatedEpicLinksFilter.empty(), GitLabPageRequest.byPage());
     }
 
@@ -85,7 +85,7 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public GitLabPage<GitLabRelatedEpic> listRelatedEpicLinks(final String id, final GitLabPageRequest request)
+    public GitLabPage<GitLabRelatedEpicLink> listRelatedEpicLinks(final String id, final GitLabPageRequest request)
             throws IOException {
         return listRelatedEpicLinks(id, GitLabGroupEpicsListRelatedEpicLinksFilter.empty(), request);
     }
@@ -103,7 +103,7 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public GitLabPage<GitLabRelatedEpic> listRelatedEpicLinks(
+    public GitLabPage<GitLabRelatedEpicLink> listRelatedEpicLinks(
             final String id, final GitLabGroupEpicsListRelatedEpicLinksFilter filter) throws IOException {
         return listRelatedEpicLinks(id, filter, GitLabPageRequest.byPage());
     }
@@ -122,14 +122,14 @@ public final class GitLabGroupEpicsApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public GitLabPage<GitLabRelatedEpic> listRelatedEpicLinks(
+    public GitLabPage<GitLabRelatedEpicLink> listRelatedEpicLinks(
             final String id, final GitLabGroupEpicsListRelatedEpicLinksFilter filter, final GitLabPageRequest request)
             throws IOException {
         requireTier(GitLabTier.PREMIUM, "getApiV4GroupsIdRelatedEpicLinks");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        return list(LIST_RELATED_EPIC_LINKS, filter.toQueryParameters(), request, RELATED_EPIC_SPEC, id);
+        return list(LIST_RELATED_EPIC_LINKS, filter.toQueryParameters(), request, RELATED_EPIC_LINK_SPEC, id);
     }
 
     /**

@@ -13,8 +13,10 @@ import java.io.OutputStream;
 import java.nio.file.Path;
 
 public final class GitLabProjectCargoPackagesApi extends GitLabResourceApi {
+    private static final String PARAM_ACCEPT = "Accept";
     private static final String PARAM_ID = "id";
     private static final String PARAM_PACKAGENAME = "packageName";
+    private static final String ACCEPT_TEXT_PLAIN = "text/plain, */*;q=0.1";
     private static final PathTemplate CALL_CONFIG_JSON = PathTemplate.of("/projects/{id}/packages/cargo/config.json");
     private static final PathTemplate GET_V1 = PathTemplate.of("/projects/{id}/packages/cargo/1/{package_name}");
     private static final PathTemplate GET_V2 = PathTemplate.of("/projects/{id}/packages/cargo/2/{package_name}");
@@ -57,7 +59,7 @@ public final class GitLabProjectCargoPackagesApi extends GitLabResourceApi {
     public String getV1(final String id, final String packageName) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(packageName, PARAM_PACKAGENAME);
-        return fetchText(get(GET_V1, id, packageName));
+        return fetchText(get(GET_V1, id, packageName).withHeader(PARAM_ACCEPT, ACCEPT_TEXT_PLAIN));
     }
 
     /**
@@ -73,7 +75,7 @@ public final class GitLabProjectCargoPackagesApi extends GitLabResourceApi {
     public String getV2(final String id, final String packageName) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(packageName, PARAM_PACKAGENAME);
-        return fetchText(get(GET_V2, id, packageName));
+        return fetchText(get(GET_V2, id, packageName).withHeader(PARAM_ACCEPT, ACCEPT_TEXT_PLAIN));
     }
 
     /**
@@ -91,7 +93,7 @@ public final class GitLabProjectCargoPackagesApi extends GitLabResourceApi {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(firstChar, "firstChar");
         requireNotBlank(packageName, PARAM_PACKAGENAME);
-        return fetchText(get(GET_V3, id, firstChar, packageName));
+        return fetchText(get(GET_V3, id, firstChar, packageName).withHeader(PARAM_ACCEPT, ACCEPT_TEXT_PLAIN));
     }
 
     /**
@@ -112,7 +114,7 @@ public final class GitLabProjectCargoPackagesApi extends GitLabResourceApi {
         requireNotBlank(prefix1, "prefix1");
         requireNotBlank(prefix2, "prefix2");
         requireNotBlank(packageName, PARAM_PACKAGENAME);
-        return fetchText(get(GET, id, prefix1, prefix2, packageName));
+        return fetchText(get(GET, id, prefix1, prefix2, packageName).withHeader(PARAM_ACCEPT, ACCEPT_TEXT_PLAIN));
     }
 
     /**
@@ -135,7 +137,10 @@ public final class GitLabProjectCargoPackagesApi extends GitLabResourceApi {
         requireNotBlank(packageName, PARAM_PACKAGENAME);
         requireNotBlank(packageVersion, "packageVersion");
         requireNonNull(out, "out");
-        return caller.download(get(GET_DOWNLOAD, id, packageName, packageVersion), out);
+        return caller.download(
+                get(GET_DOWNLOAD, id, packageName, packageVersion)
+                        .withHeader(PARAM_ACCEPT, "application/octet-stream, */*;q=0.1"),
+                out);
     }
 
     /**
@@ -157,7 +162,10 @@ public final class GitLabProjectCargoPackagesApi extends GitLabResourceApi {
         requireNotBlank(packageName, PARAM_PACKAGENAME);
         requireNotBlank(packageVersion, "packageVersion");
         requireNonNull(target, "target");
-        return caller.download(get(GET_DOWNLOAD, id, packageName, packageVersion), target);
+        return caller.download(
+                get(GET_DOWNLOAD, id, packageName, packageVersion)
+                        .withHeader(PARAM_ACCEPT, "application/octet-stream, */*;q=0.1"),
+                target);
     }
 
     /**

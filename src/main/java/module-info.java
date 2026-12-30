@@ -56,6 +56,7 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
     exports io.github.piotr_janczukowicz.gitlab.api.dockerfiletemplates;
     exports io.github.piotr_janczukowicz.gitlab.api.draftnotes;
     exports io.github.piotr_janczukowicz.gitlab.api.emojireactions;
+    exports io.github.piotr_janczukowicz.gitlab.api.encryptionkeyrotations;
     exports io.github.piotr_janczukowicz.gitlab.api.environments;
     exports io.github.piotr_janczukowicz.gitlab.api.epicissues;
     exports io.github.piotr_janczukowicz.gitlab.api.epiclinks;
@@ -374,6 +375,9 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
             tools.jackson.databind,
             common.util;
     opens io.github.piotr_janczukowicz.gitlab.api.emojireactions to
+            tools.jackson.databind,
+            common.util;
+    opens io.github.piotr_janczukowicz.gitlab.api.encryptionkeyrotations to
             tools.jackson.databind,
             common.util;
     opens io.github.piotr_janczukowicz.gitlab.api.environments to
@@ -776,9 +780,6 @@ module io.github.piotr_janczukowicz.gitlabrestclient {
             tools.jackson.databind,
             common.util;
     opens io.github.piotr_janczukowicz.gitlab.api.resourceiterationevents to
-            tools.jackson.databind,
-            common.util;
-    opens io.github.piotr_janczukowicz.gitlab.api.resourcelabelevents to
             tools.jackson.databind,
             common.util;
     opens io.github.piotr_janczukowicz.gitlab.api.resourcemilestoneevents to

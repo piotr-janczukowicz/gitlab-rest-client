@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import io.github.piotr_janczukowicz.gitlab.api.common.CommonCatalogFixtures;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCluster;
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabClusterProject;
 import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundException;
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiTestClients;
 import io.github.piotr_janczukowicz.http.HttpRequest;
@@ -77,14 +78,14 @@ class GitLabInstanceClustersApiTest {
     @Test
     void update_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabCluster.class, "cluster.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabClusterProject.class, "cluster-project.json")));
 
-        final GitLabCluster result =
+        final GitLabClusterProject result =
                 api().update(3_000_000_000L, InstanceClustersCatalogFixtures.instanceClustersUpdatePayload());
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.cluster());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.clusterProject());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/admin/clusters/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).contains("\"name\":");
             softly.assertThat(request.headers().get("Content-Type")).contains("application/json");
@@ -114,13 +115,13 @@ class GitLabInstanceClustersApiTest {
     @Test
     void updateWithoutBody_shouldReturnTheResource_whenResponseIsOk() throws Exception {
         when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabCluster.class, "cluster.json")));
+                .thenReturn(response(200, FileUtils.readString(GitLabClusterProject.class, "cluster-project.json")));
 
-        final GitLabCluster result = api().update(3_000_000_000L);
+        final GitLabClusterProject result = api().update(3_000_000_000L);
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
         assertSoftly(softly -> {
-            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.cluster());
+            softly.assertThat(result).isEqualTo(CommonCatalogFixtures.clusterProject());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("PUT /api/v4/admin/clusters/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
@@ -136,15 +137,13 @@ class GitLabInstanceClustersApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabCluster.class, "cluster.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabCluster> result = api().delete(3_000_000_000L);
+        api().delete(3_000_000_000L);
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.cluster());
             softly.assertThat(GitLabApiTestClients.line(request)).isEqualTo("DELETE /api/v4/admin/clusters/3000000000");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
         });
@@ -157,15 +156,6 @@ class GitLabInstanceClustersApiTest {
         final Throwable thrown = catchThrowable(() -> api().delete(3_000_000_000L));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabCluster> result = api().delete(3_000_000_000L);
-
-        assertThat(result).isEmpty();
     }
 
     @Test

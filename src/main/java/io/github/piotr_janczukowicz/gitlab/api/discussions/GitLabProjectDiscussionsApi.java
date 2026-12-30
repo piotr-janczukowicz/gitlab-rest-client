@@ -547,18 +547,15 @@ public final class GitLabProjectDiscussionsApi extends GitLabResourceApi {
      * @param noteableId the noteable id
      * @param discussionId the discussion id
      * @param noteId the note id
-     * @return the resource, or empty when GitLab answers with no body
      * @throws IllegalArgumentException if {@code id}, {@code noteableId} or {@code discussionId} is blank
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public Optional<GitLabNote> deleteRepositoryCommitsDiscussionsNote(
+    public void deleteRepositoryCommitsDiscussionsNote(
             final String id, final String noteableId, final String discussionId, final long noteId) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNotBlank(noteableId, PARAM_NOTEABLEID);
         requireNotBlank(discussionId, PARAM_DISCUSSIONID);
-        return caller.fetchOptional(
-                delete(GET_REPOSITORY_COMMITS_DISCUSSIONS_NOTE, id, noteableId, discussionId, noteId),
-                GitLabNote.class);
+        caller.send(delete(GET_REPOSITORY_COMMITS_DISCUSSIONS_NOTE, id, noteableId, discussionId, noteId));
     }
 }

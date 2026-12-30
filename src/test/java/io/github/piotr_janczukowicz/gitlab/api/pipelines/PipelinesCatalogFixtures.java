@@ -13,35 +13,19 @@ public final class PipelinesCatalogFixtures {
         throw new UnsupportedOperationException("Utility class");
     }
 
-    public static GitLabCiBridge ciBridge() {
-        return GitLabCiBridgeBuilder.builder()
+    public static GitLabCiPipelineBasicWithMetadata ciPipelineBasicWithMetadata() {
+        return GitLabCiPipelineBasicWithMetadataBuilder.builder()
                 .id(3_000_000_000L)
-                .status("waiting_for_resource")
-                .stage("deploy")
-                .name("deploy_to_production")
-                .ref("main")
-                .tag(true)
-                .coverage(1.5)
-                .allowFailure(true)
+                .iid(3_000_000_000L)
+                .projectId(3_000_000_000L)
+                .sha("0ec9e58fdfca6cdd6652c083c9edb53abc0bad52")
+                .ref("feature-branch")
+                .status("success")
+                .source("push")
                 .createdAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .finishedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .erasedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                .duration(1.5)
-                .queuedDuration(1.5)
-                .user(CommonCatalogFixtures.user())
-                .commit(CommonCatalogFixtures.commit())
-                .pipeline(CommonCatalogFixtures.ciPipelineBasic())
-                .failureReason("script_failure")
-                .webUrl("https://example.com/foo/bar/-/jobs/1")
-                .project(ciBridgeProject())
-                .downstreamPipeline(CommonCatalogFixtures.ciPipelineBasic())
-                .build();
-    }
-
-    public static GitLabCiBridgeProject ciBridgeProject() {
-        return GitLabCiBridgeProjectBuilder.builder()
-                .ciJobTokenScopeEnabled(true)
+                .updatedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                .webUrl("https://gitlab.example.com/gitlab-org/gitlab-foss/-/pipelines/61")
+                .name("Build pipeline")
                 .build();
     }
 

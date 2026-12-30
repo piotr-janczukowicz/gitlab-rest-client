@@ -1,0 +1,12 @@
+{
+  "id": 3000000000,
+  "iid": 3000000000,
+  "title": "Linked epic",
+  "group_id": 3000000000,
+  "parent_id": 3000000000,
+  "has_children": true,
+  "has_issues": true,
+  "reference": "&1",
+  "url": "https://gitlab.example.com/groups/gitlab-org/-/epics/1",
+  "relation_url": "https://gitlab.example.com/groups/gitlab-org/-/epics/1/links/1"
+}

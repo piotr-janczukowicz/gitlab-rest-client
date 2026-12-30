@@ -50,6 +50,7 @@ import io.github.piotr_janczukowicz.gitlab.api.discussions.GitLabDiscussionsApi;
 import io.github.piotr_janczukowicz.gitlab.api.dockerfiletemplates.GitLabDockerfileTemplatesApi;
 import io.github.piotr_janczukowicz.gitlab.api.draftnotes.GitLabProjectDraftNotesApi;
 import io.github.piotr_janczukowicz.gitlab.api.emojireactions.GitLabProjectEmojiReactionsApi;
+import io.github.piotr_janczukowicz.gitlab.api.encryptionkeyrotations.GitLabEncryptionKeyRotationsApi;
 import io.github.piotr_janczukowicz.gitlab.api.environments.GitLabProjectEnvironmentsApi;
 import io.github.piotr_janczukowicz.gitlab.api.epicissues.GitLabGroupEpicIssuesApi;
 import io.github.piotr_janczukowicz.gitlab.api.epiclinks.GitLabGroupEpicLinksApi;
@@ -290,6 +291,7 @@ public final class GitLab {
     private final LazyValue<GitLabDockerfileTemplatesApi> dockerfileTemplates;
     private final LazyValue<GitLabProjectDraftNotesApi> draftNotes;
     private final LazyValue<GitLabProjectEmojiReactionsApi> emojiReactions;
+    private final LazyValue<GitLabEncryptionKeyRotationsApi> encryptionKeyRotations;
     private final LazyValue<GitLabProjectEnvironmentsApi> environments;
     private final LazyValue<GitLabGroupEpicIssuesApi> epicIssues;
     private final LazyValue<GitLabGroupEpicLinksApi> epicLinks;
@@ -530,6 +532,7 @@ public final class GitLab {
         this.dockerfileTemplates = new LazyValue<>(() -> new GitLabDockerfileTemplatesApi(caller));
         this.draftNotes = new LazyValue<>(() -> new GitLabProjectDraftNotesApi(caller));
         this.emojiReactions = new LazyValue<>(() -> new GitLabProjectEmojiReactionsApi(caller));
+        this.encryptionKeyRotations = new LazyValue<>(() -> new GitLabEncryptionKeyRotationsApi(caller));
         this.environments = new LazyValue<>(() -> new GitLabProjectEnvironmentsApi(caller));
         this.epicIssues = new LazyValue<>(() -> new GitLabGroupEpicIssuesApi(caller));
         this.epicLinks = new LazyValue<>(() -> new GitLabGroupEpicLinksApi(caller));
@@ -914,6 +917,10 @@ public final class GitLab {
 
     public GitLabProjectEmojiReactionsApi emojiReactions() {
         return emojiReactions.get();
+    }
+
+    public GitLabEncryptionKeyRotationsApi encryptionKeyRotations() {
+        return encryptionKeyRotations.get();
     }
 
     public GitLabProjectEnvironmentsApi environments() {

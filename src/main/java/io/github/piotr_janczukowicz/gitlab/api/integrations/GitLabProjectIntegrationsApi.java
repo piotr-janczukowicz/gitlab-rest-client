@@ -231,11 +231,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic appleAppStoreService(
+    public GitLabIntegration appleAppStoreService(
             final String id, final GitLabProjectIntegrationsAppleAppStoreServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(APPLE_APP_STORE_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(APPLE_APP_STORE_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -249,11 +249,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic asanaService(
-            final String id, final GitLabProjectIntegrationsAsanaServicePayload payload) throws IOException {
+    public GitLabIntegration asanaService(final String id, final GitLabProjectIntegrationsAsanaServicePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(ASANA_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(ASANA_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -267,11 +267,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic assemblaService(
+    public GitLabIntegration assemblaService(
             final String id, final GitLabProjectIntegrationsAssemblaServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(ASSEMBLA_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(ASSEMBLA_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -285,11 +285,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic bambooService(
-            final String id, final GitLabProjectIntegrationsBambooServicePayload payload) throws IOException {
+    public GitLabIntegration bambooService(final String id, final GitLabProjectIntegrationsBambooServicePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(BAMBOO_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(BAMBOO_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -303,11 +303,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic bugzillaService(
+    public GitLabIntegration bugzillaService(
             final String id, final GitLabProjectIntegrationsBugzillaServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(BUGZILLA_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(BUGZILLA_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -321,11 +321,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic buildkiteService(
+    public GitLabIntegration buildkiteService(
             final String id, final GitLabProjectIntegrationsBuildkiteServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(BUILDKITE_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(BUILDKITE_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -339,11 +339,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic campfireService(
+    public GitLabIntegration campfireService(
             final String id, final GitLabProjectIntegrationsCampfireServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(CAMPFIRE_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(CAMPFIRE_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -357,11 +357,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic confluenceService(
+    public GitLabIntegration confluenceService(
             final String id, final GitLabProjectIntegrationsConfluenceServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(CONFLUENCE_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(CONFLUENCE_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -375,12 +375,12 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic customIssueTrackerService(
+    public GitLabIntegration customIssueTrackerService(
             final String id, final GitLabProjectIntegrationsCustomIssueTrackerServicePayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(CUSTOM_ISSUE_TRACKER_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(CUSTOM_ISSUE_TRACKER_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -394,11 +394,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic datadogService(
+    public GitLabIntegration datadogService(
             final String id, final GitLabProjectIntegrationsDatadogServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(DATADOG_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(DATADOG_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -412,11 +412,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic diffblueCoverService(
+    public GitLabIntegration diffblueCoverService(
             final String id, final GitLabProjectIntegrationsDiffblueCoverServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(DIFFBLUE_COVER_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(DIFFBLUE_COVER_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -430,11 +430,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic discordService(
+    public GitLabIntegration discordService(
             final String id, final GitLabProjectIntegrationsDiscordServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(DISCORD_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(DISCORD_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -448,11 +448,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic droneCiService(
+    public GitLabIntegration droneCiService(
             final String id, final GitLabProjectIntegrationsDroneCiServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(DRONE_CI_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(DRONE_CI_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -466,11 +466,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic emailsOnPushService(
+    public GitLabIntegration emailsOnPushService(
             final String id, final GitLabProjectIntegrationsEmailsOnPushServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(EMAILS_ON_PUSH_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(EMAILS_ON_PUSH_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -484,11 +484,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic externalWikiService(
+    public GitLabIntegration externalWikiService(
             final String id, final GitLabProjectIntegrationsExternalWikiServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(EXTERNAL_WIKI_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(EXTERNAL_WIKI_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -502,13 +502,12 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic gitlabSlackApplicationService(
+    public GitLabIntegration gitlabSlackApplicationService(
             final String id, final GitLabProjectIntegrationsGitlabSlackApplicationServicePayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(
-                caller.json(put(GITLAB_SLACK_APPLICATION_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(GITLAB_SLACK_APPLICATION_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -520,9 +519,9 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic gitlabSlackApplicationService(final String id) throws IOException {
+    public GitLabIntegration gitlabSlackApplicationService(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(put(GITLAB_SLACK_APPLICATION_SERVICE, id), GitLabIntegrationBasic.class);
+        return caller.fetch(put(GITLAB_SLACK_APPLICATION_SERVICE, id), GitLabIntegration.class);
     }
 
     /**
@@ -536,11 +535,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic googlePlayService(
+    public GitLabIntegration googlePlayService(
             final String id, final GitLabProjectIntegrationsGooglePlayServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(GOOGLE_PLAY_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(GOOGLE_PLAY_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -554,11 +553,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic hangoutsChatService(
+    public GitLabIntegration hangoutsChatService(
             final String id, final GitLabProjectIntegrationsHangoutsChatServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(HANGOUTS_CHAT_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(HANGOUTS_CHAT_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -572,11 +571,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic harborService(
-            final String id, final GitLabProjectIntegrationsHarborServicePayload payload) throws IOException {
+    public GitLabIntegration harborService(final String id, final GitLabProjectIntegrationsHarborServicePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(HARBOR_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(HARBOR_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -590,11 +589,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic irkerService(
-            final String id, final GitLabProjectIntegrationsIrkerServicePayload payload) throws IOException {
+    public GitLabIntegration irkerService(final String id, final GitLabProjectIntegrationsIrkerServicePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(IRKER_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(IRKER_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -608,11 +607,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic jenkinsService(
+    public GitLabIntegration jenkinsService(
             final String id, final GitLabProjectIntegrationsJenkinsServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(JENKINS_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(JENKINS_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -626,11 +625,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic jiraService(
-            final String id, final GitLabProjectIntegrationsJiraServicePayload payload) throws IOException {
+    public GitLabIntegration jiraService(final String id, final GitLabProjectIntegrationsJiraServicePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(JIRA_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(JIRA_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -644,11 +643,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic jiraCloudAppService(
+    public GitLabIntegration jiraCloudAppService(
             final String id, final GitLabProjectIntegrationsJiraCloudAppServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(JIRA_CLOUD_APP_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(JIRA_CLOUD_APP_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -660,9 +659,9 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic jiraCloudAppService(final String id) throws IOException {
+    public GitLabIntegration jiraCloudAppService(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(put(JIRA_CLOUD_APP_SERVICE, id), GitLabIntegrationBasic.class);
+        return caller.fetch(put(JIRA_CLOUD_APP_SERVICE, id), GitLabIntegration.class);
     }
 
     /**
@@ -676,11 +675,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic linearService(
-            final String id, final GitLabProjectIntegrationsLinearServicePayload payload) throws IOException {
+    public GitLabIntegration linearService(final String id, final GitLabProjectIntegrationsLinearServicePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(LINEAR_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(LINEAR_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -694,11 +693,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic matrixService(
-            final String id, final GitLabProjectIntegrationsMatrixServicePayload payload) throws IOException {
+    public GitLabIntegration matrixService(final String id, final GitLabProjectIntegrationsMatrixServicePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(MATRIX_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MATRIX_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -712,13 +711,12 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic mattermostSlashCommandsService(
+    public GitLabIntegration mattermostSlashCommandsService(
             final String id, final GitLabProjectIntegrationsMattermostSlashCommandsServicePayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(
-                caller.json(put(MATTERMOST_SLASH_COMMANDS_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MATTERMOST_SLASH_COMMANDS_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -732,11 +730,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic packagistService(
+    public GitLabIntegration packagistService(
             final String id, final GitLabProjectIntegrationsPackagistServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(PACKAGIST_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(PACKAGIST_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -750,11 +748,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic phorgeService(
-            final String id, final GitLabProjectIntegrationsPhorgeServicePayload payload) throws IOException {
+    public GitLabIntegration phorgeService(final String id, final GitLabProjectIntegrationsPhorgeServicePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(PHORGE_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(PHORGE_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -768,11 +766,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic pipelinesEmailService(
+    public GitLabIntegration pipelinesEmailService(
             final String id, final GitLabProjectIntegrationsPipelinesEmailServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(PIPELINES_EMAIL_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(PIPELINES_EMAIL_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -786,11 +784,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic pivotaltrackerService(
+    public GitLabIntegration pivotaltrackerService(
             final String id, final GitLabProjectIntegrationsPivotaltrackerServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(PIVOTALTRACKER_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(PIVOTALTRACKER_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -804,11 +802,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic pumbleService(
-            final String id, final GitLabProjectIntegrationsPumbleServicePayload payload) throws IOException {
+    public GitLabIntegration pumbleService(final String id, final GitLabProjectIntegrationsPumbleServicePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(PUMBLE_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(PUMBLE_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -822,11 +820,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic pushoverService(
+    public GitLabIntegration pushoverService(
             final String id, final GitLabProjectIntegrationsPushoverServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(PUSHOVER_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(PUSHOVER_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -840,11 +838,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic redmineService(
+    public GitLabIntegration redmineService(
             final String id, final GitLabProjectIntegrationsRedmineServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(REDMINE_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(REDMINE_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -858,11 +856,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic ewmService(final String id, final GitLabProjectIntegrationsEwmServicePayload payload)
+    public GitLabIntegration ewmService(final String id, final GitLabProjectIntegrationsEwmServicePayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(EWM_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(EWM_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -876,11 +874,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic youtrackService(
+    public GitLabIntegration youtrackService(
             final String id, final GitLabProjectIntegrationsYoutrackServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(YOUTRACK_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(YOUTRACK_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -894,11 +892,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic clickupService(
+    public GitLabIntegration clickupService(
             final String id, final GitLabProjectIntegrationsClickupServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(CLICKUP_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(CLICKUP_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -912,11 +910,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic slackService(
-            final String id, final GitLabProjectIntegrationsSlackServicePayload payload) throws IOException {
+    public GitLabIntegration slackService(final String id, final GitLabProjectIntegrationsSlackServicePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(SLACK_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(SLACK_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -930,11 +928,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic microsoftTeamsService(
+    public GitLabIntegration microsoftTeamsService(
             final String id, final GitLabProjectIntegrationsMicrosoftTeamsServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(MICROSOFT_TEAMS_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MICROSOFT_TEAMS_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -948,11 +946,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic mattermostService(
+    public GitLabIntegration mattermostService(
             final String id, final GitLabProjectIntegrationsMattermostServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(MATTERMOST_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MATTERMOST_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -966,11 +964,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic teamcityService(
+    public GitLabIntegration teamcityService(
             final String id, final GitLabProjectIntegrationsTeamcityServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(TEAMCITY_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(TEAMCITY_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -984,11 +982,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic telegramService(
+    public GitLabIntegration telegramService(
             final String id, final GitLabProjectIntegrationsTelegramServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(TELEGRAM_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(TELEGRAM_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1002,11 +1000,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic unifyCircuitService(
+    public GitLabIntegration unifyCircuitService(
             final String id, final GitLabProjectIntegrationsUnifyCircuitServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(UNIFY_CIRCUIT_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(UNIFY_CIRCUIT_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1020,11 +1018,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic webexTeamsService(
+    public GitLabIntegration webexTeamsService(
             final String id, final GitLabProjectIntegrationsWebexTeamsServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(WEBEX_TEAMS_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(WEBEX_TEAMS_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1038,11 +1036,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic zentaoService(
-            final String id, final GitLabProjectIntegrationsZentaoServicePayload payload) throws IOException {
+    public GitLabIntegration zentaoService(final String id, final GitLabProjectIntegrationsZentaoServicePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(ZENTAO_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(ZENTAO_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1056,11 +1054,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic squashTmService(
+    public GitLabIntegration squashTmService(
             final String id, final GitLabProjectIntegrationsSquashTmServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(SQUASH_TM_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(SQUASH_TM_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1076,12 +1074,12 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public GitLabIntegrationBasic githubService(
-            final String id, final GitLabProjectIntegrationsGithubServicePayload payload) throws IOException {
+    public GitLabIntegration githubService(final String id, final GitLabProjectIntegrationsGithubServicePayload payload)
+            throws IOException {
         requireTier(GitLabTier.PREMIUM, "putApiV4ProjectsIdServicesGithub");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(GITHUB_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(GITHUB_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1095,11 +1093,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic gitGuardianService(
+    public GitLabIntegration gitGuardianService(
             final String id, final GitLabProjectIntegrationsGitGuardianServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(GIT_GUARDIAN_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(GIT_GUARDIAN_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1114,12 +1112,12 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic googleCloudPlatformArtifactRegistryService(
+    public GitLabIntegration googleCloudPlatformArtifactRegistryService(
             final String id, final GitLabProjectServiceGoogleCloudArtifactRegistryPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
-                caller.json(put(GOOGLE_CLOUD_PLATFORM_ARTIFACT_REGISTRY, id), payload), GitLabIntegrationBasic.class);
+                caller.json(put(GOOGLE_CLOUD_PLATFORM_ARTIFACT_REGISTRY, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1134,13 +1132,13 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic googleCloudPlatformWorkloadIdentityFederationService(
+    public GitLabIntegration googleCloudPlatformWorkloadIdentityFederationService(
             final String id, final GitLabProjectServiceGoogleCloudWorkloadIdentityFederationPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
-                caller.json(put(GOOGLE_CLOUD_PLATFORM_WORKLOAD_IDENTITY, id), payload), GitLabIntegrationBasic.class);
+                caller.json(put(GOOGLE_CLOUD_PLATFORM_WORKLOAD_IDENTITY, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1156,12 +1154,12 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public GitLabIntegrationBasic workdayService(
+    public GitLabIntegration workdayService(
             final String id, final GitLabProjectIntegrationsWorkdayServicePayload payload) throws IOException {
         requireTier(GitLabTier.ULTIMATE, "putApiV4ProjectsIdServicesWorkday");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(WORKDAY_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(WORKDAY_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1175,11 +1173,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic mockCiService(
-            final String id, final GitLabProjectIntegrationsMockCiServicePayload payload) throws IOException {
+    public GitLabIntegration mockCiService(final String id, final GitLabProjectIntegrationsMockCiServicePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(MOCK_CI_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MOCK_CI_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1193,11 +1191,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic mockMonitoringService(
+    public GitLabIntegration mockMonitoringService(
             final String id, final GitLabProjectIntegrationsMockMonitoringServicePayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(MOCK_MONITORING_SERVICE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MOCK_MONITORING_SERVICE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1209,9 +1207,9 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic mockMonitoringService(final String id) throws IOException {
+    public GitLabIntegration mockMonitoringService(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(put(MOCK_MONITORING_SERVICE, id), GitLabIntegrationBasic.class);
+        return caller.fetch(put(MOCK_MONITORING_SERVICE, id), GitLabIntegration.class);
     }
 
     /**
@@ -1293,11 +1291,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic appleAppStore(
-            final String id, final GitLabProjectIntegrationsAppleAppStorePayload payload) throws IOException {
+    public GitLabIntegration appleAppStore(final String id, final GitLabProjectIntegrationsAppleAppStorePayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(APPLE_APP_STORE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(APPLE_APP_STORE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1311,11 +1309,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic asana(final String id, final GitLabProjectIntegrationsAsanaPayload payload)
+    public GitLabIntegration asana(final String id, final GitLabProjectIntegrationsAsanaPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(ASANA, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(ASANA, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1329,11 +1327,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic assembla(final String id, final GitLabProjectIntegrationsAssemblaPayload payload)
+    public GitLabIntegration assembla(final String id, final GitLabProjectIntegrationsAssemblaPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(ASSEMBLA, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(ASSEMBLA, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1347,11 +1345,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic bamboo(final String id, final GitLabProjectIntegrationsBambooPayload payload)
+    public GitLabIntegration bamboo(final String id, final GitLabProjectIntegrationsBambooPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(BAMBOO, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(BAMBOO, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1365,11 +1363,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic bugzilla(final String id, final GitLabProjectIntegrationsBugzillaPayload payload)
+    public GitLabIntegration bugzilla(final String id, final GitLabProjectIntegrationsBugzillaPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(BUGZILLA, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(BUGZILLA, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1383,11 +1381,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic buildkite(final String id, final GitLabProjectIntegrationsBuildkitePayload payload)
+    public GitLabIntegration buildkite(final String id, final GitLabProjectIntegrationsBuildkitePayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(BUILDKITE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(BUILDKITE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1401,11 +1399,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic campfire(final String id, final GitLabProjectIntegrationsCampfirePayload payload)
+    public GitLabIntegration campfire(final String id, final GitLabProjectIntegrationsCampfirePayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(CAMPFIRE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(CAMPFIRE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1419,11 +1417,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic confluence(final String id, final GitLabProjectIntegrationsConfluencePayload payload)
+    public GitLabIntegration confluence(final String id, final GitLabProjectIntegrationsConfluencePayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(CONFLUENCE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(CONFLUENCE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1437,11 +1435,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic customIssueTracker(
+    public GitLabIntegration customIssueTracker(
             final String id, final GitLabProjectIntegrationsCustomIssueTrackerPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(CUSTOM_ISSUE_TRACKER, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(CUSTOM_ISSUE_TRACKER, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1455,11 +1453,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic datadog(final String id, final GitLabProjectIntegrationsDatadogPayload payload)
+    public GitLabIntegration datadog(final String id, final GitLabProjectIntegrationsDatadogPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(DATADOG, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(DATADOG, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1473,11 +1471,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic diffblueCover(
-            final String id, final GitLabProjectIntegrationsDiffblueCoverPayload payload) throws IOException {
+    public GitLabIntegration diffblueCover(final String id, final GitLabProjectIntegrationsDiffblueCoverPayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(DIFFBLUE_COVER, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(DIFFBLUE_COVER, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1491,11 +1489,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic discord(final String id, final GitLabProjectIntegrationsDiscordPayload payload)
+    public GitLabIntegration discord(final String id, final GitLabProjectIntegrationsDiscordPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(DISCORD, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(DISCORD, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1509,11 +1507,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic droneCi(final String id, final GitLabProjectIntegrationsDroneCiPayload payload)
+    public GitLabIntegration droneCi(final String id, final GitLabProjectIntegrationsDroneCiPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(DRONE_CI, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(DRONE_CI, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1527,11 +1525,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic emailsOnPush(
-            final String id, final GitLabProjectIntegrationsEmailsOnPushPayload payload) throws IOException {
+    public GitLabIntegration emailsOnPush(final String id, final GitLabProjectIntegrationsEmailsOnPushPayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(EMAILS_ON_PUSH, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(EMAILS_ON_PUSH, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1545,11 +1543,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic externalWiki(
-            final String id, final GitLabProjectIntegrationsExternalWikiPayload payload) throws IOException {
+    public GitLabIntegration externalWiki(final String id, final GitLabProjectIntegrationsExternalWikiPayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(EXTERNAL_WIKI, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(EXTERNAL_WIKI, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1563,11 +1561,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic gitlabSlackApplication(
+    public GitLabIntegration gitlabSlackApplication(
             final String id, final GitLabProjectIntegrationsGitlabSlackApplicationPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(GITLAB_SLACK_APPLICATION, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(GITLAB_SLACK_APPLICATION, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1579,9 +1577,9 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic gitlabSlackApplication(final String id) throws IOException {
+    public GitLabIntegration gitlabSlackApplication(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(put(GITLAB_SLACK_APPLICATION, id), GitLabIntegrationBasic.class);
+        return caller.fetch(put(GITLAB_SLACK_APPLICATION, id), GitLabIntegration.class);
     }
 
     /**
@@ -1595,11 +1593,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic googlePlay(final String id, final GitLabProjectIntegrationsGooglePlayPayload payload)
+    public GitLabIntegration googlePlay(final String id, final GitLabProjectIntegrationsGooglePlayPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(GOOGLE_PLAY, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(GOOGLE_PLAY, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1613,11 +1611,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic hangoutsChat(
-            final String id, final GitLabProjectIntegrationsHangoutsChatPayload payload) throws IOException {
+    public GitLabIntegration hangoutsChat(final String id, final GitLabProjectIntegrationsHangoutsChatPayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(HANGOUTS_CHAT, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(HANGOUTS_CHAT, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1631,11 +1629,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic harbor(final String id, final GitLabProjectIntegrationsHarborPayload payload)
+    public GitLabIntegration harbor(final String id, final GitLabProjectIntegrationsHarborPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(HARBOR, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(HARBOR, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1649,11 +1647,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic irker(final String id, final GitLabProjectIntegrationsIrkerPayload payload)
+    public GitLabIntegration irker(final String id, final GitLabProjectIntegrationsIrkerPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(IRKER, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(IRKER, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1667,11 +1665,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic jenkins(final String id, final GitLabProjectIntegrationsJenkinsPayload payload)
+    public GitLabIntegration jenkins(final String id, final GitLabProjectIntegrationsJenkinsPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(JENKINS, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(JENKINS, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1685,11 +1683,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic jira(final String id, final GitLabProjectIntegrationsJiraPayload payload)
+    public GitLabIntegration jira(final String id, final GitLabProjectIntegrationsJiraPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(JIRA, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(JIRA, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1703,11 +1701,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic jiraCloudApp(
-            final String id, final GitLabProjectIntegrationsJiraCloudAppPayload payload) throws IOException {
+    public GitLabIntegration jiraCloudApp(final String id, final GitLabProjectIntegrationsJiraCloudAppPayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(JIRA_CLOUD_APP, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(JIRA_CLOUD_APP, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1719,9 +1717,9 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic jiraCloudApp(final String id) throws IOException {
+    public GitLabIntegration jiraCloudApp(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(put(JIRA_CLOUD_APP, id), GitLabIntegrationBasic.class);
+        return caller.fetch(put(JIRA_CLOUD_APP, id), GitLabIntegration.class);
     }
 
     /**
@@ -1735,11 +1733,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic linear(final String id, final GitLabProjectIntegrationsLinearPayload payload)
+    public GitLabIntegration linear(final String id, final GitLabProjectIntegrationsLinearPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(LINEAR, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(LINEAR, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1753,11 +1751,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic matrix(final String id, final GitLabProjectIntegrationsMatrixPayload payload)
+    public GitLabIntegration matrix(final String id, final GitLabProjectIntegrationsMatrixPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(MATRIX, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MATRIX, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1771,11 +1769,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic mattermostSlashCommands(
+    public GitLabIntegration mattermostSlashCommands(
             final String id, final GitLabProjectIntegrationsMattermostSlashCommandsPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(MATTERMOST_SLASH_COMMANDS, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MATTERMOST_SLASH_COMMANDS, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1789,11 +1787,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic packagist(final String id, final GitLabProjectIntegrationsPackagistPayload payload)
+    public GitLabIntegration packagist(final String id, final GitLabProjectIntegrationsPackagistPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(PACKAGIST, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(PACKAGIST, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1807,11 +1805,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic phorge(final String id, final GitLabProjectIntegrationsPhorgePayload payload)
+    public GitLabIntegration phorge(final String id, final GitLabProjectIntegrationsPhorgePayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(PHORGE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(PHORGE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1825,11 +1823,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic pipelinesEmail(
+    public GitLabIntegration pipelinesEmail(
             final String id, final GitLabProjectIntegrationsPipelinesEmailPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(PIPELINES_EMAIL, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(PIPELINES_EMAIL, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1843,11 +1841,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic pivotaltracker(
+    public GitLabIntegration pivotaltracker(
             final String id, final GitLabProjectIntegrationsPivotaltrackerPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(PIVOTALTRACKER, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(PIVOTALTRACKER, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1861,11 +1859,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic pumble(final String id, final GitLabProjectIntegrationsPumblePayload payload)
+    public GitLabIntegration pumble(final String id, final GitLabProjectIntegrationsPumblePayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(PUMBLE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(PUMBLE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1879,11 +1877,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic pushover(final String id, final GitLabProjectIntegrationsPushoverPayload payload)
+    public GitLabIntegration pushover(final String id, final GitLabProjectIntegrationsPushoverPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(PUSHOVER, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(PUSHOVER, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1897,11 +1895,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic redmine(final String id, final GitLabProjectIntegrationsRedminePayload payload)
+    public GitLabIntegration redmine(final String id, final GitLabProjectIntegrationsRedminePayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(REDMINE, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(REDMINE, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1915,11 +1913,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic ewm(final String id, final GitLabProjectIntegrationsEwmPayload payload)
+    public GitLabIntegration ewm(final String id, final GitLabProjectIntegrationsEwmPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(EWM, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(EWM, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1933,11 +1931,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic youtrack(final String id, final GitLabProjectIntegrationsYoutrackPayload payload)
+    public GitLabIntegration youtrack(final String id, final GitLabProjectIntegrationsYoutrackPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(YOUTRACK, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(YOUTRACK, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1951,11 +1949,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic clickup(final String id, final GitLabProjectIntegrationsClickupPayload payload)
+    public GitLabIntegration clickup(final String id, final GitLabProjectIntegrationsClickupPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(CLICKUP, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(CLICKUP, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1969,11 +1967,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic slack(final String id, final GitLabProjectIntegrationsSlackPayload payload)
+    public GitLabIntegration slack(final String id, final GitLabProjectIntegrationsSlackPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(SLACK, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(SLACK, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -1987,11 +1985,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic microsoftTeams(
+    public GitLabIntegration microsoftTeams(
             final String id, final GitLabProjectIntegrationsMicrosoftTeamsPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(MICROSOFT_TEAMS, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MICROSOFT_TEAMS, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2005,11 +2003,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic mattermost(final String id, final GitLabProjectIntegrationsMattermostPayload payload)
+    public GitLabIntegration mattermost(final String id, final GitLabProjectIntegrationsMattermostPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(MATTERMOST, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MATTERMOST, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2023,11 +2021,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic teamcity(final String id, final GitLabProjectIntegrationsTeamcityPayload payload)
+    public GitLabIntegration teamcity(final String id, final GitLabProjectIntegrationsTeamcityPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(TEAMCITY, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(TEAMCITY, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2041,11 +2039,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic telegram(final String id, final GitLabProjectIntegrationsTelegramPayload payload)
+    public GitLabIntegration telegram(final String id, final GitLabProjectIntegrationsTelegramPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(TELEGRAM, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(TELEGRAM, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2059,11 +2057,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic unifyCircuit(
-            final String id, final GitLabProjectIntegrationsUnifyCircuitPayload payload) throws IOException {
+    public GitLabIntegration unifyCircuit(final String id, final GitLabProjectIntegrationsUnifyCircuitPayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(UNIFY_CIRCUIT, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(UNIFY_CIRCUIT, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2077,11 +2075,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic webexTeams(final String id, final GitLabProjectIntegrationsWebexTeamsPayload payload)
+    public GitLabIntegration webexTeams(final String id, final GitLabProjectIntegrationsWebexTeamsPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(WEBEX_TEAMS, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(WEBEX_TEAMS, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2095,11 +2093,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic zentao(final String id, final GitLabProjectIntegrationsZentaoPayload payload)
+    public GitLabIntegration zentao(final String id, final GitLabProjectIntegrationsZentaoPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(ZENTAO, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(ZENTAO, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2113,11 +2111,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic squashTm(final String id, final GitLabProjectIntegrationsSquashTmPayload payload)
+    public GitLabIntegration squashTm(final String id, final GitLabProjectIntegrationsSquashTmPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(SQUASH_TM, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(SQUASH_TM, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2133,12 +2131,12 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than premium
      */
     @RequiresTier(GitLabTier.PREMIUM)
-    public GitLabIntegrationBasic github(final String id, final GitLabProjectIntegrationsGithubPayload payload)
+    public GitLabIntegration github(final String id, final GitLabProjectIntegrationsGithubPayload payload)
             throws IOException {
         requireTier(GitLabTier.PREMIUM, "putApiV4ProjectsIdIntegrationsGithub");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(GITHUB, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(GITHUB, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2152,11 +2150,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic gitGuardian(
-            final String id, final GitLabProjectIntegrationsGitGuardianPayload payload) throws IOException {
+    public GitLabIntegration gitGuardian(final String id, final GitLabProjectIntegrationsGitGuardianPayload payload)
+            throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(GIT_GUARDIAN, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(GIT_GUARDIAN, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2171,12 +2169,12 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic googleCloudPlatformArtifactRegistry(
+    public GitLabIntegration googleCloudPlatformArtifactRegistry(
             final String id, final GitLabProjectGoogleCloudArtifactRegistryPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
-                caller.json(put(GOOGLE_CLOUD_PLATFORM_ARTIFACT_REGISTR_2, id), payload), GitLabIntegrationBasic.class);
+                caller.json(put(GOOGLE_CLOUD_PLATFORM_ARTIFACT_REGISTR_2, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2191,13 +2189,13 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic googleCloudPlatformWorkloadIdentityFederation(
+    public GitLabIntegration googleCloudPlatformWorkloadIdentityFederation(
             final String id, final GitLabProjectGoogleCloudWorkloadIdentityFederationPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
         return caller.fetch(
-                caller.json(put(GOOGLE_CLOUD_PLATFORM_WORKLOAD_IDENTIT_2, id), payload), GitLabIntegrationBasic.class);
+                caller.json(put(GOOGLE_CLOUD_PLATFORM_WORKLOAD_IDENTIT_2, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2213,12 +2211,12 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws GitLabTierException if the configured tier is lower than ultimate
      */
     @RequiresTier(GitLabTier.ULTIMATE)
-    public GitLabIntegrationBasic workday(final String id, final GitLabProjectIntegrationsWorkdayPayload payload)
+    public GitLabIntegration workday(final String id, final GitLabProjectIntegrationsWorkdayPayload payload)
             throws IOException {
         requireTier(GitLabTier.ULTIMATE, "putApiV4ProjectsIdIntegrationsWorkday");
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(WORKDAY, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(WORKDAY, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2232,11 +2230,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic mockCi(final String id, final GitLabProjectIntegrationsMockCiPayload payload)
+    public GitLabIntegration mockCi(final String id, final GitLabProjectIntegrationsMockCiPayload payload)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(MOCK_CI, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MOCK_CI, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2250,11 +2248,11 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic mockMonitoring(
+    public GitLabIntegration mockMonitoring(
             final String id, final GitLabProjectIntegrationsMockMonitoringPayload payload) throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(payload, PARAM_PAYLOAD);
-        return caller.fetch(caller.json(put(MOCK_MONITORING, id), payload), GitLabIntegrationBasic.class);
+        return caller.fetch(caller.json(put(MOCK_MONITORING, id), payload), GitLabIntegration.class);
     }
 
     /**
@@ -2266,9 +2264,9 @@ public final class GitLabProjectIntegrationsApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabIntegrationBasic mockMonitoring(final String id) throws IOException {
+    public GitLabIntegration mockMonitoring(final String id) throws IOException {
         requireNotBlank(id, PARAM_ID);
-        return caller.fetch(put(MOCK_MONITORING, id), GitLabIntegrationBasic.class);
+        return caller.fetch(put(MOCK_MONITORING, id), GitLabIntegration.class);
     }
 
     /**

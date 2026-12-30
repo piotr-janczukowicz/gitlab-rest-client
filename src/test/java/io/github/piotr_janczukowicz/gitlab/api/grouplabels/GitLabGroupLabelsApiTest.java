@@ -373,16 +373,13 @@ class GitLabGroupLabelsApiTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabGroupLabel.class, "group-label.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabGroupLabel> result =
-                api().delete("group/sub/project", GitLabGroupLabelsDeleteFilter.of("name"));
+        api().delete("group/sub/project", GitLabGroupLabelsDeleteFilter.of("name"));
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.groupLabel());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/groups/group%2Fsub%2Fproject/labels");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -401,23 +398,12 @@ class GitLabGroupLabelsApiTest {
     }
 
     @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
+    void delete_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
         when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabGroupLabel> result =
-                api().delete("group/sub/project", GitLabGroupLabelsDeleteFilter.of("name"));
-
-        assertThat(result).isEmpty();
-    }
-
-    @Test
-    void delete_shouldSendTheFilter_whenAFilterIsGiven() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabGroupLabel.class, "group-label.json")));
-
         api().delete("group/sub/project", GroupLabelsCatalogFixtures.groupLabelsDeleteFilter());
-        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
 
+        final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
         assertThat(request.uri()).hasParameter("name", "name");
     }
 
@@ -588,15 +574,13 @@ class GitLabGroupLabelsApiTest {
     }
 
     @Test
-    void deleteByName_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        when(transport.execute(any()))
-                .thenReturn(response(200, FileUtils.readString(GitLabGroupLabel.class, "group-label.json")));
+    void deleteByName_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        when(transport.execute(any())).thenReturn(response(204, null));
 
-        final Optional<GitLabGroupLabel> result = api().deleteByName("group/sub/project", "name");
+        api().deleteByName("group/sub/project", "name");
+
         final HttpRequest request = GitLabApiTestClients.singleRequest(transport);
-
         assertSoftly(softly -> {
-            softly.assertThat(result).contains(CommonCatalogFixtures.groupLabel());
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("DELETE /api/v4/groups/group%2Fsub%2Fproject/labels/name");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
@@ -610,15 +594,6 @@ class GitLabGroupLabelsApiTest {
         final Throwable thrown = catchThrowable(() -> api().deleteByName("group/sub/project", "name"));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
-    }
-
-    @Test
-    void deleteByName_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        when(transport.execute(any())).thenReturn(response(204, null));
-
-        final Optional<GitLabGroupLabel> result = api().deleteByName("group/sub/project", "name");
-
-        assertThat(result).isEmpty();
     }
 
     @ParameterizedTest

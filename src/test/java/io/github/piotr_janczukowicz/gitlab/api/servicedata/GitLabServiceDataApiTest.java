@@ -191,6 +191,7 @@ class GitLabServiceDataApiTest {
             softly.assertThat(GitLabApiTestClients.line(request))
                     .isEqualTo("GET /api/v4/usage_data/metric_definitions");
             softly.assertThat(GitLabApiTestClients.bodyText(request)).isEmpty();
+            softly.assertThat(request.headers().get("Accept")).contains("application/yaml, */*;q=0.1");
         });
     }
 

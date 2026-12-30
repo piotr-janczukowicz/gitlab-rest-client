@@ -3,8 +3,8 @@ package io.github.piotr_janczukowicz.gitlab.api.pipelines;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNonNull;
 import static io.github.piotr_janczukowicz.util.ValidationUtils.requireNotBlank;
 
+import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiBridge;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipeline;
-import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiPipelineBasic;
 import io.github.piotr_janczukowicz.gitlab.api.common.GitLabCiVariable;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabCaller;
 import io.github.piotr_janczukowicz.gitlab.client.GitLabListSpec;
@@ -43,15 +43,15 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
     private static final PathTemplate CANCEL = PathTemplate.of("/projects/{id}/pipelines/{pipeline_id}/cancel");
     private static final JsonType<List<GitLabCiUserPipeline>> CI_USER_PIPELINE_LIST_TYPE =
             JsonTypes.listOf(GitLabCiUserPipeline.class);
-    private static final JsonType<List<GitLabCiPipelineBasic>> CI_PIPELINE_BASIC_LIST_TYPE =
-            JsonTypes.listOf(GitLabCiPipelineBasic.class);
+    private static final JsonType<List<GitLabCiPipelineBasicWithMetadata>> CI_PIPELINE_BASIC_WITH_METADATA_LIST_TYPE =
+            JsonTypes.listOf(GitLabCiPipelineBasicWithMetadata.class);
     private static final JsonType<List<GitLabCiBridge>> CI_BRIDGE_LIST_TYPE = JsonTypes.listOf(GitLabCiBridge.class);
     private static final JsonType<List<GitLabCiVariable>> CI_VARIABLE_LIST_TYPE =
             JsonTypes.listOf(GitLabCiVariable.class);
     private static final GitLabListSpec<GitLabCiUserPipeline> CI_USER_PIPELINE_SPEC =
             GitLabListSpec.pages(CI_USER_PIPELINE_LIST_TYPE);
-    private static final GitLabListSpec<GitLabCiPipelineBasic> CI_PIPELINE_BASIC_SPEC =
-            GitLabListSpec.pages(CI_PIPELINE_BASIC_LIST_TYPE);
+    private static final GitLabListSpec<GitLabCiPipelineBasicWithMetadata> CI_PIPELINE_BASIC_WITH_METADATA_SPEC =
+            GitLabListSpec.pages(CI_PIPELINE_BASIC_WITH_METADATA_LIST_TYPE);
     private static final GitLabListSpec<GitLabCiBridge> CI_BRIDGE_SPEC = GitLabListSpec.pages(CI_BRIDGE_LIST_TYPE);
     private static final GitLabListSpec<GitLabCiVariable> CI_VARIABLE_SPEC =
             GitLabListSpec.pages(CI_VARIABLE_LIST_TYPE);
@@ -123,7 +123,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabCiPipelineBasic> listProject(final String id) throws IOException {
+    public GitLabPage<GitLabCiPipelineBasicWithMetadata> listProject(final String id) throws IOException {
         return listProject(id, GitLabProjectPipelinesListProjectFilter.empty(), GitLabPageRequest.byPage());
     }
 
@@ -138,7 +138,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabCiPipelineBasic> listProject(final String id, final GitLabPageRequest request)
+    public GitLabPage<GitLabCiPipelineBasicWithMetadata> listProject(final String id, final GitLabPageRequest request)
             throws IOException {
         return listProject(id, GitLabProjectPipelinesListProjectFilter.empty(), request);
     }
@@ -154,7 +154,7 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabCiPipelineBasic> listProject(
+    public GitLabPage<GitLabCiPipelineBasicWithMetadata> listProject(
             final String id, final GitLabProjectPipelinesListProjectFilter filter) throws IOException {
         return listProject(id, filter, GitLabPageRequest.byPage());
     }
@@ -171,13 +171,13 @@ public final class GitLabProjectPipelinesApi extends GitLabResourceApi {
      * @throws IOException if the transport fails
      * @throws GitLabApiException if the response is unsuccessful
      */
-    public GitLabPage<GitLabCiPipelineBasic> listProject(
+    public GitLabPage<GitLabCiPipelineBasicWithMetadata> listProject(
             final String id, final GitLabProjectPipelinesListProjectFilter filter, final GitLabPageRequest request)
             throws IOException {
         requireNotBlank(id, PARAM_ID);
         requireNonNull(filter, PARAM_FILTER);
         requireNonNull(request, PARAM_REQUEST);
-        return list(LIST_PROJECT, filter.toQueryParameters(), request, CI_PIPELINE_BASIC_SPEC, id);
+        return list(LIST_PROJECT, filter.toQueryParameters(), request, CI_PIPELINE_BASIC_WITH_METADATA_SPEC, id);
     }
 
     /**

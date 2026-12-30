@@ -15,6 +15,7 @@ import io.github.piotr_janczukowicz.gitlab.client.exception.GitLabNotFoundExcept
 import io.github.piotr_janczukowicz.gitlab.test.GitLabApiStubSupport;
 import io.github.piotr_janczukowicz.test.http.StubHttpServer;
 import io.github.piotr_janczukowicz.testsupport.IntegrationTest;
+import io.github.piotr_janczukowicz.testsupport.IoConsumer;
 import io.github.piotr_janczukowicz.testsupport.IoFunction;
 import io.github.piotr_janczukowicz.util.FileUtils;
 import java.io.IOException;
@@ -32,6 +33,12 @@ class GitLabProjectLevelVariablesApiIntegrationTest {
     private static <R> R call(final IoFunction<GitLabProjectLevelVariablesApi, R> request) throws IOException {
         try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
             return request.apply(new GitLabProjectLevelVariablesApi(GitLabCaller.of(client)));
+        }
+    }
+
+    private static void run(final IoConsumer<GitLabProjectLevelVariablesApi> request) throws IOException {
+        try (GitLabClient client = GitLabApiStubSupport.client(HTTP)) {
+            request.accept(new GitLabProjectLevelVariablesApi(GitLabCaller.of(client)));
         }
     }
 
@@ -173,15 +180,11 @@ class GitLabProjectLevelVariablesApiIntegrationTest {
     }
 
     @Test
-    void delete_shouldReturnTheResource_whenResponseIsOk() throws Exception {
-        HTTP.stub(
-                DELETE,
-                "/api/v4/projects/group%2Fsub%2Fproject/variables/key",
-                GitLabApiStubSupport.okJson(FileUtils.readString(GitLabCiVariable.class, "ci-variable.json")));
+    void delete_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/variables/key", GitLabApiStubSupport.noContent());
 
-        final Optional<GitLabCiVariable> result = call(api -> api.delete("group/sub/project", "key"));
+        run(api -> api.delete("group/sub/project", "key"));
 
-        assertThat(result).contains(CommonCatalogFixtures.ciVariable());
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/variables/key");
         HTTP.verifyNoQueryParam(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/variables/key", "filter");
         HTTP.verifyNoQueryParam(
@@ -192,26 +195,11 @@ class GitLabProjectLevelVariablesApiIntegrationTest {
     @Test
     void delete_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/variables/key", GitLabApiStubSupport.notFound());
-        final IoFunction<GitLabProjectLevelVariablesApi, Object> request =
-                api -> api.delete("group/sub/project", "key");
+        final IoConsumer<GitLabProjectLevelVariablesApi> request = api -> api.delete("group/sub/project", "key");
 
-        final Throwable thrown = catchThrowable(() -> call(request));
+        final Throwable thrown = catchThrowable(() -> run(request));
 
         assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
         HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/variables/key");
-    }
-
-    @Test
-    void delete_shouldReturnEmpty_whenResponseIsNoContent() throws Exception {
-        HTTP.stub(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/variables/key", GitLabApiStubSupport.noContent());
-
-        final Optional<GitLabCiVariable> result = call(api -> api.delete("group/sub/project", "key"));
-
-        assertThat(result).isEmpty();
-        HTTP.verifyRequested(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/variables/key");
-        HTTP.verifyNoQueryParam(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/variables/key", "filter");
-        HTTP.verifyNoQueryParam(
-                DELETE, "/api/v4/projects/group%2Fsub%2Fproject/variables/key", "filter[environment_scope]");
-        HTTP.verifyAbsentBody(DELETE, "/api/v4/projects/group%2Fsub%2Fproject/variables/key");
     }
 }

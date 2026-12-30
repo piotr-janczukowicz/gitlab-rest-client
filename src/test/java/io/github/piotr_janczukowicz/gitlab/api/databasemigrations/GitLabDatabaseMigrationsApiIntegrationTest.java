@@ -28,24 +28,80 @@ class GitLabDatabaseMigrationsApiIntegrationTest {
     }
 
     @Test
-    void create_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+    void createClickhouseMigrationsMark_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(POST, "/api/v4/admin/clickhouse/migrations/3000000000/mark", GitLabApiStubSupport.noContent());
+
+        run(api -> api.createClickhouseMigrationsMark(
+                3_000_000_000L,
+                DatabaseMigrationsCatalogFixtures.databaseMigrationsCreateClickhouseMigrationsMarkPayload()));
+
+        HTTP.verifyRequested(POST, "/api/v4/admin/clickhouse/migrations/3000000000/mark");
+        HTTP.verifyBody(
+                POST,
+                "/api/v4/admin/clickhouse/migrations/3000000000/mark",
+                GitLabApiStubSupport.json(
+                        DatabaseMigrationsCatalogFixtures.databaseMigrationsCreateClickhouseMigrationsMarkPayload()));
+        HTTP.verifyHeader(
+                POST, "/api/v4/admin/clickhouse/migrations/3000000000/mark", "Content-Type", "application/json");
+    }
+
+    @Test
+    void createClickhouseMigrationsMark_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/admin/clickhouse/migrations/3000000000/mark", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabDatabaseMigrationsApi> request = api -> api.createClickhouseMigrationsMark(
+                3_000_000_000L,
+                DatabaseMigrationsCatalogFixtures.databaseMigrationsCreateClickhouseMigrationsMarkPayload());
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/admin/clickhouse/migrations/3000000000/mark");
+    }
+
+    @Test
+    void createClickhouseMigrationsMarkWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+        HTTP.stub(POST, "/api/v4/admin/clickhouse/migrations/3000000000/mark", GitLabApiStubSupport.noContent());
+
+        run(api -> api.createClickhouseMigrationsMark(3_000_000_000L));
+
+        HTTP.verifyRequested(POST, "/api/v4/admin/clickhouse/migrations/3000000000/mark");
+        HTTP.verifyAbsentBody(POST, "/api/v4/admin/clickhouse/migrations/3000000000/mark");
+    }
+
+    @Test
+    void createClickhouseMigrationsMarkWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+        HTTP.stub(POST, "/api/v4/admin/clickhouse/migrations/3000000000/mark", GitLabApiStubSupport.notFound());
+        final IoConsumer<GitLabDatabaseMigrationsApi> request =
+                api -> api.createClickhouseMigrationsMark(3_000_000_000L);
+
+        final Throwable thrown = catchThrowable(() -> run(request));
+
+        assertThat(thrown).isInstanceOf(GitLabNotFoundException.class);
+        HTTP.verifyRequested(POST, "/api/v4/admin/clickhouse/migrations/3000000000/mark");
+    }
+
+    @Test
+    void createAdminMigrationsMark_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(POST, "/api/v4/admin/migrations/3000000000/mark", GitLabApiStubSupport.noContent());
 
-        run(api -> api.create(3_000_000_000L, DatabaseMigrationsCatalogFixtures.databaseMigrationsCreatePayload()));
+        run(api -> api.createAdminMigrationsMark(
+                3_000_000_000L,
+                DatabaseMigrationsCatalogFixtures.databaseMigrationsCreateAdminMigrationsMarkPayload()));
 
         HTTP.verifyRequested(POST, "/api/v4/admin/migrations/3000000000/mark");
         HTTP.verifyBody(
                 POST,
                 "/api/v4/admin/migrations/3000000000/mark",
-                GitLabApiStubSupport.json(DatabaseMigrationsCatalogFixtures.databaseMigrationsCreatePayload()));
+                GitLabApiStubSupport.json(
+                        DatabaseMigrationsCatalogFixtures.databaseMigrationsCreateAdminMigrationsMarkPayload()));
         HTTP.verifyHeader(POST, "/api/v4/admin/migrations/3000000000/mark", "Content-Type", "application/json");
     }
 
     @Test
-    void create_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void createAdminMigrationsMark_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/admin/migrations/3000000000/mark", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabDatabaseMigrationsApi> request =
-                api -> api.create(3_000_000_000L, DatabaseMigrationsCatalogFixtures.databaseMigrationsCreatePayload());
+        final IoConsumer<GitLabDatabaseMigrationsApi> request = api -> api.createAdminMigrationsMark(
+                3_000_000_000L, DatabaseMigrationsCatalogFixtures.databaseMigrationsCreateAdminMigrationsMarkPayload());
 
         final Throwable thrown = catchThrowable(() -> run(request));
 
@@ -54,19 +110,19 @@ class GitLabDatabaseMigrationsApiIntegrationTest {
     }
 
     @Test
-    void createWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
+    void createAdminMigrationsMarkWithoutBody_shouldSendTheRequest_whenResponseIsNoContent() throws Exception {
         HTTP.stub(POST, "/api/v4/admin/migrations/3000000000/mark", GitLabApiStubSupport.noContent());
 
-        run(api -> api.create(3_000_000_000L));
+        run(api -> api.createAdminMigrationsMark(3_000_000_000L));
 
         HTTP.verifyRequested(POST, "/api/v4/admin/migrations/3000000000/mark");
         HTTP.verifyAbsentBody(POST, "/api/v4/admin/migrations/3000000000/mark");
     }
 
     @Test
-    void createWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
+    void createAdminMigrationsMarkWithoutBody_shouldAnswerNotFound_whenResponseIsNotFound() {
         HTTP.stub(POST, "/api/v4/admin/migrations/3000000000/mark", GitLabApiStubSupport.notFound());
-        final IoConsumer<GitLabDatabaseMigrationsApi> request = api -> api.create(3_000_000_000L);
+        final IoConsumer<GitLabDatabaseMigrationsApi> request = api -> api.createAdminMigrationsMark(3_000_000_000L);
 
         final Throwable thrown = catchThrowable(() -> run(request));
 

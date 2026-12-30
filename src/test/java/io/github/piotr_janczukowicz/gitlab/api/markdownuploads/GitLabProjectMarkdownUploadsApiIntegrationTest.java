@@ -128,6 +128,13 @@ class GitLabProjectMarkdownUploadsApiIntegrationTest {
         run(api -> api.getByUploadId("group/sub/project", 3_000_000_000L, out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/uploads/3000000000");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/uploads/3000000000");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/uploads/3000000000",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test
@@ -177,6 +184,13 @@ class GitLabProjectMarkdownUploadsApiIntegrationTest {
         run(api -> api.getBySecretAndFilename("group/sub/project", "secret", "filename", out));
 
         assertThat(out.toByteArray()).containsExactly(1, 2, 3);
+        HTTP.verifyRequested(GET, "/api/v4/projects/group%2Fsub%2Fproject/uploads/secret/filename");
+        HTTP.verifyAbsentBody(GET, "/api/v4/projects/group%2Fsub%2Fproject/uploads/secret/filename");
+        HTTP.verifyHeader(
+                GET,
+                "/api/v4/projects/group%2Fsub%2Fproject/uploads/secret/filename",
+                "Accept",
+                "application/octet-stream, */*;q=0.1");
     }
 
     @Test

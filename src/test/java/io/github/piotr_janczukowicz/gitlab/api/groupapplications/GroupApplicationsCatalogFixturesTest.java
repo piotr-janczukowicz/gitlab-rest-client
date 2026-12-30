@@ -9,11 +9,31 @@ import org.junit.jupiter.api.Test;
 class GroupApplicationsCatalogFixturesTest {
 
     @Test
+    void builder_shouldEqualTheFixture_whenGroupApplicationsCreateGranularScopeIsCopied() {
+        final GitLabGroupApplicationsCreateGranularScope fixture =
+                GroupApplicationsCatalogFixtures.groupApplicationsCreateGranularScope();
+
+        assertThat(GitLabGroupApplicationsCreateGranularScopeBuilder.builder(fixture)
+                        .build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
     void builder_shouldEqualTheFixture_whenGroupApplicationsCreatePayloadIsCopied() {
         final GitLabGroupApplicationsCreatePayload fixture =
                 GroupApplicationsCatalogFixtures.groupApplicationsCreatePayload();
 
         assertThat(GitLabGroupApplicationsCreatePayloadBuilder.builder(fixture).build())
+                .isEqualTo(fixture);
+    }
+
+    @Test
+    void builder_shouldEqualTheFixture_whenGroupApplicationsUpdateGranularScopeIsCopied() {
+        final GitLabGroupApplicationsUpdateGranularScope fixture =
+                GroupApplicationsCatalogFixtures.groupApplicationsUpdateGranularScope();
+
+        assertThat(GitLabGroupApplicationsUpdateGranularScopeBuilder.builder(fixture)
+                        .build())
                 .isEqualTo(fixture);
     }
 

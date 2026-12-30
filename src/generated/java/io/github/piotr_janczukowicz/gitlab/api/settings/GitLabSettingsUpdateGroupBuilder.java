@@ -8,19 +8,19 @@ public final class GitLabSettingsUpdateGroupBuilder {
     private Integer groupRunnerTokenExpirationInterval;
     private Integer groupRelationsExportLimit;
     private Integer groupRelationsExportDownloadLimit;
-    private String groupApiLimit;
-    private String groupArchiveUnarchiveApiLimit;
-    private String groupCreateLimit;
-    private String groupHooksCreateLimit;
-    private String groupDownloadExportLimit;
-    private String groupExportLimit;
-    private String groupImportLimit;
-    private String groupInvitedGroupsApiLimit;
-    private String groupProjectsApiLimit;
-    private String groupSharedGroupsApiLimit;
+    private Integer groupApiLimit;
+    private Integer groupArchiveUnarchiveApiLimit;
+    private Integer groupCreateLimit;
+    private Integer groupHooksCreateLimit;
+    private Integer groupDownloadExportLimit;
+    private Integer groupExportLimit;
+    private Integer groupImportLimit;
+    private Integer groupInvitedGroupsApiLimit;
+    private Integer groupProjectsApiLimit;
+    private Integer groupSharedGroupsApiLimit;
     private Integer groupAuditEventsApiLimit;
     private Boolean groupOwnersCanManageDefaultBranchProtection;
-    private String groupSecretsLimit;
+    private Integer groupSecretsLimit;
 
     private GitLabSettingsUpdateGroupBuilder() {}
 
@@ -63,52 +63,52 @@ public final class GitLabSettingsUpdateGroupBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateGroupBuilder groupApiLimit(final String groupApiLimit) {
+    public GitLabSettingsUpdateGroupBuilder groupApiLimit(final Integer groupApiLimit) {
         this.groupApiLimit = groupApiLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateGroupBuilder groupArchiveUnarchiveApiLimit(final String groupArchiveUnarchiveApiLimit) {
+    public GitLabSettingsUpdateGroupBuilder groupArchiveUnarchiveApiLimit(final Integer groupArchiveUnarchiveApiLimit) {
         this.groupArchiveUnarchiveApiLimit = groupArchiveUnarchiveApiLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateGroupBuilder groupCreateLimit(final String groupCreateLimit) {
+    public GitLabSettingsUpdateGroupBuilder groupCreateLimit(final Integer groupCreateLimit) {
         this.groupCreateLimit = groupCreateLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateGroupBuilder groupHooksCreateLimit(final String groupHooksCreateLimit) {
+    public GitLabSettingsUpdateGroupBuilder groupHooksCreateLimit(final Integer groupHooksCreateLimit) {
         this.groupHooksCreateLimit = groupHooksCreateLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateGroupBuilder groupDownloadExportLimit(final String groupDownloadExportLimit) {
+    public GitLabSettingsUpdateGroupBuilder groupDownloadExportLimit(final Integer groupDownloadExportLimit) {
         this.groupDownloadExportLimit = groupDownloadExportLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateGroupBuilder groupExportLimit(final String groupExportLimit) {
+    public GitLabSettingsUpdateGroupBuilder groupExportLimit(final Integer groupExportLimit) {
         this.groupExportLimit = groupExportLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateGroupBuilder groupImportLimit(final String groupImportLimit) {
+    public GitLabSettingsUpdateGroupBuilder groupImportLimit(final Integer groupImportLimit) {
         this.groupImportLimit = groupImportLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateGroupBuilder groupInvitedGroupsApiLimit(final String groupInvitedGroupsApiLimit) {
+    public GitLabSettingsUpdateGroupBuilder groupInvitedGroupsApiLimit(final Integer groupInvitedGroupsApiLimit) {
         this.groupInvitedGroupsApiLimit = groupInvitedGroupsApiLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateGroupBuilder groupProjectsApiLimit(final String groupProjectsApiLimit) {
+    public GitLabSettingsUpdateGroupBuilder groupProjectsApiLimit(final Integer groupProjectsApiLimit) {
         this.groupProjectsApiLimit = groupProjectsApiLimit;
         return this;
     }
 
-    public GitLabSettingsUpdateGroupBuilder groupSharedGroupsApiLimit(final String groupSharedGroupsApiLimit) {
+    public GitLabSettingsUpdateGroupBuilder groupSharedGroupsApiLimit(final Integer groupSharedGroupsApiLimit) {
         this.groupSharedGroupsApiLimit = groupSharedGroupsApiLimit;
         return this;
     }
@@ -123,7 +123,7 @@ public final class GitLabSettingsUpdateGroupBuilder {
         return this;
     }
 
-    public GitLabSettingsUpdateGroupBuilder groupSecretsLimit(final String groupSecretsLimit) {
+    public GitLabSettingsUpdateGroupBuilder groupSecretsLimit(final Integer groupSecretsLimit) {
         this.groupSecretsLimit = groupSecretsLimit;
         return this;
     }

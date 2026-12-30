@@ -572,6 +572,19 @@
   "ai_vectorizable_file_uploads_oldest_unsynced_time": 1,
   "ai_vectorizable_file_uploads_synced_in_percentage": "0.00%",
   "ai_vectorizable_file_uploads_verified_in_percentage": "0.00%",
+  "duo_workflows_session_files_count": 1,
+  "duo_workflows_session_files_checksum_total_count": 1,
+  "duo_workflows_session_files_checksummed_count": 1,
+  "duo_workflows_session_files_checksum_failed_count": 1,
+  "duo_workflows_session_files_synced_count": 1,
+  "duo_workflows_session_files_failed_count": 1,
+  "duo_workflows_session_files_registry_count": 1,
+  "duo_workflows_session_files_verification_total_count": 1,
+  "duo_workflows_session_files_verified_count": 1,
+  "duo_workflows_session_files_verification_failed_count": 1,
+  "duo_workflows_session_files_oldest_unsynced_time": 1,
+  "duo_workflows_session_files_synced_in_percentage": "duo_workflows_session_files_synced_in_percentage",
+  "duo_workflows_session_files_verified_in_percentage": "duo_workflows_session_files_verified_in_percentage",
   "geo_node_id": 3000000000,
   "projects_count": 1,
   "git_fetch_event_count_weekly": 1,
@@ -621,5 +634,11 @@
   "_links": {
     "self": "self",
     "site": "site"
-  }
+  },
+  "logical_replication_enabled": true,
+  "logical_replication_subscriptions_count": 1,
+  "logical_replication_subscriptions_down_count": 1,
+  "logical_replication_subscriptions_disabled_count": 1,
+  "logical_replication_subscription_errors_count": 1,
+  "logical_replication_relations_not_ready_count": 1
 }

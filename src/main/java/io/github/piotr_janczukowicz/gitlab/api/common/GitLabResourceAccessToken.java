@@ -21,5 +21,6 @@ public record GitLabResourceAccessToken(
         @Nullable Boolean granular,
         @Nullable Instant expiresAt,
         @Nullable GitLabAccessLevel accessLevel,
+        @Nullable String role,
         @Nullable GitLabResourceAccessTokenResourceType resourceType,
         @Nullable Long resourceId) {}
